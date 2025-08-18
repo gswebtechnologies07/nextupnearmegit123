@@ -317,65 +317,69 @@ export default function CityListings() {
           
           {/* Expandable Search and Filters Section */}
           {filtersExpanded && (
-            <div className="mt-4 space-y-4 animate-in slide-in-from-top-2 duration-200">
-              <p className="text-gray-600 text-sm text-center">
-                {cityName === 'all' ? 
-                  'Discover what\'s opening soon across all cities' :
-                  'Discover what\'s opening soon — restaurants, shops, events, and more'}
-              </p>
-              
-              <div className="max-w-2xl mx-auto">
-                <div className="relative">
-                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                  <CitySearch 
-                    onCitySelect={handleCitySearch}
-                    placeholder="Enter city or ZIP to discover upcoming businesses & events"
-                    className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
-                  />
+            <div className="mt-4 pb-4 space-y-4 animate-in slide-in-from-top-2 duration-200 bg-white border-t border-gray-100">
+              <div className="pt-4">
+                <p className="text-gray-600 text-sm text-center mb-4">
+                  {cityName === 'all' ? 
+                    'Discover what\'s opening soon across all cities' :
+                    'Discover what\'s opening soon — restaurants, shops, events, and more'}
+                </p>
+                
+                <div className="max-w-2xl mx-auto mb-4">
+                  <div className="relative">
+                    <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                    <CitySearch 
+                      onCitySelect={handleCitySearch}
+                      placeholder="Enter city or ZIP to discover upcoming businesses & events"
+                      className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-300 focus:border-num-teal focus:outline-none text-gray-700"
+                      showPopularCities={true}
+                      data-testid="input-city-search"
+                    />
+                  </div>
                 </div>
-              </div>
-              
-              {/* Filter Controls */}
-              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-                <div className="flex gap-3 flex-wrap justify-center">
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {CATEGORIES.map((category) => (
-                        <SelectItem key={category} value={category}>
-                          {category}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  
-                  <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-44 rounded-lg" data-testid="select-sort">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SORT_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  
-                  <Select value={listingType} onValueChange={setListingType}>
-                    <SelectTrigger className="w-48 rounded-lg" data-testid="select-listing-type">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {LISTING_TYPE_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                
+                {/* Filter Controls */}
+                <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                  <div className="flex gap-3 flex-wrap justify-center">
+                    <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                      <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {CATEGORIES.map((category) => (
+                          <SelectItem key={category} value={category}>
+                            {category}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    
+                    <Select value={sortBy} onValueChange={setSortBy}>
+                      <SelectTrigger className="w-44 rounded-lg" data-testid="select-sort">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {SORT_OPTIONS.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    
+                    <Select value={listingType} onValueChange={setListingType}>
+                      <SelectTrigger className="w-48 rounded-lg" data-testid="select-listing-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LISTING_TYPE_OPTIONS.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
             </div>
@@ -383,8 +387,8 @@ export default function CityListings() {
         </div>
       </section>
 
-      {/* Main content with proper top spacing for compact header */}
-      <div className="pt-20 md:pt-24 min-h-screen">
+      {/* Main content with dynamic top spacing based on expanded state */}
+      <div className={`${filtersExpanded ? 'pt-80 md:pt-96' : 'pt-20 md:pt-24'} min-h-screen transition-all duration-300`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
