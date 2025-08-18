@@ -167,6 +167,12 @@ const MOCK_LISTINGS: Listing[] = [
   },
 ];
 
+const SORT_OPTIONS = [
+  { value: "soonest", label: "Soonest Opening" },
+  { value: "featured", label: "Featured First" },
+  { value: "recent", label: "Recently Added" }
+];
+
 export default function BrowseCategories() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
