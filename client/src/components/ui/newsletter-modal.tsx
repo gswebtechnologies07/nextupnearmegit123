@@ -29,14 +29,15 @@ export default function NewsletterModal({
   title = "Be the First to Know",
   description = "Get weekly updates about new businesses and events in your city."
 }: NewsletterModalProps) {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [city, setCity] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
   const { toast } = useToast();
 
   const subscribeToNewsletter = useMutation({
-    mutationFn: async (data: { email: string; city: string }) => {
-      const response = await apiRequest("POST", "/api/newsletter/subscribe", data);
+    mutationFn: async (data: { name: string; email: string; city: string }) => {
+      const response = await apiRequest("POST", "/api/weekly-digest", data);
       return response.json();
     },
     onSuccess: () => {
@@ -57,13 +58,14 @@ export default function NewsletterModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email && city) {
-      subscribeToNewsletter.mutate({ email, city });
+    if (name && email && city) {
+      subscribeToNewsletter.mutate({ name, email, city });
     }
   };
 
   const handleClose = () => {
     setIsSuccess(false);
+    setName("");
     setEmail("");
     setCity("");
     onOpenChange(false);
@@ -85,6 +87,19 @@ export default function NewsletterModal({
             </DialogHeader>
             
             <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Enter your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  data-testid="input-newsletter-name"
+                />
+              </div>
+              
               <div>
                 <Label htmlFor="email">Email Address</Label>
                 <Input
@@ -127,7 +142,7 @@ export default function NewsletterModal({
                 <Button
                   type="submit"
                   className="flex-1 bg-primary hover:bg-primary/90"
-                  disabled={subscribeToNewsletter.isPending || !email || !city}
+                  disabled={subscribeToNewsletter.isPending || !name || !email || !city}
                   data-testid="button-newsletter-subscribe"
                 >
                   {subscribeToNewsletter.isPending ? "Subscribing..." : "Get Notified"}
