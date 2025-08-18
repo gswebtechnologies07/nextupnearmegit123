@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MapPin, Search, ArrowDown } from "lucide-react";
+import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import CitySearch from "@/components/ui/city-search";
 import NewsletterModal from "@/components/ui/newsletter-modal";
@@ -10,14 +11,28 @@ export default function Hero() {
   const [searchLocation, setSearchLocation] = useState("");
   const [email, setEmail] = useState("");
   const [showNewsletterModal, setShowNewsletterModal] = useState(false);
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
 
   const handleCitySelect = (city: { name: string; state: string; country: string }) => {
-    const cityDisplay = city.state ? `${city.name}, ${city.state}` : city.name;
-    toast({
-      title: "Search coming soon!",
-      description: `Searching for businesses in ${cityDisplay}`,
-    });
+    console.log("Selected city:", city);
+    
+    // List of active cities (in real app, this would come from API)
+    const activeCities = [
+      'Austin, TX', 'Miami, FL', 'Denver, CO', 'Seattle, WA', 'Atlanta, GA',
+      'Nashville, TN', 'Portland, OR', 'Charlotte, NC', 'Raleigh, NC'
+    ];
+    
+    const cityKey = `${city.name}, ${city.state}`;
+    
+    if (activeCities.includes(cityKey)) {
+      // Navigate to city search results
+      setLocation(`/search?city=${encodeURIComponent(cityKey)}`);
+    } else {
+      // Navigate to coming soon page
+      const citySlug = city.name.toLowerCase().replace(/\s+/g, '-');
+      setLocation(`/city/${citySlug}/coming-soon`);
+    }
   };
 
   const handleWeeklyDigest = () => {

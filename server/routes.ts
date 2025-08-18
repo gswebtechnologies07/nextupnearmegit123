@@ -262,6 +262,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // City Coming Soon Routes
+  app.post('/api/city-notify', async (req, res) => {
+    try {
+      const { email, city } = req.body;
+      
+      if (!email || !city) {
+        return res.status(400).json({ error: 'Email and city are required' });
+      }
+
+      // In a real app, this would save to database
+      // For now, just return success
+      console.log(`City notify signup: ${email} for ${city}`);
+      
+      res.status(201).json({ 
+        message: 'Successfully signed up for notifications',
+        email,
+        city 
+      });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to save notification signup' });
+    }
+  });
+
+  app.post('/api/suggest-business', async (req, res) => {
+    try {
+      const { businessName, description, location, city } = req.body;
+      
+      if (!businessName || !description || !city) {
+        return res.status(400).json({ error: 'Business name, description, and city are required' });
+      }
+
+      // In a real app, this would save to database with pre-launch flag
+      // For now, just return success
+      console.log(`Business suggestion: ${businessName} in ${city}`);
+      
+      res.status(201).json({ 
+        message: 'Business suggestion submitted successfully',
+        businessName,
+        city 
+      });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to save business suggestion' });
+    }
+  });
+
+  app.get('/api/cities/stats/:cityName', async (req, res) => {
+    try {
+      const { cityName } = req.params;
+      
+      // Mock city stats - in real app would come from database
+      const stats = {
+        signups: Math.floor(Math.random() * 300) + 50,
+        suggestedBusinesses: Math.floor(Math.random() * 20) + 5,
+        shares: Math.floor(Math.random() * 100) + 10,
+        city: cityName
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch city stats' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
