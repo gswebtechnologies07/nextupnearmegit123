@@ -20,8 +20,7 @@ export default function Home() {
     <div className="min-h-screen bg-white text-num-black">
       <SEOHead seoData={seoData} />
       <Header />
-      <div className="pt-16"> {/* Add padding for fixed header */}
-        <Hero />
+      <Hero />
       
       {/* Stats Band */}
       <section className="bg-num-light-gray py-6 sm:py-8 border-b border-gray-100">
@@ -40,16 +39,15 @@ export default function Home() {
         </div>
       </section>
 
-        <div className="bg-white"><FeaturedListings /></div>
-        <div className="bg-num-light-gray"><Categories /></div>
-        <div className="bg-white"><JustOpened /></div>
-        <div className="bg-num-light-gray"><FeaturedSpotlight /></div>
-        <div className="bg-white"><HowItWorks /></div>
-        <div className="bg-num-light-gray"><WeeklyDigest /></div>
-        <div className="bg-white"><FAQ /></div>
-        <Footer />
-        <ScrollToTop />
-      </div>
+      <div className="bg-white"><FeaturedListings /></div>
+      <div className="bg-num-light-gray"><Categories /></div>
+      <div className="bg-white"><JustOpened /></div>
+      <div className="bg-num-light-gray"><FeaturedSpotlight /></div>
+      <div className="bg-white"><HowItWorks /></div>
+      <div className="bg-num-light-gray"><WeeklyDigest /></div>
+      <div className="bg-white"><FAQ /></div>
+      <Footer />
+      <ScrollToTop />
     </div>
   );
 }
