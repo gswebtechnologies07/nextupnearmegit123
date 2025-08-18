@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import CitySearch from "@/components/ui/city-search";
 import { Bell, CheckCircle } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -16,12 +16,7 @@ interface NewsletterModalProps {
   description?: string;
 }
 
-const CITIES = [
-  "Atlanta, GA", "Austin, TX", "Boston, MA", "Chicago, IL", "Dallas, TX",
-  "Denver, CO", "Houston, TX", "Los Angeles, CA", "Miami, FL", "New York, NY",
-  "Philadelphia, PA", "Phoenix, AZ", "Portland, OR", "San Diego, CA", 
-  "San Francisco, CA", "Seattle, WA", "Washington, DC"
-];
+
 
 export default function NewsletterModal({ 
   open, 
@@ -115,18 +110,13 @@ export default function NewsletterModal({
               
               <div>
                 <Label htmlFor="city">Preferred City</Label>
-                <Select value={city} onValueChange={setCity} required>
-                  <SelectTrigger data-testid="select-newsletter-city">
-                    <SelectValue placeholder="Select your city" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CITIES.map((cityOption) => (
-                      <SelectItem key={cityOption} value={cityOption}>
-                        {cityOption}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <CitySearch
+                  placeholder="Enter your city"
+                  value={city}
+                  onLocationSelect={setCity}
+                  simpleMode={true}
+                  data-testid="input-newsletter-city"
+                />
               </div>
               
               <div className="flex space-x-3 pt-4">
