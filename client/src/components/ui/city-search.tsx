@@ -121,7 +121,7 @@ interface CitySearchProps {
 
 export default function CitySearch({ 
   onCitySelect, 
-  placeholder = "Enter ZIP Code or City (e.g., 10001 or Brooklyn)",
+  placeholder = "Enter ZIP or City to browse new businesses and events near you",
   className = "",
   showButton = true,
   buttonText = "Search",
