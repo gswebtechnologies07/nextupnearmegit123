@@ -1,0 +1,442 @@
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import Header from "@/components/layout/header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { 
+  CheckCircle, 
+  XCircle, 
+  Clock, 
+  Star, 
+  Users, 
+  DollarSign, 
+  TrendingUp, 
+  Settings,
+  Mail,
+  MapPin,
+  Filter,
+  Download,
+  Edit,
+  Eye,
+  Flag,
+  Building
+} from "lucide-react";
+import { type Business } from "@shared/schema";
+
+interface AdminStats {
+  totalListings: number;
+  pendingApproval: number;
+  featuredSlots: number;
+  monthlyRevenue: number;
+  activeUsers: number;
+}
+
+export default function AdminConsole() {
+  const [selectedTab, setSelectedTab] = useState("overview");
+  const [selectedCity, setSelectedCity] = useState("all");
+  const [selectedStatus, setSelectedStatus] = useState("all");
+
+  // Fetch admin data
+  const { data: stats } = useQuery<AdminStats>({
+    queryKey: ['/api/admin/stats'],
+  });
+
+  const { data: businesses } = useQuery<Business[]>({
+    queryKey: ['/api/admin/businesses'],
+  });
+
+  const { data: cities } = useQuery<string[]>({
+    queryKey: ['/api/admin/cities'],
+  });
+
+  const mockStats: AdminStats = {
+    totalListings: 2847,
+    pendingApproval: 23,
+    featuredSlots: 156,
+    monthlyRevenue: 18950,
+    activeUsers: 43291
+  };
+
+  const mockBusinesses: Business[] = [
+    {
+      id: "1",
+      name: "The Coffee Lab",
+      category: "Food & Dining",
+      city: "Austin",
+      state: "TX",
+      zipCode: "78701",
+      status: "pending",
+      submittedAt: new Date("2025-01-15"),
+      expiresAt: new Date("2025-02-15"),
+      listingType: "business",
+      tier: "free",
+      isFeatured: false,
+      isJustOpened: false,
+      openingDate: new Date("2025-02-01"),
+      email: "owner@coffeelab.com",
+      phone: "(512) 555-0123",
+      address: "123 Main St",
+      description: "Artisanal coffee roastery and cafe coming to downtown Austin",
+      website: null,
+      socialMediaLinks: null,
+      ownerName: "John Doe",
+      ownerEmail: "owner@coffeelab.com"
+    }
+  ];
+
+  const mockCities = ["Austin", "Dallas", "Houston", "San Antonio", "Portland", "Seattle"];
+
+  const currentStats = stats || mockStats;
+  const currentBusinesses = businesses || mockBusinesses;
+  const currentCities = cities || mockCities;
+
+  const handleApprove = async (businessId: string) => {
+    try {
+      const response = await fetch(`/api/admin/businesses/${businessId}/approve`, {
+        method: 'PATCH',
+      });
+      if (response.ok) {
+        // Refresh the businesses list
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Failed to approve business:', error);
+    }
+  };
+
+  const handleReject = async (businessId: string) => {
+    try {
+      const response = await fetch(`/api/admin/businesses/${businessId}/reject`, {
+        method: 'PATCH',
+      });
+      if (response.ok) {
+        // Refresh the businesses list
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Failed to reject business:', error);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      
+      {/* Admin Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900" data-testid="admin-title">
+                Admin Console
+              </h1>
+              <p className="text-gray-600 mt-2">
+                Manage listings, revenue, and platform operations
+              </p>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                Power Admin
+              </Badge>
+              <Button variant="outline" data-testid="button-export-data">
+                <Download className="w-4 h-4 mr-2" />
+                Export Data
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Overview */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <Building className="h-8 w-8 text-blue-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Total Listings</p>
+                  <p className="text-2xl font-bold text-gray-900">{currentStats.totalListings.toLocaleString()}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <Clock className="h-8 w-8 text-orange-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Pending Approval</p>
+                  <p className="text-2xl font-bold text-gray-900">{currentStats.pendingApproval}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <Star className="h-8 w-8 text-purple-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Featured Slots</p>
+                  <p className="text-2xl font-bold text-gray-900">{currentStats.featuredSlots}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <DollarSign className="h-8 w-8 text-green-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Monthly Revenue</p>
+                  <p className="text-2xl font-bold text-gray-900">${currentStats.monthlyRevenue.toLocaleString()}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center">
+                <Users className="h-8 w-8 text-indigo-600" />
+                <div className="ml-4">
+                  <p className="text-sm font-medium text-gray-600">Active Users</p>
+                  <p className="text-2xl font-bold text-gray-900">{currentStats.activeUsers.toLocaleString()}</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Admin Tabs */}
+        <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-7">
+            <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="moderation">Moderation</TabsTrigger>
+            <TabsTrigger value="featured">Featured</TabsTrigger>
+            <TabsTrigger value="revenue">Revenue</TabsTrigger>
+            <TabsTrigger value="email">Email</TabsTrigger>
+            <TabsTrigger value="content">Content</TabsTrigger>
+            <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Recent Activity</CardTitle>
+                <CardDescription>Latest platform activity and alerts</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <div className="flex items-center">
+                      <Clock className="h-5 w-5 text-yellow-600 mr-3" />
+                      <div>
+                        <p className="font-medium text-yellow-900">23 listings awaiting approval</p>
+                        <p className="text-sm text-yellow-700">Review queue has increased by 5 since yesterday</p>
+                      </div>
+                    </div>
+                    <Button size="sm" onClick={() => setSelectedTab("moderation")}>
+                      Review
+                    </Button>
+                  </div>
+
+                  <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
+                    <div className="flex items-center">
+                      <TrendingUp className="h-5 w-5 text-green-600 mr-3" />
+                      <div>
+                        <p className="font-medium text-green-900">Featured slots performing well</p>
+                        <p className="text-sm text-green-700">Austin has 95% occupancy rate this month</p>
+                      </div>
+                    </div>
+                    <Button size="sm" variant="outline">
+                      View Details
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="moderation" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Listing Moderation</CardTitle>
+                <CardDescription>Review and manage business listing submissions</CardDescription>
+              </CardHeader>
+              <CardContent>
+                {/* Filters */}
+                <div className="flex flex-wrap gap-4 mb-6">
+                  <Select value={selectedCity} onValueChange={setSelectedCity}>
+                    <SelectTrigger className="w-48">
+                      <SelectValue placeholder="Select city" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Cities</SelectItem>
+                      {currentCities.map(city => (
+                        <SelectItem key={city} value={city}>{city}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+                    <SelectTrigger className="w-48">
+                      <SelectValue placeholder="Select status" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Status</SelectItem>
+                      <SelectItem value="pending">Pending</SelectItem>
+                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Button variant="outline">
+                    <Filter className="w-4 h-4 mr-2" />
+                    More Filters
+                  </Button>
+                </div>
+
+                {/* Listings Table */}
+                <div className="space-y-4">
+                  {currentBusinesses.map((business) => (
+                    <div key={business.id} className="border rounded-lg p-6 bg-white">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <div className="flex items-center space-x-3 mb-2">
+                            <h3 className="text-lg font-semibold text-gray-900">
+                              {business.name}
+                            </h3>
+                            <Badge 
+                              variant={business.status === 'pending' ? 'default' : 
+                                     business.status === 'approved' ? 'secondary' : 'destructive'}
+                            >
+                              {business.status}
+                            </Badge>
+                            <Badge variant="outline">
+                              {business.tier}
+                            </Badge>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-gray-600 mb-4">
+                            <div>
+                              <span className="font-medium">Category:</span> {business.category}
+                            </div>
+                            <div>
+                              <span className="font-medium">City:</span> {business.city}
+                            </div>
+                            <div>
+                              <span className="font-medium">Opening:</span> {business.openingDate?.toLocaleDateString()}
+                            </div>
+                            <div>
+                              <span className="font-medium">Submitted:</span> {business.submittedAt.toLocaleDateString()}
+                            </div>
+                          </div>
+                          
+                          <p className="text-gray-700 mb-4">{business.description}</p>
+                          
+                          <div className="flex items-center space-x-4 text-sm text-gray-600">
+                            <span>📧 {business.email}</span>
+                            <span>📞 {business.phone}</span>
+                            <span>📍 {business.address}</span>
+                          </div>
+                        </div>
+                        
+                        <div className="flex flex-col space-y-2 ml-6">
+                          <Button size="sm" onClick={() => handleApprove(business.id)} data-testid={`button-approve-${business.id}`}>
+                            <CheckCircle className="w-4 h-4 mr-2" />
+                            Approve
+                          </Button>
+                          <Button size="sm" variant="destructive" onClick={() => handleReject(business.id)} data-testid={`button-reject-${business.id}`}>
+                            <XCircle className="w-4 h-4 mr-2" />
+                            Reject
+                          </Button>
+                          <Button size="sm" variant="outline" data-testid={`button-edit-${business.id}`}>
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit
+                          </Button>
+                          <Button size="sm" variant="outline" data-testid={`button-view-${business.id}`}>
+                            <Eye className="w-4 h-4 mr-2" />
+                            View
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="featured" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Featured Slot Management</CardTitle>
+                <CardDescription>Manage featured listings and slot availability</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600">Featured slot management interface coming soon...</p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="revenue" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Revenue Monitoring</CardTitle>
+                <CardDescription>Track payments, upgrades, and financial performance</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600">Revenue monitoring dashboard coming soon...</p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="email" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Email Management</CardTitle>
+                <CardDescription>Manage email templates and delivery</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600">Email management interface coming soon...</p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="content" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Content Controls</CardTitle>
+                <CardDescription>Manage homepage content and campaigns</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600">Content management interface coming soon...</p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="analytics" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Reporting & Analytics</CardTitle>
+                <CardDescription>Performance metrics and insights</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600">Analytics dashboard coming soon...</p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

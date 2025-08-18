@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Star, Heart } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 
 const FEATURED_BUSINESSES = [
   {
@@ -55,6 +56,7 @@ const FEATURED_BUSINESSES = [
 ];
 
 export default function FeaturedListings() {
+  const [, setLocation] = useLocation();
   const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery({
     queryKey: ['/api/businesses/featured'],
     enabled: false // Using static data for now
@@ -169,6 +171,7 @@ export default function FeaturedListings() {
         {/* View All Button */}
         <div className="text-center mt-12">
           <Button 
+            onClick={() => setLocation('/search')}
             variant="outline" 
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-featured"

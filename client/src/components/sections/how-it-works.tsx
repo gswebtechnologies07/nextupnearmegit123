@@ -125,6 +125,7 @@ export default function HowItWorks() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button 
+              onClick={() => setLocation('/search')}
               className="bg-primary hover:bg-primary/90 text-white px-8 py-3 text-lg font-semibold"
               data-testid="button-browse-businesses"
             >

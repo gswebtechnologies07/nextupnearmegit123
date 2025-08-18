@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema } from "@shared/schema";
 import { z } from "zod";
+import { Business } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get businesses with filters
@@ -148,6 +149,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ).slice(0, 5);
 
     res.json(matches);
+  });
+
+  // Admin Routes
+  app.get('/api/admin/stats', async (req, res) => {
+    try {
+      const allBusinesses = await storage.getBusinesses({});
+      const pendingBusinesses = await storage.getBusinesses({ status: 'pending' });
+      const featuredBusinesses = await storage.getBusinesses({ isFeatured: true });
+      
+      const stats = {
+        totalListings: allBusinesses.length,
+        pendingApproval: pendingBusinesses.length,
+        featuredSlots: featuredBusinesses.length,
+        monthlyRevenue: featuredBusinesses.length * 29.99,
+        activeUsers: 43291
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch admin stats' });
+    }
+  });
+
+  app.get('/api/admin/businesses', async (req, res) => {
+    try {
+      const businesses = await storage.getBusinesses({});
+      res.json(businesses);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch businesses' });
+    }
+  });
+
+  app.get('/api/admin/cities', async (req, res) => {
+    try {
+      const businesses = await storage.getBusinesses({});
+      const cities = [...new Set(businesses.map(b => b.city))];
+      res.json(cities);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch cities' });
+    }
+  });
+
+  app.patch('/api/admin/businesses/:id/approve', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const business = await storage.updateBusiness(id, { status: 'approved' });
+      if (!business) {
+        return res.status(404).json({ error: 'Business not found' });
+      }
+      res.json(business);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to approve business' });
+    }
+  });
+
+  app.patch('/api/admin/businesses/:id/reject', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const business = await storage.updateBusiness(id, { status: 'rejected' });
+      if (!business) {
+        return res.status(404).json({ error: 'Business not found' });
+      }
+      res.json(business);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to reject business' });
+    }
   });
 
   const httpServer = createServer(app);

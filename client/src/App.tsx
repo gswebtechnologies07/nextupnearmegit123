@@ -13,6 +13,7 @@ import Privacy from "@/pages/privacy";
 import Terms from "@/pages/terms";
 import ListBusiness from "@/pages/list-business";
 import CitySearch from "@/pages/city-search";
+import AdminConsole from "@/pages/admin";
 
 function Router() {
   return (
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/terms" component={Terms} />
       <Route path="/list-business" component={ListBusiness} />
       <Route path="/search" component={CitySearch} />
+      <Route path="/admin" component={AdminConsole} />
       <Route component={NotFound} />
     </Switch>
   );
