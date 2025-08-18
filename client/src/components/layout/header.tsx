@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [, setLocation] = useLocation();
 
   return (
     <header className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50" data-testid="header-main">
@@ -12,33 +14,36 @@ export default function Header() {
           {/* Logo */}
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <div className="flex items-center space-x-2" data-testid="logo-container">
-                <div className="bg-primary-blue text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg">
-                  NUM
+              <Link href="/">
+                <div className="flex items-center space-x-2 cursor-pointer" data-testid="logo-container">
+                  <div className="bg-primary-blue text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg">
+                    NUM
+                  </div>
+                  <span className="text-xl font-bold text-dark-navy">NextUpNearMe</span>
                 </div>
-                <span className="text-xl font-bold text-dark-navy">NextUpNearMe</span>
-              </div>
+              </Link>
             </div>
           </div>
           
           {/* Desktop Navigation */}
           <div className="hidden md:block">
             <div className="ml-10 flex items-baseline space-x-4">
-              <a href="#" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
+              <Link href="/categories" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
                 Browse
-              </a>
-              <a href="#" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
+              </Link>
+              <Link href="/search" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
                 Just Opened
-              </a>
-              <a href="#" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
+              </Link>
+              <Link href="/about" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
                 How It Works
-              </a>
+              </Link>
             </div>
           </div>
           
           {/* CTA Buttons */}
           <div className="flex items-center space-x-3">
             <Button 
+              onClick={() => setLocation('/list-business')}
               className="bg-accent-lime hover:bg-green-400 text-dark-navy font-semibold"
               data-testid="button-list-for-free"
             >
@@ -70,15 +75,22 @@ export default function Header() {
         {isMenuOpen && (
           <div className="md:hidden" data-testid="mobile-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
-              <a href="#" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+              <Link href="/categories" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 Browse
-              </a>
-              <a href="#" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+              </Link>
+              <Link href="/search" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 Just Opened
-              </a>
-              <a href="#" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+              </Link>
+              <Link href="/about" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 How It Works
-              </a>
+              </Link>
+              <Button 
+                onClick={() => {setLocation('/list-business'); setIsMenuOpen(false);}}
+                className="bg-accent-lime hover:bg-green-400 text-dark-navy font-semibold w-full mt-4"
+                data-testid="button-mobile-list-for-free"
+              >
+                List for Free
+              </Button>
             </div>
           </div>
         )}
