@@ -4,7 +4,7 @@
 
 NextUpNearMe is a local discovery platform that helps people find upcoming businesses and events in their city. The platform highlights places that are about to open, recently opened, relocating, or expanding, serving both locals looking for new experiences and business owners seeking visibility before their launch.
 
-The application is built as a full-stack web application with a React frontend, Express.js backend, and PostgreSQL database. It features a modern, mobile-first design with comprehensive business listing capabilities, notification systems, city-specific landing pages optimized for SEO, and dynamic sticky search functionality that enhances user experience during homepage navigation.
+The application is built as a full-stack web application with a React frontend, Express.js backend, and PostgreSQL database. It features a modern, mobile-first design with comprehensive business listing capabilities, notification systems, city-specific landing pages optimized for SEO, dynamic sticky search functionality, and comprehensive SEO implementation with structured data, friendly URLs, and meta optimization for maximum search visibility.
 
 ## User Preferences
 
@@ -34,13 +34,16 @@ Preferred communication style: Simple, everyday language.
 - **Admin Management**: Email dashboard in admin console for batch sending and testing
 
 ### SEO Implementation (Comprehensive)
-- **URL Structure**: City-specific URLs (/city/category/subcategory), business profiles, featured/just-opened pages
-- **Meta Tags**: Dynamic titles, descriptions, keywords based on page context and location
-- **Structured Data**: LocalBusiness schema for profiles, ItemList for listings, FAQPage for FAQ, SearchAction for homepage
-- **SEO Templates**: Homepage, city pages, category/subcategory pages, business profiles, featured listings, just opened, events
+- **URL Structure**: City-specific URLs (/city/category/subcategory), business profiles, featured/just-opened pages, events, coming-soon fallbacks
+- **Meta Tags**: Dynamic titles, descriptions, keywords based on page context and location with category-specific subcategory examples
+- **Structured Data**: LocalBusiness schema for profiles, ItemList for listings, FAQPage for FAQ, SearchAction for homepage, Event schema, BreadcrumbList navigation
+- **SEO Templates**: Homepage, city pages, category/subcategory pages, business profiles, featured listings, just opened, events, coming soon fallbacks, static pages (about, how-it-works, contact)
+- **H1 Templates**: Consistent heading structure across all page types with dynamic content insertion
+- **Friendly URLs**: Lowercase, hyphen-separated slugs for all dynamic content
 - **Internal Linking**: Strategic cross-linking between city pages, categories, and business profiles
 - **Canonical URLs**: Proper canonical tags to prevent duplicate content issues
 - **Open Graph**: Social media optimization with dynamic OG tags for sharing
+- **Technical SEO**: Schema markup injection, meta viewport, Twitter Card optimization
 
 ### Color Palette (Black + Teal Brand Identity)
 - **Primary Colors**: Black (#000000) for headlines/text, Teal (#00BFA6) for CTAs/accents

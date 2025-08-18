@@ -1,0 +1,228 @@
+Got it — let’s put together a full SEO framework for NextUpNearMe with strings, metadata, and URLs. I’ll structure it by page type and include best practices.
+
+
+---
+
+🌐 SEO Metadata & URL Structure for NextUpNearMe
+
+
+---
+
+1. Homepage
+
+URL:
+/
+
+Title:
+Discover New Businesses & Events Opening Near You | NextUpNearMe
+
+Meta Description:
+Find businesses and events opening soon in your city. NextUpNearMe helps you explore what’s coming, from restaurants to concerts. List your business or event for free today!
+
+H1:
+Find What’s Next Near You
+
+Keywords:
+new businesses near me, events near me, business openings, coming soon businesses, local events, launch offers
+
+
+
+---
+
+2. City Pages (Dynamic)
+
+URL:
+/[city]
+(e.g., /atlanta, /austin, /nashville)
+
+Title:
+Coming Soon Businesses & Events in [City] | NextUpNearMe
+
+Meta Description:
+Explore businesses opening soon in [City]. Discover restaurants, shops, and events happening near you. Find what’s next with NextUpNearMe.
+
+H1:
+What’s Coming Soon in [City]
+
+Keywords:
+new businesses in [City], events in [City], [City] coming soon, [City] business directory
+
+
+
+---
+
+3. Category Pages
+
+URL:
+/[city]/[category]
+(e.g., /atlanta/restaurants, /austin/fitness, /nashville/events)
+
+Title:
+New [Category] in [City] | NextUpNearMe
+
+Meta Description:
+Find [Category] businesses and events opening soon in [City]. From [subcategory examples] to more, discover what’s launching near you with NextUpNearMe.
+
+H1:
+Upcoming [Category] in [City]
+
+Keywords:
+[category] opening soon [city], new [category] [city], [city] [category] events
+
+
+
+---
+
+4. Business Profile Pages
+
+URL:
+/[city]/[category]/[business-name]
+(e.g., /atlanta/restaurants/joes-pizza)
+
+Title:
+[Business Name] – Opening Soon in [City] | NextUpNearMe
+
+Meta Description:
+[Business Name] is opening soon in [City]. Learn more about their opening date, location, and upcoming launch details on NextUpNearMe.
+
+H1:
+[Business Name] – Opening [Date]
+
+Keywords:
+[business name] opening [city], new [business type] [city], [city] coming soon business
+
+
+
+---
+
+5. Events Pages
+
+URL:
+/[city]/events/[event-name]
+(e.g., /austin/events/summer-music-fest)
+
+Title:
+[Event Name] – Happening in [City] | NextUpNearMe
+
+Meta Description:
+[Event Name] is coming to [City]. Get details, dates, and location for this upcoming event on NextUpNearMe.
+
+H1:
+[Event Name]
+
+Keywords:
+[event name] [city], upcoming events [city], new events [city]
+
+
+
+---
+
+6. Featured Listings Page
+
+URL:
+/featured
+
+Title:
+Featured Businesses & Events Near You | NextUpNearMe
+
+Meta Description:
+See which businesses and events are featured in your area. Explore highlighted upcoming openings on NextUpNearMe.
+
+H1:
+Featured Businesses & Events
+
+Keywords:
+featured businesses near me, promoted listings, best new openings
+
+
+
+---
+
+7. Fallback City Pages (Not Yet Launched)
+
+URL:
+/[city]/coming-soon
+(e.g., /denver/coming-soon)
+
+Title:
+Coming Soon to [City] | NextUpNearMe
+
+Meta Description:
+NextUpNearMe is launching soon in [City]! Sign up to get notified when we go live and be the first to discover new businesses and events opening near you.
+
+H1:
+We’re Not Live in [City] Yet – But We’re Coming Soon!
+
+Keywords:
+new businesses [city], coming soon [city], nextupnearme [city]
+
+
+
+---
+
+8. Static Pages
+
+About
+
+URL: /about
+
+Title: About NextUpNearMe – Discover What’s Opening Soon
+
+Meta Description: NextUpNearMe helps people discover new businesses and events opening in their city. Learn about our mission and how we support local communities.
+
+
+How It Works
+
+URL: /how-it-works
+
+Title: How It Works – NextUpNearMe
+
+Meta Description: Learn how NextUpNearMe connects locals with new businesses and events. Free listings for owners, easy discovery for customers.
+
+
+Contact
+
+URL: /contact
+
+Title: Contact NextUpNearMe
+
+Meta Description: Get in touch with the NextUpNearMe team for support, partnerships, or questions about business listings.
+
+
+FAQ
+
+URL: /faq
+
+Title: FAQ – NextUpNearMe
+
+Meta Description: Find answers to common questions about NextUpNearMe, business listings, events, and how our platform works.
+
+
+
+---
+
+🔑 Technical SEO Notes
+
+Use canonical tags on city/category pages.
+
+Add schema markup:
+
+LocalBusiness for businesses.
+
+Event for events.
+
+BreadcrumbList for navigation.
+
+
+Ensure dynamic titles/meta populate from database.
+
+Include open graph (OG) tags for social sharing.
+
+Friendly slugs: lowercase, hyphen-separated (e.g., /atlanta/restaurants/joes-pizza).
+
+
+
+---
+
+Do you want me to also generate the exact JSON-LD schema blocks (for LocalBusiness, Event, Fallback City) so you can copy-paste them into your site’s head tags?
+

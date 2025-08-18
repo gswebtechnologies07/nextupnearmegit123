@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
+import SEOHead from "@/components/layout/seo-head";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,12 +11,20 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+import { SEOTemplates, H1Templates } from "@/lib/seo";
 
 export default function CityComingSoonPage() {
   const [, setLocation] = useLocation();
   const [, params] = useRoute("/city/:cityName/coming-soon");
   const cityName = params?.cityName || "Your City";
   const { toast } = useToast();
+
+  // Format city name for display
+  const displayCityName = cityName === 'your-city' ? 'Your City' : 
+                         cityName ? cityName.replace('-', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'Your City';
+
+  // Generate SEO data
+  const seoData = SEOTemplates.cityComingSoon(displayCityName);
 
   // Form states
   const [email, setEmail] = useState("");
@@ -32,7 +41,7 @@ export default function CityComingSoonPage() {
     enabled: false // Using mock data for now
   });
 
-  const signupCount = cityStats?.signups || Math.floor(Math.random() * 300) + 50;
+  const signupCount = (cityStats as { signups?: number })?.signups || Math.floor(Math.random() * 300) + 50;
 
   // Email signup mutation
   const notifyMutation = useMutation({
@@ -111,16 +120,11 @@ export default function CityComingSoonPage() {
     }
   };
 
-  const formatCityName = (city: string) => {
-    return city.split('-').map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1)
-    ).join(' ');
-  };
-
-  const displayCityName = formatCityName(cityName);
+  // Remove duplicate function and variable - already defined above
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
+      <SEOHead seoData={seoData} />
       {/* Header */}
       <div className="bg-white border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
@@ -150,7 +154,7 @@ export default function CityComingSoonPage() {
           </div>
           
           <h1 className="text-4xl lg:text-6xl font-bold text-dark-navy mb-6" data-testid="hero-title">
-            NextUpNearMe is Coming to <span className="text-primary">{displayCityName}</span> Soon!
+            {H1Templates.cityComingSoon(displayCityName)}
           </h1>
           
           <p className="text-xl text-slate-custom mb-8 max-w-3xl mx-auto" data-testid="hero-description">
