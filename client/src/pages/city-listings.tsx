@@ -272,15 +272,15 @@ export default function CityListings() {
   const upcomingEvents = listings.filter(listing => listing.type === "event");
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white" style={{ paddingTop: 0 }}>
       <SEOHead seoData={seoData} />
       {/* Hide header on mobile for subpages to maximize screen space */}
       <div className="hidden md:block">
         <Header />
       </div>
       
-      {/* Hero Section with Sticky Search - positioned at top on mobile */}
-      <section className="sticky top-0 md:top-16 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+      {/* Hero Section with Fixed Search - positioned at top on mobile */}
+      <section className="fixed top-0 md:top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           {/* Header with Back Arrow */}
           <div className="text-center mb-4">
@@ -381,7 +381,9 @@ export default function CityListings() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      {/* Main content with proper top spacing for fixed search section */}
+      <div className="pt-44 md:pt-52 min-h-screen">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
@@ -720,6 +722,7 @@ export default function CityListings() {
                 </CardContent>
               </Card>
             </div>
+          </div>
           </div>
         </div>
       </div>
