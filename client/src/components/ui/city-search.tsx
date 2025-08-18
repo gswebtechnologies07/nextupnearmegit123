@@ -175,6 +175,7 @@ export default function CitySearch({
     setSelectedCity(city);
     setQuery(`${city.name}, ${city.state}`);
     setShowSuggestions(false);
+    setSuggestions([]); // Clear suggestions immediately
     onCitySelect(city);
   };
 
@@ -208,7 +209,10 @@ export default function CitySearch({
             }}
             onBlur={() => {
               // Delay hiding suggestions to allow for clicks
-              setTimeout(() => setShowSuggestions(false), 150);
+              setTimeout(() => {
+                setShowSuggestions(false);
+                setSuggestions([]);
+              }, 200);
             }}
             className={`pl-12 pr-12 py-3 text-base focus:border-primary focus:ring-primary ${
               showButton 
@@ -223,6 +227,7 @@ export default function CitySearch({
                 setQuery("");
                 setSelectedCity(null);
                 setShowSuggestions(false);
+                setSuggestions([]);
               }}
               className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
               data-testid="button-clear-search"
@@ -273,7 +278,10 @@ export default function CitySearch({
             {POPULAR_CITIES.slice(0, 6).map((city) => (
               <button
                 key={`${city.name}-${city.state}`}
-                onClick={() => handleCitySelect(city)}
+                onMouseDown={(e) => {
+                  e.preventDefault(); // Prevent focus loss
+                  handleCitySelect(city);
+                }}
                 className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors"
                 data-testid={`popular-city-${city.name.toLowerCase().replace(/\s+/g, '-')}`}
               >

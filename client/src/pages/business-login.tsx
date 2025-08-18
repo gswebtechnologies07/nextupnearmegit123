@@ -51,12 +51,22 @@ export default function BusinessLogin() {
 
   const loginMutation = useMutation({
     mutationFn: async (data: LoginFormData) => {
-      return await apiRequest("/api/business/login", {
+      const response = await fetch("/api/business/login", {
         method: "POST",
-        body: data
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Login failed");
+      }
+      
+      return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       toast({
         title: "Login successful!",
         description: "Welcome back to your business dashboard.",
@@ -77,10 +87,20 @@ export default function BusinessLogin() {
 
   const resetPasswordMutation = useMutation({
     mutationFn: async (data: ResetPasswordFormData) => {
-      return await apiRequest("/api/business/reset-password", {
+      const response = await fetch("/api/business/reset-password", {
         method: "POST",
-        body: data
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Reset failed");
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       toast({

@@ -59,6 +59,24 @@ export default function BusinessDashboard() {
 
   const { data: dashboardData, isLoading } = useQuery<BusinessDashboardData>({
     queryKey: ['/api/business/dashboard'],
+    queryFn: async () => {
+      const token = localStorage.getItem("business_token");
+      if (!token) {
+        throw new Error("No auth token found");
+      }
+      
+      const response = await fetch("/api/business/dashboard", {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to fetch dashboard data");
+      }
+      
+      return response.json();
+    },
     retry: false,
   });
 
@@ -89,10 +107,7 @@ export default function BusinessDashboard() {
       address: "123 Coffee Street",
       description: "Artisanal coffee roastery bringing premium, locally-sourced beans to downtown Austin",
       website: "https://austincoffeeroasters.com",
-      socialMediaLinks: {
-        instagram: "@austincoffeeroasters",
-        facebook: "austincoffeeroasters"
-      },
+      socialMediaLinks: null,
       ownerName: "Sarah Johnson",
       ownerEmail: "sarah@austincoffeeroasters.com",
       specialOffers: "20% off grand opening week + free coffee tastings",
@@ -236,7 +251,10 @@ export default function BusinessDashboard() {
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">Days Until Opening</p>
                         <p className="text-2xl font-bold text-gray-900">
-                          {Math.ceil((currentData.business.openingDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))}
+                          {currentData.business.openingDate 
+                            ? Math.ceil((new Date(currentData.business.openingDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                            : "TBD"
+                          }
                         </p>
                       </div>
                     </div>
@@ -286,7 +304,10 @@ export default function BusinessDashboard() {
                       <div className="space-y-2 text-sm">
                         <div><strong>Name:</strong> {currentData.business.name}</div>
                         <div><strong>Category:</strong> {currentData.business.category}</div>
-                        <div><strong>Opening Date:</strong> {currentData.business.openingDate.toLocaleDateString()}</div>
+                        <div><strong>Opening Date:</strong> {currentData.business.openingDate 
+                          ? new Date(currentData.business.openingDate).toLocaleDateString()
+                          : "To be determined"
+                        }</div>
                         <div><strong>Status:</strong> <Badge variant="outline">{currentData.business.status}</Badge></div>
                       </div>
                     </div>
