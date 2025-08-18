@@ -61,21 +61,19 @@ export default function SearchPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
+      {/* Header - Arrow Only */}
       <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <div className="relative flex items-center justify-center">
             <Button
               variant="ghost"
               onClick={handleBackToHome}
-              className="flex items-center gap-2"
+              className="absolute left-0 p-2 text-gray-600 hover:text-num-teal"
               data-testid="button-back-home"
             >
               <ArrowLeft size={20} />
-              Back to Home
             </Button>
             <h1 className="text-xl font-semibold text-gray-900">Search Results</h1>
-            <div className="w-24"></div> {/* Spacer for centering */}
           </div>
         </div>
       </div>

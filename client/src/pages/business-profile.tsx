@@ -194,9 +194,8 @@ export default function BusinessProfile() {
             <h1 className="text-2xl font-bold text-gray-900 mb-4">Business Not Found</h1>
             <p className="text-gray-600 mb-8">The business you're looking for doesn't exist.</p>
             <Link href="/">
-              <Button>
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Home
+              <Button className="p-2">
+                <ArrowLeft className="w-4 h-4" />
               </Button>
             </Link>
           </div>
@@ -214,12 +213,11 @@ export default function BusinessProfile() {
       <Header />
       
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Back Navigation */}
-        <div className="mb-6">
+        {/* Back Navigation - Arrow Only */}
+        <div className="mb-4">
           <Link href="/">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Listings
+            <Button variant="outline" size="sm" className="p-2">
+              <ArrowLeft className="w-4 h-4" />
             </Button>
           </Link>
         </div>

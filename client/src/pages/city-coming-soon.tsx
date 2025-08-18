@@ -125,18 +125,17 @@ export default function CityComingSoonPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
       <SEOHead seoData={seoData} />
-      {/* Header */}
+      {/* Header - Arrow Only */}
       <div className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <div className="relative flex items-center justify-center">
             <Button
               variant="ghost"
               onClick={() => setLocation('/')}
-              className="flex items-center gap-2"
+              className="absolute left-0 p-2 text-gray-600 hover:text-num-teal"
               data-testid="button-back-home"
             >
               <ArrowLeft size={20} />
-              Back to Home
             </Button>
             <div className="text-xl font-semibold text-gray-900">
               NextUpNearMe

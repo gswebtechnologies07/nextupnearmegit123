@@ -461,17 +461,16 @@ export default function ListBusiness() {
       <div className="min-h-screen bg-white text-slate-custom">
         <Header />
         
-        {/* Back Button */}
-        <div className="bg-gray-50 py-4">
+        {/* Back Button - Arrow Only */}
+        <div className="bg-gray-50 py-3">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Button
               variant="ghost"
               onClick={() => setShowChooserModal(true)}
-              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
+              className="p-2 text-gray-600 hover:text-num-teal"
               data-testid="button-back-chooser"
             >
               <ArrowLeft size={20} />
-              <span>Back to Selection</span>
             </Button>
           </div>
         </div>
@@ -1005,17 +1004,16 @@ export default function ListBusiness() {
       <div className="min-h-screen bg-white text-slate-custom">
         <Header />
         
-        {/* Back Button */}
-        <div className="bg-gray-50 py-4">
+        {/* Back Button - Arrow Only */}
+        <div className="bg-gray-50 py-3">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Button
               variant="ghost"
               onClick={() => setCurrentStep("form")}
-              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
+              className="p-2 text-gray-600 hover:text-num-teal"
               data-testid="button-back-form"
             >
               <ArrowLeft size={20} />
-              <span>Back to Form</span>
             </Button>
           </div>
         </div>
@@ -1308,9 +1306,10 @@ export default function ListBusiness() {
                 <Button
                   onClick={() => setCurrentStep("preview")}
                   variant="ghost"
+                  className="p-2"
                   data-testid="button-back-preview"
                 >
-                  Back to Preview
+                  <ArrowLeft size={20} />
                 </Button>
               </CardContent>
             </Card>
@@ -1469,10 +1468,10 @@ export default function ListBusiness() {
               <Button
                 onClick={() => setLocation('/')}
                 variant="outline"
-                size="lg"
+                className="p-2"
                 data-testid="button-back-home-final"
               >
-                Back to Home
+                <ArrowLeft size={20} />
               </Button>
             </div>
           </div>

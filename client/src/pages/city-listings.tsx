@@ -19,7 +19,10 @@ import {
   Plus,
   Clock,
   TrendingUp,
-  Building
+  Building,
+  ArrowLeft,
+  ChevronUp,
+  ChevronDown
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -138,6 +141,7 @@ export default function CityListings() {
   const [sortBy, setSortBy] = useState("soonest");
   const [listingType, setListingType] = useState("All");
   const [statusFilter, setStatusFilter] = useState<"all" | "recently-opened" | "featured">("all");
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
   const { toast } = useToast();
 
   const cityName = params?.cityName || searchQuery;
@@ -274,25 +278,33 @@ export default function CityListings() {
       
       {/* Hero Section with Sticky Search */}
       <section className="sticky top-16 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          {/* Search and City Info */}
-          <div className="text-center mb-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          {/* Header with Back Arrow */}
+          <div className="text-center mb-4">
             {cityName && (
-              <div className="mb-4">
-                <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy capitalize mb-2">
+              <div className="relative mb-4">
+                <Button
+                  variant="ghost"
+                  onClick={() => setLocation('/')}
+                  className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-gray-600 hover:text-num-teal"
+                  data-testid="button-back-home"
+                >
+                  <ArrowLeft size={20} />
+                </Button>
+                <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy capitalize">
                   {cityName === 'all' ? 'All Cities' : 
                    cityName === 'austin' ? 'Austin, TX' : 
                    cityName === 'new-york' ? 'New York, NY' : 
                    cityName === 'san-francisco' ? 'San Francisco, CA' : 
                    cityName.replace('-', ' ')}
                 </h1>
-                <p className="text-gray-600 text-sm sm:text-base">
-                  {cityName === 'all' ? 
-                    'Discover what\'s opening soon across all cities' :
-                    'Discover what\'s opening soon — restaurants, shops, events, and more'}
-                </p>
               </div>
             )}
+            <p className="text-gray-600 text-sm sm:text-base mb-4">
+              {cityName === 'all' ? 
+                'Discover what\'s opening soon across all cities' :
+                'Discover what\'s opening soon — restaurants, shops, events, and more'}
+            </p>
             
             <div className="max-w-2xl mx-auto">
               <div className="relative">
@@ -306,13 +318,21 @@ export default function CityListings() {
             </div>
           </div>
           
-          {/* Filters */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+          {/* Collapsible Filters */}
+          <div>
+            <button
+              onClick={() => setFiltersExpanded(!filtersExpanded)}
+              className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-4 hover:text-num-teal transition-colors mx-auto"
+              data-testid="button-toggle-filters"
+            >
               <Filter size={16} />
-              <span className="font-medium">Filter by:</span>
-            </div>
-            <div className="flex gap-3">
+              <span>Filter by</span>
+              {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
+            
+            {filtersExpanded && (
+              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center animate-in slide-in-from-top-2 duration-200">
+                <div className="flex gap-3 flex-wrap justify-center">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                 <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
                   <SelectValue />
@@ -351,7 +371,9 @@ export default function CityListings() {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
