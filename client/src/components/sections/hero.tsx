@@ -75,7 +75,7 @@ export default function Hero() {
             <Button
               variant="outline"
               onClick={scrollToHowItWorks}
-              className="px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold rounded-xl border-2 border-white text-white hover:bg-white hover:text-num-black w-full sm:w-auto"
+              className="px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold rounded-xl border-2 border-num-black bg-white text-num-black hover:bg-num-black hover:text-white w-full sm:w-auto"
               data-testid="button-learn-more"
             >
               <ArrowDown className="w-4 h-4 mr-2" />
