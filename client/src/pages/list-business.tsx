@@ -63,6 +63,7 @@ const eventFormSchema = z.object({
   startDate: z.string().min(1, "Start date is required"),
   endDate: z.string().optional(),
   isMultiDay: z.boolean().default(false),
+  isRecurring: z.boolean().default(false),
   // Tier 2 fields (optional)
   description: z.string().optional(),
   ticketLink: z.string().optional(),
@@ -144,6 +145,7 @@ export default function ListBusiness() {
       startDate: "",
       endDate: "",
       isMultiDay: false,
+      isRecurring: false,
       description: "",
       ticketLink: "",
       contactEmail: "",
@@ -950,6 +952,28 @@ export default function ListBusiness() {
                     />
                   </div>
 
+                  <FormField
+                    control={eventForm.control}
+                    name="isRecurring"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                        <div className="space-y-0.5">
+                          <FormLabel>Recurring Event?</FormLabel>
+                          <FormDescription>
+                            Toggle if this event happens regularly (weekly, monthly, etc.)
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            data-testid="switch-recurring"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
                   <div className="text-center">
                     <Button 
                       type="submit" 
@@ -1070,7 +1094,7 @@ export default function ListBusiness() {
                     {/* Category Badge */}
                     <Badge className="bg-primary/10 text-primary">
                       {isBusinessListing 
-                        ? (formData as BusinessFormData).businessType
+                        ? (formData as BusinessFormData).businessCategory
                         : (formData as EventFormData).eventType
                       }
                     </Badge>
