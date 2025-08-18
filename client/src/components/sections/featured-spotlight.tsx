@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Star, Quote } from "lucide-react";
+import { useLocation } from "wouter";
 
 const FEATURED_STORIES = [
   {
@@ -48,6 +49,20 @@ const FEATURED_STORIES = [
 ];
 
 export default function FeaturedSpotlight() {
+  const [, setLocation] = useLocation();
+
+  const handleFollowJourney = (businessName: string) => {
+    // Navigate to business profile page
+    const businessSlug = businessName.toLowerCase().replace(/\s+/g, '-');
+    setLocation(`/business/${businessSlug}`);
+  };
+
+  const handleLearnMore = (businessName: string) => {
+    // Navigate to business profile page with more details
+    const businessSlug = businessName.toLowerCase().replace(/\s+/g, '-');
+    setLocation(`/business/${businessSlug}?tab=about`);
+  };
+
   return (
     <section className="py-16" data-testid="featured-spotlight-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -129,12 +144,14 @@ export default function FeaturedSpotlight() {
 
                   <div className="flex flex-col sm:flex-row gap-3">
                     <Button 
-                      className="bg-primary hover:bg-primary/90"
+                      onClick={() => handleFollowJourney(story.businessName)}
+                      className="bg-num-teal hover:bg-num-dark-teal text-white"
                       data-testid="button-follow-journey"
                     >
                       Follow Their Journey
                     </Button>
                     <Button 
+                      onClick={() => handleLearnMore(story.businessName)}
                       variant="outline"
                       data-testid="button-learn-more-story"
                     >
@@ -156,8 +173,8 @@ export default function FeaturedSpotlight() {
             We love featuring entrepreneurs who are making a difference in their communities
           </p>
           <Button 
-            onClick={() => window.location.href = '/share-story'}
-            className="bg-primary hover:bg-primary/90 px-8 py-3 text-lg font-semibold"
+            onClick={() => setLocation('/share-story')}
+            className="bg-num-teal hover:bg-num-dark-teal text-white px-8 py-3 text-lg font-semibold"
             data-testid="button-share-story"
           >
             Share Your Story
