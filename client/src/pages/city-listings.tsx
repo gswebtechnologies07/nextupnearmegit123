@@ -150,6 +150,7 @@ export default function CityListings() {
   const [statusFilter, setStatusFilter] = useState<"all" | "recently-opened" | "featured">("all");
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [showNotificationDialog, setShowNotificationDialog] = useState(false);
+  const [selectedBusinessForNotification, setSelectedBusinessForNotification] = useState<Listing | null>(null);
   const { toast } = useToast();
 
   const cityName = params?.cityName || searchQuery;
@@ -267,20 +268,37 @@ export default function CityListings() {
   };
 
   const handleNotifyMe = (listingId: string) => {
+    const business = listings.find(l => l.id === listingId);
+    setSelectedBusinessForNotification(business || null);
     setShowNotificationDialog(true);
   };
 
   const onSubmitNotification = async (values: z.infer<typeof notificationFormSchema>) => {
     try {
       // Here you would normally send the data to your API
-      console.log('Notification signup:', values);
-      
-      toast({
-        title: "Notifications enabled!",
-        description: `We'll notify you about new listings in ${values.city}.`,
+      console.log('Notification signup:', {
+        ...values,
+        businessId: selectedBusinessForNotification?.id,
+        businessName: selectedBusinessForNotification?.name,
+        isSpecificBusiness: !!selectedBusinessForNotification
       });
       
+      if (selectedBusinessForNotification) {
+        // Specific business notification
+        toast({
+          title: "Notification set!",
+          description: `We'll notify you when ${selectedBusinessForNotification.name} opens.`,
+        });
+      } else {
+        // General area notifications
+        toast({
+          title: "Notifications enabled!",
+          description: `We'll notify you about new listings in ${values.city}.`,
+        });
+      }
+      
       setShowNotificationDialog(false);
+      setSelectedBusinessForNotification(null);
       notificationForm.reset();
     } catch (error) {
       toast({
@@ -787,12 +805,23 @@ export default function CityListings() {
       <ScrollToTop />
 
       {/* Notification Dialog */}
-      <Dialog open={showNotificationDialog} onOpenChange={setShowNotificationDialog}>
+      <Dialog open={showNotificationDialog} onOpenChange={(open) => {
+        setShowNotificationDialog(open);
+        if (!open) setSelectedBusinessForNotification(null);
+      }}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-dark-navy">Get Notified</DialogTitle>
+            <DialogTitle className="text-xl font-bold text-dark-navy">
+              {selectedBusinessForNotification ? 'Get Notified' : 'Get Notified'}
+            </DialogTitle>
             <DialogDescription className="text-gray-600">
-              Enter your details to receive notifications about new businesses and events in your area.
+              {selectedBusinessForNotification ? (
+                <>
+                  We'll send you an email when <span className="font-medium">{selectedBusinessForNotification.name}</span> opens.
+                </>
+              ) : (
+                'Enter your details to receive notifications about new businesses and events in your area.'
+              )}
             </DialogDescription>
           </DialogHeader>
           <Form {...notificationForm}>
@@ -840,7 +869,10 @@ export default function CityListings() {
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setShowNotificationDialog(false)}
+                  onClick={() => {
+                    setShowNotificationDialog(false);
+                    setSelectedBusinessForNotification(null);
+                  }}
                   className="flex-1"
                   data-testid="button-cancel-notification"
                 >
@@ -852,7 +884,7 @@ export default function CityListings() {
                   data-testid="button-submit-notification"
                 >
                   <Bell className="mr-2" size={16} />
-                  Get Notified
+                  {selectedBusinessForNotification ? 'Notify Me' : 'Get Notified'}
                 </Button>
               </div>
             </form>
