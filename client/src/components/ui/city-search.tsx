@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Search, MapPin, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useQuery } from "@tanstack/react-query";
 
 const POPULAR_CITIES = [
   { name: "New York", state: "NY", country: "USA" },
@@ -76,21 +77,44 @@ export default function CitySearch({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedCity, setSelectedCity] = useState<typeof POPULAR_CITIES[0] | null>(null);
 
+  // Use both local filtering and API search for better results
+  const { data: apiSuggestions } = useQuery({
+    queryKey: ['/api/search/locations', query],
+    enabled: query.length > 1,
+    staleTime: 30000, // Cache for 30 seconds
+    retry: false, // Don't retry on errors to avoid loops
+  });
+
+  // Memoize suggestions calculation to prevent unnecessary re-renders
+  const computedSuggestions = useMemo(() => {
+    if (query.length === 0) return [];
+    
+    // Filter local popular cities
+    const localFiltered = POPULAR_CITIES.filter(city =>
+      city.name.toLowerCase().includes(query.toLowerCase()) ||
+      city.state.toLowerCase().includes(query.toLowerCase()) ||
+      `${city.name}, ${city.state}`.toLowerCase().includes(query.toLowerCase())
+    );
+
+    // Convert API results to our city format (only if we have API results)
+    const apiConverted = Array.isArray(apiSuggestions) ? 
+      apiSuggestions.map(cityString => {
+        const [cityName, state] = cityString.split(', ');
+        return { name: cityName, state: state || '', country: 'USA' };
+      }) : [];
+
+    // Combine and deduplicate suggestions
+    const combined = [...localFiltered, ...apiConverted];
+    return combined.filter((city, index, self) => 
+      index === self.findIndex(c => c.name === city.name && c.state === city.state)
+    ).slice(0, 8);
+  }, [query, apiSuggestions]);
+
+  // Update suggestions state only when computedSuggestions changes
   useEffect(() => {
-    if (query.length > 1) {
-      const filtered = POPULAR_CITIES.filter(city =>
-        city.name.toLowerCase().includes(query.toLowerCase()) ||
-        city.state.toLowerCase().includes(query.toLowerCase()) ||
-        query.match(/^\d{5}$/) // ZIP code pattern
-      ).slice(0, 8);
-      
-      setSuggestions(filtered);
-      setShowSuggestions(filtered.length > 0);
-    } else {
-      setSuggestions([]);
-      setShowSuggestions(false);
-    }
-  }, [query]);
+    setSuggestions(computedSuggestions);
+    setShowSuggestions(computedSuggestions.length > 0 && query.length > 0);
+  }, [computedSuggestions, query]);
 
   const handleCitySelect = (city: typeof POPULAR_CITIES[0]) => {
     setSelectedCity(city);
@@ -118,8 +142,19 @@ export default function CitySearch({
             type="text"
             placeholder={placeholder}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onFocus={() => setShowSuggestions(suggestions.length > 0)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedCity(null);
+            }}
+            onFocus={() => {
+              if (query.length > 0 && suggestions.length > 0) {
+                setShowSuggestions(true);
+              }
+            }}
+            onBlur={() => {
+              // Delay hiding suggestions to allow for clicks
+              setTimeout(() => setShowSuggestions(false), 150);
+            }}
             className="pl-12 pr-4 py-3 text-base rounded-l-xl border-r-0 focus:border-primary focus:ring-primary"
             data-testid="input-city-search"
           />
@@ -136,13 +171,16 @@ export default function CitySearch({
       </div>
 
       {/* Suggestions Dropdown */}
-      {showSuggestions && (
+      {showSuggestions && suggestions.length > 0 && (
         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-64 overflow-y-auto">
           {suggestions.map((city, index) => (
             <button
               key={`${city.name}-${city.state}`}
-              onClick={() => handleCitySelect(city)}
-              className="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center space-x-3 first:rounded-t-xl last:rounded-b-xl"
+              onMouseDown={(e) => {
+                e.preventDefault(); // Prevent blur event from firing first
+                handleCitySelect(city);
+              }}
+              className="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center space-x-3 first:rounded-t-xl last:rounded-b-xl transition-colors"
               data-testid={`city-suggestion-${index}`}
             >
               <MapPin size={16} className="text-gray-400 flex-shrink-0" />
