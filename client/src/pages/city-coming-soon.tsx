@@ -311,14 +311,62 @@ export default function CityComingSoonPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Button 
-                onClick={() => setLocation('/list-business')}
-                variant="outline"
-                className="w-full"
-                data-testid="button-tell-businesses"
-              >
-                Share with Business Owners
-              </Button>
+              {!showBusinessOwnerShare ? (
+                <Button 
+                  onClick={() => setShowBusinessOwnerShare(true)}
+                  variant="outline"
+                  className="w-full"
+                  data-testid="button-tell-businesses"
+                >
+                  Share with Business Owners
+                </Button>
+              ) : (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => handleShare('facebook', true)}
+                      data-testid="button-share-business-facebook"
+                    >
+                      Facebook
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => handleShare('twitter', true)}
+                      data-testid="button-share-business-twitter"
+                    >
+                      Twitter
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => handleShare('email', true)}
+                      data-testid="button-share-business-email"
+                    >
+                      Email
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      onClick={() => handleShare('whatsapp', true)}
+                      data-testid="button-share-business-whatsapp"
+                    >
+                      WhatsApp
+                    </Button>
+                  </div>
+                  <Button 
+                    size="sm" 
+                    variant="ghost"
+                    onClick={() => setShowBusinessOwnerShare(false)}
+                    className="w-full"
+                    data-testid="button-close-business-share"
+                  >
+                    Close
+                  </Button>
+                </div>
+              )}
             </CardContent>
           </Card>
 
@@ -365,10 +413,10 @@ export default function CityComingSoonPage() {
                     <Button 
                       size="sm" 
                       variant="outline"
-                      onClick={() => handleShare('linkedin')}
-                      data-testid="button-share-linkedin"
+                      onClick={() => handleShare('email')}
+                      data-testid="button-share-email"
                     >
-                      LinkedIn
+                      Email
                     </Button>
                     <Button 
                       size="sm" 

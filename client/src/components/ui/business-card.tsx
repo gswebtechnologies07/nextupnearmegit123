@@ -1,8 +1,11 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, ExternalLink, Lock, Phone, Mail, Globe } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { MapPin, Calendar, Star, ExternalLink, Lock, Phone, Mail, Globe, Share2 } from "lucide-react";
 import { type Business } from "@shared/schema";
 import { Link } from "wouter";
+import { useState } from "react";
 
 interface BusinessCardProps {
   business: Business;
@@ -11,6 +14,7 @@ interface BusinessCardProps {
 }
 
 export default function BusinessCard({ business, isFeatured = false, isRecent = false }: BusinessCardProps) {
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
   const actuallyFeatured = isFeatured || business.isFeatured || business.tier === "tier3" || business.status === "active_featured";
   const actuallyRecent = isRecent || business.isJustOpened || business.status === "recently_opened";
   
@@ -18,6 +22,27 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
   const isVisible = ["active_free", "active_featured", "active_basic", "active_sponsored", "recently_opened"].includes(business.status);
 
   if (!isVisible) return null;
+
+  const handleShare = (platform: string) => {
+    const url = `${window.location.origin}/business/${business.id}`;
+    const text = `Check out ${business.name} on NextUpNearMe! ${business.description ? business.description.substring(0, 100) + '...' : 'A great local business.'}`;
+    
+    const shareUrls: Record<string, string> = {
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+      twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
+      email: `mailto:?subject=${encodeURIComponent(`Check out ${business.name}`)}&body=${encodeURIComponent(`${text}\n\n${url}`)}`,
+      whatsapp: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
+    };
+
+    if (shareUrls[platform]) {
+      if (platform === 'email') {
+        window.location.href = shareUrls[platform];
+      } else {
+        window.open(shareUrls[platform], '_blank', 'width=600,height=400');
+      }
+    }
+    setShareDialogOpen(false);
+  };
 
   return (
     <Link href={`/business/${business.id}`}>
@@ -50,7 +75,60 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
                     </Badge>
                   )}
                 </div>
-                <ExternalLink className="w-4 h-4 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
+                  <DialogTrigger asChild>
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setShareDialogOpen(true);
+                      }}
+                      className="opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white/20 rounded p-1"
+                      data-testid={`button-share-${business.id}`}
+                    >
+                      <Share2 className="w-4 h-4 text-white" />
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent onClick={(e) => e.stopPropagation()}>
+                    <DialogHeader>
+                      <DialogTitle>Share {business.name}</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleShare('facebook')}
+                        data-testid={`button-share-facebook-${business.id}`}
+                      >
+                        Facebook
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleShare('twitter')}
+                        data-testid={`button-share-twitter-${business.id}`}
+                      >
+                        Twitter
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleShare('email')}
+                        data-testid={`button-share-email-${business.id}`}
+                      >
+                        Email
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleShare('whatsapp')}
+                        data-testid={`button-share-whatsapp-${business.id}`}
+                      >
+                        WhatsApp
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </div>
             </div>
           </div>
