@@ -4,7 +4,7 @@
 
 NextUpNearMe is a local discovery platform that helps people find upcoming businesses and events in their city. The platform highlights places that are about to open, recently opened, relocating, or expanding, serving both locals looking for new experiences and business owners seeking visibility before their launch.
 
-The application is built as a full-stack web application with a React frontend, Express.js backend, and PostgreSQL database. It features a modern, mobile-first design with comprehensive business listing capabilities, notification systems, and city-specific landing pages optimized for SEO.
+The application is built as a full-stack web application with a React frontend, Express.js backend, and PostgreSQL database. It features a modern, mobile-first design with comprehensive business listing capabilities, notification systems, city-specific landing pages optimized for SEO, and dynamic sticky search functionality that enhances user experience during homepage navigation.
 
 ## User Preferences
 
@@ -22,10 +22,10 @@ The backend follows a REST API architecture built with Express.js and TypeScript
 The application uses PostgreSQL as the primary database with Drizzle ORM for type-safe database operations. The database schema includes tables for users, businesses, notifications, and weekly digest subscriptions. Drizzle Kit is used for schema migrations and database management. The current implementation includes an in-memory storage adapter for development, with the production setup configured for PostgreSQL via Neon Database.
 
 ### Component Architecture
-The UI follows a component-based architecture with reusable components organized into sections, layout, and utility categories. Components are built using TypeScript interfaces for type safety and include proper accessibility attributes and testing data attributes. The component library includes cards, forms, navigation elements, and specialized business listing components.
+The UI follows a component-based architecture with reusable components organized into sections, layout, and utility categories. Components are built using TypeScript interfaces for type safety and include proper accessibility attributes and testing data attributes. The component library includes cards, forms, navigation elements, specialized business listing components, and an advanced CitySearch component with simple mode support for sticky navigation integration.
 
 ### Routing and Navigation
-Client-side routing is implemented using Wouter, a lightweight React router. The application currently supports a single-page home view with plans for additional city-specific and category pages. The routing structure is designed to support SEO-friendly URLs for different cities and business categories.
+Client-side routing is implemented using Wouter, a lightweight React router. The application includes comprehensive navigation with sticky search functionality that appears when users scroll down on the homepage, replacing navigation links temporarily. The navigation includes "Browse", "Just Opened", and "How It Works" links that dynamically hide/show based on scroll position. The routing structure supports SEO-friendly URLs for different cities and business categories.
 
 ### Styling and Theming
 The design system uses CSS custom properties for theming with support for light and dark modes. The color palette includes primary blue, accent lime, and various neutral tones. Typography uses the Inter font family with different weights and sizes. The responsive design prioritizes mobile-first development with breakpoints for larger screens.
