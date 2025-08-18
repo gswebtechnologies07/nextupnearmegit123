@@ -12,9 +12,18 @@ import FAQ from "@/components/sections/faq";
 
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
+import { useEffect } from "react";
 
 export default function Home() {
   const seoData = SEOTemplates.homepage();
+  
+  // Add fixed header body class for proper spacing
+  useEffect(() => {
+    document.body.classList.add("page-with-fixed-header");
+    return () => {
+      document.body.classList.remove("page-with-fixed-header");
+    };
+  }, []);
   
   return (
     <div className="min-h-screen bg-white text-num-black relative">

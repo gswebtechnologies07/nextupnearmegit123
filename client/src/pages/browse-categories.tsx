@@ -347,6 +347,14 @@ export default function BrowseCategories() {
     setTimeout(() => handleSearchSubmit(), 100);
   };
 
+  // Remove body padding for this page
+  useEffect(() => {
+    document.body.classList.remove("page-with-fixed-header");
+    return () => {
+      document.body.classList.add("page-with-fixed-header");
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
       <SEOHead seoData={seoData} />
@@ -356,7 +364,7 @@ export default function BrowseCategories() {
       </div>
       
       {/* Hero Section with Fixed Search - always stays at top */}
-      <section className="fixed top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md" data-testid="search-filter-section">
+      <section className="fixed top-0 md:top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md" data-testid="search-filter-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           {/* Header with Back Arrow */}
           <div className="text-center mb-4">
@@ -517,7 +525,7 @@ export default function BrowseCategories() {
       </section>
 
       {/* Main content with proper top spacing for fixed search section */}
-      <div className="pt-48 min-h-screen">
+      <div className="pt-52 md:pt-60 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
