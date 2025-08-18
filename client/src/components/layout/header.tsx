@@ -71,6 +71,8 @@ export default function Header() {
                     onCitySelect={handleCitySelect}
                     placeholder="Enter city or ZIP code"
                     className="pl-10 py-2 text-sm rounded-lg shadow-sm border-gray-200 w-full"
+                    showButton={false}
+                    simpleMode={true}
                   />
                 </div>
               )}
@@ -137,6 +139,8 @@ export default function Header() {
                       }}
                       placeholder="Enter city or ZIP code"
                       className="pl-10 py-2 text-sm rounded-lg shadow-sm border-gray-200 w-full"
+                      showButton={false}
+                      simpleMode={true}
                     />
                   </div>
                 </div>

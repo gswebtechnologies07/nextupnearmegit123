@@ -116,6 +116,7 @@ interface CitySearchProps {
   className?: string;
   showButton?: boolean;
   buttonText?: string;
+  simpleMode?: boolean; // New prop to hide popular cities dropdown
 }
 
 export default function CitySearch({ 
@@ -123,7 +124,8 @@ export default function CitySearch({
   placeholder = "Enter ZIP Code or City (e.g., 10001 or Brooklyn)",
   className = "",
   showButton = true,
-  buttonText = "Search"
+  buttonText = "Search",
+  simpleMode = false
 }: CitySearchProps) {
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<typeof POPULAR_CITIES>([]);
@@ -259,22 +261,24 @@ export default function CitySearch({
         </div>
       )}
 
-      {/* Popular Cities */}
-      <div className="mt-4">
-        <p className="text-sm text-gray-600 mb-2">Popular cities:</p>
-        <div className="flex flex-wrap gap-2">
-          {POPULAR_CITIES.slice(0, 6).map((city) => (
-            <button
-              key={`${city.name}-${city.state}`}
-              onClick={() => handleCitySelect(city)}
-              className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors"
-              data-testid={`popular-city-${city.name.toLowerCase().replace(/\s+/g, '-')}`}
-            >
-              {city.name}
-            </button>
-          ))}
+      {/* Popular Cities - only show when not in simple mode */}
+      {!simpleMode && (
+        <div className="mt-4">
+          <p className="text-sm text-gray-600 mb-2">Popular cities:</p>
+          <div className="flex flex-wrap gap-2">
+            {POPULAR_CITIES.slice(0, 6).map((city) => (
+              <button
+                key={`${city.name}-${city.state}`}
+                onClick={() => handleCitySelect(city)}
+                className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors"
+                data-testid={`popular-city-${city.name.toLowerCase().replace(/\s+/g, '-')}`}
+              >
+                {city.name}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
