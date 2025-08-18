@@ -86,7 +86,7 @@ export default function FeaturedListings() {
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-white">
+      <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">Loading featured businesses...</div>
         </div>
@@ -95,13 +95,13 @@ export default function FeaturedListings() {
   }
 
   return (
-    <section className="py-16 bg-white" data-testid="featured-listings-section">
+    <section className="py-16" data-testid="featured-listings-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="featured-title">
+          <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="featured-title">
             Featured Upcoming Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label || 'Your Area'}
           </h2>
-          <p className="text-xl text-slate-custom max-w-3xl mx-auto mb-8" data-testid="featured-subtitle">
+          <p className="text-xl text-num-medium-gray max-w-3xl mx-auto mb-8" data-testid="featured-subtitle">
             Don't miss these exciting new businesses opening in cities across the country
           </p>
           

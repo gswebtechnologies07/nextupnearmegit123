@@ -21,13 +21,13 @@ export default function Categories() {
   };
 
   return (
-    <section className="py-16 bg-gray-50" data-testid="categories-section">
+    <section className="py-16" data-testid="categories-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="categories-title">
+          <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="categories-title">
             Explore by Category
           </h2>
-          <p className="text-xl text-slate-custom max-w-3xl mx-auto" data-testid="categories-subtitle">
+          <p className="text-xl text-num-medium-gray max-w-3xl mx-auto" data-testid="categories-subtitle">
             Find exactly what you're looking for in your city
           </p>
         </div>

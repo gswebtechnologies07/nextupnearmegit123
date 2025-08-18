@@ -35,13 +35,13 @@ export default function Home() {
         </div>
       </section>
 
-      <FeaturedListings />
-      <Categories />
-      <JustOpened />
-      <FeaturedSpotlight />
-      <HowItWorks />
-      <WeeklyDigest />
-      <FAQ />
+      <div className="bg-white"><FeaturedListings /></div>
+      <div className="bg-num-light-gray"><Categories /></div>
+      <div className="bg-white"><JustOpened /></div>
+      <div className="bg-num-light-gray"><FeaturedSpotlight /></div>
+      <div className="bg-white"><HowItWorks /></div>
+      <div className="bg-num-light-gray"><WeeklyDigest /></div>
+      <div className="bg-white"><FAQ /></div>
       <Footer />
       <ScrollToTop />
     </div>

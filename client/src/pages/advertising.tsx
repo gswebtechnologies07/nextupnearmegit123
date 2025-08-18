@@ -79,11 +79,11 @@ const adStats = [
 ];
 
 export default function Advertising() {
-  const seoData = SEOTemplates.staticPage(
-    "Advertising & Sponsorship Opportunities",
-    "Partner with NextUpNearMe to reach millions of users discovering new businesses and events. Flexible advertising options and premium placements available.",
-    "/advertising"
-  );
+  const seoData = {
+    title: "Advertising & Sponsorship Opportunities | NextUpNearMe",
+    description: "Partner with NextUpNearMe to reach millions of users discovering new businesses and events. Flexible advertising options and premium placements available.",
+    canonical: "/advertising"
+  };
 
   return (
     <div className="min-h-screen bg-white text-num-black">
