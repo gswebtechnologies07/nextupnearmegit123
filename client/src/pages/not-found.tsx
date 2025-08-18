@@ -97,7 +97,7 @@ export default function NotFound() {
                 <Link key={index} href={page.path}>
                   <div className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer group" data-testid={`popular-page-${index}`}>
                     <span className="text-2xl">{page.icon}</span>
-                    <span className="font-medium group-hover:text-num-teal transition-colors">
+                    <span className="font-medium group-hover:text-gray-800 transition-colors">
                       {page.name}
                     </span>
                   </div>
@@ -123,7 +123,7 @@ export default function NotFound() {
                   <div className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer group" data-testid="link-faq">
                     <span className="text-2xl">❓</span>
                     <div>
-                      <div className="font-medium group-hover:text-num-teal transition-colors">
+                      <div className="font-medium group-hover:text-gray-800 transition-colors">
                         Frequently Asked Questions
                       </div>
                       <div className="text-sm text-gray-600">
@@ -137,7 +137,7 @@ export default function NotFound() {
                   <div className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer group" data-testid="link-contact">
                     <span className="text-2xl">💬</span>
                     <div>
-                      <div className="font-medium group-hover:text-num-teal transition-colors">
+                      <div className="font-medium group-hover:text-gray-800 transition-colors">
                         Contact Support
                       </div>
                       <div className="text-sm text-gray-600">
@@ -151,7 +151,7 @@ export default function NotFound() {
                   <div className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer group" data-testid="link-list-business">
                     <span className="text-2xl">🏪</span>
                     <div>
-                      <div className="font-medium group-hover:text-num-teal transition-colors">
+                      <div className="font-medium group-hover:text-gray-800 transition-colors">
                         List Your Business
                       </div>
                       <div className="text-sm text-gray-600">

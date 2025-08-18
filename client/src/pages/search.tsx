@@ -68,7 +68,7 @@ export default function SearchPage() {
             <Button
               variant="ghost"
               onClick={handleBackToHome}
-              className="absolute left-0 p-2 text-gray-600 hover:text-num-teal"
+              className="absolute left-0 p-2 text-gray-600 hover:text-gray-800"
               data-testid="button-back-home"
             >
               <ArrowLeft size={20} />

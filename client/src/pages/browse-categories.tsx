@@ -364,7 +364,7 @@ export default function BrowseCategories() {
               <Button
                 variant="ghost"
                 onClick={() => setLocation('/')}
-                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-gray-600 hover:text-num-teal"
+                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-gray-600 hover:text-gray-800"
                 data-testid="button-back-home"
               >
                 <ArrowLeft size={20} />
@@ -442,7 +442,7 @@ export default function BrowseCategories() {
           <div>
             <button
               onClick={() => setFiltersExpanded(!filtersExpanded)}
-              className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-4 hover:text-num-teal transition-colors mx-auto"
+              className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-4 hover:text-gray-800 transition-colors mx-auto"
               data-testid="button-toggle-filters"
             >
               <Filter size={16} />
@@ -528,7 +528,7 @@ export default function BrowseCategories() {
               <section>
                 <button
                   onClick={() => setCategoriesExpanded(!categoriesExpanded)}
-                  className="flex items-center gap-3 mb-6 hover:text-num-teal transition-colors w-full text-left"
+                  className="flex items-center gap-3 mb-6 hover:text-gray-800 transition-colors w-full text-left"
                   data-testid="button-toggle-categories"
                 >
                   <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">

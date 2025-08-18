@@ -132,7 +132,7 @@ export default function CityComingSoonPage() {
             <Button
               variant="ghost"
               onClick={() => setLocation('/')}
-              className="absolute left-0 p-2 text-gray-600 hover:text-num-teal"
+              className="absolute left-0 p-2 text-gray-600 hover:text-gray-800"
               data-testid="button-back-home"
             >
               <ArrowLeft size={20} />
