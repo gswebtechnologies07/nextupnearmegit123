@@ -41,7 +41,9 @@ Preferred communication style: Simple, everyday language.
 
 ### Email System (MailerSend Integration)
 - **MailerSend integration**: 3,000 free emails/month with superior deliverability vs SendGrid
+- **Domain verification**: Custom domain verification in progress for unrestricted sending
 - **Comprehensive email automation**: All business and event lifecycle emails automated
+- **Weekly Digest Emails**: Welcome confirmation emails for new subscribers
 - **Free Listing Emails**: Confirmation, approval notices, upgrade prompts
 - **Featured Listing Emails**: Welcome emails, dashboard access, performance reports
 - **Event-Specific Emails**: Confirmation, expiration notices, organizer follow-ups
