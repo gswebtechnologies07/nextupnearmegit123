@@ -80,4 +80,50 @@ The system includes automatic validation in development mode:
 ✅ **To change home page categories:** Update `HOME_PAGE_CATEGORIES` array  
 ✅ **To change default city:** Update `DEFAULT_CITY` export  
 
+## Managing Home Page Copy
+
+### Location: `shared/home-config.ts` - `HOME_PAGE_COPY` object
+
+You can now update all the text that appears on the home page sections.
+
+### Available Copy Sections:
+
+**Hero Section:**
+- `title` - Main hero headline
+- `subtitle` - Hero description text  
+- `searchPlaceholder` - City search input placeholder
+- `weeklyDigestButton` - Newsletter signup button
+- `learnMoreButton` - Learn more button
+
+**Categories Section:**
+- `title` - Section headline
+- `subtitle` - Section description
+- `viewAllButton` - View all categories button
+
+**Featured Section:**
+- `title` - Section headline (use `{city}` for dynamic city name)
+- `subtitle` - Section description
+- `viewAllButton` - View all featured button
+
+**Just Opened Section:**
+- `title` - Section headline (use `{city}` for dynamic city name)
+- `subtitle` - Section description  
+- `viewAllButton` - View all recently opened button
+
+**FAQ Section:**
+- `title` - Section headline
+- `subtitle` - Section description
+- `viewMoreButton` - View more questions button
+- `contactMessage` - Help message text
+- `contactLink` - Contact link text
+
+### Example Copy Update:
+```typescript
+hero: {
+  title: "Your custom headline here",
+  subtitle: "Your custom description...",
+  // ... other fields
+}
+```
+
 All changes take effect immediately without needing to touch any component files!

@@ -14,6 +14,38 @@ export interface Category {
   color: string;
 }
 
+export interface HomePageCopy {
+  hero: {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    weeklyDigestButton: string;
+    learnMoreButton: string;
+  };
+  categories: {
+    title: string;
+    subtitle: string;
+    viewAllButton: string;
+  };
+  featured: {
+    title: string;
+    subtitle: string;
+    viewAllButton: string;
+  };
+  justOpened: {
+    title: string;
+    subtitle: string;
+    viewAllButton: string;
+  };
+  faq: {
+    title: string;
+    subtitle: string;
+    viewMoreButton: string;
+    contactMessage: string;
+    contactLink: string;
+  };
+}
+
 // POPULAR CITIES CONFIGURATION
 // You can have 3-6 cities here. Just add/remove cities as needed.
 export const POPULAR_CITIES: City[] = [
@@ -69,3 +101,37 @@ export function validateHomeConfig() {
 
 // Default city for initial load
 export const DEFAULT_CITY = POPULAR_CITIES[0]?.value || "austin";
+
+// HOME PAGE COPY CONFIGURATION
+// Update any text that appears on the home page
+export const HOME_PAGE_COPY: HomePageCopy = {
+  hero: {
+    title: "Find new businesses and events coming soon near you",
+    subtitle: "Be the first to discover new restaurants, stores, and events opening in your area. Get notified before they launch and never miss the next big thing in your city.",
+    searchPlaceholder: "Enter ZIP Code or City (e.g., 10001 or Brooklyn)",
+    weeklyDigestButton: "Get Weekly Updates",
+    learnMoreButton: "Learn How It Works"
+  },
+  categories: {
+    title: "Explore by Category",
+    subtitle: "Find exactly what you're looking for in your city",
+    viewAllButton: "View All Categories"
+  },
+  featured: {
+    title: "Featured Upcoming Businesses in {city}",
+    subtitle: "Don't miss these exciting new businesses opening in cities across the country",
+    viewAllButton: "View All Featured"
+  },
+  justOpened: {
+    title: "Just Opened This Month in {city}",
+    subtitle: "Check out these exciting new businesses that recently opened their doors",
+    viewAllButton: "View All Recently Opened"
+  },
+  faq: {
+    title: "Frequently Asked Questions",
+    subtitle: "Everything you need to know about NextUpNearMe",
+    viewMoreButton: "View More Questions",
+    contactMessage: "Still have questions? We're here to help!",
+    contactLink: "Contact Us →"
+  }
+};

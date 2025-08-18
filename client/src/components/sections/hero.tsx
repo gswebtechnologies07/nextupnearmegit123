@@ -6,6 +6,7 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import CitySearch from "@/components/ui/city-search";
 import NewsletterModal from "@/components/ui/newsletter-modal";
+import { HOME_PAGE_COPY } from "@shared/home-config";
 
 export default function Hero() {
   const [searchLocation, setSearchLocation] = useState("");
@@ -47,17 +48,17 @@ export default function Hero() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
           <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-white mb-4 sm:mb-6 leading-tight" data-testid="hero-title">
-            Find new businesses and events <span className="text-white">coming soon</span> near you
+            {HOME_PAGE_COPY.hero.title}
           </h1>
           <p className="text-base sm:text-lg lg:text-xl text-gray-300 mb-6 sm:mb-8 max-w-3xl mx-auto px-2" data-testid="hero-description">
-            Be the first to discover new restaurants, stores, and events opening in your area. Get notified before they launch and never miss the next big thing in your city.
+            {HOME_PAGE_COPY.hero.subtitle}
           </p>
           
           {/* Smart City Search */}
           <div className="max-w-2xl mx-auto mb-6 sm:mb-8 px-2" data-testid="hero-search-form">
             <CitySearch
               onCitySelect={handleCitySelect}
-              placeholder="Enter ZIP Code or City (e.g., 10001 or Brooklyn)"
+              placeholder={HOME_PAGE_COPY.hero.searchPlaceholder}
               buttonText="Search"
               className="w-full"
             />
@@ -70,7 +71,7 @@ export default function Hero() {
               className="bg-num-teal hover:bg-num-dark-teal text-white px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold rounded-xl w-full sm:w-auto"
               data-testid="button-weekly-digest"
             >
-              Get Weekly Updates
+              {HOME_PAGE_COPY.hero.weeklyDigestButton}
             </Button>
             <Button
               variant="outline"
@@ -79,7 +80,7 @@ export default function Hero() {
               data-testid="button-learn-more"
             >
               <ArrowDown className="w-4 h-4 mr-2" />
-              Learn How It Works
+              {HOME_PAGE_COPY.hero.learnMoreButton}
             </Button>
           </div>
         </div>

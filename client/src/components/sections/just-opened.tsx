@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { POPULAR_CITIES, DEFAULT_CITY } from "@shared/home-config";
+import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 
 const RECENTLY_OPENED = [
   {
@@ -93,11 +93,11 @@ export default function JustOpened() {
     <section className="py-16" data-testid="just-opened-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="just-opened-title">
-            Just Opened This Month in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label || 'Your Area'}
+          <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="just-opened-title">
+            {HOME_PAGE_COPY.justOpened.title.replace('{city}', POPULAR_CITIES.find(city => city.value === selectedCity)?.label || 'Your Area')}
           </h2>
-          <p className="text-xl text-slate-custom max-w-3xl mx-auto mb-8" data-testid="just-opened-subtitle">
-            Check out these exciting new businesses that recently opened their doors
+          <p className="text-xl text-num-medium-gray max-w-3xl mx-auto mb-8" data-testid="just-opened-subtitle">
+            {HOME_PAGE_COPY.justOpened.subtitle}
           </p>
           
           {/* City Selector */}
@@ -199,7 +199,7 @@ export default function JustOpened() {
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-opened"
           >
-            View All Recently Opened in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
+{HOME_PAGE_COPY.justOpened.viewAllButton} in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
           </Button>
         </div>
       </div>

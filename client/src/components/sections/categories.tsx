@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
-import { HOME_PAGE_CATEGORIES, validateHomeConfig } from "@shared/home-config";
+import { HOME_PAGE_CATEGORIES, HOME_PAGE_COPY, validateHomeConfig } from "@shared/home-config";
 
 export default function Categories() {
   const [, setLocation] = useLocation();
@@ -20,10 +20,10 @@ export default function Categories() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8 sm:mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-num-black mb-3 sm:mb-4 px-2" data-testid="categories-title">
-            Explore by Category
+            {HOME_PAGE_COPY.categories.title}
           </h2>
           <p className="text-base sm:text-lg lg:text-xl text-num-medium-gray max-w-3xl mx-auto px-2" data-testid="categories-subtitle">
-            Find exactly what you're looking for in your city
+            {HOME_PAGE_COPY.categories.subtitle}
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export default function Categories() {
             className="bg-primary hover:bg-primary/90 text-white px-8 py-3 text-lg font-semibold"
             data-testid="button-view-all-categories"
           >
-            View All Categories
+            {HOME_PAGE_COPY.categories.viewAllButton}
           </Button>
         </div>
       </div>

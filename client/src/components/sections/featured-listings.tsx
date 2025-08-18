@@ -11,7 +11,7 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { useState } from "react";
-import { POPULAR_CITIES, DEFAULT_CITY } from "@shared/home-config";
+import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 
 const FEATURED_BUSINESSES = [
   {
@@ -91,10 +91,10 @@ export default function FeaturedListings() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8 sm:mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-num-black mb-3 sm:mb-4 leading-tight px-2" data-testid="featured-title">
-            Featured Upcoming Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label || 'Your Area'}
+            {HOME_PAGE_COPY.featured.title.replace('{city}', POPULAR_CITIES.find(city => city.value === selectedCity)?.label || 'Your Area')}
           </h2>
           <p className="text-base sm:text-lg lg:text-xl text-num-medium-gray max-w-3xl mx-auto mb-6 sm:mb-8 px-2" data-testid="featured-subtitle">
-            Don't miss these exciting new businesses opening in cities across the country
+            {HOME_PAGE_COPY.featured.subtitle}
           </p>
           
           {/* City Selector */}
@@ -210,7 +210,7 @@ export default function FeaturedListings() {
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-featured"
           >
-            View All Featured Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
+{HOME_PAGE_COPY.featured.viewAllButton} Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
           </Button>
         </div>
       </div>
