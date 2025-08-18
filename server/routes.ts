@@ -125,6 +125,95 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin endpoints
+  app.patch("/api/admin/businesses/:id/approve", async (req, res) => {
+    try {
+      const business = await storage.getBusiness(req.params.id);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      const updatedBusiness = await storage.updateBusiness(req.params.id, { status: "approved" });
+      res.json(updatedBusiness);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to approve business" });
+    }
+  });
+
+  app.patch("/api/admin/businesses/:id/reject", async (req, res) => {
+    try {
+      const business = await storage.getBusiness(req.params.id);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      const updatedBusiness = await storage.updateBusiness(req.params.id, { status: "rejected" });
+      res.json(updatedBusiness);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to reject business" });
+    }
+  });
+
+  app.patch("/api/admin/businesses/:id/featured", async (req, res) => {
+    try {
+      const business = await storage.getBusiness(req.params.id);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+
+      const { isFeatured } = req.body;
+      const updatedBusiness = await storage.updateBusiness(req.params.id, { isFeatured });
+      res.json(updatedBusiness);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update featured status" });
+    }
+  });
+
+  app.get("/api/admin/stats", async (req, res) => {
+    try {
+      const businesses = await storage.getBusinesses({});
+      const stats = {
+        totalListings: businesses.length,
+        pendingApproval: businesses.filter(b => b.status === "pending").length,
+        featuredSlots: businesses.filter(b => b.tier === "tier3" || b.isFeatured).length,
+        monthlyRevenue: businesses.filter(b => b.tier === "tier2").length * 9.99 + 
+                       businesses.filter(b => b.tier === "tier3").length * 29.99,
+        activeUsers: 43291, // Mock data for now
+        tierBreakdown: {
+          free: businesses.filter(b => b.tier === "free").length,
+          tier2: businesses.filter(b => b.tier === "tier2").length,
+          tier3: businesses.filter(b => b.tier === "tier3").length,
+        },
+        listingTypeBreakdown: {
+          businesses: businesses.filter(b => b.listingType === "business").length,
+          events: businesses.filter(b => b.listingType === "event").length,
+        }
+      };
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch admin stats" });
+    }
+  });
+
+  app.get("/api/admin/businesses", async (req, res) => {
+    try {
+      const businesses = await storage.getBusinesses({});
+      res.json(businesses);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch businesses for admin" });
+    }
+  });
+
+  app.get("/api/admin/cities", async (req, res) => {
+    try {
+      const businesses = await storage.getBusinesses({});
+      const cities = [...new Set(businesses.map(b => b.city))].sort();
+      res.json(cities);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch cities" });
+    }
+  });
+
   // Search cities/locations (mock autocomplete)
   app.get("/api/search/locations", async (req, res) => {
     const { q } = req.query;

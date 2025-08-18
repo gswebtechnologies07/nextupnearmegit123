@@ -35,12 +35,23 @@ interface AdminStats {
   featuredSlots: number;
   monthlyRevenue: number;
   activeUsers: number;
+  tierBreakdown: {
+    free: number;
+    tier2: number;
+    tier3: number;
+  };
+  listingTypeBreakdown: {
+    businesses: number;
+    events: number;
+  };
 }
 
 export default function AdminConsole() {
   const [selectedTab, setSelectedTab] = useState("overview");
   const [selectedCity, setSelectedCity] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
+  const [selectedTier, setSelectedTier] = useState("all");
+  const [selectedListingType, setSelectedListingType] = useState("all");
 
   // Fetch admin data
   const { data: stats } = useQuery<AdminStats>({
@@ -60,7 +71,16 @@ export default function AdminConsole() {
     pendingApproval: 23,
     featuredSlots: 156,
     monthlyRevenue: 18950,
-    activeUsers: 43291
+    activeUsers: 43291,
+    tierBreakdown: {
+      free: 2435,
+      tier2: 256,
+      tier3: 156
+    },
+    listingTypeBreakdown: {
+      businesses: 2103,
+      events: 744
+    }
   };
 
   const mockBusinesses: Business[] = [
@@ -121,6 +141,24 @@ export default function AdminConsole() {
       }
     } catch (error) {
       console.error('Failed to reject business:', error);
+    }
+  };
+
+  const handleToggleFeatured = async (businessId: string, currentFeaturedStatus: boolean) => {
+    try {
+      const response = await fetch(`/api/admin/businesses/${businessId}/featured`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ isFeatured: !currentFeaturedStatus }),
+      });
+      if (response.ok) {
+        // Refresh the businesses list
+        window.location.reload();
+      }
+    } catch (error) {
+      console.error('Failed to toggle featured status:', error);
     }
   };
 
@@ -217,6 +255,72 @@ export default function AdminConsole() {
           </Card>
         </div>
 
+        {/* Tier Breakdown */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Free Listings</p>
+                  <p className="text-2xl font-bold text-gray-900">{currentStats.tierBreakdown.free.toLocaleString()}</p>
+                </div>
+                <Badge variant="outline" className="bg-gray-50 text-gray-700">Free</Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Tier 2 ($9.99)</p>
+                  <p className="text-2xl font-bold text-gray-900">{currentStats.tierBreakdown.tier2.toLocaleString()}</p>
+                </div>
+                <Badge variant="outline" className="bg-blue-50 text-blue-700">Enhanced</Badge>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Tier 3 ($29.99)</p>
+                  <p className="text-2xl font-bold text-gray-900">{currentStats.tierBreakdown.tier3.toLocaleString()}</p>
+                </div>
+                <Badge className="bg-gradient-to-r from-yellow-400 to-yellow-600 text-white">Featured</Badge>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Listing Type Breakdown */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Business Listings</p>
+                  <p className="text-2xl font-bold text-gray-900">{currentStats.listingTypeBreakdown.businesses.toLocaleString()}</p>
+                </div>
+                <Building className="h-8 w-8 text-blue-600" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-gray-600">Events & Promotions</p>
+                  <p className="text-2xl font-bold text-gray-900">{currentStats.listingTypeBreakdown.events.toLocaleString()}</p>
+                </div>
+                <Star className="h-8 w-8 text-purple-600" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
         {/* Admin Tabs */}
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
           <TabsList className="grid w-full grid-cols-7">
@@ -274,7 +378,7 @@ export default function AdminConsole() {
                 <CardDescription>Review and manage business listing submissions</CardDescription>
               </CardHeader>
               <CardContent>
-                {/* Filters */}
+                {/* Enhanced Filters */}
                 <div className="flex flex-wrap gap-4 mb-6">
                   <Select value={selectedCity} onValueChange={setSelectedCity}>
                     <SelectTrigger className="w-48">
@@ -297,6 +401,29 @@ export default function AdminConsole() {
                       <SelectItem value="pending">Pending</SelectItem>
                       <SelectItem value="approved">Approved</SelectItem>
                       <SelectItem value="rejected">Rejected</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={selectedTier} onValueChange={setSelectedTier}>
+                    <SelectTrigger className="w-48">
+                      <SelectValue placeholder="Select tier" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Tiers</SelectItem>
+                      <SelectItem value="free">Free</SelectItem>
+                      <SelectItem value="tier2">Tier 2 ($9.99)</SelectItem>
+                      <SelectItem value="tier3">Tier 3 ($29.99)</SelectItem>
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={selectedListingType} onValueChange={setSelectedListingType}>
+                    <SelectTrigger className="w-48">
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Types</SelectItem>
+                      <SelectItem value="business">Businesses</SelectItem>
+                      <SelectItem value="event">Events/Promotions</SelectItem>
                     </SelectContent>
                   </Select>
 
@@ -323,8 +450,15 @@ export default function AdminConsole() {
                               {business.status}
                             </Badge>
                             <Badge variant="outline">
-                              {business.tier}
+                              {business.tier === "free" ? "Free" : 
+                               business.tier === "tier2" ? "Tier 2" : 
+                               business.tier === "tier3" ? "Featured" : business.tier}
                             </Badge>
+                            {(business.tier === "tier3" || business.isFeatured) && (
+                              <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium">
+                                ⭐ Featured
+                              </Badge>
+                            )}
                           </div>
                           
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-gray-600 mb-4">
@@ -335,10 +469,10 @@ export default function AdminConsole() {
                               <span className="font-medium">City:</span> {business.city}
                             </div>
                             <div>
-                              <span className="font-medium">Opening:</span> {business.openingDate?.toLocaleDateString()}
+                              <span className="font-medium">Opening:</span> {business.openingDate ? new Date(business.openingDate).toLocaleDateString() : 'TBD'}
                             </div>
                             <div>
-                              <span className="font-medium">Submitted:</span> {business.submittedAt.toLocaleDateString()}
+                              <span className="font-medium">Submitted:</span> {business.submittedAt ? new Date(business.submittedAt).toLocaleDateString() : 'Unknown'}
                             </div>
                           </div>
                           
@@ -367,6 +501,15 @@ export default function AdminConsole() {
                           <Button size="sm" variant="outline" data-testid={`button-view-${business.id}`}>
                             <Eye className="w-4 h-4 mr-2" />
                             View
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant={business.isFeatured || business.tier === "tier3" ? "default" : "outline"}
+                            onClick={() => handleToggleFeatured(business.id, business.isFeatured)}
+                            data-testid={`button-toggle-featured-${business.id}`}
+                          >
+                            <Star className="w-4 h-4 mr-2" />
+                            {business.isFeatured || business.tier === "tier3" ? "Remove Featured" : "Make Featured"}
                           </Button>
                         </div>
                       </div>
