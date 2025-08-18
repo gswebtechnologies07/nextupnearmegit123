@@ -95,6 +95,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Newsletter subscription (alternative endpoint)
+  app.post("/api/newsletter/subscribe", async (req, res) => {
+    try {
+      const { email, city } = req.body;
+      const validatedData = insertWeeklyDigestSchema.parse({
+        email,
+        city: city || "Unknown",
+        isActive: true
+      });
+      
+      // Check if already subscribed
+      const existing = await storage.getWeeklyDigestByEmail(validatedData.email, validatedData.city);
+      if (existing) {
+        return res.status(409).json({ message: "Already subscribed to weekly digest for this city" });
+      }
+
+      const digest = await storage.createWeeklyDigest(validatedData);
+      res.status(201).json(digest);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to subscribe to newsletter" });
+    }
+  });
+
   // Search cities/locations (mock autocomplete)
   app.get("/api/search/locations", async (req, res) => {
     const { q } = req.query;
