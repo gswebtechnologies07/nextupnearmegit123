@@ -329,6 +329,10 @@ export default function CityListings() {
         title: `${listing.name} - Opening Soon`,
         text: `Check out ${listing.name} opening soon in ${listing.city}!`,
         url: window.location.href,
+      }).then(() => {
+        // Share completed successfully
+      }).catch((err) => {
+        console.log('Share cancelled or failed:', err);
       });
     } else {
       // Open email client with pre-filled content
@@ -711,7 +715,7 @@ export default function CityListings() {
                               size="sm"
                               variant="outline"
                               onClick={() => handleShare(listing)}
-                              className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
+                              className="px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300"
                               data-testid={`button-share-${listing.id}`}
                             >
                               <Share2 size={14} />

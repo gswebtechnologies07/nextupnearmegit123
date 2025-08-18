@@ -50,6 +50,9 @@ const businessFormSchema = z.object({
   contactPhone: z.string().optional(),
   website: z.string().optional(),
   socialMedia: z.string().optional(),
+}).refine((data) => data.openingDate || data.estimatedTimeframe, {
+  message: "Either opening date or estimated timeframe is required",
+  path: ["openingDate"],
 });
 
 const eventFormSchema = z.object({
@@ -122,8 +125,6 @@ export default function ListBusiness() {
       state: "",
       openingDate: "",
       estimatedTimeframe: "",
-      isRelocating: false,
-      isNewLocation: false,
       description: "",
       contactEmail: "",
       contactPhone: "",
@@ -186,7 +187,7 @@ export default function ListBusiness() {
     setCurrentStep("form");
   };
 
-  const handleFormSubmit = (data: BusinessFormData | EventFormData) => {
+  const handleFormSubmit = (data: any) => {
     // Mock city launch check - would be API call
     const city = 'city' in data ? data.city : '';
     const isLaunched = city.toLowerCase() !== "coming-soon-city";
@@ -534,7 +535,7 @@ export default function ListBusiness() {
 
         {/* Business Form */}
         {isBusinessForm && (
-          <section className="py-16">
+          <section className="py-8">
             <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
               <Form {...businessForm}>
                 <form onSubmit={businessForm.handleSubmit(handleFormSubmit)} className="space-y-6">
@@ -674,7 +675,7 @@ export default function ListBusiness() {
                       name="openingDate"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Opening Date</FormLabel>
+                          <FormLabel>Opening Date *</FormLabel>
                           <FormControl>
                             <Input 
                               type="date"
@@ -692,7 +693,7 @@ export default function ListBusiness() {
                       name="estimatedTimeframe"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Or Estimated Timeframe</FormLabel>
+                          <FormLabel>Or Estimated Timeframe *</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger data-testid="select-timeframe">
@@ -712,9 +713,12 @@ export default function ListBusiness() {
                       )}
                     />
                   </div>
-
-
-
+                  
+                  {businessForm.formState.errors.openingDate && (
+                    <p className="text-red-500 text-sm text-center">
+                      {businessForm.formState.errors.openingDate.message}
+                    </p>
+                  )}
 
                   <div className="text-center">
                     <Button 
@@ -736,7 +740,7 @@ export default function ListBusiness() {
 
         {/* Event Form */}
         {!isBusinessForm && (
-          <section className="py-16">
+          <section className="py-8">
             <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
               <Form {...eventForm}>
                 <form onSubmit={eventForm.handleSubmit(handleFormSubmit)} className="space-y-6">

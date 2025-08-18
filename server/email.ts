@@ -97,7 +97,7 @@ export async function sendFreeListingConfirmationEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Your business has been added to NextUpNearMe!',
     html,
   });
@@ -160,7 +160,7 @@ export async function sendFreeListingApprovalEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Your listing is now live on NextUpNearMe!',
     html,
   });
@@ -228,7 +228,7 @@ export async function sendFeaturedListingConfirmationEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Your Featured Listing is live on NextUpNearMe!',
     html,
   });
@@ -303,7 +303,7 @@ export async function sendWeeklyPerformanceEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: `Weekly Performance Report - ${businessName}`,
     html,
   });
@@ -369,7 +369,7 @@ export async function sendBusinessAccountCreatedEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: `Your Featured Business Dashboard Access - ${businessName}`,
     html,
   });
@@ -423,7 +423,7 @@ export async function sendAdminNotificationEmail(
 
   return sendEmail({
     to: 'admin@nextupnearme.com',
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: `New Business Submission: ${businessData.name}`,
     html,
   });
@@ -488,7 +488,7 @@ export async function sendWeeklyDigestEmail(
 
   return sendEmail({
     to: subscriberEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: `What's Opening Near You in ${cityName}`,
     html,
   });
@@ -561,7 +561,7 @@ export async function sendFinalPerformanceEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: `Your Featured Listing reached ${stats.totalViews} views in ${stats.daysActive} days`,
     html,
   });
@@ -635,7 +635,7 @@ export async function sendUpgradePromptEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Want more people to discover your business?',
     html,
   });
@@ -699,7 +699,7 @@ export async function sendEventConfirmationEmail(
 
   return sendEmail({
     to: organizerEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Your event has been added to NextUpNearMe!',
     html,
   });
@@ -756,7 +756,7 @@ export async function sendEventExpirationEmail(
 
   return sendEmail({
     to: organizerEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Thanks for hosting with NextUpNearMe!',
     html,
   });
@@ -808,7 +808,7 @@ export async function sendPendingApprovalEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Your listing is under review',
     html,
   });
@@ -869,7 +869,7 @@ export async function sendFlaggedListingEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Action needed on your listing',
     html,
   });
@@ -937,7 +937,7 @@ export async function sendBusinessNotificationConfirmationEmail(
 
   return sendEmail({
     to: userEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: `You'll be notified when ${businessName} opens!`,
     html,
   });
@@ -995,7 +995,7 @@ export async function sendBusinessArchivedEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Your listing has been archived',
     html,
   });
@@ -1059,7 +1059,7 @@ export async function sendWaitlistEmail(
 
   return sendEmail({
     to: businessEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: 'Featured spot currently full — you\'re on the Priority List',
     html,
   });
@@ -1118,7 +1118,7 @@ export async function sendCityLaunchEmail(
 
   return sendEmail({
     to: userEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: `NextUpNearMe is now live in ${cityName}!`,
     html,
   });
@@ -1178,7 +1178,7 @@ export async function sendVisitorNotificationEmail(
 
   return sendEmail({
     to: userEmail,
-    from: 'noreply@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
     subject: `${businessName} is opening soon!`,
     html,
   });
