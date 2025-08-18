@@ -375,62 +375,64 @@ export default function BrowseCategories() {
               </p>
             </div>
             
-            <div className="max-w-2xl mx-auto">
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                <Input
-                  placeholder="Search categories or business types..."
-                  value={searchTerm}
-                  onChange={(e) => {
-                    setSearchTerm(e.target.value);
-                    setShowSuggestions(e.target.value.length > 0);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      handleSearchSubmit();
-                    }
-                    if (e.key === 'Escape') {
-                      setShowSuggestions(false);
-                    }
-                  }}
-                  onFocus={() => searchTerm.length > 0 && setShowSuggestions(true)}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-                  className="pl-12 pr-20 py-4 text-lg rounded-2xl shadow-sm border-2 border-gray-300 focus:border-num-teal"
-                  data-testid="input-category-search"
-                />
+            <div className="max-w-2xl mx-auto relative">
+              {/* Unified search bar with same design as CitySearch component */}
+              <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm">
+                <div className="relative flex-1">
+                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                  <Input
+                    placeholder="Search categories or business types..."
+                    value={searchTerm}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value);
+                      setShowSuggestions(e.target.value.length > 0);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        handleSearchSubmit();
+                      }
+                      if (e.key === 'Escape') {
+                        setShowSuggestions(false);
+                      }
+                    }}
+                    onFocus={() => searchTerm.length > 0 && setShowSuggestions(true)}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                    className="pl-12 pr-4 py-4 text-lg border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
+                    data-testid="input-category-search"
+                  />
+                </div>
                 <Button
                   onClick={handleSearchSubmit}
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-num-teal hover:bg-num-dark-teal text-white px-4 py-2 rounded-xl"
+                  className="px-6 py-4 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-2xl"
                   data-testid="button-search"
                 >
                   Search
                 </Button>
-                
-                {/* Search Suggestions */}
-                {showSuggestions && searchSuggestions.length > 0 && (
-                  <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto">
-                    {searchSuggestions.map((suggestion, index) => (
-                      <button
-                        key={index}
-                        onClick={() => handleSuggestionClick(suggestion)}
-                        className="w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0 flex items-center gap-3"
-                        data-testid={`suggestion-${index}`}
-                      >
-                        <Search size={16} className="text-gray-400" />
-                        <span className="text-gray-700">
-                          {suggestion}
-                          {CATEGORIES.find(cat => cat.name === suggestion) ? (
-                            <span className="text-xs text-gray-500 ml-2">Category</span>
-                          ) : (
-                            <span className="text-xs text-gray-500 ml-2">Subcategory</span>
-                          )}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
-
+                
+              {/* Search Suggestions */}
+              {showSuggestions && searchSuggestions.length > 0 && (
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto">
+                  {searchSuggestions.map((suggestion, index) => (
+                    <button
+                      key={index}
+                      onClick={() => handleSuggestionClick(suggestion)}
+                      className="w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0 flex items-center gap-3"
+                      data-testid={`suggestion-${index}`}
+                    >
+                      <Search size={16} className="text-gray-400" />
+                      <span className="text-gray-700">
+                        {suggestion}
+                        {CATEGORIES.find(cat => cat.name === suggestion) ? (
+                          <span className="text-xs text-gray-500 ml-2">Category</span>
+                        ) : (
+                          <span className="text-xs text-gray-500 ml-2">Subcategory</span>
+                        )}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
           
