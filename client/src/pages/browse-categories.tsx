@@ -397,25 +397,7 @@ export default function BrowseCategories() {
                   </div>
                 )}
               </div>
-              
-              {/* Subcategory Dropdown - Only show when a specific category is selected */}
-              {selectedCategory !== "All Categories" && (
-                <div className="mt-4">
-                  <Select value={selectedSubcategory} onValueChange={setSelectedSubcategory}>
-                    <SelectTrigger className="w-full rounded-xl border-gray-200" data-testid="select-subcategory">
-                      <SelectValue placeholder="Select subcategory..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="All Subcategories">All Subcategories</SelectItem>
-                      {CATEGORIES.find(cat => cat.name === selectedCategory)?.subcategories?.map((subcategory) => (
-                        <SelectItem key={subcategory} value={subcategory}>
-                          {subcategory}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-              )}
+
             </div>
           </div>
           
@@ -425,7 +407,7 @@ export default function BrowseCategories() {
               <Filter size={16} />
               <span className="font-medium">Filter by:</span>
             </div>
-            <div className="flex gap-3">
+            <div className="flex gap-3 flex-wrap">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                 <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
                   <SelectValue />
@@ -440,14 +422,33 @@ export default function BrowseCategories() {
                 </SelectContent>
               </Select>
               
+              {/* Subcategory Dropdown - Show when a specific category is selected */}
+              {selectedCategory !== "All Categories" && (
+                <Select value={selectedSubcategory} onValueChange={setSelectedSubcategory}>
+                  <SelectTrigger className="w-52 rounded-lg" data-testid="select-subcategory-filter">
+                    <SelectValue placeholder="Select subcategory..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="All Subcategories">All Subcategories</SelectItem>
+                    {CATEGORIES.find(cat => cat.name === selectedCategory)?.subcategories?.map((subcategory) => (
+                      <SelectItem key={subcategory} value={subcategory}>
+                        {subcategory}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              
               <Select value={sortBy} onValueChange={setSortBy}>
                 <SelectTrigger className="w-44 rounded-lg" data-testid="select-sort">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="soonest">Soonest Opening</SelectItem>
-                  <SelectItem value="featured">Featured First</SelectItem>
-                  <SelectItem value="recent">Recently Added</SelectItem>
+                  {SORT_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
