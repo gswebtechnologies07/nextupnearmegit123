@@ -382,12 +382,12 @@ export default function BrowseCategories() {
                   }}
                   onFocus={() => searchTerm.length > 0 && setShowSuggestions(true)}
                   onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-                  className="pl-12 pr-20 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
+                  className="pl-12 pr-20 py-4 text-lg rounded-2xl shadow-sm border-2 border-gray-300 focus:border-num-teal"
                   data-testid="input-category-search"
                 />
                 <Button
                   onClick={handleSearchSubmit}
-                  className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-xl"
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-num-teal hover:bg-num-dark-teal text-white px-4 py-2 rounded-xl"
                   data-testid="button-search"
                 >
                   Search
@@ -429,7 +429,7 @@ export default function BrowseCategories() {
             </div>
             <div className="flex gap-3 flex-wrap">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
+                <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -445,7 +445,7 @@ export default function BrowseCategories() {
               {/* Subcategory Dropdown - Show when a specific category is selected */}
               {selectedCategory !== "All Categories" && (
                 <Select value={selectedSubcategory} onValueChange={setSelectedSubcategory}>
-                  <SelectTrigger className="w-52 rounded-lg" data-testid="select-subcategory-filter">
+                  <SelectTrigger className="w-52 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-subcategory-filter">
                     <SelectValue placeholder="Select subcategory..." />
                   </SelectTrigger>
                   <SelectContent>
@@ -460,7 +460,7 @@ export default function BrowseCategories() {
               )}
               
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-44 rounded-lg" data-testid="select-sort">
+                <SelectTrigger className="w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -473,7 +473,7 @@ export default function BrowseCategories() {
               </Select>
               
               <Select value={listingType} onValueChange={setListingType}>
-                <SelectTrigger className="w-48 rounded-lg" data-testid="select-listing-type">
+                <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-listing-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
