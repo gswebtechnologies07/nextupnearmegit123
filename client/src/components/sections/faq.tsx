@@ -111,8 +111,8 @@ export default function FAQ() {
               <p className="text-slate-custom mb-4">
                 Still have questions? We're here to help!
               </p>
-              <Link href="/admin">
-                <span className="inline-flex items-center text-primary hover:text-primary/80 font-semibold cursor-pointer" data-testid="link-contact-us">
+              <Link href="/contact">
+                <span className="inline-flex items-center text-num-teal hover:text-num-dark-teal font-semibold cursor-pointer" data-testid="link-contact-us">
                   Contact Us →
                 </span>
               </Link>
