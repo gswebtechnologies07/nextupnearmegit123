@@ -216,7 +216,7 @@ export default function CitySearch({
                   setSuggestions([]);
                 }, 200);
               }}
-              className="pl-10 sm:pl-12 pr-10 sm:pr-12 py-2.5 sm:py-3 text-sm sm:text-base border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
+              className="pl-10 sm:pl-12 pr-10 sm:pr-12 py-2.5 sm:py-3 text-sm sm:text-base border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent text-gray-900 placeholder-gray-500"
               data-testid="input-city-search"
             />
             {query && (
@@ -266,7 +266,7 @@ export default function CitySearch({
                 setSuggestions([]);
               }, 200);
             }}
-            className="pl-12 pr-12 py-3 text-base border-2 border-gray-300 focus:border-num-teal focus:ring-num-teal rounded-xl"
+            className="pl-12 pr-12 py-3 text-base border-2 border-gray-300 focus:border-num-teal focus:ring-num-teal rounded-xl text-gray-900 placeholder-gray-500"
             data-testid="input-city-search"
           />
           {query && (
