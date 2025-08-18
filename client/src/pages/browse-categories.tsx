@@ -355,8 +355,8 @@ export default function BrowseCategories() {
         <Header />
       </div>
       
-      {/* Hero Section with Sticky Search - positioned at top on mobile */}
-      <section className="sticky top-16 z-50 bg-white border-b border-gray-200 shadow-sm">
+      {/* Hero Section with Fixed Search - always stays at top */}
+      <section className="fixed top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-sm" data-testid="search-filter-section">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           {/* Header with Back Arrow */}
           <div className="text-center mb-4">
@@ -516,7 +516,7 @@ export default function BrowseCategories() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" style={{ marginTop: '180px' }}>
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
