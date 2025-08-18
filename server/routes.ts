@@ -1,4 +1,5 @@
 import type { Express } from "express";
+import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
@@ -28,6 +29,15 @@ import {
 //   testimonialAntiSpam,
 //   contactAntiSpam 
 // } from "./middleware/antiSpam";
+
+// Initialize Stripe
+import Stripe from "stripe";
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  apiVersion: '2023-10-16',
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Apply general rate limiting to all routes - Temporarily disabled for development
@@ -1187,6 +1197,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Invalid data', errors: error.errors });
       }
       res.status(500).json({ error: 'Failed to join city waitlist' });
+    }
+  });
+
+  // Stripe Payment Processing Routes
+  
+  // Create payment intent for business tier upgrades
+  app.post('/api/create-payment-intent', async (req, res) => {
+    try {
+      const { businessId, tier, amount } = req.body;
+      
+      if (!businessId || !tier || !amount) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+      
+      // Get business details
+      const business = await storage.getBusiness(businessId);
+      if (!business) {
+        return res.status(404).json({ message: 'Business not found' });
+      }
+      
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: Math.round(amount * 100), // Convert to cents
+        currency: 'usd',
+        metadata: {
+          businessId,
+          tier,
+          businessName: business.name,
+          upgradeType: tier === 'tier2' ? 'Enhanced' : 'Featured'
+        },
+        description: `${tier === 'tier2' ? 'Enhanced' : 'Featured'} upgrade for ${business.name}`,
+      });
+      
+      res.json({ clientSecret: paymentIntent.client_secret });
+    } catch (error: any) {
+      console.error('Stripe payment intent error:', error);
+      res.status(500).json({ message: 'Error creating payment intent: ' + error.message });
+    }
+  });
+  
+  // Webhook for successful payments
+  app.post('/api/stripe-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+    const sig = req.headers['stripe-signature'];
+    
+    let event;
+    try {
+      event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET || 'whsec_test');
+    } catch (err: any) {
+      console.error('Webhook signature verification failed:', err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+    
+    if (event.type === 'payment_intent.succeeded') {
+      const paymentIntent = event.data.object as Stripe.PaymentIntent;
+      const { businessId, tier } = paymentIntent.metadata;
+      
+      try {
+        // Upgrade business tier
+        const business = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
+        
+        if (business) {
+          console.log(`Successfully upgraded business ${businessId} to ${tier}`);
+          
+          // Send confirmation email
+          if (business.ownerEmail) {
+            const tierName = tier === 'tier2' ? 'Enhanced' : 'Featured';
+            await sendBusinessAccountCreatedEmail(
+              business.ownerEmail, 
+              business.name, 
+              tierName
+            );
+          }
+        }
+      } catch (error) {
+        console.error('Error processing successful payment:', error);
+      }
+    }
+    
+    res.json({ received: true });
+  });
+  
+  // Check payment status
+  app.get('/api/payment-status/:paymentIntentId', async (req, res) => {
+    try {
+      const paymentIntent = await stripe.paymentIntents.retrieve(req.params.paymentIntentId);
+      res.json({
+        status: paymentIntent.status,
+        businessId: paymentIntent.metadata.businessId,
+        tier: paymentIntent.metadata.tier
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: 'Error checking payment status: ' + error.message });
     }
   });
 

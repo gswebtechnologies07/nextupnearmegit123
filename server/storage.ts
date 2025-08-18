@@ -40,6 +40,7 @@ export interface IStorage {
   updateBusiness(id: string, updates: Partial<Business>): Promise<Business | undefined>;
   deleteBusiness(id: string): Promise<boolean>;
   updateBusinessStatus(id: string, newStatus: string, reason?: string, triggeredBy?: string): Promise<Business | undefined>;
+  updateBusinessTier(id: string, tier: 'free' | 'tier2' | 'tier3'): Promise<Business | undefined>;
   flagBusiness(id: string, reason: string): Promise<Business | undefined>;
   
   // Lifecycle Management
@@ -754,6 +755,21 @@ export class MemStorage implements IStorage {
       status: newStatus as any,
       lastStatusChange: now,
       isVerified: newStatus === "active_featured" || newStatus === "active_free" || newStatus === "active_basic" ? true : business.isVerified
+    };
+
+    this.businesses.set(id, updatedBusiness);
+    return updatedBusiness;
+  }
+
+  async updateBusinessTier(id: string, tier: 'free' | 'tier2' | 'tier3'): Promise<Business | undefined> {
+    const business = this.businesses.get(id);
+    if (!business) return undefined;
+
+    const updatedBusiness: Business = {
+      ...business,
+      tier,
+      isFeatured: tier === 'tier3',
+      lastStatusChange: new Date()
     };
 
     this.businesses.set(id, updatedBusiness);

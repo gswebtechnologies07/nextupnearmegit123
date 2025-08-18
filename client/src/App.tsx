@@ -27,6 +27,8 @@ import BusinessDashboard from "@/pages/business-dashboard";
 import Pricing from "@/pages/pricing";
 import ShareStory from "@/pages/share-story";
 import Advertising from "@/pages/advertising";
+import UpgradePayment from "@/pages/upgrade-payment";
+import UpgradeSuccess from "@/pages/upgrade-success";
 
 function Router() {
   return (
@@ -53,6 +55,8 @@ function Router() {
       <Route path="/pricing" component={Pricing} />
       <Route path="/share-story" component={ShareStory} />
       <Route path="/advertising" component={Advertising} />
+      <Route path="/upgrade-payment/:businessId/:tier" component={UpgradePayment} />
+      <Route path="/upgrade-success" component={UpgradeSuccess} />
       <Route component={NotFound} />
     </Switch>
   );

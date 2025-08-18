@@ -35,6 +35,7 @@ import SecurityDashboard from "@/components/admin/security-dashboard";
 import StatsManagement from "@/components/admin/stats-management";
 import ManualBusinessForm from "@/components/admin/manual-business-form";
 import CityLaunchManager from "@/components/admin/city-launch-manager";
+import AdminTutorial from "@/components/admin/admin-tutorial";
 import { type Business } from "@shared/schema";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { useToast } from "@/hooks/use-toast";
@@ -547,7 +548,7 @@ export default function AdminConsole() {
 
         {/* Admin Tabs */}
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-10">
+          <TabsList className="grid w-full grid-cols-11">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="stats">Stats</TabsTrigger>
             <TabsTrigger value="moderation">Moderation</TabsTrigger>
@@ -558,6 +559,7 @@ export default function AdminConsole() {
             <TabsTrigger value="content">Content</TabsTrigger>
             <TabsTrigger value="security">Security</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
+            <TabsTrigger value="help">Help</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-6">
@@ -1125,6 +1127,10 @@ export default function AdminConsole() {
           {/* Security Dashboard Tab */}
           <TabsContent value="security" className="space-y-6">
             <SecurityDashboard />
+          </TabsContent>
+
+          <TabsContent value="help" className="space-y-6">
+            <AdminTutorial />
           </TabsContent>
         </Tabs>
       </div>
