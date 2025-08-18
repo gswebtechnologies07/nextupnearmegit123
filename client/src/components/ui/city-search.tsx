@@ -210,7 +210,11 @@ export default function CitySearch({
               // Delay hiding suggestions to allow for clicks
               setTimeout(() => setShowSuggestions(false), 150);
             }}
-            className="pl-12 pr-12 py-3 text-base rounded-l-xl border-r-0 focus:border-primary focus:ring-primary"
+            className={`pl-12 pr-12 py-3 text-base focus:border-primary focus:ring-primary ${
+              showButton 
+                ? "rounded-l-xl border-r-0" 
+                : "rounded-xl border"
+            }`}
             data-testid="input-city-search"
           />
           {query && (
