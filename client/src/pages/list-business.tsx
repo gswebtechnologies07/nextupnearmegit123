@@ -2,16 +2,96 @@ import { useState } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Plus, Calendar, Star, Users, Building } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { ArrowLeft, Plus, Calendar, Star, Users, Building, Check, Crown, Zap, MapPin, Clock, DollarSign } from "lucide-react";
 import { useLocation } from "wouter";
-import BusinessListingForm from "@/components/forms/business-listing-form";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+
+// Form schema
+const listingFormSchema = z.object({
+  listingType: z.enum(["business", "event"]),
+  businessType: z.enum(["new", "relocating", "expansion"]).optional(),
+  eventType: z.enum(["event", "grand-opening", "promotion"]).optional(),
+  name: z.string().min(1, "Name is required"),
+  category: z.string().min(1, "Category is required"),
+  address: z.string().min(1, "Address is required"),
+  city: z.string().min(1, "City is required"),
+  state: z.string().min(1, "State is required"),
+  zipCode: z.string().min(5, "Valid ZIP code required"),
+  openingDate: z.string().optional(),
+  estimatedTimeframe: z.string().optional(),
+  description: z.string().optional(),
+  website: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().email().optional().or(z.literal("")),
+});
+
+type FormData = z.infer<typeof listingFormSchema>;
 
 export default function ListBusiness() {
   const [, setLocation] = useLocation();
-  const [showForm, setShowForm] = useState(false);
+  const [currentStep, setCurrentStep] = useState<"selection" | "details" | "preview" | "tier2" | "tier3" | "confirmation">("selection");
+  const [selectedTier, setSelectedTier] = useState<"free" | "tier2" | "tier3">("free");
+  const [featuredSlotsAvailable, setFeaturedSlotsAvailable] = useState(true);
+  const { toast } = useToast();
 
-  if (showForm) {
+  const form = useForm<FormData>({
+    resolver: zodResolver(listingFormSchema),
+    defaultValues: {
+      listingType: "business",
+      businessType: "new",
+      eventType: "event",
+    },
+  });
+
+  const submitMutation = useMutation({
+    mutationFn: (data: FormData & { tier: string }) =>
+      apiRequest('/api/businesses', 'POST', data),
+    onSuccess: () => {
+      setCurrentStep("confirmation");
+      toast({
+        title: "Listing submitted successfully!",
+        description: "Your listing will be reviewed and published soon.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to submit listing. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleStepSubmit = (data: FormData) => {
+    if (currentStep === "selection") {
+      setCurrentStep("details");
+    } else if (currentStep === "details") {
+      setCurrentStep("preview");
+    } else if (currentStep === "preview" && selectedTier === "free") {
+      submitMutation.mutate({ ...data, tier: "free" });
+    } else if (currentStep === "tier2") {
+      submitMutation.mutate({ ...data, tier: "tier2" });
+    } else if (currentStep === "tier3") {
+      submitMutation.mutate({ ...data, tier: "tier3" });
+    }
+  };
+
+  const watchedListingType = form.watch("listingType");
+
+  // Step 1: Selection
+  if (currentStep === "selection") {
     return (
       <div className="min-h-screen bg-white text-slate-custom">
         <Header />
@@ -21,32 +101,156 @@ export default function ListBusiness() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Button
               variant="ghost"
-              onClick={() => setShowForm(false)}
+              onClick={() => setLocation('/')}
               className="flex items-center space-x-2 text-slate-custom hover:text-primary"
-              data-testid="button-back-overview"
+              data-testid="button-back-home"
             >
               <ArrowLeft size={20} />
-              <span>Back to Overview</span>
+              <span>Back to Home</span>
             </Button>
           </div>
         </div>
 
-        {/* Form Header */}
-        <section className="py-8 bg-gradient-to-br from-primary/10 to-accent/10">
+        {/* Selection Header */}
+        <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-3xl font-bold text-dark-navy mb-2" data-testid="form-title">
-              Submit Your Business Listing
+            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="selection-title">
+              What would you like to list?
             </h1>
-            <p className="text-slate-custom">
-              Fill out the form below to get your business discovered
+            <p className="text-xl text-slate-custom">
+              Choose the type of listing to get started
             </p>
           </div>
         </section>
 
-        {/* Form Content */}
-        <section className="py-12">
+        {/* Selection Options */}
+        <section className="py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <BusinessListingForm />
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleStepSubmit)} className="space-y-8">
+                <FormField
+                  control={form.control}
+                  name="listingType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        {/* Business Option */}
+                        <Card 
+                          className={`cursor-pointer border-2 transition-all ${
+                            field.value === "business" 
+                              ? "border-primary bg-primary/5" 
+                              : "border-gray-200 hover:border-primary/50"
+                          }`}
+                          onClick={() => field.onChange("business")}
+                          data-testid="card-business-option"
+                        >
+                          <CardHeader className="text-center pb-4">
+                            <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+                              <Building className="w-8 h-8 text-primary" />
+                            </div>
+                            <CardTitle className="text-2xl">Business</CardTitle>
+                            <CardDescription>
+                              New business, relocation, or expansion
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            {field.value === "business" && (
+                              <FormField
+                                control={form.control}
+                                name="businessType"
+                                render={({ field: businessTypeField }) => (
+                                  <FormItem>
+                                    <FormLabel>Business Type</FormLabel>
+                                    <Select
+                                      onValueChange={businessTypeField.onChange}
+                                      defaultValue={businessTypeField.value}
+                                    >
+                                      <FormControl>
+                                        <SelectTrigger data-testid="select-business-type">
+                                          <SelectValue placeholder="Select business type" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        <SelectItem value="new">New Business</SelectItem>
+                                        <SelectItem value="relocating">Relocating</SelectItem>
+                                        <SelectItem value="expansion">Expansion</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            )}
+                          </CardContent>
+                        </Card>
+
+                        {/* Event Option */}
+                        <Card 
+                          className={`cursor-pointer border-2 transition-all ${
+                            field.value === "event" 
+                              ? "border-primary bg-primary/5" 
+                              : "border-gray-200 hover:border-primary/50"
+                          }`}
+                          onClick={() => field.onChange("event")}
+                          data-testid="card-event-option"
+                        >
+                          <CardHeader className="text-center pb-4">
+                            <div className="mx-auto w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mb-4">
+                              <Calendar className="w-8 h-8 text-accent" />
+                            </div>
+                            <CardTitle className="text-2xl">Event or Promotion</CardTitle>
+                            <CardDescription>
+                              Event, grand opening, or special promotion
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            {field.value === "event" && (
+                              <FormField
+                                control={form.control}
+                                name="eventType"
+                                render={({ field: eventTypeField }) => (
+                                  <FormItem>
+                                    <FormLabel>Event Type</FormLabel>
+                                    <Select
+                                      onValueChange={eventTypeField.onChange}
+                                      defaultValue={eventTypeField.value}
+                                    >
+                                      <FormControl>
+                                        <SelectTrigger data-testid="select-event-type">
+                                          <SelectValue placeholder="Select event type" />
+                                        </SelectTrigger>
+                                      </FormControl>
+                                      <SelectContent>
+                                        <SelectItem value="event">Event</SelectItem>
+                                        <SelectItem value="grand-opening">Grand Opening</SelectItem>
+                                        <SelectItem value="promotion">Special Promotion</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            )}
+                          </CardContent>
+                        </Card>
+                      </div>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="text-center">
+                  <Button 
+                    type="submit" 
+                    size="lg"
+                    className="bg-primary hover:bg-primary/90 px-8 py-3"
+                    data-testid="button-continue-selection"
+                  >
+                    Continue
+                  </Button>
+                </div>
+              </form>
+            </Form>
           </div>
         </section>
 
@@ -56,6 +260,7 @@ export default function ListBusiness() {
     );
   }
 
+  // Default fallback
   return (
     <div className="min-h-screen bg-white text-slate-custom">
       <Header />
