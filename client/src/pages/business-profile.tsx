@@ -46,10 +46,12 @@ export default function BusinessProfile() {
   // Generate SEO data for business profile
   const seoData = business ? 
     SEOTemplates.businessProfile(
-      business.name,
+      business.name || 'Business',
       business.city || 'Unknown City',
       business.category || 'Business',
-      business.openingDate
+      business.openingDate ? 
+        (typeof business.openingDate === 'string' ? business.openingDate : business.openingDate.toISOString()) 
+        : 'Coming Soon'
     ) : 
     {
       title: "Business Profile | NextUpNearMe",
@@ -229,7 +231,7 @@ export default function BusinessProfile() {
               <div className="flex-1">
                 <div className="flex items-center space-x-3 mb-4">
                   <h1 className="text-3xl font-bold text-gray-900" data-testid="business-name">
-                    {business.name}
+                    {business.name || 'Business Name'}
                   </h1>
                   {isFeatured && (
                     <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white font-medium">
@@ -245,11 +247,11 @@ export default function BusinessProfile() {
                 
                 <div className="flex items-center space-x-4 text-gray-600 mb-4">
                   <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium">
-                    {business.category}
+                    {business.category || 'Business'}
                   </span>
                   <div className="flex items-center">
                     <MapPin className="w-4 h-4 mr-1" />
-                    <span>{business.city}, {business.state}</span>
+                    <span>{business.city || 'City'}, {business.state || 'State'}</span>
                   </div>
                 </div>
 
