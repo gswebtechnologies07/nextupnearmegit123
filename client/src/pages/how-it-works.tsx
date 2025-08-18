@@ -268,7 +268,7 @@ export default function HowItWorks() {
       <Header />
       
       {/* Hero Section */}
-      <section className="bg-gradient-to-b from-primary/5 to-white pt-20 pb-16">
+      <section className="bg-gradient-to-b from-num-teal/5 to-white pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="max-w-4xl mx-auto">
             <h1 className="text-4xl md:text-6xl font-bold text-dark-navy mb-6">
@@ -282,7 +282,7 @@ export default function HowItWorks() {
               <Button 
                 size="lg" 
                 onClick={handleGetStarted}
-                className="bg-primary hover:bg-primary/90 text-white px-8 py-4 text-lg"
+                className="bg-num-teal hover:bg-num-dark-teal text-white px-8 py-4 text-lg"
                 data-testid="button-get-started-hero"
               >
                 Get Started Free
@@ -292,7 +292,7 @@ export default function HowItWorks() {
                 size="lg" 
                 variant="outline"
                 onClick={handleListBusiness}
-                className="border-2 px-8 py-4 text-lg"
+                className="border-2 border-num-black text-num-black hover:bg-num-black hover:text-white px-8 py-4 text-lg"
                 data-testid="button-list-business-hero"
               >
                 List Your Business
