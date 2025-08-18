@@ -18,7 +18,14 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 
-// Form schema
+// Selection step schema
+const selectionFormSchema = z.object({
+  listingType: z.enum(["business", "event"]),
+  businessType: z.enum(["new", "relocating", "expansion"]).optional(),
+  eventType: z.enum(["event", "grand-opening", "promotion"]).optional(),
+});
+
+// Full form schema for details step
 const listingFormSchema = z.object({
   listingType: z.enum(["business", "event"]),
   businessType: z.enum(["new", "relocating", "expansion"]).optional(),
@@ -37,6 +44,7 @@ const listingFormSchema = z.object({
   email: z.string().email().optional().or(z.literal("")),
 });
 
+type SelectionFormData = z.infer<typeof selectionFormSchema>;
 type FormData = z.infer<typeof listingFormSchema>;
 
 export default function ListBusiness() {
@@ -45,6 +53,15 @@ export default function ListBusiness() {
   const [selectedTier, setSelectedTier] = useState<"free" | "tier2" | "tier3">("free");
   const [featuredSlotsAvailable, setFeaturedSlotsAvailable] = useState(true);
   const { toast } = useToast();
+
+  const selectionForm = useForm<SelectionFormData>({
+    resolver: zodResolver(selectionFormSchema),
+    defaultValues: {
+      listingType: "business",
+      businessType: "new",
+      eventType: "event",
+    },
+  });
 
   const form = useForm<FormData>({
     resolver: zodResolver(listingFormSchema),
@@ -74,10 +91,16 @@ export default function ListBusiness() {
     },
   });
 
+  const handleSelectionSubmit = (data: SelectionFormData) => {
+    // Copy selection data to main form
+    form.setValue("listingType", data.listingType);
+    if (data.businessType) form.setValue("businessType", data.businessType);
+    if (data.eventType) form.setValue("eventType", data.eventType);
+    setCurrentStep("details");
+  };
+
   const handleStepSubmit = (data: FormData) => {
-    if (currentStep === "selection") {
-      setCurrentStep("details");
-    } else if (currentStep === "details") {
+    if (currentStep === "details") {
       setCurrentStep("preview");
     } else if (currentStep === "preview" && selectedTier === "free") {
       submitMutation.mutate({ ...data, tier: "free" });
@@ -88,7 +111,7 @@ export default function ListBusiness() {
     }
   };
 
-  const watchedListingType = form.watch("listingType");
+  const watchedListingType = selectionForm.watch("listingType");
 
   // Step 1: Selection
   if (currentStep === "selection") {
@@ -126,10 +149,10 @@ export default function ListBusiness() {
         {/* Selection Options */}
         <section className="py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(handleStepSubmit)} className="space-y-8">
+            <Form {...selectionForm}>
+              <form onSubmit={selectionForm.handleSubmit(handleSelectionSubmit)} className="space-y-8">
                 <FormField
-                  control={form.control}
+                  control={selectionForm.control}
                   name="listingType"
                   render={({ field }) => (
                     <FormItem>
@@ -156,7 +179,7 @@ export default function ListBusiness() {
                           <CardContent>
                             {field.value === "business" && (
                               <FormField
-                                control={form.control}
+                                control={selectionForm.control}
                                 name="businessType"
                                 render={({ field: businessTypeField }) => (
                                   <FormItem>
@@ -206,7 +229,7 @@ export default function ListBusiness() {
                           <CardContent>
                             {field.value === "event" && (
                               <FormField
-                                control={form.control}
+                                control={selectionForm.control}
                                 name="eventType"
                                 render={({ field: eventTypeField }) => (
                                   <FormItem>
