@@ -350,7 +350,7 @@ export default function ListBusiness() {
                         >
                           <CardHeader className="text-center pb-3">
                             <Building className="w-8 h-8 text-primary mx-auto mb-2" />
-                            <CardTitle className="text-lg">Business</CardTitle>
+                            <CardTitle className="text-lg">New Business</CardTitle>
                           </CardHeader>
                           <CardContent>
                             {field.value === "business" && (
