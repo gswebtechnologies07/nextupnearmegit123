@@ -43,8 +43,7 @@ const businessFormSchema = z.object({
   state: z.string().min(1, "State is required"),
   openingDate: z.string().optional(),
   estimatedTimeframe: z.string().optional(),
-  isRelocating: z.boolean().default(false),
-  isNewLocation: z.boolean().default(false),
+
   // Tier 2 fields (optional)
   description: z.string().optional(),
   contactEmail: z.string().email().optional().or(z.literal("")),
@@ -479,7 +478,7 @@ export default function ListBusiness() {
         </div>
 
         {/* Form Header */}
-        <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
+        <section className="py-8 bg-gradient-to-br from-primary/10 to-accent/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             {/* Progress Indicator */}
             <div className="mb-8">
@@ -714,54 +713,8 @@ export default function ListBusiness() {
                     />
                   </div>
 
-                  {/* Optional toggles */}
-                  <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
-                    <h3 className="font-medium text-dark-navy">Additional Information (Optional)</h3>
-                    
-                    <FormField
-                      control={businessForm.control}
-                      name="isRelocating"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
-                          <div className="space-y-0.5">
-                            <FormLabel>Is this a relocation?</FormLabel>
-                            <FormDescription>
-                              We'll add a "Relocating" badge to your listing
-                            </FormDescription>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                              data-testid="switch-relocating"
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
 
-                    <FormField
-                      control={businessForm.control}
-                      name="isNewLocation"
-                      render={({ field }) => (
-                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
-                          <div className="space-y-0.5">
-                            <FormLabel>Opening an additional location?</FormLabel>
-                            <FormDescription>
-                              We'll add a "New Location" badge to your listing
-                            </FormDescription>
-                          </div>
-                          <FormControl>
-                            <Switch
-                              checked={field.value}
-                              onCheckedChange={field.onChange}
-                              data-testid="switch-new-location"
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+
 
                   <div className="text-center">
                     <Button 
