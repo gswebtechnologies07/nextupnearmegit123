@@ -129,7 +129,7 @@ export default function JustOpened() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {RECENTLY_OPENED.map((business) => (
+          {RECENTLY_OPENED.slice(0, 4).map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow"

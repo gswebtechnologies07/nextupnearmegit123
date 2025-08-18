@@ -50,7 +50,7 @@ export default function Hero() {
             Find new businesses and events <span className="text-white">coming soon</span> near you
           </h1>
           <p className="text-base sm:text-lg lg:text-xl text-gray-300 mb-6 sm:mb-8 max-w-3xl mx-auto px-2" data-testid="hero-description">
-            Be the first to discover new restaurants, shops, and events opening in your area. Get notified before they launch and never miss the next big thing in your city.
+            Be the first to discover new restaurants, stores, and events opening in your area. Get notified before they launch and never miss the next big thing in your city.
           </p>
           
           {/* Smart City Search */}

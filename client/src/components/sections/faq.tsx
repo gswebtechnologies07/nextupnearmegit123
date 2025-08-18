@@ -39,7 +39,8 @@ const FAQ_ITEMS = [
 ];
 
 export default function FAQ() {
-  const [openItems, setOpenItems] = useState<number[]>([]);
+  // Show first 4 FAQ items expanded by default
+  const [openItems, setOpenItems] = useState<number[]>([0, 1, 2, 3]);
 
   const toggleItem = (index: number) => {
     setOpenItems(prev => 
@@ -62,7 +63,7 @@ export default function FAQ() {
         </div>
 
         <div className="space-y-4">
-          {FAQ_ITEMS.map((item, index) => (
+          {FAQ_ITEMS.slice(0, 4).map((item, index) => (
             <div 
               key={index}
               className="bg-white rounded-xl border border-gray-200 shadow-sm"
