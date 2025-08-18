@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { Menu, X, Search } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import CitySearch from "@/components/ui/city-search";
-import logoNum from "@/assets/logo-num.png";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -52,12 +51,12 @@ export default function Header() {
             <div className="flex-shrink-0">
               <Link href="/">
                 <div className="flex items-center space-x-2 cursor-pointer" data-testid="logo-container">
-                  <img 
-                    src={logoNum} 
-                    alt="NextUpNearMe Logo" 
-                    className="w-10 h-10"
-                  />
-                  <span className="text-xl font-bold text-num-black">NextUpNearMe</span>
+                  <div className="bg-num-black text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg">
+                    NUM
+                  </div>
+                  <span className="text-xl font-bold text-num-black">
+                    NextUp<span className="text-num-teal">NearMe</span>
+                  </span>
                 </div>
               </Link>
             </div>

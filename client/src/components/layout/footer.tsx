@@ -6,7 +6,6 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
-import logoNum from "@/assets/logo-num.png";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -113,12 +112,12 @@ export default function Footer() {
             {/* Company Info */}
             <div>
               <div className="flex items-center space-x-2 mb-4" data-testid="footer-logo">
-                <img 
-                  src={logoNum} 
-                  alt="NextUpNearMe Logo" 
-                  className="w-10 h-10"
-                />
-                <span className="text-xl font-bold text-dark-navy">NextUpNearMe</span>
+                <div className="bg-primary-blue text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg">
+                  NUM
+                </div>
+                <span className="text-xl font-bold text-dark-navy">
+                  NextUp<span className="text-num-teal">NearMe</span>
+                </span>
               </div>
               <div className="text-sm text-slate-custom mb-4" data-testid="company-address">
                 <p>Opening near Me</p>
