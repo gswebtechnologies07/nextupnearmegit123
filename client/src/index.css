@@ -107,6 +107,14 @@
     background: white !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
     width: 100% !important;
+    height: 64px !important;
+  }
+  
+  /* Ensure sticky sections work properly under fixed header */
+  section.sticky {
+    position: sticky !important;
+    top: 64px !important;
+    z-index: 50 !important;
   }
   
   /* Ensure proper scrolling context */
