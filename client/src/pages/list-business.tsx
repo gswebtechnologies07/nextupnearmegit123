@@ -520,43 +520,7 @@ export default function ListBusiness() {
                     )}
                   />
 
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <FormField
-                      control={businessForm.control}
-                      name="city"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>City *</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Enter city name" 
-                              {...field} 
-                              data-testid="input-city"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
 
-                    <FormField
-                      control={businessForm.control}
-                      name="zipCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>ZIP Code *</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Enter ZIP code" 
-                              {...field} 
-                              data-testid="input-zipcode"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
 
                   <FormField
                     control={businessForm.control}
@@ -589,6 +553,44 @@ export default function ListBusiness() {
                       </FormItem>
                     )}
                   />
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={businessForm.control}
+                      name="city"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>City *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter city" 
+                              {...field} 
+                              data-testid="input-city"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={businessForm.control}
+                      name="zipCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>ZIP Code *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter ZIP code" 
+                              {...field} 
+                              data-testid="input-zipcode"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
 
                   <FormField
                     control={businessForm.control}
@@ -1074,32 +1076,59 @@ export default function ListBusiness() {
                     <CardDescription>Unlock your full profile</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <ul className="space-y-2 text-sm text-slate-custom mb-6">
-                      <li className="flex items-center">
-                        <Check size={16} className="text-green-600 mr-2" />
-                        Full description & story
+                    <div className="bg-accent-lime/10 p-4 rounded-lg mb-6">
+                      <h4 className="font-semibold text-dark-navy mb-2">🚀 Get More Interest from Your Community!</h4>
+                      <p className="text-sm text-slate-custom mb-3">
+                        Enhanced listings get <strong>5x more views</strong> and <strong>3x more engagement</strong> than free listings. 
+                        Stand out to potential customers who are actively looking for new places to visit!
+                      </p>
+                    </div>
+
+                    <ul className="space-y-3 text-sm text-slate-custom mb-6">
+                      <li className="flex items-start">
+                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <strong>Full story & description</strong> - Share your unique vision and connect with your audience
+                        </div>
                       </li>
-                      <li className="flex items-center">
-                        <Check size={16} className="text-green-600 mr-2" />
-                        Contact information
+                      <li className="flex items-start">
+                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <strong>Direct contact access</strong> - Phone, email, and social links for immediate customer connection
+                        </div>
                       </li>
-                      <li className="flex items-center">
-                        <Check size={16} className="text-green-600 mr-2" />
-                        Website & social media links
+                      <li className="flex items-start">
+                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <strong>Professional photo gallery</strong> - Showcase your space, products, and brand with custom visuals
+                        </div>
                       </li>
-                      <li className="flex items-center">
-                        <Check size={16} className="text-green-600 mr-2" />
-                        Custom photos & logo
+                      <li className="flex items-start">
+                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <strong>Priority search placement</strong> - Appear higher in search results and category pages
+                        </div>
                       </li>
-                      <li className="flex items-center">
-                        <Check size={16} className="text-green-600 mr-2" />
-                        Interactive map
+                      <li className="flex items-start">
+                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <strong>Interactive location map</strong> - Help customers find you easily with embedded directions
+                        </div>
                       </li>
-                      <li className="flex items-center">
-                        <Check size={16} className="text-green-600 mr-2" />
-                        Higher search ranking
+                      <li className="flex items-start">
+                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <strong>Featured badge</strong> - Stand out with an "Enhanced Listing" badge that builds trust
+                        </div>
                       </li>
                     </ul>
+                    
+                    <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg mb-6">
+                      <p className="text-sm text-blue-800">
+                        <strong>💡 Success Story:</strong> Local businesses with enhanced listings report 40% more foot traffic and 
+                        higher customer engagement in their first month on NextUpNearMe.
+                      </p>
+                    </div>
 
                     <Button
                       onClick={handleUpgradeToTier2}
