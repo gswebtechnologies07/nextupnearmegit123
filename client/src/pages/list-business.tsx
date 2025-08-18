@@ -464,26 +464,24 @@ export default function ListBusiness() {
           <Header />
         </div>
         
-        {/* Back Button - Arrow Only - sticky on mobile */}
-        <div className="bg-gray-50 py-3 sticky top-0 md:static z-40">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Button
-              variant="ghost"
-              onClick={() => setShowChooserModal(true)}
-              className="p-2 text-gray-600 hover:text-num-teal"
-              data-testid="button-back-chooser"
-            >
-              <ArrowLeft size={20} />
-            </Button>
-          </div>
-        </div>
-
-        {/* Form Header */}
-        <section className="py-6 bg-gradient-to-br from-primary/10 to-accent/10">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            {/* Progress Indicator */}
+        {/* Back Button and Progress - Compact Layout */}
+        <div className="bg-white pt-4 pb-8">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Back Button */}
             <div className="mb-6">
-              <div className="flex items-center justify-center space-x-2">
+              <Button
+                variant="ghost"
+                onClick={() => setShowChooserModal(true)}
+                className="p-2 text-gray-600 hover:text-num-teal"
+                data-testid="button-back-chooser"
+              >
+                <ArrowLeft size={20} />
+              </Button>
+            </div>
+            
+            {/* Progress Indicator */}
+            <div className="text-center mb-8">
+              <div className="flex items-center justify-center space-x-2 mb-2">
                 <div className="flex items-center">
                   <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium">
                     1
@@ -505,37 +503,40 @@ export default function ListBusiness() {
                   <span className="ml-2 text-sm font-medium text-gray-500">List</span>
                 </div>
               </div>
-              <p className="text-sm text-slate-custom mt-2">Step 1 of 3</p>
+              <p className="text-sm text-slate-custom">Step 1 of 3</p>
             </div>
             
-            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="form-title">
-              {isBusinessForm ? (
-                listingData.businessType === "relocating" ? "Business Relocation Details" :
-                listingData.businessType === "expansion" ? "Business Expansion Details" :
-                "New Business Details"
-              ) : (
-                listingData.eventType === "promotion" ? "Promotion Details" :
-                listingData.eventType === "special" ? "Special Event Details" :
-                "Event Details"
-              )}
-            </h1>
-            <p className="text-xl text-slate-custom">
-              Tell us about your {isBusinessForm ? (
-                listingData.businessType === "relocating" ? "business relocation" :
-                listingData.businessType === "expansion" ? "business expansion" :
-                "new business"
-              ) : (
-                listingData.eventType === "promotion" ? "promotion" :
-                listingData.eventType === "special" ? "special event" :
-                "event"
-              )}
-            </p>
+            {/* Title and Description */}
+            <div className="text-center">
+              <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="form-title">
+                {isBusinessForm ? (
+                  listingData.businessType === "relocating" ? "Business Relocation Details" :
+                  listingData.businessType === "expansion" ? "Business Expansion Details" :
+                  "New Business Details"
+                ) : (
+                  listingData.eventType === "promotion" ? "Promotion Details" :
+                  listingData.eventType === "special" ? "Special Event Details" :
+                  "Event Details"
+                )}
+              </h1>
+              <p className="text-xl text-slate-custom">
+                Tell us about your {isBusinessForm ? (
+                  listingData.businessType === "relocating" ? "business relocation" :
+                  listingData.businessType === "expansion" ? "business expansion" :
+                  "new business"
+                ) : (
+                  listingData.eventType === "promotion" ? "promotion" :
+                  listingData.eventType === "special" ? "special event" :
+                  "event"
+                )}
+              </p>
+            </div>
           </div>
-        </section>
+        </div>
 
         {/* Business Form */}
         {isBusinessForm && (
-          <section className="py-12">
+          <section className="pb-12">
             <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
               <Form {...businessForm}>
                 <form onSubmit={businessForm.handleSubmit(handleFormSubmit)} className="space-y-6">
@@ -740,7 +741,7 @@ export default function ListBusiness() {
 
         {/* Event Form */}
         {!isBusinessForm && (
-          <section className="py-12">
+          <section className="pb-12">
             <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
               <Form {...eventForm}>
                 <form onSubmit={eventForm.handleSubmit(handleFormSubmit)} className="space-y-6">
