@@ -6,7 +6,7 @@ import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingUp, Bell, Share2, Clock, ArrowLeft } from "lucide-react";
+import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingUp, Bell, Share2, Clock, ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { SEOTemplates } from "@/lib/seo";
@@ -190,6 +190,10 @@ export default function BrowseCategories() {
   const [listingType, setListingType] = useState("All");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const { toast } = useToast();
+  
+  // Collapse states
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const [categoriesExpanded, setCategoriesExpanded] = useState(true);
 
   // Generate SEO data for browse categories page
   const seoData = selectedCategory !== "All Categories" ? 
@@ -436,13 +440,21 @@ export default function BrowseCategories() {
             </div>
           </div>
           
-          {/* Filters */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <div className="flex items-center gap-2 text-sm text-gray-600">
+          {/* Collapsible Filters */}
+          <div>
+            <button
+              onClick={() => setFiltersExpanded(!filtersExpanded)}
+              className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-4 hover:text-num-teal transition-colors mx-auto"
+              data-testid="button-toggle-filters"
+            >
               <Filter size={16} />
-              <span className="font-medium">Filter by:</span>
-            </div>
-            <div className="flex gap-3 flex-wrap">
+              <span>Filter by</span>
+              {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
+            
+            {filtersExpanded && (
+              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center animate-in slide-in-from-top-2 duration-200">
+                <div className="flex gap-3 flex-wrap justify-center">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
                 <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
                   <SelectValue />
@@ -499,7 +511,9 @@ export default function BrowseCategories() {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -509,20 +523,27 @@ export default function BrowseCategories() {
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
             
-            {/* Categories Grid - Only show if All Categories selected */}
+            {/* Collapsible Categories Grid - Only show if All Categories selected */}
             {selectedCategory === "All Categories" && (
               <section>
-                <div className="flex items-center gap-3 mb-6">
+                <button
+                  onClick={() => setCategoriesExpanded(!categoriesExpanded)}
+                  className="flex items-center gap-3 mb-6 hover:text-num-teal transition-colors w-full text-left"
+                  data-testid="button-toggle-categories"
+                >
                   <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
                     <Building className="text-white" size={20} />
                   </div>
-                  <div>
+                  <div className="flex-1">
                     <h2 className="text-2xl font-bold text-dark-navy">
                       All Categories
                     </h2>
                     <p className="text-gray-600 text-sm">Find exactly what you're looking for</p>
                   </div>
-                </div>
+                  {categoriesExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
+                </button>
+                
+                {categoriesExpanded && (
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {filteredCategories.map((category) => (
                     <button
@@ -548,6 +569,7 @@ export default function BrowseCategories() {
                     </button>
                   ))}
                 </div>
+                )}
               </section>
             )}
 
