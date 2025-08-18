@@ -3,6 +3,14 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Star, Heart } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { useState } from "react";
 
 const FEATURED_BUSINESSES = [
   {
@@ -55,12 +63,26 @@ const FEATURED_BUSINESSES = [
   }
 ];
 
+const POPULAR_CITIES = [
+  { value: "austin", label: "Austin, TX" },
+  { value: "denver", label: "Denver, CO" },
+  { value: "portland", label: "Portland, OR" },
+  { value: "seattle", label: "Seattle, WA" },
+  { value: "san-francisco", label: "San Francisco, CA" },
+  { value: "new-york", label: "New York, NY" },
+];
+
 export default function FeaturedListings() {
+  const [selectedCity, setSelectedCity] = useState("austin");
   const [, setLocation] = useLocation();
-  const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery({
+  const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery<typeof FEATURED_BUSINESSES>({
     queryKey: ['/api/businesses/featured'],
     enabled: false // Using static data for now
   });
+
+  const handleViewAll = () => {
+    setLocation(`/city/${selectedCity}?filter=featured`);
+  };
 
   if (isLoading) {
     return (
@@ -79,13 +101,32 @@ export default function FeaturedListings() {
           <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="featured-title">
             Featured Upcoming Businesses
           </h2>
-          <p className="text-xl text-slate-custom max-w-3xl mx-auto" data-testid="featured-subtitle">
+          <p className="text-xl text-slate-custom max-w-3xl mx-auto mb-8" data-testid="featured-subtitle">
             Don't miss these exciting new businesses opening in cities across the country
           </p>
+          
+          {/* City Selector */}
+          <div className="flex justify-center mb-8">
+            <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-2">
+              <span className="text-sm font-medium text-gray-600 pl-2">Show in:</span>
+              <Select value={selectedCity} onValueChange={setSelectedCity}>
+                <SelectTrigger className="w-48 border-0 bg-white shadow-sm" data-testid="select-city-featured">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {POPULAR_CITIES.map((city) => (
+                    <SelectItem key={city.value} value={city.value}>
+                      {city.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          {businesses.slice(0, 4).map((business) => (
+          {(businesses as typeof FEATURED_BUSINESSES).slice(0, 4).map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow relative"
@@ -129,7 +170,7 @@ export default function FeaturedListings() {
 
               {/* Tags */}
               <div className="flex flex-wrap gap-2 mb-4">
-                {business.tags.map((tag, index) => (
+                {business.tags.map((tag: string, index: number) => (
                   <Badge 
                     key={index}
                     variant="outline" 
@@ -171,12 +212,12 @@ export default function FeaturedListings() {
         {/* View All Button */}
         <div className="text-center mt-12">
           <Button 
-            onClick={() => window.location.href = '/city/austin?filter=featured'}
+            onClick={handleViewAll}
             variant="outline" 
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-featured"
           >
-            View All Featured Businesses
+            View All Featured Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
           </Button>
         </div>
       </div>

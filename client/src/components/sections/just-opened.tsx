@@ -1,6 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, ExternalLink } from "lucide-react";
+import { MapPin, Calendar, ExternalLink, ChevronDown } from "lucide-react";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { useState } from "react";
+import { useLocation } from "wouter";
 
 const RECENTLY_OPENED = [
   {
@@ -71,7 +80,23 @@ const RECENTLY_OPENED = [
   }
 ];
 
+const POPULAR_CITIES = [
+  { value: "austin", label: "Austin, TX" },
+  { value: "denver", label: "Denver, CO" },
+  { value: "portland", label: "Portland, OR" },
+  { value: "seattle", label: "Seattle, WA" },
+  { value: "san-francisco", label: "San Francisco, CA" },
+  { value: "new-york", label: "New York, NY" },
+];
+
 export default function JustOpened() {
+  const [selectedCity, setSelectedCity] = useState("austin");
+  const [, setLocation] = useLocation();
+
+  const handleViewAll = () => {
+    setLocation(`/city/${selectedCity}?filter=just-opened`);
+  };
+
   return (
     <section className="py-16 bg-white" data-testid="just-opened-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -79,9 +104,28 @@ export default function JustOpened() {
           <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="just-opened-title">
             Just Opened This Month
           </h2>
-          <p className="text-xl text-slate-custom max-w-3xl mx-auto" data-testid="just-opened-subtitle">
+          <p className="text-xl text-slate-custom max-w-3xl mx-auto mb-8" data-testid="just-opened-subtitle">
             Check out these exciting new businesses that recently opened their doors
           </p>
+          
+          {/* City Selector */}
+          <div className="flex justify-center mb-8">
+            <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-2">
+              <span className="text-sm font-medium text-gray-600 pl-2">Show in:</span>
+              <Select value={selectedCity} onValueChange={setSelectedCity}>
+                <SelectTrigger className="w-48 border-0 bg-white shadow-sm" data-testid="select-city-just-opened">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {POPULAR_CITIES.map((city) => (
+                    <SelectItem key={city.value} value={city.value}>
+                      {city.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -159,11 +203,11 @@ export default function JustOpened() {
         <div className="text-center mt-12">
           <Button 
             variant="outline" 
-            onClick={() => window.location.href = '/city/austin?filter=just-opened'}
+            onClick={handleViewAll}
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-opened"
           >
-            View All Recently Opened
+            View All Recently Opened in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
           </Button>
         </div>
       </div>
