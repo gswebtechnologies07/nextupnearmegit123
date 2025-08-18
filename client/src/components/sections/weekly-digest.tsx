@@ -76,14 +76,14 @@ export default function WeeklyDigest() {
   };
 
   return (
-    <section className="py-16 bg-primary text-white" data-testid="weekly-digest-section">
+    <section className="py-16 bg-white text-num-black" data-testid="weekly-digest-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left Side - Content */}
           <div>
             <div className="flex items-center mb-4">
               <Mail className="mr-3" size={32} />
-              <Badge className="bg-accent text-dark-navy hover:bg-accent/90" data-testid="weekly-badge">
+              <Badge className="bg-num-teal text-white hover:bg-num-teal/90" data-testid="weekly-badge">
                 <Clock size={14} className="mr-1" />
                 Every Friday
               </Badge>
@@ -92,45 +92,45 @@ export default function WeeklyDigest() {
             <h2 className="text-3xl md:text-4xl font-bold mb-4" data-testid="digest-title">
               Never Miss What's Next
             </h2>
-            <p className="text-xl text-blue-100 mb-6" data-testid="digest-subtitle">
+            <p className="text-xl text-num-medium-gray mb-6" data-testid="digest-subtitle">
               Get our weekly digest delivered to your inbox every Friday, featuring the latest businesses and events in your city.
             </p>
 
             {/* What's Included */}
             <div className="space-y-4 mb-8">
-              <h3 className="text-lg font-semibold mb-3">What's included:</h3>
+              <h3 className="text-lg font-semibold mb-3 text-num-black">What's included:</h3>
               {SAMPLE_DIGEST_ITEMS.map((item, index) => (
                 <div 
                   key={index}
                   className="flex items-start space-x-3"
                   data-testid={`digest-item-${item.type}`}
                 >
-                  <Sparkles className="text-accent mt-1 flex-shrink-0" size={16} />
+                  <Sparkles className="text-num-teal mt-1 flex-shrink-0" size={16} />
                   <div>
-                    <div className="font-semibold">{item.title}</div>
-                    <div className="text-blue-100 text-sm">{item.preview}</div>
+                    <div className="font-semibold text-num-black">{item.title}</div>
+                    <div className="text-num-medium-gray text-sm">{item.preview}</div>
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="flex items-center text-blue-100 text-sm">
+            <div className="flex items-center text-num-medium-gray text-sm">
               <span>📊 Join 43,291+ locals who never miss new openings</span>
             </div>
           </div>
 
           {/* Right Side - Signup Form */}
-          <div className="bg-white rounded-2xl p-8 text-slate-custom">
+          <div className="bg-num-light-gray rounded-2xl p-8 text-num-medium-gray border border-gray-200">
             <div className="text-center mb-6">
-              <h3 className="text-2xl font-bold text-dark-navy mb-2" data-testid="signup-title">
+              <h3 className="text-2xl font-bold text-num-black mb-2" data-testid="signup-title">
                 Get Your Weekly Digest
               </h3>
-              <p className="text-slate-custom">Free. No spam. Unsubscribe anytime.</p>
+              <p className="text-num-medium-gray">Free. No spam. Unsubscribe anytime.</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="digest-email" className="block text-sm font-medium text-slate-custom mb-2">
+                <label htmlFor="digest-email" className="block text-sm font-medium text-num-black mb-2">
                   Email Address
                 </label>
                 <Input
@@ -146,7 +146,7 @@ export default function WeeklyDigest() {
               </div>
 
               <div>
-                <label htmlFor="digest-city" className="block text-sm font-medium text-slate-custom mb-2">
+                <label htmlFor="digest-city" className="block text-sm font-medium text-num-black mb-2">
                   Your City
                 </label>
                 <Select value={city} onValueChange={setCity} required>
@@ -165,7 +165,7 @@ export default function WeeklyDigest() {
 
               <Button
                 type="submit"
-                className="w-full bg-primary hover:bg-primary/90 text-white py-3 text-lg font-semibold"
+                className="w-full bg-num-teal hover:bg-num-teal/90 text-white py-3 text-lg font-semibold"
                 disabled={subscribeToDigest.isPending || !email || !city}
                 data-testid="button-subscribe-digest"
               >
@@ -173,11 +173,11 @@ export default function WeeklyDigest() {
               </Button>
             </form>
 
-            <div className="text-center text-xs text-slate-400 mt-4">
+            <div className="text-center text-xs text-num-medium-gray mt-4">
               By subscribing, you agree to our{" "}
-              <a href="/privacy" className="text-primary hover:underline">Privacy Policy</a>
+              <a href="/privacy" className="text-num-teal hover:underline">Privacy Policy</a>
               {" "}and{" "}
-              <a href="/terms" className="text-primary hover:underline">Terms of Service</a>
+              <a href="/terms" className="text-num-teal hover:underline">Terms of Service</a>
             </div>
           </div>
         </div>
@@ -185,16 +185,16 @@ export default function WeeklyDigest() {
         {/* Stats */}
         <div className="grid md:grid-cols-3 gap-8 mt-16 text-center">
           <div data-testid="stat-subscribers">
-            <div className="text-3xl font-bold text-accent">43,291+</div>
-            <div className="text-blue-100">Active Subscribers</div>
+            <div className="text-3xl font-bold text-num-teal">43,291+</div>
+            <div className="text-num-medium-gray">Active Subscribers</div>
           </div>
           <div data-testid="stat-businesses">
-            <div className="text-3xl font-bold text-accent">2,847</div>
-            <div className="text-blue-100">Businesses Featured</div>
+            <div className="text-3xl font-bold text-num-teal">2,847</div>
+            <div className="text-num-medium-gray">Businesses Featured</div>
           </div>
           <div data-testid="stat-cities">
-            <div className="text-3xl font-bold text-accent">156</div>
-            <div className="text-blue-100">Cities Covered</div>
+            <div className="text-3xl font-bold text-num-teal">156</div>
+            <div className="text-num-medium-gray">Cities Covered</div>
           </div>
         </div>
       </div>

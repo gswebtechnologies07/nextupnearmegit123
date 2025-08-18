@@ -86,7 +86,7 @@ export default function Footer() {
           <div data-testid="footer-resources">
             <h3 className="text-lg font-semibold mb-4 text-dark-navy">Resources</h3>
             <ul className="space-y-2">
-              <li><Link href="/admin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-advertising">Advertising / Sponsorships</Link></li>
+              <li><Link href="/advertising" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-advertising">Advertising / Sponsorships</Link></li>
               <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-about">About Us</Link></li>
               <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-privacy-policy">Privacy Policy</Link></li>
               <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-terms-conditions">Terms & Conditions</Link></li>

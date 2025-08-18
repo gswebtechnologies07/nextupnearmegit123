@@ -26,6 +26,7 @@ import BusinessLogin from "@/pages/business-login";
 import BusinessDashboard from "@/pages/business-dashboard";
 import Pricing from "@/pages/pricing";
 import ShareStory from "@/pages/share-story";
+import Advertising from "@/pages/advertising";
 
 function Router() {
   return (
@@ -51,6 +52,7 @@ function Router() {
       <Route path="/faq" component={FAQ} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/share-story" component={ShareStory} />
+      <Route path="/advertising" component={Advertising} />
       <Route component={NotFound} />
     </Switch>
   );

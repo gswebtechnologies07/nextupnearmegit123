@@ -1,0 +1,258 @@
+import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
+import SEOHead from "@/components/layout/seo-head";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle, TrendingUp, Users, Star, Target, BarChart, Eye, MapPin } from "lucide-react";
+import { SEOTemplates } from "@/lib/seo";
+
+const advertisingOptions = [
+  {
+    title: "Featured Business Listings",
+    description: "Premium placement in search results and category pages",
+    price: "$29.99/month",
+    features: [
+      "Top placement in your category",
+      "Homepage featured section",
+      "Enhanced business profile",
+      "Priority in search results",
+      "Analytics dashboard access",
+      "Opening day spotlight blast"
+    ],
+    badge: "Most Popular",
+    icon: Star
+  },
+  {
+    title: "Category Sponsorships",
+    description: "Sponsor entire categories in specific cities",
+    price: "Custom pricing",
+    features: [
+      "Brand placement across category pages",
+      "Custom banner advertisements",
+      "Logo placement in search results",
+      "City-wide category dominance",
+      "Performance analytics",
+      "Custom campaign tracking"
+    ],
+    badge: "Enterprise",
+    icon: Target
+  },
+  {
+    title: "City Homepage Takeovers",
+    description: "Premium homepage advertising in target cities",
+    price: "Custom pricing",
+    features: [
+      "Hero section placement",
+      "Custom promotional content",
+      "City-specific targeting",
+      "Impression guarantees",
+      "A/B testing support",
+      "Dedicated account management"
+    ],
+    badge: "Premium",
+    icon: MapPin
+  }
+];
+
+const adStats = [
+  {
+    label: "Monthly Active Users",
+    value: "2.3M+",
+    icon: Users
+  },
+  {
+    label: "Cities Covered",
+    value: "156",
+    icon: MapPin
+  },
+  {
+    label: "Business Listings",
+    value: "43K+",
+    icon: BarChart
+  },
+  {
+    label: "Monthly Page Views",
+    value: "8.7M+",
+    icon: Eye
+  }
+];
+
+export default function Advertising() {
+  const seoData = SEOTemplates.staticPage(
+    "Advertising & Sponsorship Opportunities",
+    "Partner with NextUpNearMe to reach millions of users discovering new businesses and events. Flexible advertising options and premium placements available.",
+    "/advertising"
+  );
+
+  return (
+    <div className="min-h-screen bg-white text-num-black">
+      <SEOHead seoData={seoData} />
+      <Header />
+      
+      {/* Hero Section */}
+      <section className="bg-num-black text-white py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="advertising-hero-title">
+            Advertise with NextUpNearMe
+          </h1>
+          <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto" data-testid="advertising-hero-description">
+            Reach millions of users actively discovering new businesses and events in their cities. 
+            Connect with engaged audiences ready to explore what's opening next.
+          </p>
+          <Button 
+            className="bg-num-teal hover:bg-num-teal/90 text-white text-lg px-8 py-4 rounded-lg"
+            data-testid="button-contact-advertising"
+          >
+            Get Started Today
+          </Button>
+        </div>
+      </section>
+
+      {/* Platform Stats */}
+      <section className="py-16 bg-num-light-gray">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-num-black mb-4" data-testid="stats-title">
+              Why Partner with Us?
+            </h2>
+            <p className="text-xl text-num-medium-gray max-w-2xl mx-auto" data-testid="stats-description">
+              NextUpNearMe connects businesses with users at the perfect moment - when they're actively 
+              looking for new places to visit and experiences to try.
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {adStats.map((stat, index) => (
+              <div key={index} className="text-center" data-testid={`stat-${index}`}>
+                <div className="bg-white rounded-xl p-6 shadow-sm">
+                  <stat.icon className="w-8 h-8 text-num-teal mx-auto mb-4" />
+                  <div className="text-3xl font-bold text-num-black mb-2" data-testid={`stat-value-${index}`}>
+                    {stat.value}
+                  </div>
+                  <div className="text-num-medium-gray text-sm" data-testid={`stat-label-${index}`}>
+                    {stat.label}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Advertising Options */}
+      <section className="py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="options-title">
+              Advertising Solutions
+            </h2>
+            <p className="text-xl text-num-medium-gray max-w-3xl mx-auto" data-testid="options-description">
+              Choose from flexible advertising options designed to maximize your reach and ROI. 
+              From individual business features to city-wide campaigns.
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            {advertisingOptions.map((option, index) => (
+              <Card key={index} className="relative border-2 hover:border-num-teal transition-colors" data-testid={`option-card-${index}`}>
+                {option.badge && (
+                  <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-num-teal text-white">
+                    {option.badge}
+                  </Badge>
+                )}
+                <CardHeader className="text-center pb-6">
+                  <div className="w-16 h-16 bg-num-teal/10 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <option.icon className="w-8 h-8 text-num-teal" />
+                  </div>
+                  <CardTitle className="text-xl font-bold text-num-black" data-testid={`option-title-${index}`}>
+                    {option.title}
+                  </CardTitle>
+                  <CardDescription className="text-num-medium-gray" data-testid={`option-description-${index}`}>
+                    {option.description}
+                  </CardDescription>
+                  <div className="text-2xl font-bold text-num-black mt-4" data-testid={`option-price-${index}`}>
+                    {option.price}
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <ul className="space-y-3">
+                    {option.features.map((feature, featureIndex) => (
+                      <li key={featureIndex} className="flex items-start" data-testid={`feature-${index}-${featureIndex}`}>
+                        <CheckCircle className="w-5 h-5 text-num-teal mt-0.5 mr-3 flex-shrink-0" />
+                        <span className="text-num-medium-gray">{feature}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Button 
+                    className="w-full mt-6 bg-num-teal hover:bg-num-teal/90 text-white"
+                    data-testid={`button-learn-more-${index}`}
+                  >
+                    Learn More
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Benefits Section */}
+      <section className="py-16 bg-num-light-gray">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="text-3xl font-bold text-num-black mb-6" data-testid="benefits-title">
+                Targeted, High-Intent Audience
+              </h2>
+              <p className="text-lg text-num-medium-gray mb-6" data-testid="benefits-description">
+                Our users aren't just browsing - they're actively seeking new businesses and events 
+                to visit. They sign up for notifications, share discoveries, and are ready to engage 
+                with your brand.
+              </p>
+              <div className="space-y-4">
+                <div className="flex items-center" data-testid="benefit-active-users">
+                  <TrendingUp className="w-5 h-5 text-num-teal mr-3" />
+                  <span className="text-num-medium-gray">Users actively looking for new experiences</span>
+                </div>
+                <div className="flex items-center" data-testid="benefit-local-targeting">
+                  <MapPin className="w-5 h-5 text-num-teal mr-3" />
+                  <span className="text-num-medium-gray">City-specific and hyper-local targeting</span>
+                </div>
+                <div className="flex items-center" data-testid="benefit-engagement">
+                  <Users className="w-5 h-5 text-num-teal mr-3" />
+                  <span className="text-num-medium-gray">High engagement and conversion rates</span>
+                </div>
+              </div>
+            </div>
+            <div className="bg-white rounded-xl p-8 shadow-sm">
+              <h3 className="text-xl font-bold text-num-black mb-4" data-testid="contact-title">
+                Ready to Get Started?
+              </h3>
+              <p className="text-num-medium-gray mb-6" data-testid="contact-description">
+                Contact our advertising team to discuss custom solutions tailored to your business goals.
+              </p>
+              <div className="space-y-4">
+                <Button 
+                  className="w-full bg-num-teal hover:bg-num-teal/90 text-white"
+                  data-testid="button-contact-team"
+                >
+                  Contact Our Team
+                </Button>
+                <Button 
+                  variant="outline" 
+                  className="w-full border-num-teal text-num-teal hover:bg-num-teal hover:text-white"
+                  data-testid="button-view-case-studies"
+                >
+                  View Case Studies
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Footer />
+    </div>
+  );
+}
