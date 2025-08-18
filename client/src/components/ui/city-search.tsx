@@ -214,10 +214,10 @@ export default function CitySearch({
                 setSuggestions([]);
               }, 200);
             }}
-            className={`pl-12 pr-12 py-3 text-base focus:border-primary focus:ring-primary ${
+            className={`pl-12 pr-12 py-3 text-base border-2 border-gray-300 focus:border-primary focus:ring-primary ${
               showButton 
                 ? "rounded-l-xl border-r-0" 
-                : "rounded-xl border"
+                : "rounded-xl"
             }`}
             data-testid="input-city-search"
           />
