@@ -9,6 +9,7 @@ import { Bell, Share2, Users, Building, Heart, MapPin, ArrowLeft, CheckCircle } 
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import ScrollToTop from "@/components/ui/scroll-to-top";
 
 export default function CityComingSoonPage() {
   const [, setLocation] = useLocation();
@@ -439,6 +440,7 @@ export default function CityComingSoonPage() {
           </CardContent>
         </Card>
       </div>
+      <ScrollToTop />
     </div>
   );
 }

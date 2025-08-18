@@ -27,6 +27,7 @@ import {
   Building
 } from "lucide-react";
 import { type Business } from "@shared/schema";
+import ScrollToTop from "@/components/ui/scroll-to-top";
 
 interface AdminStats {
   totalListings: number;
@@ -437,6 +438,7 @@ export default function AdminConsole() {
           </TabsContent>
         </Tabs>
       </div>
+      <ScrollToTop />
     </div>
   );
 }

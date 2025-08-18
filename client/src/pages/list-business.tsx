@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft, Plus, Calendar, Star, Users, Building } from "lucide-react";
 import { useLocation } from "wouter";
 import BusinessListingForm from "@/components/forms/business-listing-form";
+import ScrollToTop from "@/components/ui/scroll-to-top";
 
 export default function ListBusiness() {
   const [, setLocation] = useLocation();
@@ -50,6 +51,7 @@ export default function ListBusiness() {
         </section>
 
         <Footer />
+        <ScrollToTop />
       </div>
     );
   }
@@ -333,6 +335,7 @@ export default function ListBusiness() {
       </section>
 
       <Footer />
+      <ScrollToTop />
     </div>
   );
 }

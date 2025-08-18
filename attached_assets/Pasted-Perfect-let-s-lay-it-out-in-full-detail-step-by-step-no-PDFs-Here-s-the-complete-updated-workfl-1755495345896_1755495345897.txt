@@ -1,0 +1,250 @@
+Perfect — let’s lay it out in full detail, step by step, no PDFs.
+Here’s the complete updated workflow for the business listing form on NextUpNearMe, covering businesses, events, and promotions, with Tier 1 (Free), Tier 2 (Unlock Basic Info), and Tier 3 (Featured) logic.
+
+
+---
+
+1. Entry Point
+
+CTA Click: User clicks “List Your Business or Event for Free” (appears in navbar, floating bubble, or Thank-You page from fallback city).
+
+Landing: Taken to the Listing Form (Step 1).
+
+
+
+---
+
+2. Step 1: Selection
+
+Question: “What would you like to list?”
+
+A. Business
+Options: New Business / Relocating / Expansion
+
+B. Event or Promotion
+Options: Event / Grand Opening / Special Promotion
+
+
+If city is not launched yet:
+
+Show fallback city form → Collect listing but tag as pending city launch.
+
+Notify user: “We’ll publish this once [City] goes live.”
+
+Admin Console tags: Pre-launch.
+
+
+
+
+---
+
+3. Step 2: Basic Details (Both Paths)
+
+Business:
+
+Business Name
+
+Type of Business (free-text + autocomplete → backend maps to category/subcategory)
+
+Address (street, city, state, ZIP)
+
+Opening Date → If unknown, option for “Estimated Timeframe” (e.g., Fall 2025)
+
+Optional note: Relocation / Expansion logic (if applicable)
+
+
+Event/Promotion:
+
+Event/Promotion Title
+
+Category (dropdown mapped to Event/Promo types)
+
+Location (address or virtual option)
+
+Date(s) (single-day or multi-day)
+
+Short description (optional at this stage)
+
+
+System checks:
+
+Duplicate prevention (name + address + type).
+
+If duplicate is detected → prompt: “Is this a relocation or expansion?”
+
+If yes → flow branches accordingly. If no → user can continue, admin flagged.
+
+
+
+
+---
+
+4. Step 3: Preview & Confirmation (Tier 1 Default)
+
+User sees listing preview with only Tier 1 data:
+
+Business/Event name
+
+City + Opening/Date info
+
+Category tag
+
+Generic fallback image
+
+
+Prompt:
+
+“Want to unlock your full listing? Add description, logo, socials & contact info.”
+
+Option buttons: Keep Free Tier (publish minimal listing) OR Upgrade to Tier 2 ($9.99).
+
+
+
+
+---
+
+5. Tier 2: Unlock Basic Info (Optional Upgrade)
+
+If user selects Upgrade (Tier 2):
+
+Collect payment ($9.99 flat fee).
+
+Unlock additional fields:
+
+Business: description, logo, website, socials, contact info, hours, photos, map embed.
+
+Event/Promotion: description, flyer, ticket/registration link, contact info.
+
+
+
+Publish:
+
+Listing now shows full detail to customers.
+
+Badge: “Upgraded Listing” (Tier 2 marker in backend).
+
+
+
+
+---
+
+6. Thank You Page (Upsell to Tier 3 Featured)
+
+Logic:
+
+System checks if a Featured slot is available for the subcategory + city.
+
+If slot available → show upsell:
+
+> “Be the first to appear in your business type in [City]. Claim a Featured Listing for $29.99 (30 days, $1/day early access).”
+CTA: Upgrade to Featured Now (locks slot temporarily).
+
+
+
+If no slots available → show waitlist:
+
+> “All Featured slots are currently full. Join the Priority Notification List. We’ll email you the moment a slot opens.”
+
+
+
+
+
+
+---
+
+7. Tier 3: Featured Listing (Optional Upgrade)
+
+If claimed:
+
+Payment ($29.99) → Slot locked for 10–15 mins during checkout.
+
+Featured tag applied:
+
+Appears first in subcategory results for that city.
+
+City-wide spotlight on Opening Day (blast feature).
+
+Tag: “Featured”.
+
+
+
+If waitlisted:
+
+Email workflow auto-notifies when slot opens.
+
+First click locks the slot temporarily.
+
+Optional: “Auto-upgrade me if slot opens” (future Phase 2 feature).
+
+
+
+
+---
+
+8. Publication Rules
+
+Business (Free or Tier 2):
+
+Remains live until 30 days after opening date → then archived.
+
+If date is estimated → tagged “Estimated Opening: [Season]”, excluded from “Open Today” & “Recently Opened”.
+
+
+Event/Promotion:
+
+Expires the day after end date.
+
+Moves to archive with “This event has ended” banner + related links.
+
+
+Featured (Tier 3):
+
+Runs 30 days max.
+
+Auto-expires at day 30.
+
+Reminder + performance report email sent at expiration.
+
+
+
+
+---
+
+9. Notifications & Emails
+
+Free Tier (no upgrade): Confirmation email with upsell link to upgrade.
+
+Tier 2 (Unlock): Confirmation email with upsell to Featured.
+
+Tier 3 (Featured): Confirmation email, no upsell, but includes Featured listing preview.
+
+Waitlist: Auto-email when slot opens.
+
+
+
+---
+
+✅ This now includes:
+
+Businesses vs Events/Promotions
+
+Tier 1, Tier 2, Tier 3
+
+Fallback city logic
+
+Duplicate prevention
+
+Estimated timeframe
+
+Slot locking + waitlist
+
+Archiving & SEO rules
+
+Notification emails
+
+
+
+---
+
+Do you want me to also create a visual step-by-step flow diagram (arrows + boxes) so you can hand it directly to your dev team and designer?
+

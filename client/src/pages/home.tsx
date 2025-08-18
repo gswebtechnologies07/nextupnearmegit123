@@ -9,6 +9,7 @@ import HowItWorks from "@/components/sections/how-it-works";
 import WeeklyDigest from "@/components/sections/weekly-digest";
 import FAQ from "@/components/sections/faq";
 import FloatingCTA from "@/components/ui/floating-cta";
+import ScrollToTop from "@/components/ui/scroll-to-top";
 
 export default function Home() {
   return (
@@ -38,6 +39,7 @@ export default function Home() {
       <FAQ />
       <Footer />
       <FloatingCTA />
+      <ScrollToTop />
     </div>
   );
 }

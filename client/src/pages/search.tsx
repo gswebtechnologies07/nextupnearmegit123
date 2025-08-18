@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, MapPin, Calendar, Filter } from "lucide-react";
 import CitySearch from "@/components/ui/city-search";
+import ScrollToTop from "@/components/ui/scroll-to-top";
 
 // Mock search results
 const MOCK_RESULTS = [
@@ -214,6 +215,7 @@ export default function SearchPage() {
           </Button>
         </div>
       </div>
+      <ScrollToTop />
     </div>
   );
 }
