@@ -31,9 +31,6 @@ export default function Header() {
               <Link href="/categories" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
                 Browse
               </Link>
-              <Link href="/city/all?filter=just-opened" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
-                Just Opened
-              </Link>
               <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
                 How It Works
               </Link>
@@ -77,9 +74,6 @@ export default function Header() {
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
               <Link href="/categories" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 Browse
-              </Link>
-              <Link href="/city/all?filter=just-opened" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
-                Just Opened
               </Link>
               <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 How It Works
