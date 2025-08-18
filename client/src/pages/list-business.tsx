@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Plus, Calendar, Star, Users, Building, Check, Crown, Zap, MapPin, Clock, DollarSign } from "lucide-react";
+import { ArrowLeft, Plus, Calendar, Star, Users, Building, Check, Crown, Zap, MapPin, Clock, DollarSign, ChevronRight } from "lucide-react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -18,15 +18,15 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 
-// Selection step schema
-const selectionFormSchema = z.object({
+// Step 1: Selection schema
+const selectionSchema = z.object({
   listingType: z.enum(["business", "event"]),
   businessType: z.enum(["new", "relocating", "expansion"]).optional(),
   eventType: z.enum(["event", "grand-opening", "promotion"]).optional(),
 });
 
-// Full form schema for details step
-const listingFormSchema = z.object({
+// Step 2: Basic Details schema
+const basicDetailsSchema = z.object({
   listingType: z.enum(["business", "event"]),
   businessType: z.enum(["new", "relocating", "expansion"]).optional(),
   eventType: z.enum(["event", "grand-opening", "promotion"]).optional(),
@@ -39,23 +39,30 @@ const listingFormSchema = z.object({
   openingDate: z.string().optional(),
   estimatedTimeframe: z.string().optional(),
   description: z.string().optional(),
+});
+
+// Tier 2: Enhanced Details schema
+const enhancedDetailsSchema = basicDetailsSchema.extend({
   website: z.string().optional(),
   phone: z.string().optional(),
   email: z.string().email().optional().or(z.literal("")),
+  socialMedia: z.string().optional(),
+  hours: z.string().optional(),
 });
 
-type SelectionFormData = z.infer<typeof selectionFormSchema>;
-type FormData = z.infer<typeof listingFormSchema>;
+type SelectionData = z.infer<typeof selectionSchema>;
+type BasicDetailsData = z.infer<typeof basicDetailsSchema>;
+type EnhancedDetailsData = z.infer<typeof enhancedDetailsSchema>;
 
 export default function ListBusiness() {
   const [, setLocation] = useLocation();
-  const [currentStep, setCurrentStep] = useState<"selection" | "details" | "preview" | "tier2" | "tier3" | "confirmation">("selection");
+  const [currentStep, setCurrentStep] = useState<"selection" | "basic-details" | "preview" | "tier2" | "tier3" | "confirmation">("selection");
+  const [listingData, setListingData] = useState<Partial<EnhancedDetailsData>>({});
   const [selectedTier, setSelectedTier] = useState<"free" | "tier2" | "tier3">("free");
-  const [featuredSlotsAvailable, setFeaturedSlotsAvailable] = useState(true);
   const { toast } = useToast();
 
-  const selectionForm = useForm<SelectionFormData>({
-    resolver: zodResolver(selectionFormSchema),
+  const selectionForm = useForm<SelectionData>({
+    resolver: zodResolver(selectionSchema),
     defaultValues: {
       listingType: "business",
       businessType: "new",
@@ -63,17 +70,22 @@ export default function ListBusiness() {
     },
   });
 
-  const form = useForm<FormData>({
-    resolver: zodResolver(listingFormSchema),
+  const basicForm = useForm<BasicDetailsData>({
+    resolver: zodResolver(basicDetailsSchema),
     defaultValues: {
       listingType: "business",
-      businessType: "new",
-      eventType: "event",
+    },
+  });
+
+  const enhancedForm = useForm<EnhancedDetailsData>({
+    resolver: zodResolver(enhancedDetailsSchema),
+    defaultValues: {
+      listingType: "business",
     },
   });
 
   const submitMutation = useMutation({
-    mutationFn: (data: FormData & { tier: string }) =>
+    mutationFn: (data: EnhancedDetailsData & { tier: string }) =>
       apiRequest('/api/businesses', 'POST', data),
     onSuccess: () => {
       setCurrentStep("confirmation");
@@ -91,24 +103,31 @@ export default function ListBusiness() {
     },
   });
 
-  const handleSelectionSubmit = (data: SelectionFormData) => {
-    // Copy selection data to main form
-    form.setValue("listingType", data.listingType);
-    if (data.businessType) form.setValue("businessType", data.businessType);
-    if (data.eventType) form.setValue("eventType", data.eventType);
-    setCurrentStep("details");
+  const handleSelectionSubmit = (data: SelectionData) => {
+    setListingData({ ...listingData, ...data });
+    basicForm.setValue("listingType", data.listingType);
+    if (data.businessType) basicForm.setValue("businessType", data.businessType);
+    if (data.eventType) basicForm.setValue("eventType", data.eventType);
+    setCurrentStep("basic-details");
   };
 
-  const handleStepSubmit = (data: FormData) => {
-    if (currentStep === "details") {
-      setCurrentStep("preview");
-    } else if (currentStep === "preview" && selectedTier === "free") {
-      submitMutation.mutate({ ...data, tier: "free" });
-    } else if (currentStep === "tier2") {
-      submitMutation.mutate({ ...data, tier: "tier2" });
-    } else if (currentStep === "tier3") {
-      submitMutation.mutate({ ...data, tier: "tier3" });
-    }
+  const handleBasicDetailsSubmit = (data: BasicDetailsData) => {
+    setListingData({ ...listingData, ...data });
+    setCurrentStep("preview");
+  };
+
+  const handleTier2Submit = (data: EnhancedDetailsData) => {
+    submitMutation.mutate({ ...data, tier: "tier2" });
+  };
+
+  const handlePublishFree = () => {
+    const finalData = { ...listingData } as EnhancedDetailsData;
+    submitMutation.mutate({ ...finalData, tier: "free" });
+  };
+
+  const handleUpgradeToTier3 = () => {
+    const finalData = { ...listingData } as EnhancedDetailsData;
+    submitMutation.mutate({ ...finalData, tier: "tier3" });
   };
 
   const watchedListingType = selectionForm.watch("listingType");
@@ -134,7 +153,7 @@ export default function ListBusiness() {
           </div>
         </div>
 
-        {/* Selection Header */}
+        {/* Step Header */}
         <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="selection-title">
@@ -269,7 +288,7 @@ export default function ListBusiness() {
                     className="bg-primary hover:bg-primary/90 px-8 py-3"
                     data-testid="button-continue-selection"
                   >
-                    Continue
+                    Continue <ChevronRight className="ml-2" size={20} />
                   </Button>
                 </div>
               </form>
@@ -283,293 +302,599 @@ export default function ListBusiness() {
     );
   }
 
-  // Default fallback
-  return (
-    <div className="min-h-screen bg-white text-slate-custom">
-      <Header />
-      
-      {/* Back Button */}
-      <div className="bg-gray-50 py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Button
-            variant="ghost"
-            onClick={() => setLocation('/')}
-            className="flex items-center space-x-2 text-slate-custom hover:text-primary"
-            data-testid="button-back-home"
-          >
-            <ArrowLeft size={20} />
-            <span>Back to Home</span>
-          </Button>
+  // Step 2: Basic Details
+  if (currentStep === "basic-details") {
+    return (
+      <div className="min-h-screen bg-white text-slate-custom">
+        <Header />
+        
+        {/* Back Button */}
+        <div className="bg-gray-50 py-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Button
+              variant="ghost"
+              onClick={() => setCurrentStep("selection")}
+              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
+              data-testid="button-back-selection"
+            >
+              <ArrowLeft size={20} />
+              <span>Back to Selection</span>
+            </Button>
+          </div>
         </div>
+
+        {/* Step Header */}
+        <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="basic-details-title">
+              {listingData.listingType === "business" ? "Business Details" : "Event Details"}
+            </h1>
+            <p className="text-xl text-slate-custom">
+              Tell us about your {listingData.listingType === "business" ? "business" : "event"}
+            </p>
+          </div>
+        </section>
+
+        {/* Basic Details Form */}
+        <section className="py-16">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Form {...basicForm}>
+              <form onSubmit={basicForm.handleSubmit(handleBasicDetailsSubmit)} className="space-y-6">
+                <FormField
+                  control={basicForm.control}
+                  name="name"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {listingData.listingType === "business" ? "Business Name" : "Event/Promotion Title"}
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder={listingData.listingType === "business" ? "Enter business name" : "Enter event title"} 
+                          {...field} 
+                          data-testid="input-name"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={basicForm.control}
+                  name="category"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {listingData.listingType === "business" ? "Type of Business" : "Category"}
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder={listingData.listingType === "business" ? "e.g., Restaurant, Retail Store, Gym" : "e.g., Food Festival, Concert, Workshop"} 
+                          {...field} 
+                          data-testid="input-category"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <FormField
+                    control={basicForm.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem className="md:col-span-2">
+                        <FormLabel>Address</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter street address" 
+                            {...field} 
+                            data-testid="input-address"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={basicForm.control}
+                    name="city"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>City</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter city" 
+                            {...field} 
+                            data-testid="input-city"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={basicForm.control}
+                    name="state"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>State</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter state" 
+                            {...field} 
+                            data-testid="input-state"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={basicForm.control}
+                    name="zipCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ZIP Code</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter ZIP code" 
+                            {...field} 
+                            data-testid="input-zipcode"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4">
+                  <FormField
+                    control={basicForm.control}
+                    name="openingDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>
+                          {listingData.listingType === "business" ? "Opening Date" : "Event Date"}
+                        </FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="date"
+                            {...field} 
+                            data-testid="input-opening-date"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={basicForm.control}
+                    name="estimatedTimeframe"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Or Estimated Timeframe</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-timeframe">
+                              <SelectValue placeholder="Select timeframe" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="spring-2025">Spring 2025</SelectItem>
+                            <SelectItem value="summer-2025">Summer 2025</SelectItem>
+                            <SelectItem value="fall-2025">Fall 2025</SelectItem>
+                            <SelectItem value="winter-2025">Winter 2025</SelectItem>
+                            <SelectItem value="early-2026">Early 2026</SelectItem>
+                            <SelectItem value="tbd">To Be Determined</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={basicForm.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Short Description (Optional)</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Brief description of your business or event"
+                          className="resize-none"
+                          rows={3}
+                          {...field} 
+                          data-testid="textarea-description"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="text-center">
+                  <Button 
+                    type="submit" 
+                    size="lg"
+                    className="bg-primary hover:bg-primary/90 px-8 py-3"
+                    data-testid="button-continue-details"
+                  >
+                    Continue to Preview <ChevronRight className="ml-2" size={20} />
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </div>
+        </section>
+
+        <Footer />
+        <ScrollToTop />
       </div>
+    );
+  }
 
-      {/* Hero Section */}
-      <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-dark-navy mb-6" data-testid="list-business-title">
-            List Your Business or Event
-          </h1>
-          <p className="text-xl text-slate-custom mb-8" data-testid="list-business-subtitle">
-            Get discovered before you open. Build excitement and gather followers for your upcoming business or event.
-          </p>
-          <Button 
-            onClick={() => setCurrentStep("selection")}
-            className="bg-primary hover:bg-primary/90 text-white px-8 py-4 text-lg font-semibold rounded-xl"
-            data-testid="button-start-listing"
-          >
-            <Plus className="mr-2" size={20} />
-            Start Your Free Listing
-          </Button>
-        </div>
-      </section>
-
-      {/* Listing Types */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-dark-navy text-center mb-12" data-testid="listing-types-title">
-            Choose Your Listing Type
-          </h2>
-          
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {/* Business Listing */}
-            <div className="bg-white border-2 border-gray-200 rounded-xl p-8 hover:border-primary/50 transition-colors">
-              <div className="text-center">
-                <Building className="mx-auto text-primary mb-4" size={48} />
-                <h3 className="text-2xl font-bold text-dark-navy mb-4">Business Listing</h3>
-                <p className="text-slate-custom mb-6">
-                  New business, relocation, or expansion? Let locals know about your upcoming opening.
-                </p>
-                <ul className="text-left space-y-2 text-slate-custom mb-6">
-                  <li>• Restaurant, retail, services</li>
-                  <li>• Grand openings & relocations</li>
-                  <li>• Business expansions</li>
-                  <li>• Franchise locations</li>
-                </ul>
-                <Button 
-                  onClick={() => {
-                    form.setValue("listingType", "business");
-                    setCurrentStep("selection");
-                  }}
-                  className="w-full bg-primary hover:bg-primary/90"
-                  data-testid="button-list-business"
-                >
-                  List Business
-                </Button>
-              </div>
-            </div>
-            
-            {/* Event Listing */}
-            <div className="bg-white border-2 border-gray-200 rounded-xl p-8 hover:border-primary/50 transition-colors">
-              <div className="text-center">
-                <Calendar className="mx-auto text-primary mb-4" size={48} />
-                <h3 className="text-2xl font-bold text-dark-navy mb-4">Event Listing</h3>
-                <p className="text-slate-custom mb-6">
-                  Promote your upcoming event, festival, or special promotion to the community.
-                </p>
-                <ul className="text-left space-y-2 text-slate-custom mb-6">
-                  <li>• Community events & festivals</li>
-                  <li>• Grand opening celebrations</li>
-                  <li>• Special promotions</li>
-                  <li>• Pop-up experiences</li>
-                </ul>
-                <Button 
-                  onClick={() => {
-                    form.setValue("listingType", "event");
-                    setCurrentStep("selection");
-                  }}
-                  className="w-full bg-primary hover:bg-primary/90"
-                  data-testid="button-list-event"
-                >
-                  List Event
-                </Button>
-              </div>
-            </div>
+  // Step 3: Preview & Confirmation (Tier 1 Default)
+  if (currentStep === "preview") {
+    return (
+      <div className="min-h-screen bg-white text-slate-custom">
+        <Header />
+        
+        {/* Back Button */}
+        <div className="bg-gray-50 py-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Button
+              variant="ghost"
+              onClick={() => setCurrentStep("basic-details")}
+              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
+              data-testid="button-back-details"
+            >
+              <ArrowLeft size={20} />
+              <span>Back to Details</span>
+            </Button>
           </div>
         </div>
-      </section>
 
-      {/* Pricing Tiers */}
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-dark-navy text-center mb-12" data-testid="pricing-title">
-            Choose Your Visibility Level
-          </h2>
-          
-          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {/* Free Tier */}
-            <div className="bg-white rounded-xl p-8 border border-gray-200">
-              <div className="text-center">
-                <h3 className="text-xl font-bold text-dark-navy mb-2">Basic Listing</h3>
-                <div className="text-3xl font-bold text-dark-navy mb-4">FREE</div>
-                <p className="text-slate-custom mb-6">Perfect for getting started</p>
-                <ul className="text-left space-y-2 text-slate-custom mb-6">
-                  <li>✓ Basic listing information</li>
-                  <li>✓ Opening date & location</li>
-                  <li>✓ Contact details</li>
-                  <li>✓ Search visibility</li>
-                </ul>
-                <Button 
-                  onClick={() => setCurrentStep("selection")}
-                  variant="outline"
-                  className="w-full"
-                  data-testid="button-free-listing"
-                >
-                  Get Started Free
-                </Button>
-              </div>
-            </div>
-            
-            {/* Tier 2 */}
-            <div className="bg-white rounded-xl p-8 border border-gray-200">
-              <div className="text-center">
-                <h3 className="text-xl font-bold text-dark-navy mb-2">Enhanced Listing</h3>
-                <div className="text-3xl font-bold text-primary mb-4">$9.99</div>
-                <p className="text-slate-custom mb-6">Stand out from the crowd</p>
-                <ul className="text-left space-y-2 text-slate-custom mb-6">
-                  <li>✓ Everything in Basic</li>
-                  <li>✓ Multiple photos</li>
-                  <li>✓ Detailed description</li>
-                  <li>✓ Special offers section</li>
-                  <li>✓ Higher search ranking</li>
-                </ul>
-                <Button 
-                  onClick={() => setCurrentStep("selection")}
-                  className="w-full bg-primary hover:bg-primary/90"
-                  data-testid="button-enhanced-listing"
-                >
-                  Choose Enhanced
-                </Button>
-              </div>
-            </div>
-            
-            {/* Tier 3 */}
-            <div className="bg-primary/5 rounded-xl p-8 border-2 border-primary relative">
-              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                <div className="bg-primary text-white px-4 py-1 rounded-full text-sm font-semibold flex items-center">
-                  <Star size={16} className="mr-1" />
-                  Most Popular
-                </div>
-              </div>
-              <div className="text-center">
-                <h3 className="text-xl font-bold text-dark-navy mb-2">Featured Listing</h3>
-                <div className="text-3xl font-bold text-primary mb-4">$29.99</div>
-                <p className="text-slate-custom mb-6">Maximum visibility & features</p>
-                <ul className="text-left space-y-2 text-slate-custom mb-6">
-                  <li>✓ Everything in Enhanced</li>
-                  <li>✓ Featured badge</li>
-                  <li>✓ Homepage spotlight</li>
-                  <li>✓ Newsletter inclusion</li>
-                  <li>✓ Social media promotion</li>
-                  <li>✓ Priority customer support</li>
-                </ul>
-                <Button 
-                  onClick={() => setCurrentStep("selection")}
-                  className="w-full bg-primary hover:bg-primary/90"
-                  data-testid="button-featured-listing"
-                >
-                  Go Featured
-                </Button>
-              </div>
-            </div>
+        {/* Preview Header */}
+        <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="preview-title">
+              Preview Your Listing
+            </h1>
+            <p className="text-xl text-slate-custom">
+              Here's how your listing will appear to visitors
+            </p>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Benefits */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-dark-navy text-center mb-12" data-testid="benefits-title">
-            Why List With NextUpNearMe?
-          </h2>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Users className="text-primary" size={32} />
-              </div>
-              <h3 className="text-lg font-bold text-dark-navy mb-2">Build Community</h3>
-              <p className="text-slate-custom">Connect with locals before you open</p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">📈</span>
-              </div>
-              <h3 className="text-lg font-bold text-dark-navy mb-2">Generate Buzz</h3>
-              <p className="text-slate-custom">Create excitement for your opening</p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">🎯</span>
-              </div>
-              <h3 className="text-lg font-bold text-dark-navy mb-2">Reach Customers</h3>
-              <p className="text-slate-custom">Target people actively looking for new places</p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">🚀</span>
-              </div>
-              <h3 className="text-lg font-bold text-dark-navy mb-2">Launch Strong</h3>
-              <p className="text-slate-custom">Start with a built-in customer base</p>
-            </div>
-          </div>
-        </div>
-      </section>
+        {/* Listing Preview */}
+        <section className="py-16">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid md:grid-cols-2 gap-8">
+              {/* Tier 1 Preview */}
+              <Card className="border-2 border-gray-200">
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <Badge variant="outline">Free Tier</Badge>
+                    <span className="text-sm text-slate-custom">Current</span>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="bg-gray-200 h-40 rounded-lg flex items-center justify-center">
+                      <span className="text-gray-500">Generic Image</span>
+                    </div>
+                    <h3 className="text-xl font-bold">{listingData.name}</h3>
+                    <p className="text-slate-custom">{listingData.city}, {listingData.state}</p>
+                    <Badge>{listingData.category}</Badge>
+                    <p className="text-sm text-slate-custom">
+                      {listingData.openingDate 
+                        ? `Opening: ${new Date(listingData.openingDate).toLocaleDateString()}`
+                        : `Estimated: ${listingData.estimatedTimeframe}`
+                      }
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
 
-      {/* Success Stories */}
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-dark-navy text-center mb-12">
-            Success Stories
-          </h2>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="bg-white rounded-xl p-6">
-              <div className="flex items-center mb-4">
-                <div className="text-3xl mr-3">☕</div>
+              {/* Upgrade Options */}
+              <div className="space-y-6">
                 <div>
-                  <h4 className="font-bold text-dark-navy">Sunrise Café</h4>
-                  <p className="text-sm text-slate-custom">Austin, TX</p>
+                  <h3 className="text-2xl font-bold text-dark-navy mb-4">
+                    Want to unlock your full listing?
+                  </h3>
+                  <p className="text-slate-custom mb-6">
+                    Add description, logo, socials & contact info to stand out from the crowd.
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  <Button
+                    onClick={handlePublishFree}
+                    variant="outline"
+                    size="lg"
+                    className="w-full"
+                    disabled={submitMutation.isPending}
+                    data-testid="button-publish-free"
+                  >
+                    Keep Free Tier & Publish
+                  </Button>
+
+                  <Button
+                    onClick={() => setCurrentStep("tier2")}
+                    size="lg"
+                    className="w-full bg-primary hover:bg-primary/90"
+                    data-testid="button-upgrade-tier2"
+                  >
+                    Upgrade to Enhanced ($9.99)
+                  </Button>
+                </div>
+
+                <div className="bg-blue-50 p-4 rounded-lg">
+                  <h4 className="font-semibold text-dark-navy mb-2">Enhanced Listing Includes:</h4>
+                  <ul className="text-sm text-slate-custom space-y-1">
+                    <li>• Custom logo & photos</li>
+                    <li>• Full description & contact info</li>
+                    <li>• Website & social media links</li>
+                    <li>• Business hours</li>
+                    <li>• Higher search ranking</li>
+                  </ul>
                 </div>
               </div>
-              <p className="text-slate-custom mb-4">
-                "We gathered 500+ followers before opening day. The grand opening was packed!"
-              </p>
-              <div className="text-primary font-semibold">📈 500+ followers gained</div>
-            </div>
-            
-            <div className="bg-white rounded-xl p-6">
-              <div className="flex items-center mb-4">
-                <div className="text-3xl mr-3">🧘</div>
-                <div>
-                  <h4 className="font-bold text-dark-navy">Zen Yoga Studio</h4>
-                  <p className="text-sm text-slate-custom">Portland, OR</p>
-                </div>
-              </div>
-              <p className="text-slate-custom mb-4">
-                "Featured listing brought amazing exposure. Membership pre-sales exceeded expectations!"
-              </p>
-              <div className="text-primary font-semibold">💰 150% pre-sale goal achieved</div>
-            </div>
-            
-            <div className="bg-white rounded-xl p-6">
-              <div className="flex items-center mb-4">
-                <div className="text-3xl mr-3">🍕</div>
-                <div>
-                  <h4 className="font-bold text-dark-navy">Tony's Pizza</h4>
-                  <p className="text-sm text-slate-custom">Chicago, IL</p>
-                </div>
-              </div>
-              <p className="text-slate-custom mb-4">
-                "The weekly digest drove consistent traffic. We had lines out the door on opening day!"
-              </p>
-              <div className="text-primary font-semibold">🎯 1000+ customers first week</div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <Footer />
-      <ScrollToTop />
-    </div>
-  );
+        <Footer />
+        <ScrollToTop />
+      </div>
+    );
+  }
+
+  // Tier 2: Enhanced Details
+  if (currentStep === "tier2") {
+    return (
+      <div className="min-h-screen bg-white text-slate-custom">
+        <Header />
+        
+        {/* Back Button */}
+        <div className="bg-gray-50 py-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Button
+              variant="ghost"
+              onClick={() => setCurrentStep("preview")}
+              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
+              data-testid="button-back-preview"
+            >
+              <ArrowLeft size={20} />
+              <span>Back to Preview</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Tier 2 Header */}
+        <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="tier2-title">
+              Enhanced Listing Details
+            </h1>
+            <p className="text-xl text-slate-custom">
+              Add more information to make your listing stand out
+            </p>
+            <div className="mt-4">
+              <Badge className="bg-primary text-white text-lg px-4 py-2">
+                $9.99 One-time Fee
+              </Badge>
+            </div>
+          </div>
+        </section>
+
+        {/* Enhanced Form */}
+        <section className="py-16">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Form {...enhancedForm}>
+              <form onSubmit={enhancedForm.handleSubmit(handleTier2Submit)} className="space-y-6">
+                {/* Copy basic details to enhanced form */}
+                <div className="grid md:grid-cols-2 gap-4">
+                  <FormField
+                    control={enhancedForm.control}
+                    name="website"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Website</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="https://yourwebsite.com" 
+                            {...field} 
+                            data-testid="input-website"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={enhancedForm.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="(555) 123-4567" 
+                            {...field} 
+                            data-testid="input-phone"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={enhancedForm.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="email"
+                          placeholder="contact@yourbusiness.com" 
+                          {...field} 
+                          data-testid="input-email"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={enhancedForm.control}
+                  name="socialMedia"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Social Media</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Instagram, Facebook, or other social links" 
+                          {...field} 
+                          data-testid="input-social"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={enhancedForm.control}
+                  name="hours"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Hours of Operation</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Mon-Fri: 9AM-6PM, Sat-Sun: 10AM-4PM"
+                          className="resize-none"
+                          rows={3}
+                          {...field} 
+                          data-testid="textarea-hours"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="text-center">
+                  <Button 
+                    type="submit" 
+                    size="lg"
+                    className="bg-primary hover:bg-primary/90 px-8 py-3"
+                    disabled={submitMutation.isPending}
+                    data-testid="button-submit-tier2"
+                  >
+                    {submitMutation.isPending ? "Processing..." : "Pay $9.99 & Publish"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </div>
+        </section>
+
+        <Footer />
+        <ScrollToTop />
+      </div>
+    );
+  }
+
+  // Confirmation Page
+  if (currentStep === "confirmation") {
+    return (
+      <div className="min-h-screen bg-white text-slate-custom">
+        <Header />
+        
+        {/* Success Message */}
+        <section className="py-16">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div className="mb-8">
+              <div className="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
+                <Check className="w-10 h-10 text-green-600" />
+              </div>
+              <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="confirmation-title">
+                Listing Submitted Successfully!
+              </h1>
+              <p className="text-xl text-slate-custom mb-8">
+                Your listing will be reviewed and published within 24 hours.
+              </p>
+            </div>
+
+            {/* Featured Upsell */}
+            <Card className="border-2 border-accent bg-accent/5 mb-8">
+              <CardHeader>
+                <div className="flex items-center justify-center mb-4">
+                  <Crown className="w-8 h-8 text-accent mr-2" />
+                  <CardTitle className="text-2xl text-dark-navy">Get Featured!</CardTitle>
+                </div>
+                <CardDescription className="text-lg">
+                  Be the first to appear in your category in {listingData.city}. 
+                  Claim a Featured Listing for $29.99 (30 days of premium visibility).
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <div className="text-left">
+                    <h4 className="font-semibold text-dark-navy mb-2">Featured Benefits:</h4>
+                    <ul className="text-sm text-slate-custom space-y-1">
+                      <li>• Appear first in search results</li>
+                      <li>• Homepage spotlight on opening day</li>
+                      <li>• Newsletter feature</li>
+                      <li>• Social media promotion</li>
+                      <li>• Priority customer support</li>
+                    </ul>
+                  </div>
+                  <Button
+                    onClick={handleUpgradeToTier3}
+                    size="lg"
+                    className="w-full bg-accent hover:bg-accent/90 text-dark-navy"
+                    data-testid="button-upgrade-featured"
+                  >
+                    Upgrade to Featured - $29.99
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Button
+              onClick={() => setLocation('/')}
+              variant="outline"
+              size="lg"
+              data-testid="button-back-home-final"
+            >
+              Back to Home
+            </Button>
+          </div>
+        </section>
+
+        <Footer />
+        <ScrollToTop />
+      </div>
+    );
+  }
+
+  // Default fallback
+  return null;
 }
