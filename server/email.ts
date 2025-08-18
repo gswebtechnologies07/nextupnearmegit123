@@ -103,7 +103,7 @@ export async function sendFreeListingConfirmationEmail(
           <p>Your listing is pending admin approval before going live. We'll notify you once it's approved!</p>
           
           <p><strong>Want instant visibility?</strong></p>
-          <a href="https://nextupnearme.com/list-business?upgrade=featured" class="button">Apply for Featured Spot ($29.99) — Limited availability, priority placement & city-wide exposure</a>
+          <a href="https://www.nextupnearme.com/list-business?upgrade=featured" class="button">Apply for Featured Spot ($29.99) — Limited availability, priority placement & city-wide exposure</a>
           
           <p>Featured businesses get:</p>
           <ul>
@@ -166,7 +166,7 @@ export async function sendFreeListingApprovalEmail(
           <p><strong>Important:</strong> As a free listing, your business has limited exposure. You're listed in search results but won't appear in featured spots or category highlights.</p>
           
           <p><strong>Ready for more visibility?</strong></p>
-          <a href="https://nextupnearme.com/list-business?upgrade=featured&id=${profileUrl.split('/').pop()}" class="button upgrade-button">Upgrade anytime to Featured to be seen first in your category</a>
+          <a href="https://www.nextupnearme.com/list-business?upgrade=featured&id=${profileUrl.split('/').pop()}" class="button upgrade-button">Upgrade anytime to Featured to be seen first in your category</a>
           
           <p>Featured businesses get:</p>
           <ul>
@@ -370,7 +370,7 @@ export async function sendBusinessAccountCreatedEmail(
           <h3>Your Dashboard Login Credentials:</h3>
           <p><strong>Email:</strong> ${businessEmail}</p>
           <p><strong>Password:</strong> ${loginPassword}</p>
-          <p><strong>Login URL:</strong> https://nextupnearme.com/business/login</p>
+          <p><strong>Login URL:</strong> https://www.nextupnearme.com/business/login</p>
         </div>
         
         <p>With your dashboard, you can:</p>
@@ -381,7 +381,7 @@ export async function sendBusinessAccountCreatedEmail(
           <li>Receive notifications about customer interactions</li>
         </ul>
         
-        <a href="https://nextupnearme.com/business/login" class="button">Access Your Dashboard</a>
+        <a href="https://www.nextupnearme.com/business/login" class="button">Access Your Dashboard</a>
         
         <p><strong>Remember:</strong> You are the ONLY featured business in your category in your city. Make the most of this exclusive placement!</p>
         
