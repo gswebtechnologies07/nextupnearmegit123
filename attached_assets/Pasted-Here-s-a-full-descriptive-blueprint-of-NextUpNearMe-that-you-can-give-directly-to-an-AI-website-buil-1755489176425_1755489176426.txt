@@ -1,0 +1,192 @@
+Here’s a full descriptive blueprint of NextUpNearMe that you can give directly to an AI website builder (like Wix AI, Framer AI, 10Web, or even Bubble’s AI prompt). I’ve written it in a way that AI builders understand — structured, precise, and covering design, content, and functionality.
+
+
+---
+
+NextUpNearMe – AI Site Build Prompt
+
+1. Business Overview
+
+NextUpNearMe is a local discovery platform that helps people find upcoming businesses and events in their city. The site highlights places that are about to open, recently opened, relocating, or expanding, plus events happening soon. It’s designed for two audiences:
+
+1. Locals/customers – discover what’s opening near them.
+
+
+2. Business owners/event organizers – list their business or event to gain visibility before launch.
+
+
+
+
+---
+
+2. Core Website Goals
+
+Showcase upcoming and just opened businesses/events by location.
+
+Allow businesses to list for free and optionally upgrade to Featured or Sponsored visibility.
+
+Build city-specific landing pages optimized for SEO.
+
+Make the platform mobile-first, modern, and easy-to-use.
+
+
+
+---
+
+3. Homepage Layout
+
+Hero Section
+
+Headline: “Find new businesses and events opening near you”
+
+Sub-headline: “Discover what’s coming soon, what just opened, and what’s happening around town.”
+
+Search Bar: City or ZIP code only (no category upfront, location-first UX).
+
+CTA Buttons:
+
+“List a Business or Event for Free” (primary CTA).
+
+Floating bubble CTA bottom-right: “List for Free.”
+
+
+
+Spotlight Stories
+
+Carousel of testimonials or “opening stories” (businesses that just launched).
+
+
+Featured Businesses & Events
+
+Grid layout (3-column desktop, single column mobile).
+
+City/category filters.
+
+
+How It Works Section
+
+3 steps:
+
+1. Discover what’s opening near you
+
+
+2. Get notified when new businesses launch
+
+
+3. List your business or event for free
+
+
+
+
+Just Opened / Recently Opened Section
+
+Dynamic listings tagged with “Recently Opened” or “Open Today.”
+
+
+Footer
+
+About Us (brief founder intro).
+
+Social media links.
+
+Contact info.
+
+Legal (Terms, Privacy).
+
+
+
+---
+
+4. Core Pages
+
+Homepage (with hero search, spotlight, featured, just opened, how it works).
+
+City Pages (e.g., /atlanta, /austin) → Show all listings in that city.
+
+City + Category Pages (e.g., /atlanta/restaurants).
+
+Business/Event Profile Page → Shows details, tags (“Coming Soon,” “Recently Opened,” “Relocating”), map embed for featured listings.
+
+Add Listing Page (business form).
+
+Just Opened Page (dynamic list of businesses opened in last 30 days).
+
+Open Today Page (Phase 2).
+
+Featured Listings Page (/featured).
+
+FAQ + How It Works.
+
+Contact Page.
+
+Admin Console (backend) – not public but controls approvals, reporting, and sponsorships.
+
+
+
+---
+
+5. Listing Features
+
+Free listings: Business name, opening date, type, address, basic info.
+
+Featured listings: Logo, images, description, contact info, map embed, analytics.
+
+Tags: “Coming Soon,” “Just Opened,” “Relocating,” “New Location,” “Estimated Opening: Fall 2025.”
+
+Notify Me button: visitors can subscribe to alerts.
+
+Share This Listing: quick social/email share links.
+
+
+
+---
+
+6. Design Style
+
+Clean, modern, mobile-first layout.
+
+Colors: Black & white base with vibrant teal (#00C2A8) for CTAs and accents.
+
+Fonts: Sans-serif, bold headers, readable body text.
+
+Layout: Grid-based with rounded corners, soft shadows, padding for a modern app look.
+
+
+
+---
+
+7. SEO & Metadata
+
+City + category + subcategory optimized titles.
+
+Example: “Just Opened Restaurants in Atlanta – NextUpNearMe.”
+
+JSON-LD structured data for LocalBusiness and Event.
+
+Internal linking between “archived” and active listings for SEO longevity.
+
+
+
+---
+
+8. Monetization
+
+Featured listings ($29 early access offer, $1/day).
+
+Sponsored listings (below featured).
+
+Category sponsorships (businesses sponsoring unrelated categories).
+
+Future email sponsorships.
+
+
+
+---
+
+✅ This description is detailed enough to copy-paste into an AI website builder prompt. It will generate a working draft of NextUpNearMe that matches your vision.
+
+
+---
+
+Do you want me to condense this into a shorter AI-ready paragraph (optimized for tools like Framer AI or Wix AI), or keep it in this structured detailed format for Bubble (since you’re building there)?
+
