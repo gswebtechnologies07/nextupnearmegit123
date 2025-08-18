@@ -5,7 +5,19 @@ import placesRouter from "./routes/places";
 import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema } from "@shared/schema";
 import { z } from "zod";
 import { Business } from "@shared/schema";
-import { sendAdminNotificationEmail, sendBusinessAccountCreatedEmail, sendWeeklyPerformanceEmail } from "./email";
+import { 
+  sendAdminNotificationEmail, 
+  sendBusinessAccountCreatedEmail, 
+  sendWeeklyPerformanceEmail,
+  sendFreeListingConfirmationEmail,
+  sendFreeListingApprovalEmail,
+  sendFeaturedListingConfirmationEmail,
+  sendUpgradePromptEmail,
+  sendEventConfirmationEmail,
+  sendPendingApprovalEmail,
+  sendFlaggedListingEmail,
+  sendWaitlistEmail
+} from "./email";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Register Places API routes
@@ -50,6 +62,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertBusinessSchema.parse(req.body);
       const business = await storage.createBusiness(validatedData);
       
+      // Send appropriate confirmation email based on tier and type
+      try {
+        if (business.listingType === 'event') {
+          // Event confirmation email
+          await sendEventConfirmationEmail(
+            business.ownerEmail || business.email!,
+            business.name,
+            business.openingDate || 'TBD',
+            business.category
+          );
+        } else if (business.tier === 'tier3') {
+          // Featured business confirmation with dashboard access
+          await sendFeaturedListingConfirmationEmail(
+            business.ownerEmail || business.email!,
+            business.name,
+            'https://nextupnearme.com/business/dashboard'
+          );
+          
+          // Also send business account creation email
+          const loginPassword = 'business123'; // In production, this would be generated
+          await sendBusinessAccountCreatedEmail(
+            business.ownerEmail || business.email!,
+            business.name,
+            loginPassword
+          );
+        } else if (business.tier === 'free') {
+          // Free listing confirmation
+          await sendFreeListingConfirmationEmail(
+            business.ownerEmail || business.email!,
+            business.name,
+            business.category
+          );
+          
+          // Also send pending approval notice
+          await sendPendingApprovalEmail(
+            business.ownerEmail || business.email!,
+            business.name
+          );
+        }
+      } catch (emailError) {
+        console.error('Failed to send confirmation email:', emailError);
+        // Don't fail the business creation if email fails
+      }
+      
       // Send admin notification email
       try {
         await sendAdminNotificationEmail({
@@ -61,23 +117,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       } catch (emailError) {
         console.error('Failed to send admin notification email:', emailError);
-        // Don't fail the business creation if email fails
-      }
-      
-      // If it's a tier 3 business, send account creation email and create business account
-      if (business.tier === 'tier3' && business.email && business.ownerEmail) {
-        try {
-          const loginPassword = 'business123'; // In production, this would be generated
-          
-          await sendBusinessAccountCreatedEmail(
-            business.ownerEmail,
-            business.name,
-            loginPassword
-          );
-        } catch (emailError) {
-          console.error('Failed to send business account email:', emailError);
-          // Don't fail the business creation if email fails
-        }
       }
       
       res.status(201).json(business);
@@ -207,7 +246,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Business not found" });
       }
       
-      const updatedBusiness = await storage.updateBusinessStatus(req.params.id, "active_free", "Approved by admin", "admin");
+      const updatedBusiness = await storage.updateBusinessStatus(req.params.id, "approved", "Approved by admin", "admin");
+      
+      // Send approval email for free listings
+      if (business.tier === 'free' && (business.email || business.ownerEmail)) {
+        try {
+          await sendFreeListingApprovalEmail(
+            business.ownerEmail || business.email!,
+            business.name,
+            `https://nextupnearme.com/business/${business.id}`
+          );
+        } catch (emailError) {
+          console.error('Failed to send approval email:', emailError);
+        }
+      }
+      
       res.json(updatedBusiness);
     } catch (error) {
       res.status(500).json({ message: "Failed to approve business" });

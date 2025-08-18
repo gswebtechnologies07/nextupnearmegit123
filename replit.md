@@ -24,6 +24,15 @@ Preferred communication style: Simple, everyday language.
 - **Enhanced Tier ($9.99)**: Full profile, contact info, photos, weekly performance email with stats
 - **Featured Tier ($29.99)**: Exclusive placement (only one per business type), dashboard access, real-time analytics, homepage spotlight, newsletter inclusion
 
+### Email System (SendGrid Integration)
+- **Comprehensive email automation**: All business and event lifecycle emails automated
+- **Free Listing Emails**: Confirmation, approval notices, upgrade prompts
+- **Featured Listing Emails**: Welcome emails, dashboard access, performance reports
+- **Event-Specific Emails**: Confirmation, expiration notices, organizer follow-ups
+- **Lifecycle Emails**: Pending approval, flagged listings, archived notices
+- **Waitlist & Notifications**: Priority alerts, city launches, visitor notifications
+- **Admin Management**: Email dashboard in admin console for batch sending and testing
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -76,3 +85,8 @@ The design system uses CSS custom properties for theming with support for light 
 ### Session Management
 - **connect-pg-simple**: PostgreSQL session store for Express.js session management
 - **Express Session**: Session middleware for user authentication and state persistence
+
+### Email and Communication
+- **SendGrid**: Professional email service for transactional emails and notifications
+- **Email Templates**: Comprehensive HTML email templates for all business lifecycle events
+- **Automated Workflows**: Email triggers based on business status, tier changes, and admin actions
