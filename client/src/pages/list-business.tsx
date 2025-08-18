@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
@@ -7,62 +7,94 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Plus, Calendar, Star, Users, Building, Check, Crown, Zap, MapPin, Clock, DollarSign, ChevronRight } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { ArrowLeft, Building, Calendar, MapPin, Lock, Crown, Check, AlertCircle, ChevronRight, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 
-// Step 1: Selection schema
-const selectionSchema = z.object({
+// Schemas for each step
+const chooserSchema = z.object({
   listingType: z.enum(["business", "event"]),
   businessType: z.enum(["new", "relocating", "expansion"]).optional(),
-  eventType: z.enum(["event", "grand-opening", "promotion"]).optional(),
+  eventType: z.enum(["event", "promotion", "special"]).optional(),
 });
 
-// Step 2: Basic Details schema
-const basicDetailsSchema = z.object({
-  listingType: z.enum(["business", "event"]),
-  businessType: z.enum(["new", "relocating", "expansion"]).optional(),
-  eventType: z.enum(["event", "grand-opening", "promotion"]).optional(),
-  name: z.string().min(1, "Name is required"),
-  category: z.string().min(1, "Category is required"),
+const locationSchema = z.object({
+  city: z.string().min(1, "City is required"),
+  zipCode: z.string().min(5, "Valid ZIP code required"),
+});
+
+const businessFormSchema = z.object({
+  businessName: z.string().min(1, "Business name is required"),
+  businessType: z.string().min(1, "Business type is required"),
   address: z.string().min(1, "Address is required"),
   city: z.string().min(1, "City is required"),
   state: z.string().min(1, "State is required"),
   zipCode: z.string().min(5, "Valid ZIP code required"),
   openingDate: z.string().optional(),
   estimatedTimeframe: z.string().optional(),
+  isRelocating: z.boolean().default(false),
+  isNewLocation: z.boolean().default(false),
+  // Tier 2 fields (optional)
   description: z.string().optional(),
-});
-
-// Tier 2: Enhanced Details schema
-const enhancedDetailsSchema = basicDetailsSchema.extend({
+  contactEmail: z.string().email().optional().or(z.literal("")),
+  contactPhone: z.string().optional(),
   website: z.string().optional(),
-  phone: z.string().optional(),
-  email: z.string().email().optional().or(z.literal("")),
   socialMedia: z.string().optional(),
-  hours: z.string().optional(),
 });
 
-type SelectionData = z.infer<typeof selectionSchema>;
-type BasicDetailsData = z.infer<typeof basicDetailsSchema>;
-type EnhancedDetailsData = z.infer<typeof enhancedDetailsSchema>;
+const eventFormSchema = z.object({
+  eventTitle: z.string().min(1, "Event title is required"),
+  eventType: z.string().min(1, "Event type is required"),
+  address: z.string().optional(),
+  isVirtual: z.boolean().default(false),
+  startDate: z.string().min(1, "Start date is required"),
+  endDate: z.string().optional(),
+  isMultiDay: z.boolean().default(false),
+  // Tier 2 fields (optional)
+  description: z.string().optional(),
+  ticketLink: z.string().optional(),
+  contactEmail: z.string().email().optional().or(z.literal("")),
+  contactPhone: z.string().optional(),
+  website: z.string().optional(),
+  socialMedia: z.string().optional(),
+});
+
+type ChooserData = z.infer<typeof chooserSchema>;
+type LocationData = z.infer<typeof locationSchema>;
+type BusinessFormData = z.infer<typeof businessFormSchema>;
+type EventFormData = z.infer<typeof eventFormSchema>;
+
+interface ListingData {
+  listingType: "business" | "event";
+  businessType?: string;
+  eventType?: string;
+  city: string;
+  zipCode: string;
+  formData: BusinessFormData | EventFormData;
+  tier: "free" | "tier2" | "tier3";
+  cityLaunched: boolean;
+}
 
 export default function ListBusiness() {
   const [, setLocation] = useLocation();
-  const [currentStep, setCurrentStep] = useState<"selection" | "basic-details" | "preview" | "tier2" | "tier3" | "confirmation">("selection");
-  const [listingData, setListingData] = useState<Partial<EnhancedDetailsData>>({});
-  const [selectedTier, setSelectedTier] = useState<"free" | "tier2" | "tier3">("free");
+  const [currentStep, setCurrentStep] = useState<"chooser" | "location" | "form" | "preview" | "tier2-payment" | "thank-you">("chooser");
+  const [showChooserModal, setShowChooserModal] = useState(false);
+  const [listingData, setListingData] = useState<Partial<ListingData>>({});
+  const [cityLaunched, setCityLaunched] = useState(true); // Mock - would check against API
+  const [featuredSlotAvailable, setFeaturedSlotAvailable] = useState(true); // Mock - would check against API
+  const [duplicateFound, setDuplicateFound] = useState(false);
   const { toast } = useToast();
 
-  const selectionForm = useForm<SelectionData>({
-    resolver: zodResolver(selectionSchema),
+  const chooserForm = useForm<ChooserData>({
+    resolver: zodResolver(chooserSchema),
     defaultValues: {
       listingType: "business",
       businessType: "new",
@@ -70,28 +102,28 @@ export default function ListBusiness() {
     },
   });
 
-  const basicForm = useForm<BasicDetailsData>({
-    resolver: zodResolver(basicDetailsSchema),
-    defaultValues: {
-      listingType: "business",
-    },
+  const locationForm = useForm<LocationData>({
+    resolver: zodResolver(locationSchema),
   });
 
-  const enhancedForm = useForm<EnhancedDetailsData>({
-    resolver: zodResolver(enhancedDetailsSchema),
-    defaultValues: {
-      listingType: "business",
-    },
+  const businessForm = useForm<BusinessFormData>({
+    resolver: zodResolver(businessFormSchema),
+  });
+
+  const eventForm = useForm<EventFormData>({
+    resolver: zodResolver(eventFormSchema),
   });
 
   const submitMutation = useMutation({
-    mutationFn: (data: EnhancedDetailsData & { tier: string }) =>
-      apiRequest('/api/businesses', 'POST', data),
+    mutationFn: (data: ListingData) =>
+      apiRequest('/api/listings', 'POST', data),
     onSuccess: () => {
-      setCurrentStep("confirmation");
+      setCurrentStep("thank-you");
       toast({
         title: "Listing submitted successfully!",
-        description: "Your listing will be reviewed and published soon.",
+        description: listingData.tier === "free" 
+          ? "Your listing will be reviewed and published soon."
+          : "Your enhanced listing is now live!",
       });
     },
     onError: () => {
@@ -103,79 +135,136 @@ export default function ListBusiness() {
     },
   });
 
-  const handleSelectionSubmit = (data: SelectionData) => {
+  // Initialize with modal
+  useEffect(() => {
+    setShowChooserModal(true);
+  }, []);
+
+  const handleChooserSubmit = (data: ChooserData) => {
     setListingData({ ...listingData, ...data });
-    basicForm.setValue("listingType", data.listingType);
-    if (data.businessType) basicForm.setValue("businessType", data.businessType);
-    if (data.eventType) basicForm.setValue("eventType", data.eventType);
-    setCurrentStep("basic-details");
+    setShowChooserModal(false);
+    setCurrentStep("location");
   };
 
-  const handleBasicDetailsSubmit = (data: BasicDetailsData) => {
-    setListingData({ ...listingData, ...data });
+  const handleLocationSubmit = (data: LocationData) => {
+    // Mock city launch check - would be API call
+    const isLaunched = data.city.toLowerCase() !== "coming-soon-city";
+    setCityLaunched(isLaunched);
+    
+    setListingData({ 
+      ...listingData, 
+      city: data.city, 
+      zipCode: data.zipCode,
+      cityLaunched: isLaunched 
+    });
+    setCurrentStep("form");
+  };
+
+  const handleFormSubmit = (data: BusinessFormData | EventFormData) => {
+    // Mock duplicate check - would be API call
+    const isDuplicate = false; // Mock logic
+    setDuplicateFound(isDuplicate);
+    
+    if (isDuplicate) {
+      toast({
+        title: "Potential duplicate found",
+        description: "We found a similar listing. Please review and confirm.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setListingData({ ...listingData, formData: data });
     setCurrentStep("preview");
   };
 
-  const handleTier2Submit = (data: EnhancedDetailsData) => {
-    submitMutation.mutate({ ...data, tier: "tier2" });
+  const handlePublishFree = () => {
+    const finalData: ListingData = {
+      listingType: listingData.listingType!,
+      businessType: listingData.businessType,
+      eventType: listingData.eventType,
+      city: listingData.city!,
+      zipCode: listingData.zipCode!,
+      formData: listingData.formData!,
+      tier: "free",
+      cityLaunched: cityLaunched,
+    };
+    
+    submitMutation.mutate(finalData);
   };
 
-  const handlePublishFree = () => {
-    const finalData = { ...listingData } as EnhancedDetailsData;
-    submitMutation.mutate({ ...finalData, tier: "free" });
+  const handleUpgradeToTier2 = () => {
+    setCurrentStep("tier2-payment");
+  };
+
+  const handleTier2Payment = () => {
+    // Mock payment processing
+    const finalData: ListingData = {
+      listingType: listingData.listingType!,
+      businessType: listingData.businessType,
+      eventType: listingData.eventType,
+      city: listingData.city!,
+      zipCode: listingData.zipCode!,
+      formData: listingData.formData!,
+      tier: "tier2",
+      cityLaunched: cityLaunched,
+    };
+    
+    setListingData({ ...listingData, tier: "tier2" });
+    submitMutation.mutate(finalData);
   };
 
   const handleUpgradeToTier3 = () => {
-    const finalData = { ...listingData } as EnhancedDetailsData;
-    submitMutation.mutate({ ...finalData, tier: "tier3" });
+    // Mock Tier 3 upgrade
+    const finalData: ListingData = {
+      listingType: listingData.listingType!,
+      businessType: listingData.businessType,
+      eventType: listingData.eventType,
+      city: listingData.city!,
+      zipCode: listingData.zipCode!,
+      formData: listingData.formData!,
+      tier: "tier3",
+      cityLaunched: cityLaunched,
+    };
+    
+    submitMutation.mutate(finalData);
   };
 
-  const watchedListingType = selectionForm.watch("listingType");
+  const watchedListingType = chooserForm.watch("listingType");
 
-  // Step 1: Selection
-  if (currentStep === "selection") {
+  // Chooser Modal
+  if (showChooserModal) {
     return (
-      <div className="min-h-screen bg-white text-slate-custom">
-        <Header />
-        
-        {/* Back Button */}
-        <div className="bg-gray-50 py-4">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Button
-              variant="ghost"
-              onClick={() => setLocation('/')}
-              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
-              data-testid="button-back-home"
-            >
-              <ArrowLeft size={20} />
-              <span>Back to Home</span>
-            </Button>
-          </div>
-        </div>
-
-        {/* Step Header */}
-        <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="selection-title">
-              What would you like to list?
-            </h1>
-            <p className="text-xl text-slate-custom">
-              Choose the type of listing to get started
-            </p>
-          </div>
-        </section>
-
-        {/* Selection Options */}
-        <section className="py-16">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Form {...selectionForm}>
-              <form onSubmit={selectionForm.handleSubmit(handleSelectionSubmit)} className="space-y-8">
+      <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+        <Card className="w-full max-w-2xl mx-4">
+          <CardHeader className="text-center">
+            <div className="flex justify-between items-start">
+              <div className="flex-1">
+                <CardTitle className="text-2xl mb-2">What would you like to list?</CardTitle>
+                <CardDescription>Choose the type of listing to get started</CardDescription>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setShowChooserModal(false);
+                  setLocation('/');
+                }}
+                data-testid="button-close-modal"
+              >
+                <X size={20} />
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Form {...chooserForm}>
+              <form onSubmit={chooserForm.handleSubmit(handleChooserSubmit)} className="space-y-6">
                 <FormField
-                  control={selectionForm.control}
+                  control={chooserForm.control}
                   name="listingType"
                   render={({ field }) => (
                     <FormItem>
-                      <div className="grid md:grid-cols-2 gap-6">
+                      <div className="grid md:grid-cols-2 gap-4">
                         {/* Business Option */}
                         <Card 
                           className={`cursor-pointer border-2 transition-all ${
@@ -186,35 +275,29 @@ export default function ListBusiness() {
                           onClick={() => field.onChange("business")}
                           data-testid="card-business-option"
                         >
-                          <CardHeader className="text-center pb-4">
-                            <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-                              <Building className="w-8 h-8 text-primary" />
-                            </div>
-                            <CardTitle className="text-2xl">Business</CardTitle>
-                            <CardDescription>
-                              New business, relocation, or expansion
-                            </CardDescription>
+                          <CardHeader className="text-center pb-3">
+                            <Building className="w-8 h-8 text-primary mx-auto mb-2" />
+                            <CardTitle className="text-lg">Business</CardTitle>
                           </CardHeader>
                           <CardContent>
                             {field.value === "business" && (
                               <FormField
-                                control={selectionForm.control}
+                                control={chooserForm.control}
                                 name="businessType"
                                 render={({ field: businessTypeField }) => (
                                   <FormItem>
-                                    <FormLabel>Business Type</FormLabel>
                                     <Select
                                       onValueChange={businessTypeField.onChange}
                                       defaultValue={businessTypeField.value}
                                     >
                                       <FormControl>
                                         <SelectTrigger data-testid="select-business-type">
-                                          <SelectValue placeholder="Select business type" />
+                                          <SelectValue placeholder="Select type" />
                                         </SelectTrigger>
                                       </FormControl>
                                       <SelectContent>
                                         <SelectItem value="new">New Business</SelectItem>
-                                        <SelectItem value="relocating">Relocating</SelectItem>
+                                        <SelectItem value="relocating">Relocation</SelectItem>
                                         <SelectItem value="expansion">Expansion</SelectItem>
                                       </SelectContent>
                                     </Select>
@@ -236,36 +319,30 @@ export default function ListBusiness() {
                           onClick={() => field.onChange("event")}
                           data-testid="card-event-option"
                         >
-                          <CardHeader className="text-center pb-4">
-                            <div className="mx-auto w-16 h-16 bg-accent/10 rounded-full flex items-center justify-center mb-4">
-                              <Calendar className="w-8 h-8 text-accent" />
-                            </div>
-                            <CardTitle className="text-2xl">Event or Promotion</CardTitle>
-                            <CardDescription>
-                              Event, grand opening, or special promotion
-                            </CardDescription>
+                          <CardHeader className="text-center pb-3">
+                            <Calendar className="w-8 h-8 text-accent mx-auto mb-2" />
+                            <CardTitle className="text-lg">Event / Promotion</CardTitle>
                           </CardHeader>
                           <CardContent>
                             {field.value === "event" && (
                               <FormField
-                                control={selectionForm.control}
+                                control={chooserForm.control}
                                 name="eventType"
                                 render={({ field: eventTypeField }) => (
                                   <FormItem>
-                                    <FormLabel>Event Type</FormLabel>
                                     <Select
                                       onValueChange={eventTypeField.onChange}
                                       defaultValue={eventTypeField.value}
                                     >
                                       <FormControl>
                                         <SelectTrigger data-testid="select-event-type">
-                                          <SelectValue placeholder="Select event type" />
+                                          <SelectValue placeholder="Select type" />
                                         </SelectTrigger>
                                       </FormControl>
                                       <SelectContent>
                                         <SelectItem value="event">Event</SelectItem>
-                                        <SelectItem value="grand-opening">Grand Opening</SelectItem>
-                                        <SelectItem value="promotion">Special Promotion</SelectItem>
+                                        <SelectItem value="promotion">Promotion</SelectItem>
+                                        <SelectItem value="special">Special Offering</SelectItem>
                                       </SelectContent>
                                     </Select>
                                     <FormMessage />
@@ -285,25 +362,22 @@ export default function ListBusiness() {
                   <Button 
                     type="submit" 
                     size="lg"
-                    className="bg-primary hover:bg-primary/90 px-8 py-3"
-                    data-testid="button-continue-selection"
+                    className="bg-primary hover:bg-primary/90 px-8"
+                    data-testid="button-continue-chooser"
                   >
                     Continue <ChevronRight className="ml-2" size={20} />
                   </Button>
                 </div>
               </form>
             </Form>
-          </div>
-        </section>
-
-        <Footer />
-        <ScrollToTop />
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
-  // Step 2: Basic Details
-  if (currentStep === "basic-details") {
+  // Location Step
+  if (currentStep === "location") {
     return (
       <div className="min-h-screen bg-white text-slate-custom">
         <Header />
@@ -313,9 +387,9 @@ export default function ListBusiness() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Button
               variant="ghost"
-              onClick={() => setCurrentStep("selection")}
+              onClick={() => setShowChooserModal(true)}
               className="flex items-center space-x-2 text-slate-custom hover:text-primary"
-              data-testid="button-back-selection"
+              data-testid="button-back-chooser"
             >
               <ArrowLeft size={20} />
               <span>Back to Selection</span>
@@ -323,91 +397,33 @@ export default function ListBusiness() {
           </div>
         </div>
 
-        {/* Step Header */}
+        {/* Location Header */}
         <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="basic-details-title">
-              {listingData.listingType === "business" ? "Business Details" : "Event Details"}
+            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="location-title">
+              Where is your {listingData.listingType}?
             </h1>
             <p className="text-xl text-slate-custom">
-              Tell us about your {listingData.listingType === "business" ? "business" : "event"}
+              Enter your city or ZIP code to get started
             </p>
           </div>
         </section>
 
-        {/* Basic Details Form */}
+        {/* Location Form */}
         <section className="py-16">
           <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Form {...basicForm}>
-              <form onSubmit={basicForm.handleSubmit(handleBasicDetailsSubmit)} className="space-y-6">
-                <FormField
-                  control={basicForm.control}
-                  name="name"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        {listingData.listingType === "business" ? "Business Name" : "Event/Promotion Title"}
-                      </FormLabel>
-                      <FormControl>
-                        <Input 
-                          placeholder={listingData.listingType === "business" ? "Enter business name" : "Enter event title"} 
-                          {...field} 
-                          data-testid="input-name"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={basicForm.control}
-                  name="category"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>
-                        {listingData.listingType === "business" ? "Type of Business" : "Category"}
-                      </FormLabel>
-                      <FormControl>
-                        <Input 
-                          placeholder={listingData.listingType === "business" ? "e.g., Restaurant, Retail Store, Gym" : "e.g., Food Festival, Concert, Workshop"} 
-                          {...field} 
-                          data-testid="input-category"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
+            <Form {...locationForm}>
+              <form onSubmit={locationForm.handleSubmit(handleLocationSubmit)} className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-4">
                   <FormField
-                    control={basicForm.control}
-                    name="address"
-                    render={({ field }) => (
-                      <FormItem className="md:col-span-2">
-                        <FormLabel>Address</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="Enter street address" 
-                            {...field} 
-                            data-testid="input-address"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={basicForm.control}
+                    control={locationForm.control}
                     name="city"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>City</FormLabel>
                         <FormControl>
                           <Input 
-                            placeholder="Enter city" 
+                            placeholder="Enter city name" 
                             {...field} 
                             data-testid="input-city"
                           />
@@ -418,25 +434,7 @@ export default function ListBusiness() {
                   />
 
                   <FormField
-                    control={basicForm.control}
-                    name="state"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>State</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="Enter state" 
-                            {...field} 
-                            data-testid="input-state"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={basicForm.control}
+                    control={locationForm.control}
                     name="zipCode"
                     render={({ field }) => (
                       <FormItem>
@@ -454,82 +452,14 @@ export default function ListBusiness() {
                   />
                 </div>
 
-                <div className="grid md:grid-cols-2 gap-4">
-                  <FormField
-                    control={basicForm.control}
-                    name="openingDate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>
-                          {listingData.listingType === "business" ? "Opening Date" : "Event Date"}
-                        </FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="date"
-                            {...field} 
-                            data-testid="input-opening-date"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={basicForm.control}
-                    name="estimatedTimeframe"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Or Estimated Timeframe</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger data-testid="select-timeframe">
-                              <SelectValue placeholder="Select timeframe" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="spring-2025">Spring 2025</SelectItem>
-                            <SelectItem value="summer-2025">Summer 2025</SelectItem>
-                            <SelectItem value="fall-2025">Fall 2025</SelectItem>
-                            <SelectItem value="winter-2025">Winter 2025</SelectItem>
-                            <SelectItem value="early-2026">Early 2026</SelectItem>
-                            <SelectItem value="tbd">To Be Determined</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={basicForm.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Short Description (Optional)</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Brief description of your business or event"
-                          className="resize-none"
-                          rows={3}
-                          {...field} 
-                          data-testid="textarea-description"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
                 <div className="text-center">
                   <Button 
                     type="submit" 
                     size="lg"
-                    className="bg-primary hover:bg-primary/90 px-8 py-3"
-                    data-testid="button-continue-details"
+                    className="bg-primary hover:bg-primary/90 px-8"
+                    data-testid="button-continue-location"
                   >
-                    Continue to Preview <ChevronRight className="ml-2" size={20} />
+                    Continue <ChevronRight className="ml-2" size={20} />
                   </Button>
                 </div>
               </form>
@@ -543,8 +473,10 @@ export default function ListBusiness() {
     );
   }
 
-  // Step 3: Preview & Confirmation (Tier 1 Default)
-  if (currentStep === "preview") {
+  // Core Form Step
+  if (currentStep === "form") {
+    const isBusinessForm = listingData.listingType === "business";
+    
     return (
       <div className="min-h-screen bg-white text-slate-custom">
         <Header />
@@ -554,12 +486,429 @@ export default function ListBusiness() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Button
               variant="ghost"
-              onClick={() => setCurrentStep("basic-details")}
+              onClick={() => setCurrentStep("location")}
               className="flex items-center space-x-2 text-slate-custom hover:text-primary"
-              data-testid="button-back-details"
+              data-testid="button-back-location"
             >
               <ArrowLeft size={20} />
-              <span>Back to Details</span>
+              <span>Back to Location</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Form Header */}
+        <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            {!cityLaunched && (
+              <div className="mb-6">
+                <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-300">
+                  Coming Soon City - Your listing will be published when {listingData.city} launches
+                </Badge>
+              </div>
+            )}
+            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="form-title">
+              {isBusinessForm ? "Business Details" : "Event Details"}
+            </h1>
+            <p className="text-xl text-slate-custom">
+              Tell us about your {isBusinessForm ? "business" : "event"}
+            </p>
+          </div>
+        </section>
+
+        {/* Business Form */}
+        {isBusinessForm && (
+          <section className="py-16">
+            <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+              <Form {...businessForm}>
+                <form onSubmit={businessForm.handleSubmit(handleFormSubmit)} className="space-y-6">
+                  <FormField
+                    control={businessForm.control}
+                    name="businessName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Business Name *</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter your business name" 
+                            {...field} 
+                            data-testid="input-business-name"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={businessForm.control}
+                    name="businessType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Type of Business *</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="e.g., Restaurant, Retail Store, Gym, Salon" 
+                            {...field} 
+                            data-testid="input-business-type"
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          We'll map this to the best category for search
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={businessForm.control}
+                    name="address"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Street Address *</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter street address" 
+                            {...field} 
+                            data-testid="input-address"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={businessForm.control}
+                      name="city"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>City *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              value={listingData.city}
+                              disabled
+                              data-testid="input-city-readonly"
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={businessForm.control}
+                      name="state"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>State *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter state" 
+                              {...field} 
+                              data-testid="input-state"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <FormField
+                    control={businessForm.control}
+                    name="zipCode"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ZIP Code *</FormLabel>
+                        <FormControl>
+                          <Input 
+                            value={listingData.zipCode}
+                            disabled
+                            data-testid="input-zipcode-readonly"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={businessForm.control}
+                      name="openingDate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Opening Date</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="date"
+                              {...field} 
+                              data-testid="input-opening-date"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={businessForm.control}
+                      name="estimatedTimeframe"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Or Estimated Timeframe</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger data-testid="select-timeframe">
+                                <SelectValue placeholder="Select timeframe" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="spring-2025">Spring 2025</SelectItem>
+                              <SelectItem value="summer-2025">Summer 2025</SelectItem>
+                              <SelectItem value="fall-2025">Fall 2025</SelectItem>
+                              <SelectItem value="winter-2025">Winter 2025</SelectItem>
+                              <SelectItem value="early-2026">Early 2026</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  {/* Optional toggles */}
+                  <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
+                    <h3 className="font-medium text-dark-navy">Additional Information (Optional)</h3>
+                    
+                    <FormField
+                      control={businessForm.control}
+                      name="isRelocating"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                          <div className="space-y-0.5">
+                            <FormLabel>Is this a relocation?</FormLabel>
+                            <FormDescription>
+                              We'll add a "Relocating" badge to your listing
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              data-testid="switch-relocating"
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={businessForm.control}
+                      name="isNewLocation"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                          <div className="space-y-0.5">
+                            <FormLabel>Opening an additional location?</FormLabel>
+                            <FormDescription>
+                              We'll add a "New Location" badge to your listing
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={field.onChange}
+                              data-testid="switch-new-location"
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="text-center">
+                    <Button 
+                      type="submit" 
+                      size="lg"
+                      className="bg-primary hover:bg-primary/90 px-8"
+                      data-testid="button-continue-form"
+                    >
+                      Continue to Preview <ChevronRight className="ml-2" size={20} />
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </div>
+          </section>
+        )}
+
+        {/* Event Form */}
+        {!isBusinessForm && (
+          <section className="py-16">
+            <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+              <Form {...eventForm}>
+                <form onSubmit={eventForm.handleSubmit(handleFormSubmit)} className="space-y-6">
+                  <FormField
+                    control={eventForm.control}
+                    name="eventTitle"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Event/Promotion Title *</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="Enter event or promotion title" 
+                            {...field} 
+                            data-testid="input-event-title"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={eventForm.control}
+                    name="eventType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Type *</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="e.g., Food Festival, Concert, Workshop, Grand Opening" 
+                            {...field} 
+                            data-testid="input-event-type"
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          We'll map this to the best category for search
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={eventForm.control}
+                    name="isVirtual"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3">
+                        <div className="space-y-0.5">
+                          <FormLabel>Virtual Event?</FormLabel>
+                          <FormDescription>
+                            Toggle if this is an online event
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            data-testid="switch-virtual"
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+
+                  {!eventForm.watch("isVirtual") && (
+                    <FormField
+                      control={eventForm.control}
+                      name="address"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Venue Address</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter venue address" 
+                              {...field} 
+                              data-testid="input-venue-address"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={eventForm.control}
+                      name="startDate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Start Date *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="date"
+                              {...field} 
+                              data-testid="input-start-date"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={eventForm.control}
+                      name="endDate"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>End Date (if multi-day)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="date"
+                              {...field} 
+                              data-testid="input-end-date"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
+                  <div className="text-center">
+                    <Button 
+                      type="submit" 
+                      size="lg"
+                      className="bg-primary hover:bg-primary/90 px-8"
+                      data-testid="button-continue-event-form"
+                    >
+                      Continue to Preview <ChevronRight className="ml-2" size={20} />
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </div>
+          </section>
+        )}
+
+        <Footer />
+        <ScrollToTop />
+      </div>
+    );
+  }
+
+  // Preview Page (Tier 2 is offered here)
+  if (currentStep === "preview") {
+    const isBusinessListing = listingData.listingType === "business";
+    const formData = listingData.formData as BusinessFormData | EventFormData;
+    
+    return (
+      <div className="min-h-screen bg-white text-slate-custom">
+        <Header />
+        
+        {/* Back Button */}
+        <div className="bg-gray-50 py-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Button
+              variant="ghost"
+              onClick={() => setCurrentStep("form")}
+              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
+              data-testid="button-back-form"
+            >
+              <ArrowLeft size={20} />
+              <span>Back to Form</span>
             </Button>
           </div>
         </div>
@@ -576,48 +925,141 @@ export default function ListBusiness() {
           </div>
         </section>
 
-        {/* Listing Preview */}
+        {/* Preview Content */}
         <section className="py-16">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid md:grid-cols-2 gap-8">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid lg:grid-cols-2 gap-8">
               {/* Tier 1 Preview */}
-              <Card className="border-2 border-gray-200">
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <Badge variant="outline">Free Tier</Badge>
-                    <span className="text-sm text-slate-custom">Current</span>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    <div className="bg-gray-200 h-40 rounded-lg flex items-center justify-center">
+              <div className="space-y-6">
+                <Card className="border-2 border-gray-200">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline">Free Tier Preview</Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    {/* Preview Image */}
+                    <div className="bg-gray-200 h-48 rounded-lg flex items-center justify-center">
                       <span className="text-gray-500">Generic Image</span>
                     </div>
-                    <h3 className="text-xl font-bold">{listingData.name}</h3>
-                    <p className="text-slate-custom">{listingData.city}, {listingData.state}</p>
-                    <Badge>{listingData.category}</Badge>
-                    <p className="text-sm text-slate-custom">
-                      {listingData.openingDate 
-                        ? `Opening: ${new Date(listingData.openingDate).toLocaleDateString()}`
-                        : `Estimated: ${listingData.estimatedTimeframe}`
+                    
+                    {/* Basic Info */}
+                    <div>
+                      <h3 className="text-xl font-bold text-dark-navy">
+                        {isBusinessListing 
+                          ? (formData as BusinessFormData).businessName
+                          : (formData as EventFormData).eventTitle
+                        }
+                      </h3>
+                      <p className="text-slate-custom flex items-center mt-1">
+                        <MapPin size={16} className="mr-1" />
+                        {listingData.city}, {isBusinessListing ? (formData as BusinessFormData).state : "State"}
+                      </p>
+                    </div>
+
+                    {/* Category Badge */}
+                    <Badge className="bg-primary/10 text-primary">
+                      {isBusinessListing 
+                        ? (formData as BusinessFormData).businessType
+                        : (formData as EventFormData).eventType
                       }
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
+                    </Badge>
+
+                    {/* Date Info */}
+                    <div className="text-sm text-slate-custom">
+                      {isBusinessListing ? (
+                        (formData as BusinessFormData).openingDate ? (
+                          <span>Opening: {new Date((formData as BusinessFormData).openingDate!).toLocaleDateString()}</span>
+                        ) : (
+                          <span>Estimated: {(formData as BusinessFormData).estimatedTimeframe}</span>
+                        )
+                      ) : (
+                        <span>Event Date: {new Date((formData as EventFormData).startDate).toLocaleDateString()}</span>
+                      )}
+                    </div>
+
+                    {/* Locked Sections */}
+                    <div className="space-y-3 opacity-50">
+                      <div className="flex items-center text-gray-500">
+                        <Lock size={16} className="mr-2" />
+                        <span>Description (Upgrade to unlock)</span>
+                      </div>
+                      <div className="flex items-center text-gray-500">
+                        <Lock size={16} className="mr-2" />
+                        <span>Contact Information (Upgrade to unlock)</span>
+                      </div>
+                      <div className="flex items-center text-gray-500">
+                        <Lock size={16} className="mr-2" />
+                        <span>Website & Social Media (Upgrade to unlock)</span>
+                      </div>
+                      <div className="flex items-center text-gray-500">
+                        <Lock size={16} className="mr-2" />
+                        <span>Photos & Map (Upgrade to unlock)</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
 
               {/* Upgrade Options */}
               <div className="space-y-6">
                 <div>
-                  <h3 className="text-2xl font-bold text-dark-navy mb-4">
-                    Want to unlock your full listing?
-                  </h3>
-                  <p className="text-slate-custom mb-6">
-                    Add description, logo, socials & contact info to stand out from the crowd.
+                  <h2 className="text-3xl font-bold text-dark-navy mb-4">
+                    Unlock your full listing?
+                  </h2>
+                  <p className="text-lg text-slate-custom mb-6">
+                    Add description, contact info, website & socials, photos, and map. 
+                    More complete listings get more views.
                   </p>
                 </div>
 
-                <div className="space-y-4">
+                {/* Tier 2 Benefits */}
+                <Card className="border-2 border-primary bg-primary/5">
+                  <CardHeader>
+                    <CardTitle className="text-xl text-dark-navy">Enhanced Listing - $9.99</CardTitle>
+                    <CardDescription>Unlock your full profile</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <ul className="space-y-2 text-sm text-slate-custom mb-6">
+                      <li className="flex items-center">
+                        <Check size={16} className="text-green-600 mr-2" />
+                        Full description & story
+                      </li>
+                      <li className="flex items-center">
+                        <Check size={16} className="text-green-600 mr-2" />
+                        Contact information
+                      </li>
+                      <li className="flex items-center">
+                        <Check size={16} className="text-green-600 mr-2" />
+                        Website & social media links
+                      </li>
+                      <li className="flex items-center">
+                        <Check size={16} className="text-green-600 mr-2" />
+                        Custom photos & logo
+                      </li>
+                      <li className="flex items-center">
+                        <Check size={16} className="text-green-600 mr-2" />
+                        Interactive map
+                      </li>
+                      <li className="flex items-center">
+                        <Check size={16} className="text-green-600 mr-2" />
+                        Higher search ranking
+                      </li>
+                    </ul>
+
+                    <Button
+                      onClick={handleUpgradeToTier2}
+                      size="lg"
+                      className="w-full bg-primary hover:bg-primary/90 mb-3"
+                      data-testid="button-upgrade-tier2"
+                    >
+                      Unlock & Publish - $9.99
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                {/* Free Option */}
+                <div className="text-center">
                   <Button
                     onClick={handlePublishFree}
                     variant="outline"
@@ -626,28 +1068,11 @@ export default function ListBusiness() {
                     disabled={submitMutation.isPending}
                     data-testid="button-publish-free"
                   >
-                    Keep Free Tier & Publish
+                    {submitMutation.isPending ? "Publishing..." : "Publish Free"}
                   </Button>
-
-                  <Button
-                    onClick={() => setCurrentStep("tier2")}
-                    size="lg"
-                    className="w-full bg-primary hover:bg-primary/90"
-                    data-testid="button-upgrade-tier2"
-                  >
-                    Upgrade to Enhanced ($9.99)
-                  </Button>
-                </div>
-
-                <div className="bg-blue-50 p-4 rounded-lg">
-                  <h4 className="font-semibold text-dark-navy mb-2">Enhanced Listing Includes:</h4>
-                  <ul className="text-sm text-slate-custom space-y-1">
-                    <li>• Custom logo & photos</li>
-                    <li>• Full description & contact info</li>
-                    <li>• Website & social media links</li>
-                    <li>• Business hours</li>
-                    <li>• Higher search ranking</li>
-                  </ul>
+                  <p className="text-sm text-slate-custom mt-2">
+                    Free listings require admin approval before going live
+                  </p>
                 </div>
               </div>
             </div>
@@ -660,158 +1085,55 @@ export default function ListBusiness() {
     );
   }
 
-  // Tier 2: Enhanced Details
-  if (currentStep === "tier2") {
+  // Tier 2 Payment Step
+  if (currentStep === "tier2-payment") {
     return (
       <div className="min-h-screen bg-white text-slate-custom">
         <Header />
         
-        {/* Back Button */}
-        <div className="bg-gray-50 py-4">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Button
-              variant="ghost"
-              onClick={() => setCurrentStep("preview")}
-              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
-              data-testid="button-back-preview"
-            >
-              <ArrowLeft size={20} />
-              <span>Back to Preview</span>
-            </Button>
-          </div>
-        </div>
-
-        {/* Tier 2 Header */}
-        <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="tier2-title">
-              Enhanced Listing Details
-            </h1>
-            <p className="text-xl text-slate-custom">
-              Add more information to make your listing stand out
-            </p>
-            <div className="mt-4">
-              <Badge className="bg-primary text-white text-lg px-4 py-2">
-                $9.99 One-time Fee
-              </Badge>
-            </div>
-          </div>
-        </section>
-
-        {/* Enhanced Form */}
         <section className="py-16">
-          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Form {...enhancedForm}>
-              <form onSubmit={enhancedForm.handleSubmit(handleTier2Submit)} className="space-y-6">
-                {/* Copy basic details to enhanced form */}
-                <div className="grid md:grid-cols-2 gap-4">
-                  <FormField
-                    control={enhancedForm.control}
-                    name="website"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Website</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="https://yourwebsite.com" 
-                            {...field} 
-                            data-testid="input-website"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={enhancedForm.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="(555) 123-4567" 
-                            {...field} 
-                            data-testid="input-phone"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <Card className="border-2 border-primary">
+              <CardHeader>
+                <CardTitle className="text-2xl text-dark-navy">Enhanced Listing Payment</CardTitle>
+                <CardDescription>Unlock your full profile for $9.99</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="text-lg font-semibold text-dark-navy">
+                  Total: $9.99
                 </div>
+                
+                <p className="text-slate-custom">
+                  Your enhanced listing will be published immediately and will include:
+                </p>
 
-                <FormField
-                  control={enhancedForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input 
-                          type="email"
-                          placeholder="contact@yourbusiness.com" 
-                          {...field} 
-                          data-testid="input-email"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <ul className="text-left space-y-2 text-sm">
+                  <li>✓ Full description & contact information</li>
+                  <li>✓ Website & social media links</li>
+                  <li>✓ Custom photos & logo upload</li>
+                  <li>✓ Interactive map integration</li>
+                  <li>✓ Higher search ranking</li>
+                </ul>
 
-                <FormField
-                  control={enhancedForm.control}
-                  name="socialMedia"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Social Media</FormLabel>
-                      <FormControl>
-                        <Input 
-                          placeholder="Instagram, Facebook, or other social links" 
-                          {...field} 
-                          data-testid="input-social"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <Button
+                  onClick={handleTier2Payment}
+                  size="lg"
+                  className="w-full bg-primary hover:bg-primary/90"
+                  disabled={submitMutation.isPending}
+                  data-testid="button-complete-payment"
+                >
+                  {submitMutation.isPending ? "Processing Payment..." : "Complete Payment - $9.99"}
+                </Button>
 
-                <FormField
-                  control={enhancedForm.control}
-                  name="hours"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Hours of Operation</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Mon-Fri: 9AM-6PM, Sat-Sun: 10AM-4PM"
-                          className="resize-none"
-                          rows={3}
-                          {...field} 
-                          data-testid="textarea-hours"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="text-center">
-                  <Button 
-                    type="submit" 
-                    size="lg"
-                    className="bg-primary hover:bg-primary/90 px-8 py-3"
-                    disabled={submitMutation.isPending}
-                    data-testid="button-submit-tier2"
-                  >
-                    {submitMutation.isPending ? "Processing..." : "Pay $9.99 & Publish"}
-                  </Button>
-                </div>
-              </form>
-            </Form>
+                <Button
+                  onClick={() => setCurrentStep("preview")}
+                  variant="ghost"
+                  data-testid="button-back-preview"
+                >
+                  Back to Preview
+                </Button>
+              </CardContent>
+            </Card>
           </div>
         </section>
 
@@ -821,71 +1143,119 @@ export default function ListBusiness() {
     );
   }
 
-  // Confirmation Page
-  if (currentStep === "confirmation") {
+  // Thank You Page (Tier 3 is offered here)
+  if (currentStep === "thank-you") {
+    const isBusinessListing = listingData.listingType === "business";
+    
     return (
       <div className="min-h-screen bg-white text-slate-custom">
         <Header />
         
-        {/* Success Message */}
         <section className="py-16">
-          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div className="mb-8">
+          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Success Message */}
+            <div className="text-center mb-8">
               <div className="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
                 <Check className="w-10 h-10 text-green-600" />
               </div>
-              <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="confirmation-title">
-                Listing Submitted Successfully!
+              <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="thank-you-title">
+                {listingData.tier === "free" ? "Listing Submitted!" : "Listing Published!"}
               </h1>
-              <p className="text-xl text-slate-custom mb-8">
-                Your listing will be reviewed and published within 24 hours.
+              <p className="text-xl text-slate-custom mb-6">
+                {listingData.tier === "free" 
+                  ? "Your listing will be reviewed and published within 24 hours."
+                  : "Your enhanced listing is now live and visible to customers!"
+                }
               </p>
+              {!cityLaunched && (
+                <div className="mb-6">
+                  <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-300">
+                    Your listing will be published when {listingData.city} launches
+                  </Badge>
+                </div>
+              )}
             </div>
 
-            {/* Featured Upsell */}
-            <Card className="border-2 border-accent bg-accent/5 mb-8">
-              <CardHeader>
-                <div className="flex items-center justify-center mb-4">
-                  <Crown className="w-8 h-8 text-accent mr-2" />
-                  <CardTitle className="text-2xl text-dark-navy">Get Featured!</CardTitle>
-                </div>
-                <CardDescription className="text-lg">
-                  Be the first to appear in your category in {listingData.city}. 
-                  Claim a Featured Listing for $29.99 (30 days of premium visibility).
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  <div className="text-left">
-                    <h4 className="font-semibold text-dark-navy mb-2">Featured Benefits:</h4>
-                    <ul className="text-sm text-slate-custom space-y-1">
-                      <li>• Appear first in search results</li>
-                      <li>• Homepage spotlight on opening day</li>
-                      <li>• Newsletter feature</li>
-                      <li>• Social media promotion</li>
-                      <li>• Priority customer support</li>
-                    </ul>
+            {/* Tier 3 Featured Offer (only show if business and slot available) */}
+            {isBusinessListing && featuredSlotAvailable && (
+              <Card className="border-2 border-accent bg-accent/5 mb-8">
+                <CardHeader>
+                  <div className="flex items-center justify-center mb-4">
+                    <Crown className="w-8 h-8 text-accent mr-2" />
+                    <CardTitle className="text-2xl text-dark-navy">Featured Spot Available!</CardTitle>
                   </div>
-                  <Button
-                    onClick={handleUpgradeToTier3}
-                    size="lg"
-                    className="w-full bg-accent hover:bg-accent/90 text-dark-navy"
-                    data-testid="button-upgrade-featured"
-                  >
-                    Upgrade to Featured - $29.99
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+                  <CardDescription className="text-lg text-center">
+                    Be first in your business type in {listingData.city}. 
+                    Upgrade to Featured for $29.99. Limited slot available.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div className="text-left">
+                      <h4 className="font-semibold text-dark-navy mb-3">Featured Benefits:</h4>
+                      <ul className="text-sm text-slate-custom space-y-1">
+                        <li>• Top placement in your business type</li>
+                        <li>• Featured badge & spotlight</li>
+                        <li>• Homepage spotlight on opening day</li>
+                        <li>• Newsletter feature inclusion</li>
+                        <li>• Social media promotion</li>
+                        <li>• Engagement analytics</li>
+                        <li>• 30-day featured period</li>
+                      </ul>
+                    </div>
+                    <Button
+                      onClick={handleUpgradeToTier3}
+                      size="lg"
+                      className="w-full bg-accent hover:bg-accent/90 text-dark-navy"
+                      data-testid="button-upgrade-featured"
+                    >
+                      Upgrade to Featured Now - $29.99
+                    </Button>
+                    <p className="text-xs text-slate-custom text-center">
+                      Slot will be held for 12 minutes during checkout
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
-            <Button
-              onClick={() => setLocation('/')}
-              variant="outline"
-              size="lg"
-              data-testid="button-back-home-final"
-            >
-              Back to Home
-            </Button>
+            {/* Featured Waitlist (if slot not available) */}
+            {isBusinessListing && !featuredSlotAvailable && (
+              <Card className="border-2 border-gray-200 mb-8">
+                <CardHeader>
+                  <div className="flex items-center justify-center mb-4">
+                    <AlertCircle className="w-8 h-8 text-gray-500 mr-2" />
+                    <CardTitle className="text-xl text-dark-navy">Featured is Full</CardTitle>
+                  </div>
+                  <CardDescription className="text-center">
+                    All Featured slots are currently full in your business type. 
+                    Join the waitlist and we'll notify you when a spot opens.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full"
+                    data-testid="button-join-waitlist"
+                  >
+                    Join Featured Waitlist
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
+            {/* Navigation */}
+            <div className="text-center">
+              <Button
+                onClick={() => setLocation('/')}
+                variant="outline"
+                size="lg"
+                data-testid="button-back-home-final"
+              >
+                Back to Home
+              </Button>
+            </div>
           </div>
         </section>
 

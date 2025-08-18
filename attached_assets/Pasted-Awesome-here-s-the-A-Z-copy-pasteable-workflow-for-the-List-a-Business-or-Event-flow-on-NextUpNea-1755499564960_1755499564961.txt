@@ -1,0 +1,457 @@
+Awesome—here’s the A→Z, copy-pasteable workflow for the “List a Business or Event” flow on NextUpNearMe, including exactly when Tier 2 and Tier 3 offers appear, and what happens in every branch.
+
+
+---
+
+NextUpNearMe — Listing Workflow (Business & Event)
+
+0) Glossary (for the AI)
+
+Tier 1 (Free): Minimal public info (name, location, basic timing). Other sections greyed out.
+
+Tier 2 (Unlock – $9.99): Full profile unlocked (description, contact, website/social, photos, map).
+
+Tier 3 (Featured – $29.99): Top placement within business type (subcategory) for the city, limited to one slot per subcategory per city; availability-based with waitlist.
+
+Statuses: Draft, Submitted, Under Review, Live, Archived, Rejected.
+
+Badges: Featured, Recently Opened, Relocating, New Location, Event Ended, Under Review.
+
+
+
+---
+
+1) Entry → Chooser
+
+1. User clicks “List your business or event for free” (nav or floating bubble).
+
+
+2. Show chooser modal:
+
+A. Business → New Business / Relocation / Expansion
+
+B. Event / Promotion / Special Offering
+
+
+
+
+> If user closes modal → remain on page; no data written.
+
+
+
+
+---
+
+2) Location-first capture
+
+3. Prompt: City or ZIP (autocomplete).
+
+
+4. If city is NOT launched:
+
+Route to Coming Soon (fallback city) logic:
+
+Let user continue the form; save listing with city_status = Pre-Launch.
+
+Do NOT publish publicly until city goes live.
+
+Offer Get Notified & Suggest a Business on the fallback page.
+
+
+Continue to form (the rest of the flow is the same; only publication differs).
+
+
+
+
+
+---
+
+3) Core form (branching by path)
+
+A) Business
+
+5. Required fields
+
+Business Name
+
+“Type of business” (free text + autocomplete → map to Category/Subcategory)
+
+Address (street/city/state/ZIP)
+
+Opening date OR Estimated timeframe (e.g., “Fall 2025”)
+
+
+
+6. Optional
+
+Relocating? (toggle) → adds Relocating badge
+
+Opening Additional Location? (toggle) → adds New Location badge
+
+Contact email/phone, website, socials, description, photos/logo (stay hidden on Tier 1; unlocked on Tier 2)
+
+
+
+
+B) Event / Promotion / Special
+
+7. Required fields
+
+Event/Promotion Title
+
+“Type” (free text + autocomplete → map to Category/Subcategory)
+
+Venue location (address or virtual toggle)
+
+Date mode: Single day OR Start–End (multi-day)
+
+
+
+8. Optional
+
+Description, photos/flyer
+
+Ticket/RSVP link
+
+Contact email/phone, website, socials (hidden on Tier 1; unlocked on Tier 2)
+
+
+
+
+> Mapping note: If the free-text “Type” has no match, store as Needs Admin Mapping; allow submission; prevent final publish until mapping is approved.
+
+
+
+
+---
+
+4) Validation & de-duplication
+
+9. Duplicate check (name + address + ZIP + mapped type).
+
+If likely duplicate → show: “Claim existing,” or “Mark as relocation/expansion,” or “Continue anyway (flagged for review).”
+
+
+
+10. Date validation
+
+
+
+Business: must have opening date or estimated timeframe.
+
+Event: end date ≥ start date; if in the past, block submission.
+
+
+
+---
+
+5) Preview page (Tier 2 is offered here)
+
+11. Render public preview using Tier 1 fields only:
+
+
+
+Card + Profile show name, city/ZIP, opening info (or event date), mapped business type, fallback image.
+
+All extended sections (description, contact, map, photos) appear greyed with a lock icon.
+
+
+12. Offer Tier 2 here (and only here):
+
+
+
+Copy: “Unlock your full listing for $9.99—add description, contact info, website/socials, photos, and map. More complete listings get more views.”
+
+Buttons:
+
+Publish Free (Tier 1)
+
+Unlock & Publish (Tier 2 – $9.99)
+
+
+
+> If Tier 2 chosen: go to payment then publish (see §7-A).
+If Free chosen: publish flow continues without payment.
+
+
+
+
+---
+
+6) Submit → Publish, then Thank You (Tier 3 is offered here)
+
+13. On Publish:
+
+
+
+Set status:
+
+Free (Tier 1): Submitted → requires admin approval before public “Live”.
+
+Tier 2: auto-publish visible as Under Review (public but flagged).
+
+(City not launched → save, do not publish; show queued message.)
+
+
+
+14. Redirect to Thank You page.
+
+
+15. Tier 3 Featured logic is evaluated on the Thank You page:
+
+
+
+Check slot for [city + subcategory].
+
+If available → show Tier 3 upsell:
+
+“Be first in your business type in [City]. Upgrade to Featured for $29.99. Limited slot.”
+
+Perks: Top placement in your business type (subcategory), spotlight badge, engagement analytics, inclusion in city modules (as applicable).
+
+CTA: Upgrade to Featured Now → locks slot for 10–15 min during checkout.
+
+
+If full → show Join Featured Waitlist (FIFO queue).
+
+On opening, send unique claim link that locks the slot when clicked.
+
+
+
+> Important: Tier 3 is never shown on the Preview page. It appears only on the Thank You page (or via a waitlist email if/when a slot opens).
+
+
+
+
+---
+
+7) Payments
+
+7-A) Tier 2 (on Preview)
+
+16. Stripe checkout for $9.99 → on success:
+
+
+
+Mark listing as Tier 2.
+
+Auto-publish as Under Review (visible immediately), unless city_status = Pre-Launch.
+
+Send receipt + “Profile Unlocked” email.
+
+
+7-B) Tier 3 (on Thank You or via waitlist email)
+
+17. Click Upgrade to Featured → lock the slot for HOLD_MINUTES = 12.
+
+
+18. Stripe checkout for $29.99 → on success:
+
+
+
+Mark Tier 3 Featured, add Featured badge.
+
+Auto-publish as Under Review (visible), unless city_status = Pre-Launch.
+
+Send Featured confirmation + receipt.
+
+
+19. If payment fails or time runs out → unlock slot and show “Slot timed out; still interested?” prompt.
+
+
+
+> Concurrency rule: If two users attempt the same slot, the first to complete payment wins. The other gets “slot just filled—join waitlist.”
+
+
+
+
+---
+
+8) Publication rules & lifecycles
+
+20. Business (Tier 1/2/3)
+
+
+
+Public window: from publish until 30 days after opening date.
+
+First 30 days after opening → Recently Opened badge.
+
+After 30 days post-open → Archive (page remains live with banner; internal links remain; SEO may be noindex,follow).
+
+
+21. Event/Promotion (Tier 1/2/3)
+
+
+
+Public window: from publish until day after event end (or day after single date).
+
+Then Archive with Event Ended banner.
+
+
+22. Tier duration overlay
+
+
+
+Tier 2 visibility lasts the same as the listing’s live window.
+
+Tier 3 runs up to 30 days for businesses (aligned to opening +30 days); for events, runs through event end + 1 day.
+
+
+
+---
+
+9) Emails (owner-side)
+
+23. On submission (any tier): Confirmation email with link to dashboard/edit.
+
+
+24. Tier 2 purchase: Receipt + “Your full profile is live” tips.
+
+
+25. Tier 3 purchase: Receipt + Featured confirmation & preview.
+
+
+26. Featured waitlist join: “You’re on the list” + explain process.
+
+
+27. Featured slot opened: One-time claim link (locks slot on click; expires after HOLD_MINUTES).
+
+
+28. End of cycle: Final performance report (impressions, card clicks, profile views, Notify Me count, shares).
+
+
+29. Refund policy: 24-hour full refund window after posting for paid tiers (no renewal reminders).
+
+
+
+
+---
+
+10) Notifications (customer-side, FYI)
+
+30. Notify Me (per listing): Customer email reminders before opening/event day and day-of.
+
+
+31. Weekly Digest (city): Separate opt-in; sends roundup of new/just opened in chosen city.
+
+
+
+(Owner emails ≠ customer digests; they’re separate systems.)
+
+
+---
+
+11) Admin Console rules
+
+32. Queues & approvals
+
+
+
+Free (Tier 1): requires manual approval to go Live.
+
+Tier 2/3: visible immediately as Under Review, then approved or rejected.
+
+
+33. Mapping
+
+
+
+Resolve Needs Admin Mapping (free-text type → category/subcategory).
+
+
+34. Cities
+
+
+
+Toggle Launched status; when set from Pre-Launch → publish queued listings + send launch emails.
+
+
+35. Featured management
+
+
+
+One slot per subcategory per city.
+
+View locks, expiries, waitlist order.
+
+
+36. Enforcement/merge
+
+
+
+Merge duplicates; keep highest paid tier.
+
+Rejections send reason; refunds within policy window.
+
+
+
+---
+
+12) Edge cases & rules
+
+37. Opening date changes
+
+
+
+Update badges/time windows accordingly; if delay >30 days, admin may extend Tier 2/3 window (manual override).
+
+
+38. City not launched
+
+
+
+Listings stay hidden until launch; owners notified upon publish.
+
+
+39. Event cancelled
+
+
+
+Owner can cancel; listing archives immediately (refund policy optional; default no automatic refund after 24h).
+
+
+40. Slot churn
+
+
+
+When Featured expires or is cancelled, the next waitlisted business gets the claim email.
+
+
+
+---
+
+13) Data & tracking (minimum)
+
+Per listing: impressions, card clicks, profile views, Notify-Me count, shares.
+
+Per city/category: CTR to profiles, filter usage.
+
+Featured performance: lift vs non-featured (simple delta).
+
+
+
+---
+
+14) UX copy (where to show the offers)
+
+Preview page (always show):
+
+“Unlock your full listing for $9.99 (description, contact, website & socials, photos, map).”
+
+Buttons: Publish Free | Unlock & Publish
+
+
+Thank You page (conditional):
+
+If slot open: “A Featured spot is available for your business type in [City]. $29.99 to appear first in this category.”
+
+If full: “Featured is full in your business type. Join the waitlist and we’ll notify you as soon as a spot opens.”
+
+
+
+
+---
+
+If you want, I can turn this into a one-page flowchart (ASCII or diagram spec) that your team can paste into tools like Whimsical, Mermaid, or FigJam.
+
