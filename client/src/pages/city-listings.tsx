@@ -308,7 +308,7 @@ export default function CityListings() {
             <Button
               variant="ghost" 
               onClick={() => setFiltersExpanded(!filtersExpanded)}
-              className="p-2 text-gray-600 hover:text-num-teal"
+              className="p-2 text-gray-600 hover:text-gray-800"
               data-testid="button-toggle-menu"
             >
               {filtersExpanded ? (
@@ -389,7 +389,7 @@ export default function CityListings() {
       </section>
 
       {/* Main content with dynamic top spacing based on expanded state */}
-      <div className={`${filtersExpanded ? 'pt-80 md:pt-96' : 'pt-20 md:pt-24'} min-h-screen transition-all duration-300`} style={{ paddingTop: filtersExpanded ? '20rem' : '5rem' }}>
+      <div className={`${filtersExpanded ? 'pt-80 md:pt-96' : 'pt-20 md:pt-24'} min-h-screen transition-all duration-300 bg-gray-50`} style={{ paddingTop: filtersExpanded ? '20rem' : '5rem' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
@@ -576,7 +576,7 @@ export default function CityListings() {
               ) : (
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {listings.map((listing) => (
-                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
+                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-lg">
                       <CardContent className="p-0">
                         {/* Card Header */}
                         <div className="p-6 pb-4">
@@ -632,7 +632,7 @@ export default function CityListings() {
                         </div>
 
                         {/* Card Actions */}
-                        <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
+                        <div className="px-6 pb-6 pt-2 border-t border-gray-100 bg-gray-50/50">
                           <div className="flex gap-3">
                             <Button
                               size="sm"
