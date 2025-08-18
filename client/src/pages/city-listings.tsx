@@ -22,7 +22,9 @@ import {
   Building,
   ArrowLeft,
   ChevronUp,
-  ChevronDown
+  ChevronDown,
+  Menu,
+  X
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -302,14 +304,14 @@ export default function CityListings() {
               </h1>
             </div>
             
-            {/* Search Icon Button - toggles search panel */}
+            {/* Menu/Close Button - toggles search and filters panel */}
             <Button
               variant="ghost" 
               onClick={() => setFiltersExpanded(!filtersExpanded)}
               className="p-2 text-gray-600 hover:text-num-teal"
-              data-testid="button-toggle-search"
+              data-testid="button-toggle-menu"
             >
-              <Search size={20} />
+              {filtersExpanded ? <X size={20} /> : <Menu size={20} />}
             </Button>
           </div>
           
@@ -381,8 +383,8 @@ export default function CityListings() {
         </div>
       </section>
 
-      {/* Main content with reduced top spacing for compact header */}
-      <div className="pt-16 md:pt-20 min-h-screen">
+      {/* Main content with proper top spacing for compact header */}
+      <div className="pt-20 md:pt-24 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
