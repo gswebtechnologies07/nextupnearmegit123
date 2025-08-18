@@ -102,10 +102,11 @@ export default function Header() {
             </Button>
             <Button 
               variant="ghost" 
+              onClick={() => setLocation('/business/login')}
               className="text-slate-custom hover:text-primary-blue"
-              data-testid="button-login"
+              data-testid="button-business-login"
             >
-              Login
+              Business Login
             </Button>
           </div>
           
@@ -160,6 +161,14 @@ export default function Header() {
                 data-testid="button-mobile-list-for-free"
               >
                 List for Free
+              </Button>
+              <Button 
+                onClick={() => {setLocation('/business/login'); setIsMenuOpen(false);}}
+                variant="outline"
+                className="w-full mt-2"
+                data-testid="button-mobile-business-login"
+              >
+                Business Login
               </Button>
             </div>
           </div>

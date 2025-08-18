@@ -75,6 +75,7 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4 text-dark-navy">Businesses</h3>
             <ul className="space-y-2">
               <li><Link href="/list-business" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-list-business">List Your Business or Event</Link></li>
+              <li><Link href="/business/login" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-business-login">Business Dashboard Login</Link></li>
               <li><Link href="/list-business" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-why-list">Why List With Us</Link></li>
               <li><Link href="/list-business" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-featured-listings-info">Featured Listings Info</Link></li>
               <li><Link href="/admin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-contact-us">Contact Admin</Link></li>
