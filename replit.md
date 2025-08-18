@@ -12,6 +12,13 @@ Preferred communication style: Simple, everyday language.
 
 ## Important Platform Features
 
+### Weekly Digest Signup System
+- **Complete form validation**: Name, Email Address, and Preferred City fields with proper validation
+- **Smart city suggestions**: Users type city name and get intelligent autocomplete suggestions (no search icon)
+- **Consistent UX**: City input matches main search functionality but simplified for modal context
+- **API integration**: Successfully connects to `/api/weekly-digest` endpoint with proper database storage
+- **Modal accessibility**: Clean, user-friendly dialog with proper form controls and error handling
+
 ### Home Page Configuration System
 - **Central configuration** in `shared/home-config.ts` for easy content management
 - **Popular Cities**: Configure 3-6 cities for city selector dropdowns
