@@ -69,7 +69,7 @@ export default function Header() {
                   <CitySearch 
                     onCitySelect={handleCitySelect}
                     placeholder="Enter city or ZIP code"
-                    className="py-2 text-sm rounded-lg bg-gray-50 border border-gray-300 w-full"
+                    className="py-2 text-sm rounded-lg bg-gray-50 w-full"
                     showButton={false}
                     simpleMode={true}
                   />
@@ -135,7 +135,7 @@ export default function Header() {
                       setIsMenuOpen(false);
                     }}
                     placeholder="Enter city or ZIP code"
-                    className="py-2 text-sm rounded-lg bg-gray-50 border border-gray-300 w-full"
+                    className="py-2 text-sm rounded-lg bg-gray-50 w-full"
                     showButton={false}
                     simpleMode={true}
                   />
