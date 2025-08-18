@@ -25,21 +25,25 @@ export const businesses = pgTable("businesses", {
   status: text("status", { 
     enum: [
       "draft",              // Started submission but not completed
-      "pending",            // Submitted, awaiting admin approval
-      "active_free",        // Approved free listing
-      "active_featured",    // Paid featured listing (Tier 3)
-      "active_basic",       // Paid basic upgrade (Tier 2) 
-      "active_sponsored",   // Sponsored/extended visibility
-      "under_review",       // Featured auto-published but needs verification
+      "pending",            // Free submissions awaiting admin approval
+      "under_review",       // Featured/paid auto-published but needs verification
+      "approved",           // Approved and live
+      "upcoming",           // Approved, waiting for opening date
+      "open_today",         // Opening day (1-day flag)
+      "recently_opened",    // 0-30 days after opening
+      "active",             // For events: active until event date
+      "archived",           // Expired but kept for SEO (30+ days post-opening or post-event)
+      "extended_visibility", // Tier 3 upgrade: extended beyond 30 days
+      "sponsored",          // Sponsored placement after 90+ days
       "flagged",           // Reported by users for review
-      "recently_opened",   // Passed opening date, within 30 days
-      "archived",          // Expired but kept for SEO
-      "expired",           // Past expiration date
       "rejected"           // Failed admin review
     ] 
   }).notNull().default("pending"),
-  listingType: text("listing_type").notNull().default("business"), // business, event
+  listingType: text("listing_type", { enum: ["business", "event"] }).notNull().default("business"),
   tier: text("tier", { enum: ["free", "tier2", "tier3"] }).notNull().default("free"),
+  eventDate: timestamp("event_date"), // For events only
+  eventEndDate: timestamp("event_end_date"), // For multi-day events
+  extendedVisibilityDays: integer("extended_visibility_days").default(30), // Days of visibility post-opening/event
   isFeatured: boolean("is_featured").notNull().default(false),
   isJustOpened: boolean("is_just_opened").notNull().default(false),
   isSponsored: boolean("is_sponsored").notNull().default(false),

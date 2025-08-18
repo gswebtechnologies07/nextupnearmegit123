@@ -541,6 +541,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Lifecycle Management API Endpoints
+  app.post("/api/admin/lifecycle/process", async (req, res) => {
+    try {
+      const updatedCount = await storage.processLifecycleUpdates();
+      res.json({ 
+        message: `Processed lifecycle updates for ${updatedCount} businesses`,
+        updatedCount 
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to process lifecycle updates" });
+    }
+  });
+
+  app.get("/api/admin/lifecycle/opening-today", async (req, res) => {
+    try {
+      const businesses = await storage.checkOpeningDates();
+      res.json({ 
+        businesses,
+        count: businesses.length,
+        message: `Found ${businesses.length} businesses opening today`
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to check opening dates" });
+    }
+  });
+
+  app.get("/api/admin/lifecycle/expiring", async (req, res) => {
+    try {
+      const businesses = await storage.checkExpirationDates();
+      res.json({ 
+        businesses,
+        count: businesses.length,
+        message: `Found ${businesses.length} businesses/events ready for archival`
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to check expiration dates" });
+    }
+  });
+
+  app.patch("/api/admin/businesses/:id/extend-visibility", async (req, res) => {
+    try {
+      const { additionalDays } = req.body;
+      
+      if (!additionalDays || additionalDays <= 0) {
+        return res.status(400).json({ message: "Additional days must be a positive number" });
+      }
+
+      const business = await storage.extendVisibility(req.params.id, additionalDays);
+      
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+
+      res.json({ 
+        business,
+        message: `Extended visibility by ${additionalDays} days`
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to extend visibility" });
+    }
+  });
+
+  // Business status transitions endpoint
+  app.patch("/api/admin/businesses/:id/status", async (req, res) => {
+    try {
+      const { status, reason } = req.body;
+      
+      if (!status) {
+        return res.status(400).json({ message: "Status is required" });
+      }
+
+      const business = await storage.updateBusinessStatus(
+        req.params.id, 
+        status, 
+        reason || `Status changed to ${status}`, 
+        "admin"
+      );
+      
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+
+      res.json(business);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update business status" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -36,6 +36,12 @@ export interface IStorage {
   updateBusinessStatus(id: string, newStatus: string, reason?: string, triggeredBy?: string): Promise<Business | undefined>;
   flagBusiness(id: string, reason: string): Promise<Business | undefined>;
   
+  // Lifecycle Management
+  processLifecycleUpdates(): Promise<number>; // Returns number of businesses updated
+  checkOpeningDates(): Promise<Business[]>; // Check for businesses opening today
+  checkExpirationDates(): Promise<Business[]>; // Check for businesses/events to archive
+  extendVisibility(id: string, additionalDays: number): Promise<Business | undefined>; // Tier 3 upgrade
+  
   // Notifications
   createNotification(notification: InsertNotification): Promise<Notification>;
   getNotificationsByBusiness(businessId: string): Promise<Notification[]>;
@@ -246,7 +252,107 @@ export class MemStorage implements IStorage {
       submittedAt: now,
       expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Mary Williams",
-      ownerEmail: "mary@draftcoffee.com"
+      ownerEmail: "mary@draftcoffee.com",
+      extendedVisibilityDays: 30
+    });
+
+    // Add businesses with new lifecycle statuses
+    this.businesses.set("30", {
+      id: "30",
+      name: "Today's Grand Opening Cafe",
+      description: "Coffee shop opening today with grand opening specials",
+      category: "Coffee Shop",
+      address: "123 Opening Ave",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30301",
+      phone: "(404) 555-0330",
+      email: "info@todaysopening.com",
+      website: "https://todaysopening.com",
+      openingDate: now,
+      status: "open_today",
+      listingType: "business",
+      tier: "tier2",
+      isFeatured: false,
+      isJustOpened: true,
+      isSponsored: false,
+      isVerified: true,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: now,
+      images: [],
+      specialOffers: "Grand opening 20% off all drinks",
+      submittedAt: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Sarah Johnson",
+      ownerEmail: "sarah@todaysopening.com",
+      extendedVisibilityDays: 30
+    });
+
+    this.businesses.set("31", {
+      id: "31",
+      name: "Extended Visibility Gym",
+      description: "Premium fitness center with extended visibility package",
+      category: "Fitness",
+      address: "456 Fitness Blvd",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30302",
+      phone: "(404) 555-0331",
+      email: "info@extendedgym.com",
+      website: "https://extendedgym.com",
+      openingDate: new Date(now.getTime() - 45 * 24 * 60 * 60 * 1000), // 45 days ago
+      status: "extended_visibility",
+      listingType: "business",
+      tier: "tier3",
+      isFeatured: true,
+      isJustOpened: false,
+      isSponsored: false,
+      isVerified: true,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: now,
+      images: [],
+      specialOffers: "First month membership 50% off",
+      submittedAt: new Date(now.getTime() - 50 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000), // Extended visibility
+      ownerName: "Mike Thompson",
+      ownerEmail: "mike@extendedgym.com",
+      extendedVisibilityDays: 90
+    });
+
+    this.businesses.set("32", {
+      id: "32",
+      name: "Summer Music Festival",
+      description: "Three-day outdoor music festival featuring local and national acts",
+      category: "Event",
+      address: "789 Festival Grounds",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30303",
+      phone: "(404) 555-0332",
+      email: "info@summerfest.com",
+      website: "https://summerfestatlanta.com",
+      openingDate: null, // Events don't have opening dates
+      eventDate: new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000), // 14 days from now
+      eventEndDate: new Date(now.getTime() + 16 * 24 * 60 * 60 * 1000), // 3-day event
+      status: "active",
+      listingType: "event",
+      tier: "tier2",
+      isFeatured: false,
+      isJustOpened: false,
+      isSponsored: false,
+      isVerified: true,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: now,
+      images: [],
+      specialOffers: "Early bird tickets available until next week",
+      submittedAt: new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(now.getTime() + 16 * 24 * 60 * 60 * 1000), // Expires after event
+      ownerName: "Festival Productions LLC",
+      ownerEmail: "contact@summerfest.com",
+      extendedVisibilityDays: 30
     });
 
     this.businesses.set("25", {
@@ -608,6 +714,116 @@ export class MemStorage implements IStorage {
     
     // Create status transition
     await this.updateBusinessStatus(id, "flagged", `Flagged: ${reason}`, "user");
+    
+    return updatedBusiness;
+  }
+
+  // Lifecycle Management Functions
+  async processLifecycleUpdates(): Promise<number> {
+    const now = new Date();
+    let updatedCount = 0;
+
+    for (const business of this.businesses.values()) {
+      let newStatus = business.status;
+      let shouldUpdate = false;
+
+      // Check for opening date transitions
+      if (business.openingDate) {
+        const openingDate = new Date(business.openingDate);
+        const daysSinceOpening = Math.floor((now.getTime() - openingDate.getTime()) / (24 * 60 * 60 * 1000));
+        
+        // Business opening today
+        if (daysSinceOpening === 0 && business.status === "upcoming") {
+          newStatus = "open_today";
+          shouldUpdate = true;
+        }
+        // Business recently opened (1-30 days)
+        else if (daysSinceOpening >= 1 && daysSinceOpening <= 30 && business.status === "open_today") {
+          newStatus = "recently_opened";
+          shouldUpdate = true;
+        }
+        // Business should be archived (30+ days)
+        else if (daysSinceOpening > 30 && business.status === "recently_opened" && business.listingType === "business") {
+          newStatus = "archived";
+          shouldUpdate = true;
+        }
+      }
+
+      // Check for event date transitions
+      if (business.listingType === "event" && business.eventDate) {
+        const eventDate = new Date(business.eventDate);
+        const eventEndDate = business.eventEndDate ? new Date(business.eventEndDate) : eventDate;
+        
+        // Event is over, archive it
+        if (now > eventEndDate && business.status === "active") {
+          newStatus = "archived";
+          shouldUpdate = true;
+        }
+      }
+
+      if (shouldUpdate) {
+        await this.updateBusinessStatus(business.id, newStatus, "Automated lifecycle update", "system");
+        updatedCount++;
+      }
+    }
+
+    return updatedCount;
+  }
+
+  async checkOpeningDates(): Promise<Business[]> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    return Array.from(this.businesses.values()).filter(business => {
+      if (!business.openingDate) return false;
+      
+      const openingDate = new Date(business.openingDate);
+      openingDate.setHours(0, 0, 0, 0);
+      
+      return openingDate.getTime() === today.getTime() && business.status === "upcoming";
+    });
+  }
+
+  async checkExpirationDates(): Promise<Business[]> {
+    const now = new Date();
+    
+    return Array.from(this.businesses.values()).filter(business => {
+      // Check businesses that should be archived (30+ days post-opening)
+      if (business.listingType === "business" && business.openingDate) {
+        const daysSinceOpening = Math.floor((now.getTime() - new Date(business.openingDate).getTime()) / (24 * 60 * 60 * 1000));
+        return daysSinceOpening > 30 && business.status === "recently_opened";
+      }
+      
+      // Check events that have ended
+      if (business.listingType === "event" && business.eventDate) {
+        const eventEndDate = business.eventEndDate ? new Date(business.eventEndDate) : new Date(business.eventDate);
+        return now > eventEndDate && business.status === "active";
+      }
+      
+      return false;
+    });
+  }
+
+  async extendVisibility(id: string, additionalDays: number): Promise<Business | undefined> {
+    const business = this.businesses.get(id);
+    if (!business) return undefined;
+
+    const newExpirationDate = business.expiresAt ? 
+      new Date(new Date(business.expiresAt).getTime() + additionalDays * 24 * 60 * 60 * 1000) :
+      new Date(Date.now() + additionalDays * 24 * 60 * 60 * 1000);
+
+    const updatedBusiness: Business = {
+      ...business,
+      status: "extended_visibility",
+      expiresAt: newExpirationDate,
+      extendedVisibilityDays: (business.extendedVisibilityDays || 30) + additionalDays,
+      lastStatusChange: new Date()
+    };
+
+    this.businesses.set(id, updatedBusiness);
+    
+    // Create status transition
+    await this.updateBusinessStatus(id, "extended_visibility", `Extended visibility by ${additionalDays} days`, "admin");
     
     return updatedBusiness;
   }

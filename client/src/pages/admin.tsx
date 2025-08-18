@@ -24,11 +24,16 @@ import {
   Edit,
   Eye,
   Flag,
-  Building
+  Building,
+  Calendar,
+  RefreshCw,
+  ArrowUp,
+  AlertTriangle
 } from "lucide-react";
 import { type Business } from "@shared/schema";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface AdminStats {
   totalListings: number;
@@ -289,19 +294,60 @@ export default function AdminConsole() {
     }
   };
 
+  // Lifecycle management functions
+  const processLifecycleUpdates = async () => {
+    try {
+      const response = await apiRequest("/api/admin/lifecycle/process", {
+        method: "POST"
+      });
+      toast({
+        title: "Lifecycle Updates Processed",
+        description: response.message,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to process lifecycle updates",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const extendVisibility = async (businessId: string, days: number) => {
+    try {
+      const response = await apiRequest(`/api/admin/businesses/${businessId}/extend-visibility`, {
+        method: "PATCH",
+        body: { additionalDays: days }
+      });
+      toast({
+        title: "Visibility Extended",
+        description: response.message,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to extend visibility",
+        variant: "destructive",
+      });
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "draft": return "bg-gray-100 text-gray-800";
       case "pending": return "bg-yellow-100 text-yellow-800";
-      case "active_free": return "bg-green-100 text-green-800";
-      case "active_featured": return "bg-blue-100 text-blue-800";
-      case "active_basic": return "bg-purple-100 text-purple-800";
-      case "active_sponsored": return "bg-orange-100 text-orange-800";
-      case "under_review": return "bg-amber-100 text-amber-800";
-      case "flagged": return "bg-red-100 text-red-800";
+      case "under_review": return "bg-orange-100 text-orange-800";
+      case "approved": return "bg-green-100 text-green-800";
+      case "upcoming": return "bg-blue-100 text-blue-800";
+      case "open_today": return "bg-lime-100 text-lime-800";
       case "recently_opened": return "bg-emerald-100 text-emerald-800";
-      case "archived": return "bg-slate-100 text-slate-800";
-      case "expired": return "bg-gray-100 text-gray-800";
+      case "active": return "bg-green-100 text-green-800";
+      case "archived": return "bg-gray-100 text-gray-800";
+      case "extended_visibility": return "bg-purple-100 text-purple-800";
+      case "sponsored": return "bg-orange-100 text-orange-800";
+      case "flagged": return "bg-red-100 text-red-800";
       case "rejected": return "bg-red-100 text-red-800";
       default: return "bg-gray-100 text-gray-600";
     }
@@ -311,15 +357,16 @@ export default function AdminConsole() {
     switch (status) {
       case "draft": return "Draft";
       case "pending": return "Pending Approval";
-      case "active_free": return "Active (Free)";
-      case "active_featured": return "Featured";
-      case "active_basic": return "Basic Upgrade";
-      case "active_sponsored": return "Sponsored";
       case "under_review": return "Under Review";
-      case "flagged": return "Flagged";
+      case "approved": return "Approved";
+      case "upcoming": return "Opening Soon";
+      case "open_today": return "Opening Today";
       case "recently_opened": return "Recently Opened";
+      case "active": return "Active";
       case "archived": return "Archived";
-      case "expired": return "Expired";
+      case "extended_visibility": return "Extended Visibility";
+      case "sponsored": return "Sponsored";
+      case "flagged": return "Flagged";
       case "rejected": return "Rejected";
       default: return status;
     }
@@ -486,10 +533,11 @@ export default function AdminConsole() {
 
         {/* Admin Tabs */}
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-7">
+          <TabsList className="grid w-full grid-cols-8">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="moderation">Moderation</TabsTrigger>
             <TabsTrigger value="featured">Featured</TabsTrigger>
+            <TabsTrigger value="lifecycle">Lifecycle</TabsTrigger>
             <TabsTrigger value="revenue">Revenue</TabsTrigger>
             <TabsTrigger value="email">Email</TabsTrigger>
             <TabsTrigger value="content">Content</TabsTrigger>
@@ -740,6 +788,165 @@ export default function AdminConsole() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600">Featured slot management interface coming soon...</p>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="lifecycle" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <RefreshCw className="h-5 w-5 mr-2" />
+                  Lifecycle Management
+                </CardTitle>
+                <CardDescription>
+                  Manage business lifecycle events, status transitions, and visibility extensions
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {/* Automated Processing */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-medium text-blue-900">Process Lifecycle Updates</h3>
+                      <p className="text-sm text-blue-700 mt-1">
+                        Check all businesses for status changes based on opening dates and event dates
+                      </p>
+                    </div>
+                    <Button 
+                      onClick={processLifecycleUpdates}
+                      className="bg-blue-600 hover:bg-blue-700"
+                      data-testid="button-process-lifecycle"
+                    >
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                      Process Updates
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Status Breakdown */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center">
+                        <Calendar className="h-6 w-6 text-lime-600" />
+                        <div className="ml-3">
+                          <p className="text-sm font-medium text-gray-600">Opening Today</p>
+                          <p className="text-xl font-bold text-gray-900">
+                            {filteredBusinesses?.filter(b => b.status === "open_today").length || 0}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center">
+                        <Clock className="h-6 w-6 text-emerald-600" />
+                        <div className="ml-3">
+                          <p className="text-sm font-medium text-gray-600">Recently Opened</p>
+                          <p className="text-xl font-bold text-gray-900">
+                            {filteredBusinesses?.filter(b => b.status === "recently_opened").length || 0}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardContent className="p-4">
+                      <div className="flex items-center">
+                        <ArrowUp className="h-6 w-6 text-purple-600" />
+                        <div className="ml-3">
+                          <p className="text-sm font-medium text-gray-600">Extended Visibility</p>
+                          <p className="text-xl font-bold text-gray-900">
+                            {filteredBusinesses?.filter(b => b.status === "extended_visibility").length || 0}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                {/* Businesses needing attention */}
+                <div className="space-y-4">
+                  <h3 className="text-lg font-medium text-gray-900">Businesses Needing Attention</h3>
+                  
+                  {/* Businesses ready for archival */}
+                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center">
+                        <AlertTriangle className="h-5 w-5 text-yellow-600 mr-2" />
+                        <h4 className="font-medium text-yellow-900">Ready for Archival</h4>
+                      </div>
+                      <Badge variant="outline" className="bg-yellow-100 text-yellow-800">
+                        {filteredBusinesses?.filter(b => {
+                          if (!b.openingDate) return false;
+                          const daysSinceOpening = Math.floor((new Date().getTime() - new Date(b.openingDate).getTime()) / (24 * 60 * 60 * 1000));
+                          return daysSinceOpening > 30 && b.status === "recently_opened";
+                        }).length || 0} businesses
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-yellow-700">
+                      Businesses that have been open for more than 30 days and should be archived
+                    </p>
+                  </div>
+
+                  {/* Upcoming openings */}
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center">
+                        <Calendar className="h-5 w-5 text-green-600 mr-2" />
+                        <h4 className="font-medium text-green-900">Upcoming Openings</h4>
+                      </div>
+                      <Badge variant="outline" className="bg-green-100 text-green-800">
+                        {filteredBusinesses?.filter(b => b.status === "upcoming").length || 0} businesses
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-green-700">
+                      Businesses with opening dates in the future
+                    </p>
+                  </div>
+                </div>
+
+                {/* Quick Actions */}
+                <div className="border-t pt-4">
+                  <h3 className="text-lg font-medium text-gray-900 mb-4">Quick Actions</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <Button 
+                      variant="outline"
+                      onClick={() => {
+                        // Example: Extend visibility for all recently opened businesses
+                        filteredBusinesses?.filter(b => b.status === "recently_opened").forEach(business => {
+                          extendVisibility(business.id, 30);
+                        });
+                      }}
+                      data-testid="button-extend-all-recent"
+                    >
+                      <ArrowUp className="h-4 w-4 mr-2" />
+                      Extend All Recent (30d)
+                    </Button>
+                    
+                    <Button 
+                      variant="outline"
+                      onClick={() => {
+                        // Auto-archive businesses that should be archived
+                        filteredBusinesses?.filter(b => {
+                          if (!b.openingDate) return false;
+                          const daysSinceOpening = Math.floor((new Date().getTime() - new Date(b.openingDate).getTime()) / (24 * 60 * 60 * 1000));
+                          return daysSinceOpening > 30 && b.status === "recently_opened";
+                        }).forEach(business => {
+                          handleStatusChange(business.id, "archived", "Auto-archived after 30+ days");
+                        });
+                      }}
+                      data-testid="button-auto-archive"
+                    >
+                      <Clock className="h-4 w-4 mr-2" />
+                      Auto Archive Expired
+                    </Button>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
