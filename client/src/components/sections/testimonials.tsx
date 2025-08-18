@@ -3,7 +3,7 @@ const customerTestimonials = [
     initial: "T",
     name: "Taylor J.",
     role: "Local Explorer",
-    quote: "I found three new spots last weekend thanks to NextUpNearMe. The coffee shop I discovered is now my favorite morning spot!",
+    quote: "I found three new spots last weekend thanks to NextUpNearMe. The coffee store I discovered is now my favorite morning spot!",
     bgColor: "from-blue-50 to-indigo-50",
     avatarColor: "bg-primary-blue"
   },
@@ -11,7 +11,7 @@ const customerTestimonials = [
     initial: "M",
     name: "Marcus J.",
     role: "Atlanta",
-    quote: "I found 3 new coffee shops before they even opened thanks to NextUpNearMe!",
+    quote: "I found 3 new coffee stores before they even opened thanks to NextUpNearMe!",
     bgColor: "from-green-50 to-emerald-50",
     avatarColor: "bg-accent-lime text-dark-navy"
   },

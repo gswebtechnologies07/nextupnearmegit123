@@ -30,7 +30,7 @@ export const SEOTemplates = {
 
   cityPage: (city: string): SEOData => ({
     title: `Coming Soon Businesses & Events in ${city} | NextUpNearMe`,
-    description: `Explore businesses opening soon in ${city}. Discover restaurants, shops, and events happening near you. Find what's next with NextUpNearMe.`,
+    description: `Explore businesses opening soon in ${city}. Discover restaurants, stores, and events happening near you. Find what's next with NextUpNearMe.`,
     keywords: `new businesses in ${city}, events in ${city}, ${city} coming soon, ${city} business directory`,
     canonical: `https://www.nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}/`,
     schema: {
@@ -211,7 +211,7 @@ export const SEOKeywords = {
     "food trucks",
     "bakeries opening"
   ],
-  "Retail & Shopping": [
+  "Retail & Stores": [
     "new stores opening",
     "clothing stores",
     "boutiques opening",
@@ -245,7 +245,7 @@ export const SEOKeywords = {
 function getSubcategoryExamples(category: string): string {
   const examples: Record<string, string> = {
     "Food & Drink": "restaurants, cafes, bars",
-    "Retail & Shopping": "clothing stores, boutiques, specialty shops",
+    "Retail & Stores": "clothing stores, boutiques, specialty stores",
     "Health & Wellness": "gyms, spas, yoga studios",
     "Entertainment": "theaters, venues, gaming centers",
     "Services": "salons, professional services, automotive",

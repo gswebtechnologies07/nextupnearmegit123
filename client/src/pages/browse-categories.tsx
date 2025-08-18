@@ -43,11 +43,11 @@ const CATEGORIES = [
     count: 245, 
     color: 'bg-gradient-to-br from-orange-50 to-red-50',
     description: 'Restaurants, cafes, bars, and food trucks',
-    subcategories: ['Coffee Shop', 'Restaurant', 'Bar & Lounge', 'Food Truck', 'Bakery', 'Fast Casual', 'Fine Dining']
+    subcategories: ['Coffee Store', 'Restaurant', 'Bar & Lounge', 'Food Truck', 'Bakery', 'Fast Casual', 'Fine Dining']
   },
   { 
     id: 'retail', 
-    name: 'Retail & Shopping', 
+    name: 'Retail & Stores', 
     icon: '🛍️', 
     count: 189, 
     color: 'bg-gradient-to-br from-pink-50 to-purple-50',
@@ -115,7 +115,7 @@ const MOCK_LISTINGS: Listing[] = [
     id: 1,
     name: "Artisan Coffee Roasters",
     category: "Food & Drink",
-    subcategory: "Coffee Shop",
+    subcategory: "Coffee Store",
     city: "Austin",
     neighborhood: "Downtown",
     description: "Locally sourced, small-batch coffee roasting with a focus on sustainability and community.",
@@ -128,7 +128,7 @@ const MOCK_LISTINGS: Listing[] = [
   {
     id: 2,
     name: "Vintage Threads Boutique",
-    category: "Retail & Shopping",
+    category: "Retail & Stores",
     subcategory: "Clothing Store",
     city: "Austin",
     neighborhood: "South Austin",
@@ -200,8 +200,8 @@ export default function BrowseCategories() {
     SEOTemplates.categoryPage("All Cities", selectedCategory) :
     {
       title: "Browse Business Categories | NextUpNearMe",
-      description: "Discover upcoming businesses organized by category. Find new restaurants, shops, services, and events opening soon near you.",
-      keywords: "browse categories, business types, new businesses, restaurants, shops, services, upcoming openings",
+      description: "Discover upcoming businesses organized by category. Find new restaurants, stores, services, and events opening soon near you.",
+      keywords: "browse categories, business types, new businesses, restaurants, stores, services, upcoming openings",
       canonical: "https://www.nextupnearme.com/browse/"
     };
 

@@ -28,7 +28,7 @@ interface BusinessListingFormProps {
 
 const BUSINESS_CATEGORIES = [
   "Restaurant",
-  "Coffee Shop", 
+  "Coffee Store", 
   "Retail",
   "Fitness",
   "Beauty & Wellness",

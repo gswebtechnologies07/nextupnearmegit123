@@ -11,7 +11,7 @@ const FEATURED_BUSINESSES = [
   {
     id: 1,
     name: "Artisan Coffee Roasters",
-    category: "Coffee Shop",
+    category: "Coffee Store",
     location: "Downtown Austin, TX",
     opening: "March 2025",
     image: "☕",

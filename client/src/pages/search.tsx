@@ -11,7 +11,7 @@ const MOCK_RESULTS = [
   {
     id: "1",
     name: "The Coffee Lab",
-    category: "Coffee Shop",
+    category: "Coffee Store",
     location: "Downtown Austin, TX",
     opening: "March 2025",
     image: "☕",

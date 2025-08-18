@@ -13,7 +13,7 @@ const SEARCH_RESULTS = [
   {
     id: 1,
     name: "Sunset Coffee Roasters",
-    category: "Coffee Shop",
+    category: "Coffee Store",
     address: "1234 Main Street, Austin, TX 78701",
     opening: "March 2025",
     image: "☕",
@@ -141,7 +141,7 @@ export default function CitySearchPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="">All Categories</SelectItem>
-                <SelectItem value="Coffee Shop">Coffee Shop</SelectItem>
+                <SelectItem value="Coffee Store">Coffee Store</SelectItem>
                 <SelectItem value="Restaurant">Restaurant</SelectItem>
                 <SelectItem value="Fitness Studio">Fitness Studio</SelectItem>
                 <SelectItem value="Retail">Retail</SelectItem>

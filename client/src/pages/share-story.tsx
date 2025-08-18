@@ -165,7 +165,7 @@ export default function ShareStoryPage() {
                 </div>
                 <CardTitle className="text-black">Customer Discovery Stories</CardTitle>
                 <CardDescription>
-                  Found an amazing new restaurant, shop, or service through NextUpNearMe
+                  Found an amazing new restaurant, store, or service through NextUpNearMe
                 </CardDescription>
               </CardHeader>
             </Card>

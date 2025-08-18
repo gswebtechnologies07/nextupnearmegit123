@@ -1279,3 +1279,125 @@ export async function sendVisitorNotificationEmail(
     html,
   });
 }
+
+// 7. ADMIN & CONTACT EMAILS
+
+// Contact Form Submission
+export async function sendContactFormEmail(
+  name: string,
+  email: string,
+  subject: string,
+  message: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Contact Form Submission - ${subject}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #374151; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .contact-info { background: #f3f4f6; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .message-body { background: #ffffff; border: 1px solid #d1d5db; padding: 20px; margin: 15px 0; border-radius: 8px; white-space: pre-line; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📧 New Contact Form Submission</h1>
+        </div>
+        
+        <div class="content">
+          <div class="contact-info">
+            <h3>Contact Information:</h3>
+            <p><strong>Name:</strong> ${name}</p>
+            <p><strong>Email:</strong> ${email}</p>
+            <p><strong>Subject:</strong> ${subject}</p>
+            <p><strong>Submitted:</strong> ${new Date().toLocaleString()}</p>
+          </div>
+          
+          <h3>Message:</h3>
+          <div class="message-body">${message}</div>
+          
+          <p><em>Reply directly to this email to respond to the sender.</em></p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Contact Form System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: 'admin@nextupnearme.com',
+    from: 'hello@nextupnearme.com',
+    replyTo: email,
+    subject: `Contact Form: ${subject}`,
+    html,
+  });
+}
+
+// Contact Form Confirmation (to user)
+export async function sendContactFormConfirmationEmail(
+  name: string,
+  userEmail: string,
+  subject: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Message received - We'll get back to you soon</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>✅ Message Received</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${name},</p>
+          
+          <p>Thank you for contacting NextUpNearMe! We've received your message about "<strong>${subject}</strong>" and will get back to you within 24 hours.</p>
+          
+          <p><strong>What happens next:</strong></p>
+          <ul>
+            <li>Our team will review your message</li>
+            <li>We'll respond directly to ${userEmail}</li>
+            <li>For urgent matters, expect a response within 2-4 hours during business hours</li>
+          </ul>
+          
+          <p>If you have any additional questions while we're preparing your response, feel free to reply to this email.</p>
+          
+          <p>Thanks for being part of the NextUpNearMe community!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Connecting communities with new businesses</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: userEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Message received - We\'ll get back to you soon',
+    html,
+  });
+}

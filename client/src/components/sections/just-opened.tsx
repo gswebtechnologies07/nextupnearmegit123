@@ -10,7 +10,7 @@ const RECENTLY_OPENED = [
   {
     id: 1,
     name: "The Coffee Lab",
-    category: "Coffee Shop",
+    category: "Coffee Store",
     location: "Downtown Portland, OR",
     openedDate: "January 2025",
     image: "☕",
@@ -42,7 +42,7 @@ const RECENTLY_OPENED = [
   },
   {
     id: 4,
-    name: "Luna's Bookshop Café",
+    name: "Luna's Bookstore Café",
     category: "Bookstore & Café",
     location: "Seattle, WA",
     openedDate: "December 2024",

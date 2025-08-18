@@ -9,7 +9,7 @@ const FEATURED_STORIES = [
     businessName: "Bloom & Brew",
     ownerName: "Sarah Chen",
     ownerTitle: "Founder & Head Florist",
-    category: "Flower Shop & Café",
+    category: "Flower Store & Café",
     location: "Nashville, TN",
     opening: "March 2025",
     image: "🌸",

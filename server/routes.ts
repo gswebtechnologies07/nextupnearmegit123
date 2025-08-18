@@ -16,7 +16,9 @@ import {
   sendEventConfirmationEmail,
   sendPendingApprovalEmail,
   sendFlaggedListingEmail,
-  sendWaitlistEmail
+  sendWaitlistEmail,
+  sendContactFormEmail,
+  sendContactFormConfirmationEmail
 } from "./email";
 // Temporarily disabled for development
 // import { 
@@ -579,7 +581,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'All fields are required' });
       }
 
-      // In a real app, this would send email to admin/support
+      // Send admin notification email
+      await sendContactFormEmail(name, email, subject, message);
+      
+      // Send confirmation email to user
+      await sendContactFormConfirmationEmail(name, email, subject);
+      
       console.log(`Contact form submission: ${name} (${email}) - ${subject}`);
       
       res.status(201).json({ 
@@ -588,6 +595,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         subject 
       });
     } catch (error) {
+      console.error('Contact form error:', error);
       res.status(500).json({ error: 'Failed to send message' });
     }
   });

@@ -97,7 +97,7 @@ export default function Footer() {
             <h3 className="text-lg font-semibold mb-4 text-dark-navy">Popular Categories</h3>
             <ul className="space-y-2">
               <li><Link href="/city/austin?category=Food & Dining" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-food-drink">Food & Drink</Link></li>
-              <li><Link href="/city/austin?category=Retail" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-retail-shopping">Retail & Shopping</Link></li>
+              <li><Link href="/city/austin?category=Retail" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-retail-stores">Retail & Stores</Link></li>
               <li><Link href="/city/austin?category=Health & Wellness" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-health-wellness">Health & Wellness</Link></li>
               <li><Link href="/city/austin?category=Beauty" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-beauty-grooming">Beauty & Grooming</Link></li>
             </ul>
@@ -215,7 +215,7 @@ export default function Footer() {
               Opening Near Me helps you discover new businesses and events opening in your city.
             </p>
             <p className="text-sm text-slate-custom mt-2" data-testid="footer-tagline">
-              Be the first to know about exciting restaurants, shops, services, and activities before
+              Be the first to know about exciting restaurants, stores, services, and activities before
               they officially launch.
             </p>
           </div>

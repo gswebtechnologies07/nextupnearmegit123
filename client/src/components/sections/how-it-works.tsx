@@ -41,7 +41,7 @@ export default function HowItWorks() {
                 </div>
                 <div>
                   <h4 className="text-base sm:text-lg font-semibold text-num-black mb-1 sm:mb-2">2. Discover New Places</h4>
-                  <p className="text-num-medium-gray text-sm sm:text-base">Browse upcoming restaurants, shops, services, and events opening near you.</p>
+                  <p className="text-num-medium-gray text-sm sm:text-base">Browse upcoming restaurants, stores, services, and events opening near you.</p>
                 </div>
               </div>
               

@@ -88,7 +88,7 @@ const MOCK_LISTINGS: Listing[] = [
     id: "1",
     name: "The Coffee Lab",
     category: "Food & Drink",
-    subcategory: "Coffee Shop",
+    subcategory: "Coffee Store",
     city: "Austin",
     neighborhood: "Downtown",
     openingDate: "2025-03-15",
@@ -400,7 +400,7 @@ export default function CityListings() {
                 <p className="text-gray-600 text-sm text-center mb-4">
                   {cityName === 'all' ? 
                     'Discover what\'s opening soon across all cities' :
-                    'Discover what\'s opening soon — restaurants, shops, events, and more'}
+                    'Discover what\'s opening soon — restaurants, stores, events, and more'}
                 </p>
                 
                 <div className="max-w-2xl mx-auto mb-4">

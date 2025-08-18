@@ -47,7 +47,7 @@ export default function About() {
             </h2>
             <p className="text-lg text-slate-custom mb-6" data-testid="mission-description">
               NextUpNearMe was founded on the belief that local businesses deserve a spotlight before they open their doors. 
-              Every new restaurant, shop, service, or event represents an opportunity to strengthen our communities and create 
+              Every new restaurant, store, service, or event represents an opportunity to strengthen our communities and create 
               meaningful connections between business owners and the people they'll serve.
             </p>
             <p className="text-lg text-slate-custom mb-8" data-testid="mission-vision">
@@ -94,7 +94,7 @@ export default function About() {
           </h2>
           <div className="bg-gray-50 p-8 rounded-xl">
             <blockquote className="text-lg italic text-slate-custom mb-6" data-testid="founder-story">
-              "I was walking through my neighborhood and saw a 'Coming Soon' sign for a new coffee shop. 
+              "I was walking through my neighborhood and saw a 'Coming Soon' sign for a new coffee store. 
               I was excited but had no way to know when it would actually open or what to expect. That's when 
               I realized there was a gap - people want to know about new businesses before they open, and 
               business owners need that early community support."

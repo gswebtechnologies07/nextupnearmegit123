@@ -22,7 +22,7 @@ const FAQ_ITEMS = [
   },
   {
     question: "What types of businesses can be listed?",
-    answer: "We welcome all types of local businesses: restaurants, retail shops, services, fitness centers, entertainment venues, and more. We also feature events like grand openings, pop-ups, and community celebrations."
+    answer: "We welcome all types of local businesses: restaurants, retail stores, services, fitness centers, entertainment venues, and more. We also feature events like grand openings, pop-ups, and community celebrations."
   },
   {
     question: "How often do you send the weekly digest?",
