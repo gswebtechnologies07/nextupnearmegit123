@@ -209,7 +209,8 @@ export default function SearchPage() {
             className="bg-primary hover:bg-primary/90 text-white px-8 py-3 text-lg font-semibold"
             data-testid="button-list-your-business"
           >
-            List Your Business for Free
+            <span className="sm:hidden">List Free</span>
+            <span className="hidden sm:inline">List Your Business for Free</span>
           </Button>
         </div>
       </div>

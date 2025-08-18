@@ -59,7 +59,8 @@ export default function Benefits() {
             className="bg-accent-lime hover:bg-green-400 text-dark-navy px-8 py-4 rounded-xl font-bold text-lg transition-colors"
             data-testid="button-list-business-benefits"
           >
-            List Your Business for Free
+            <span className="sm:hidden">List Free</span>
+            <span className="hidden sm:inline">List Your Business for Free</span>
           </Button>
         </div>
       </div>

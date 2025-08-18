@@ -438,7 +438,8 @@ export default function CityComingSoonPage() {
               className="bg-primary hover:bg-primary/90 px-8 py-3"
               data-testid="button-list-business-early"
             >
-              List Your Business for Free
+              <span className="sm:hidden">List Free</span>
+              <span className="hidden sm:inline">List Your Business for Free</span>
             </Button>
           </CardContent>
         </Card>

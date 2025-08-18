@@ -207,7 +207,8 @@ export default function FeaturedListings() {
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-featured"
           >
-{HOME_PAGE_COPY.featured.viewAllButton} Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
+            <span className="sm:hidden">View All</span>
+            <span className="hidden sm:inline">{HOME_PAGE_COPY.featured.viewAllButton} Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}</span>
           </Button>
         </div>
       </div>

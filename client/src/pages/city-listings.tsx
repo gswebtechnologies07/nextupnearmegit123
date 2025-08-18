@@ -733,8 +733,8 @@ export default function CityListings() {
           data-testid="button-floating-list"
         >
           <Plus className="mr-2" size={20} />
-          <span className="hidden sm:inline">List Your Business or Event for Free</span>
           <span className="sm:hidden">List Free</span>
+          <span className="hidden sm:inline">List Your Business or Event for Free</span>
         </Button>
       </div>
 

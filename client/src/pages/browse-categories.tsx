@@ -837,8 +837,8 @@ export default function BrowseCategories() {
           data-testid="button-floating-list"
         >
           <Building className="mr-2" size={20} />
-          <span className="hidden sm:inline">List Your Business for Free</span>
           <span className="sm:hidden">List Free</span>
+          <span className="hidden sm:inline">List Your Business for Free</span>
         </Button>
       </div>
     </div>
