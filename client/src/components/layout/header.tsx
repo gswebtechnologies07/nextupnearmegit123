@@ -96,19 +96,19 @@ export default function Header() {
           {/* CTA Buttons */}
           <div className="flex items-center space-x-3">
             <Button 
-              onClick={() => setLocation('/list-business')}
-              className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold"
-              data-testid="button-list-for-free"
-            >
-              List for Free
-            </Button>
-            <Button 
               variant="ghost" 
               onClick={() => setLocation('/business/login')}
               className="text-num-medium-gray hover:text-num-black"
               data-testid="button-business-login"
             >
               Business Login
+            </Button>
+            <Button 
+              onClick={() => setLocation('/list-business')}
+              className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold"
+              data-testid="button-list-for-free"
+            >
+              List for Free
             </Button>
           </div>
           
@@ -158,19 +158,19 @@ export default function Header() {
                 </>
               )}
               <Button 
-                onClick={() => {setLocation('/list-business'); setIsMenuOpen(false);}}
-                className="bg-accent-lime hover:bg-green-400 text-dark-navy font-semibold w-full mt-4"
-                data-testid="button-mobile-list-for-free"
-              >
-                List for Free
-              </Button>
-              <Button 
                 onClick={() => {setLocation('/business/login'); setIsMenuOpen(false);}}
                 variant="outline"
-                className="w-full mt-2"
+                className="w-full mt-4"
                 data-testid="button-mobile-business-login"
               >
                 Business Login
+              </Button>
+              <Button 
+                onClick={() => {setLocation('/list-business'); setIsMenuOpen(false);}}
+                className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold w-full mt-2"
+                data-testid="button-mobile-list-for-free"
+              >
+                List for Free
               </Button>
             </div>
           </div>

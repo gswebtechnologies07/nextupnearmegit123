@@ -214,7 +214,7 @@ export default function CitySearch({
                 setSuggestions([]);
               }, 200);
             }}
-            className={`pl-12 pr-12 py-3 text-base border-2 border-gray-300 focus:border-primary focus:ring-primary ${
+            className={`pl-12 pr-12 py-3 text-base border-2 border-gray-300 focus:border-num-teal focus:ring-num-teal ${
               showButton 
                 ? "rounded-l-xl border-r-0" 
                 : "rounded-xl"
@@ -239,7 +239,7 @@ export default function CitySearch({
         {showButton && (
           <Button 
             onClick={handleSearch}
-            className="px-8 py-3 bg-primary hover:bg-primary/90 text-white rounded-r-xl rounded-l-none border border-primary"
+            className="px-8 py-3 bg-num-teal hover:bg-num-dark-teal text-white rounded-r-xl rounded-l-none border border-num-teal"
             data-testid="button-city-search"
           >
             {buttonText}
