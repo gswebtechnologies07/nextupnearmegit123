@@ -41,17 +41,22 @@ export default function RecentOpenings() {
           </p>
           
           <div className="flex justify-center mb-8">
-            <Select defaultValue="atlanta">
-              <SelectTrigger className="w-48 bg-gray-100 border-0">
-                <SelectValue placeholder="Browse City" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="atlanta">Atlanta</SelectItem>
-                <SelectItem value="new-york">New York</SelectItem>
-                <SelectItem value="chicago">Chicago</SelectItem>
-                <SelectItem value="los-angeles">Los Angeles</SelectItem>
-              </SelectContent>
-            </Select>
+            <div className="text-center max-w-md">
+              <span className="text-sm font-medium text-gray-600 block mb-2">Show in:</span>
+              <div className="bg-gray-50 rounded-xl p-3">
+                <Select defaultValue="atlanta">
+                  <SelectTrigger className="w-48 bg-gray-100 border-0">
+                    <SelectValue placeholder="Browse City" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="atlanta">Atlanta</SelectItem>
+                    <SelectItem value="new-york">New York</SelectItem>
+                    <SelectItem value="chicago">Chicago</SelectItem>
+                    <SelectItem value="los-angeles">Los Angeles</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
           </div>
         </div>
         
