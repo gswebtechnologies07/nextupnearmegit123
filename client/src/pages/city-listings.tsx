@@ -311,7 +311,12 @@ export default function CityListings() {
               className="p-2 text-gray-600 hover:text-num-teal"
               data-testid="button-toggle-menu"
             >
-              {filtersExpanded ? <X size={20} /> : <Menu size={20} />}
+              {filtersExpanded ? (
+                <X size={20} className="text-gray-600" data-testid="icon-close" />
+              ) : (
+                <Menu size={20} className="text-gray-600" data-testid="icon-menu" />
+              )}
+              <span className="sr-only">{filtersExpanded ? 'Close' : 'Menu'}</span>
             </Button>
           </div>
           
