@@ -39,7 +39,8 @@ Preferred communication style: Simple, everyday language.
 - **Tier 2 (Basic Paid - $9.99)**: All Tier 1 features PLUS contact info, description, images/logo, interactive map, email digest inclusion, ranking above free listings
 - **Tier 3 (Featured - $29.99)**: All Tier 2 features PLUS top subcategory ranking, homepage priority section, opening day spotlight blast, full analytics dashboard, featured badge display
 
-### Email System (SendGrid Integration)
+### Email System (MailerSend Integration)
+- **MailerSend integration**: 3,000 free emails/month with superior deliverability vs SendGrid
 - **Comprehensive email automation**: All business and event lifecycle emails automated
 - **Free Listing Emails**: Confirmation, approval notices, upgrade prompts
 - **Featured Listing Emails**: Welcome emails, dashboard access, performance reports

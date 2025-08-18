@@ -1,13 +1,12 @@
 import { MailerSend, EmailParams as MSEmailParams, Sender, Recipient } from 'mailersend';
 
-// Temporarily commented out until API key is provided
-// if (!process.env.MAILERSEND_API_KEY) {
-//   throw new Error("MAILERSEND_API_KEY environment variable must be set");
-// }
+if (!process.env.MAILERSEND_API_KEY) {
+  throw new Error("MAILERSEND_API_KEY environment variable must be set");
+}
 
-const mailerSend = process.env.MAILERSEND_API_KEY ? new MailerSend({
+const mailerSend = new MailerSend({
   apiKey: process.env.MAILERSEND_API_KEY,
-}) : null;
+});
 
 interface EmailParams {
   to: string;
@@ -19,8 +18,8 @@ interface EmailParams {
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
-    if (!process.env.MAILERSEND_API_KEY || !mailerSend) {
-      console.error('MAILERSEND_API_KEY is not configured - emails will not be sent');
+    if (!process.env.MAILERSEND_API_KEY) {
+      console.error('MAILERSEND_API_KEY is not configured');
       return false;
     }
     
