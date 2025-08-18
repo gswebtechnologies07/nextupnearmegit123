@@ -301,6 +301,7 @@ export default function CityListings() {
                  cityName === 'new-york' ? 'New York, NY' : 
                  cityName === 'san-francisco' ? 'San Francisco, CA' : 
                  cityName.replace('-', ' ')}
+                <span className="text-xs text-red-500 ml-2">({filtersExpanded ? 'OPEN' : 'CLOSED'})</span>
               </h1>
             </div>
             
@@ -309,7 +310,10 @@ export default function CityListings() {
               variant="ghost" 
               onClick={() => {
                 console.log('Menu button clicked, current state:', filtersExpanded);
-                setFiltersExpanded(!filtersExpanded);
+                setFiltersExpanded(prev => {
+                  console.log('Setting filtersExpanded to:', !prev);
+                  return !prev;
+                });
               }}
               className="p-2 text-gray-600 hover:text-num-teal"
               data-testid="button-toggle-menu"
@@ -387,7 +391,7 @@ export default function CityListings() {
       </section>
 
       {/* Main content with dynamic top spacing based on expanded state */}
-      <div className={`${filtersExpanded ? 'pt-80 md:pt-96' : 'pt-20 md:pt-24'} min-h-screen transition-all duration-300`}>
+      <div className={`${filtersExpanded ? 'pt-80 md:pt-96' : 'pt-20 md:pt-24'} min-h-screen transition-all duration-300`} style={{ paddingTop: filtersExpanded ? '20rem' : '5rem' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
