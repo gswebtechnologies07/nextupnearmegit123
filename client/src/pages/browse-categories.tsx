@@ -173,6 +173,7 @@ export default function BrowseCategories() {
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [selectedSubcategory, setSelectedSubcategory] = useState("All Subcategories");
   const [sortBy, setSortBy] = useState("soonest");
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const { toast } = useToast();
 
   // Get URL parameters for selected category
@@ -256,6 +257,59 @@ export default function BrowseCategories() {
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  // Get all subcategories for search suggestions
+  const allSubcategories = CATEGORIES.flatMap(cat => cat.subcategories);
+  
+  // Filter suggestions based on search term
+  const searchSuggestions = searchTerm.length > 0 ? 
+    [...new Set([
+      ...CATEGORIES.filter(cat => 
+        cat.name.toLowerCase().includes(searchTerm.toLowerCase())
+      ).map(cat => cat.name),
+      ...allSubcategories.filter(sub => 
+        sub.toLowerCase().includes(searchTerm.toLowerCase())
+      )
+    ])].slice(0, 6) : [];
+
+  const handleSearchSubmit = () => {
+    if (searchTerm.trim()) {
+      // Check if search term matches a category
+      const matchedCategory = CATEGORIES.find(cat => 
+        cat.name.toLowerCase() === searchTerm.toLowerCase()
+      );
+      if (matchedCategory) {
+        setSelectedCategory(matchedCategory.name);
+        setSelectedSubcategory("All Subcategories");
+        setSearchTerm("");
+        setShowSuggestions(false);
+        return;
+      }
+      
+      // Check if search term matches a subcategory
+      const matchedSubcategory = allSubcategories.find(sub => 
+        sub.toLowerCase() === searchTerm.toLowerCase()
+      );
+      if (matchedSubcategory) {
+        const parentCategory = CATEGORIES.find(cat => 
+          cat.subcategories.includes(matchedSubcategory)
+        );
+        if (parentCategory) {
+          setSelectedCategory(parentCategory.name);
+          setSelectedSubcategory(matchedSubcategory);
+          setSearchTerm("");
+          setShowSuggestions(false);
+        }
+      }
+    }
+  };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    setSearchTerm(suggestion);
+    setShowSuggestions(false);
+    // Auto-search when suggestion is clicked
+    setTimeout(() => handleSearchSubmit(), 100);
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
       <Header />
@@ -293,10 +347,54 @@ export default function BrowseCategories() {
                 <Input
                   placeholder="Search categories or business types..."
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setShowSuggestions(e.target.value.length > 0);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      handleSearchSubmit();
+                    }
+                    if (e.key === 'Escape') {
+                      setShowSuggestions(false);
+                    }
+                  }}
+                  onFocus={() => searchTerm.length > 0 && setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  className="pl-12 pr-20 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
                   data-testid="input-category-search"
                 />
+                <Button
+                  onClick={handleSearchSubmit}
+                  className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-xl"
+                  data-testid="button-search"
+                >
+                  Search
+                </Button>
+                
+                {/* Search Suggestions */}
+                {showSuggestions && searchSuggestions.length > 0 && (
+                  <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto">
+                    {searchSuggestions.map((suggestion, index) => (
+                      <button
+                        key={index}
+                        onClick={() => handleSuggestionClick(suggestion)}
+                        className="w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0 flex items-center gap-3"
+                        data-testid={`suggestion-${index}`}
+                      >
+                        <Search size={16} className="text-gray-400" />
+                        <span className="text-gray-700">
+                          {suggestion}
+                          {CATEGORIES.find(cat => cat.name === suggestion) ? (
+                            <span className="text-xs text-gray-500 ml-2">Category</span>
+                          ) : (
+                            <span className="text-xs text-gray-500 ml-2">Subcategory</span>
+                          )}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               
               {/* Subcategory Dropdown - Only show when a specific category is selected */}
