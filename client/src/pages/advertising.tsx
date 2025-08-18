@@ -9,21 +9,6 @@ import { SEOTemplates } from "@/lib/seo";
 
 const advertisingOptions = [
   {
-    title: "Featured Business Listings",
-    description: "Premium placement in search results and category pages",
-    price: "$29.99/month",
-    features: [
-      "Top placement in your category",
-      "Homepage featured section",
-      "Enhanced business profile",
-      "Priority in search results",
-      "Analytics dashboard access",
-      "Opening day spotlight blast"
-    ],
-    badge: "Most Popular",
-    icon: Star
-  },
-  {
     title: "Category Sponsorships",
     description: "Sponsor entire categories in specific cities",
     price: "Custom pricing",
@@ -37,6 +22,21 @@ const advertisingOptions = [
     ],
     badge: "Enterprise",
     icon: Target
+  },
+  {
+    title: "Email Newsletter Sponsorships",
+    description: "Sponsor our weekly email digests sent to engaged users",
+    price: "Custom pricing",
+    features: [
+      "Header banner placement in emails",
+      "Dedicated email spotlight section",
+      "Targeted by city and interests",
+      "High-engagement audience reach",
+      "Performance metrics and analytics",
+      "Custom promotional content"
+    ],
+    badge: "Most Popular",
+    icon: TrendingUp
   },
   {
     title: "City Homepage Takeovers",
@@ -235,6 +235,7 @@ export default function Advertising() {
               <div className="space-y-4">
                 <Button 
                   className="w-full bg-num-teal hover:bg-num-teal/90 text-white"
+                  onClick={() => window.open('mailto:advertising@nextupnearme.com?subject=Advertising Inquiry&body=Hi NextUpNearMe team,%0D%0A%0D%0AI am interested in learning more about your advertising opportunities. Please contact me to discuss options.%0D%0A%0D%0AThank you!')}
                   data-testid="button-contact-team"
                 >
                   Contact Our Team
@@ -242,6 +243,7 @@ export default function Advertising() {
                 <Button 
                   variant="outline" 
                   className="w-full border-num-teal text-num-teal hover:bg-num-teal hover:text-white"
+                  onClick={() => window.open('https://nextupnearme.com/case-studies', '_blank')}
                   data-testid="button-view-case-studies"
                 >
                   View Case Studies
