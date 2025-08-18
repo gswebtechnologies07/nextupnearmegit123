@@ -34,6 +34,7 @@ export default function CityComingSoonPage() {
   const [showNotifyForm, setShowNotifyForm] = useState(false);
   const [showSuggestForm, setShowSuggestForm] = useState(false);
   const [showShareOptions, setShowShareOptions] = useState(false);
+  const [showBusinessOwnerShare, setShowBusinessOwnerShare] = useState(false);
 
   // Get city signup count
   const { data: cityStats } = useQuery({
@@ -104,19 +105,25 @@ export default function CityComingSoonPage() {
     });
   };
 
-  const handleShare = (platform: string) => {
+  const handleShare = (platform: string, isBusinessOwner: boolean = false) => {
     const url = window.location.href;
-    const text = `NextUpNearMe is coming to ${cityName}! Be the first to know about new businesses and events opening soon.`;
+    const friendsText = `NextUpNearMe is coming to ${displayCityName}! Be the first to know about new businesses and events opening soon.`;
+    const businessText = `Join NextUpNearMe in ${displayCityName}! List your upcoming business and connect with local customers before you even open.`;
+    const text = isBusinessOwner ? businessText : friendsText;
     
     const shareUrls: Record<string, string> = {
       facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
       twitter: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
-      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+      email: `mailto:?subject=${encodeURIComponent(`NextUpNearMe is coming to ${displayCityName}!`)}&body=${encodeURIComponent(`${text}\n\n${url}`)}`,
       whatsapp: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`,
     };
 
     if (shareUrls[platform]) {
-      window.open(shareUrls[platform], '_blank', 'width=600,height=400');
+      if (platform === 'email') {
+        window.location.href = shareUrls[platform];
+      } else {
+        window.open(shareUrls[platform], '_blank', 'width=600,height=400');
+      }
     }
   };
 
