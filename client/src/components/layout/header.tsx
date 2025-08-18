@@ -60,12 +60,12 @@ export default function Header() {
             </div>
           </div>
           
-          {/* Desktop Navigation - Show navigation or sticky search based on homepage scroll */}
+          {/* Desktop Navigation */}
           <div className="hidden md:block">
-            {isHomepage && showStickySearch ? (
-              // Sticky search bar for homepage when scrolled
-              <div className="ml-10 flex items-center max-w-md">
-                <div className="relative flex-1">
+            <div className="ml-10 flex items-center space-x-4">
+              {/* Sticky search bar - only shows when scrolled on homepage */}
+              {isHomepage && showStickySearch && (
+                <div className="relative max-w-sm">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                   <CitySearch 
                     onCitySelect={handleCitySelect}
@@ -73,18 +73,21 @@ export default function Header() {
                     className="pl-10 py-2 text-sm rounded-lg shadow-sm border-gray-200 w-full"
                   />
                 </div>
-              </div>
-            ) : (
-              // Regular navigation
-              <div className="ml-10 flex items-baseline space-x-4">
+              )}
+              
+              {/* Navigation links - always visible */}
+              <div className="flex items-baseline space-x-4">
                 <Link href="/categories" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
                   Browse
+                </Link>
+                <Link href="/city/all?filter=just-opened" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
+                  Just Opened
                 </Link>
                 <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
                   How It Works
                 </Link>
               </div>
-            )}
+            </div>
           </div>
           
           {/* CTA Buttons */}
@@ -140,6 +143,9 @@ export default function Header() {
               )}
               <Link href="/categories" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 Browse
+              </Link>
+              <Link href="/city/all?filter=just-opened" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+                Just Opened
               </Link>
               <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 How It Works
