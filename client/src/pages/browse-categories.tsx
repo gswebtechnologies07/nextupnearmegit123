@@ -1,232 +1,646 @@
-import Header from "@/components/layout/header";
-import Footer from "@/components/layout/footer";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Search, Filter } from "lucide-react";
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { useState } from "react";
+import Header from "@/components/layout/header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingUp, Bell, Share2, Clock, ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import CitySearch from "@/components/ui/city-search";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+
+// Mock data similar to city listings
+interface Listing {
+  id: number;
+  name: string;
+  category: string;
+  subcategory: string;
+  city: string;
+  neighborhood?: string;
+  description: string;
+  openingDate?: string;
+  estimatedTimeframe?: string;
+  image: string;
+  tier: "free" | "tier2" | "tier3";
+  status: "upcoming" | "recently-opened" | "relocating";
+  type: "business" | "event";
+}
 
 const CATEGORIES = [
-  { id: 'restaurants', name: 'Restaurants', icon: '🍕', count: 245 },
-  { id: 'retail', name: 'Retail & Shopping', icon: '🛍️', count: 189 },
-  { id: 'services', name: 'Services', icon: '✂️', count: 134 },
-  { id: 'fitness', name: 'Fitness & Wellness', icon: '💪', count: 98 },
-  { id: 'entertainment', name: 'Entertainment', icon: '🎬', count: 76 },
-  { id: 'automotive', name: 'Automotive', icon: '🚗', count: 45 },
-  { id: 'health', name: 'Healthcare', icon: '🏥', count: 67 },
-  { id: 'professional', name: 'Professional Services', icon: '💼', count: 112 },
+  { 
+    id: 'food-drink', 
+    name: 'Food & Drink', 
+    icon: '🍕', 
+    count: 245, 
+    color: 'bg-gradient-to-br from-orange-50 to-red-50',
+    description: 'Restaurants, cafes, bars, and food trucks'
+  },
+  { 
+    id: 'retail', 
+    name: 'Retail & Shopping', 
+    icon: '🛍️', 
+    count: 189, 
+    color: 'bg-gradient-to-br from-pink-50 to-purple-50',
+    description: 'Stores, boutiques, and shopping centers'
+  },
+  { 
+    id: 'fitness', 
+    name: 'Fitness & Wellness', 
+    icon: '💪', 
+    count: 98, 
+    color: 'bg-gradient-to-br from-green-50 to-emerald-50',
+    description: 'Gyms, spas, yoga studios, and wellness centers'
+  },
+  { 
+    id: 'entertainment', 
+    name: 'Entertainment', 
+    icon: '🎬', 
+    count: 76, 
+    color: 'bg-gradient-to-br from-blue-50 to-indigo-50',
+    description: 'Movie theaters, clubs, bars, and venues'
+  },
+  { 
+    id: 'services', 
+    name: 'Services', 
+    icon: '✂️', 
+    count: 134, 
+    color: 'bg-gradient-to-br from-yellow-50 to-orange-50',
+    description: 'Salons, repair shops, and professional services'
+  },
+  { 
+    id: 'health', 
+    name: 'Healthcare', 
+    icon: '🏥', 
+    count: 67, 
+    color: 'bg-gradient-to-br from-teal-50 to-cyan-50',
+    description: 'Clinics, dental offices, and medical centers'
+  },
+  { 
+    id: 'automotive', 
+    name: 'Automotive', 
+    icon: '🚗', 
+    count: 45, 
+    color: 'bg-gradient-to-br from-gray-50 to-slate-50',
+    description: 'Car dealerships, repair shops, and services'
+  },
+  { 
+    id: 'professional', 
+    name: 'Professional Services', 
+    icon: '💼', 
+    count: 112, 
+    color: 'bg-gradient-to-br from-violet-50 to-purple-50',
+    description: 'Law firms, consultancies, and business services'
+  },
 ];
 
-const FEATURED_BUSINESSES = [
+const MOCK_LISTINGS: Listing[] = [
   {
     id: 1,
     name: "Artisan Coffee Roasters",
-    category: "Restaurants",
-    city: "Austin, TX",
-    opening: "March 2025",
+    category: "Food & Drink",
+    subcategory: "Coffee Shop",
+    city: "Austin",
+    neighborhood: "Downtown",
+    description: "Locally sourced, small-batch coffee roasting with a focus on sustainability and community.",
+    openingDate: "2025-03-15",
     image: "☕",
-    description: "Locally sourced, small-batch coffee roasting with a community focus."
+    tier: "tier3",
+    status: "upcoming",
+    type: "business"
   },
   {
     id: 2,
     name: "Vintage Threads Boutique",
-    category: "Retail & Shopping", 
-    city: "Portland, OR",
-    opening: "February 2025",
+    category: "Retail & Shopping",
+    subcategory: "Clothing Store",
+    city: "Austin",
+    neighborhood: "South Austin",
+    description: "Curated vintage and sustainable fashion for the modern wardrobe.",
+    openingDate: "2025-02-28",
     image: "👗",
-    description: "Curated vintage and sustainable fashion for the modern wardrobe."
+    tier: "tier2",
+    status: "upcoming",
+    type: "business"
   },
   {
     id: 3,
     name: "TechFit Gym",
     category: "Fitness & Wellness",
-    city: "San Francisco, CA", 
-    opening: "April 2025",
+    subcategory: "Gym",
+    city: "Austin",
+    neighborhood: "East Austin",
+    description: "High-tech fitness experience with AI-powered personal training.",
+    estimatedTimeframe: "Spring 2025",
     image: "🏋️",
-    description: "High-tech fitness experience with AI-powered personal training."
-  }
+    tier: "tier3",
+    status: "upcoming",
+    type: "business"
+  },
+  {
+    id: 4,
+    name: "The Craft Kitchen",
+    category: "Food & Drink",
+    subcategory: "Restaurant",
+    city: "Austin",
+    neighborhood: "Westlake",
+    description: "Farm-to-table dining experience featuring local ingredients.",
+    openingDate: "2025-01-20",
+    image: "🍽️",
+    tier: "tier3",
+    status: "recently-opened",
+    type: "business"
+  },
 ];
 
 export default function BrowseCategories() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCity, setSelectedCity] = useState("");
+  const [selectedCity, setSelectedCity] = useState("Austin");
+  const [selectedCategory, setSelectedCategory] = useState("All Categories");
+  const [sortBy, setSortBy] = useState("soonest");
+  const { toast } = useToast();
+
+  // Get URL parameters for selected category
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const categoryParam = urlParams.get('category');
+    if (categoryParam) {
+      const category = CATEGORIES.find(cat => cat.id === categoryParam);
+      if (category) {
+        setSelectedCategory(category.name);
+      }
+    }
+  }, []);
 
   const handleCategoryClick = (categoryId: string) => {
-    // TODO: Navigate to category-specific page
-    console.log(`Navigate to category: ${categoryId}`);
+    const category = CATEGORIES.find(cat => cat.id === categoryId);
+    if (category) {
+      setSelectedCategory(category.name);
+    }
   };
 
-  const handleCitySelect = (city: { name: string; state: string; country: string }) => {
-    const cityDisplay = city.state ? `${city.name}, ${city.state}` : city.name;
-    setSelectedCity(cityDisplay);
+  const handleCitySearch = (cityData: string | { name: string; state: string; country: string }) => {
+    if (typeof cityData === 'string') {
+      setSelectedCity(cityData);
+    } else {
+      setSelectedCity(cityData.name.toLowerCase());
+      setLocation(`/city/${cityData.name.toLowerCase()}`);
+    }
   };
+
+  const handleNotifyMe = (listingId: number) => {
+    toast({
+      title: "Notifications enabled!",
+      description: "We'll let you know when this business opens.",
+    });
+  };
+
+  const handleShare = (listing: Listing) => {
+    navigator.clipboard.writeText(window.location.href);
+    toast({
+      title: "Link copied!",
+      description: "Share this listing with friends.",
+    });
+  };
+
+  // Mock query for listings
+  const { data: listings = [], isLoading } = useQuery({
+    queryKey: ['/api/listings', selectedCity, selectedCategory, sortBy],
+    queryFn: () => {
+      return new Promise<Listing[]>((resolve) => {
+        setTimeout(() => {
+          let filtered = MOCK_LISTINGS.filter(listing => 
+            listing.city.toLowerCase() === selectedCity.toLowerCase()
+          );
+          
+          if (selectedCategory !== "All Categories") {
+            filtered = filtered.filter(listing => listing.category === selectedCategory);
+          }
+          
+          // Sort listings
+          filtered.sort((a, b) => {
+            if (sortBy === "soonest") {
+              const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2025-12-31");
+              const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2025-12-31");
+              return dateA.getTime() - dateB.getTime();
+            } else if (sortBy === "featured") {
+              const tierOrder = { tier3: 0, tier2: 1, free: 2 };
+              return tierOrder[a.tier] - tierOrder[b.tier];
+            }
+            return 0;
+          });
+          
+          resolve(filtered);
+        }, 300);
+      });
+    },
+    enabled: !!selectedCity,
+  });
 
   const filteredCategories = CATEGORIES.filter(category =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
-    <div className="min-h-screen bg-white text-slate-custom">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
       <Header />
       
-      {/* Back Button */}
-      <div className="bg-gray-50 py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Button
-            variant="ghost"
-            onClick={() => setLocation('/')}
-            className="flex items-center space-x-2 text-slate-custom hover:text-primary"
-            data-testid="button-back-home"
-          >
-            <ArrowLeft size={20} />
-            <span>Back to Home</span>
-          </Button>
+      {/* Hero Section with Sticky Search */}
+      <section className="sticky top-16 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {/* Back Button */}
+          <div className="mb-4">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation('/')}
+              className="flex items-center gap-2 text-gray-600 hover:text-primary"
+              data-testid="button-back-home"
+            >
+              <ArrowLeft size={16} />
+              <span>Back to Home</span>
+            </Button>
+          </div>
+          
+          {/* Search and City Info */}
+          <div className="text-center mb-6">
+            <div className="mb-4">
+              <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy mb-2">
+                Browse by Category
+              </h1>
+              <p className="text-gray-600 text-sm sm:text-base">
+                Discover upcoming businesses organized by what matters to you
+              </p>
+            </div>
+            
+            <div className="max-w-2xl mx-auto">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                <CitySearch 
+                  onCitySelect={handleCitySearch}
+                  placeholder="Enter city or ZIP to discover upcoming businesses & events"
+                  className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
+                />
+              </div>
+            </div>
+          </div>
+          
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <Filter size={16} />
+              <span className="font-medium">Filter by:</span>
+            </div>
+            <div className="flex gap-3">
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="All Categories">All Categories</SelectItem>
+                  {CATEGORIES.map((category) => (
+                    <SelectItem key={category.id} value={category.name}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-44 rounded-lg" data-testid="select-sort">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="soonest">Soonest Opening</SelectItem>
+                  <SelectItem value="featured">Featured First</SelectItem>
+                  <SelectItem value="recent">Recently Added</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid lg:grid-cols-4 gap-8">
+          {/* Main Content */}
+          <div className="lg:col-span-3 space-y-10">
+            
+            {/* Categories Grid - Only show if All Categories selected */}
+            {selectedCategory === "All Categories" && (
+              <section>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
+                    <Building className="text-white" size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-dark-navy">
+                      All Categories in {selectedCity === 'austin' ? 'Austin, TX' : selectedCity}
+                    </h2>
+                    <p className="text-gray-600 text-sm">Find exactly what you're looking for</p>
+                  </div>
+                </div>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {filteredCategories.map((category) => (
+                    <button
+                      key={category.id}
+                      onClick={() => handleCategoryClick(category.id)}
+                      className={`${category.color} rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1`}
+                      data-testid={`category-${category.id}`}
+                    >
+                      <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
+                      <h3 className="text-lg font-bold text-dark-navy mb-2 group-hover:text-primary transition-colors">
+                        {category.name}
+                      </h3>
+                      <p className="text-gray-600 text-sm mb-2">
+                        {category.count} upcoming
+                      </p>
+                      <p className="text-xs text-gray-500 mb-3">
+                        {category.description}
+                      </p>
+                      <div className="flex items-center justify-center text-primary text-sm font-medium">
+                        <span>Explore</span>
+                        <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Main Listings Grid */}
+            <section>
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
+                <div>
+                  <h2 className="text-2xl font-bold text-dark-navy mb-1">
+                    {selectedCategory === "All Categories" ? "Featured Listings" : selectedCategory} in {selectedCity === 'austin' ? 'Austin, TX' : selectedCity}
+                  </h2>
+                  <p className="text-gray-600 text-sm">
+                    {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
+                    {selectedCategory !== "All Categories" && (
+                      <button 
+                        onClick={() => setSelectedCategory("All Categories")}
+                        className="ml-2 text-primary hover:underline text-sm"
+                      >
+                        • Show all categories
+                      </button>
+                    )}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Building size={16} className="text-gray-400" />
+                  <span className="text-sm text-gray-600">
+                    Showing {listings.length > 0 ? '1' : '0'}-{listings.length} of {listings.length}
+                  </span>
+                </div>
+              </div>
+
+              {isLoading ? (
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {[...Array(6)].map((_, i) => (
+                    <Card key={i} className="animate-pulse bg-white rounded-2xl shadow-sm">
+                      <CardContent className="p-6">
+                        <div className="flex items-start gap-4 mb-4">
+                          <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                          <div className="flex-1 space-y-2">
+                            <div className="h-4 bg-gray-200 rounded"></div>
+                            <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="h-3 bg-gray-200 rounded"></div>
+                          <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                        </div>
+                        <div className="flex gap-2 mt-4">
+                          <div className="h-8 bg-gray-200 rounded flex-1"></div>
+                          <div className="h-8 w-8 bg-gray-200 rounded"></div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : listings.length === 0 ? (
+                <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
+                  <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center">
+                    <div className="text-4xl">🔍</div>
+                  </div>
+                  <h3 className="text-2xl font-bold text-dark-navy mb-3">
+                    No listings found in this category
+                  </h3>
+                  <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
+                    Be the first to know when businesses in {selectedCategory} launch in {selectedCity}. 
+                  </p>
+                  <div className="flex flex-col sm:flex-row justify-center gap-4">
+                    <Button 
+                      onClick={() => {
+                        toast({
+                          title: "Notifications enabled!",
+                          description: `We'll notify you about new ${selectedCategory} listings.`,
+                        });
+                      }}
+                      className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300"
+                      data-testid="button-get-notified"
+                    >
+                      <Bell className="mr-2" size={18} />
+                      Get Notified
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      onClick={() => setLocation('/list-business')}
+                      className="border-2 border-gray-300 hover:border-primary hover:text-primary px-6 py-3 rounded-xl font-medium transition-all duration-300"
+                      data-testid="button-suggest-business"
+                    >
+                      <Building className="mr-2" size={18} />
+                      List Your Business
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {listings.map((listing) => (
+                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
+                      <CardContent className="p-0">
+                        {/* Card Header */}
+                        <div className="p-6 pb-4">
+                          <div className="flex items-start gap-4 mb-4">
+                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                              {listing.image}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2 mb-2">
+                                <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
+                                  {listing.name}
+                                </h3>
+                                {listing.tier === "tier3" && (
+                                  <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium shrink-0 shadow-sm">
+                                    Featured
+                                  </Badge>
+                                )}
+                              </div>
+                              
+                              <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
+                                {listing.subcategory}
+                              </Badge>
+                            </div>
+                          </div>
+
+                          {/* Location and Date */}
+                          <div className="space-y-2 mb-4">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <MapPin size={14} className="text-gray-400" />
+                              <span className="font-medium">{listing.neighborhood || listing.city}</span>
+                            </div>
+                            
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <Clock size={14} className="text-gray-400" />
+                              <span>
+                                {listing.openingDate 
+                                  ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
+                                      month: 'short', 
+                                      day: 'numeric',
+                                      year: 'numeric'
+                                    })
+                                  : listing.estimatedTimeframe
+                                }
+                              </span>
+                            </div>
+                          </div>
+
+                          {listing.description && (
+                            <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
+                              {listing.description}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Card Actions */}
+                        <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
+                          <div className="flex gap-3">
+                            <Button
+                              size="sm"
+                              onClick={() => handleNotifyMe(listing.id)}
+                              className="flex-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                              data-testid={`button-notify-${listing.id}`}
+                            >
+                              <Bell size={14} className="mr-1" />
+                              Notify Me
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleShare(listing)}
+                              className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
+                              data-testid={`button-share-${listing.id}`}
+                            >
+                              <Share2 size={14} />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Sidebar */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-32 space-y-6">
+              {/* Popular Categories */}
+              <Card className="bg-white rounded-2xl shadow-sm border border-gray-100">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-gradient-to-r from-primary to-primary/80 rounded-lg flex items-center justify-center">
+                      <TrendingUp size={16} className="text-white" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-lg text-dark-navy">
+                        Popular Categories
+                      </CardTitle>
+                      <p className="text-xs text-gray-600">Most searched this week</p>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  {CATEGORIES.slice(0, 4).map((category, index) => (
+                    <button
+                      key={category.id}
+                      onClick={() => handleCategoryClick(category.id)}
+                      className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors duration-200 group cursor-pointer w-full"
+                    >
+                      <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-200">
+                        {category.icon}
+                      </div>
+                      <div className="flex-1 min-w-0 text-left">
+                        <h4 className="font-semibold text-sm text-dark-navy truncate group-hover:text-primary transition-colors">
+                          {category.name}
+                        </h4>
+                        <p className="text-xs text-gray-600 truncate">{category.count} listings</p>
+                      </div>
+                      <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-xs font-bold text-primary">
+                        {index + 1}
+                      </div>
+                    </button>
+                  ))}
+                </CardContent>
+              </Card>
+
+              {/* Help Card */}
+              <Card className="bg-gradient-to-br from-primary/10 via-white to-accent/10 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-8 h-8 bg-gradient-to-r from-accent to-accent/80 rounded-lg flex items-center justify-center">
+                      <Star size={16} className="text-white" />
+                    </div>
+                    <h3 className="font-bold text-dark-navy">Need Help?</h3>
+                  </div>
+                  <p className="text-sm text-gray-700 mb-4 leading-relaxed">
+                    Can't find what you're looking for? We're always adding new categories and businesses.
+                  </p>
+                  <div className="flex flex-col gap-2">
+                    <Button 
+                      size="sm"
+                      onClick={() => setLocation('/list-business')}
+                      className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white font-medium rounded-xl"
+                    >
+                      List Your Business
+                    </Button>
+                    <Button 
+                      size="sm"
+                      variant="outline"
+                      className="border-gray-300 hover:border-primary hover:text-primary rounded-xl"
+                    >
+                      Suggest Category
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Hero Section */}
-      <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold text-dark-navy mb-6" data-testid="browse-title">
-            Browse by Category
-          </h1>
-          <p className="text-xl text-slate-custom mb-8" data-testid="browse-subtitle">
-            Discover upcoming businesses and events organized by what matters to you.
-          </p>
-        </div>
-      </section>
-
-      {/* Search and Filters */}
-      <section className="py-8 bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row gap-4 items-center">
-            <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-              <Input
-                placeholder="Search categories or business types..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-                data-testid="input-category-search"
-              />
-            </div>
-            <div className="flex-1 max-w-md">
-              <CitySearch
-                onCitySelect={handleCitySelect}
-                placeholder="Filter by city"
-                showButton={false}
-                className="w-full"
-              />
-            </div>
-            <Button variant="outline" className="flex items-center space-x-2">
-              <Filter size={20} />
-              <span>More Filters</span>
-            </Button>
-          </div>
-          {selectedCity && (
-            <div className="mt-4 text-sm text-slate-custom">
-              Showing results for <span className="font-semibold">{selectedCity}</span>
-              <button 
-                onClick={() => setSelectedCity("")}
-                className="ml-2 text-primary hover:underline"
-              >
-                Clear
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Categories Grid */}
-      <section className="py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-dark-navy mb-8" data-testid="categories-title">
-            All Categories
-          </h2>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filteredCategories.map((category) => (
-              <button
-                key={category.id}
-                onClick={() => handleCategoryClick(category.id)}
-                className="bg-white border border-gray-200 rounded-xl p-6 hover:border-primary/50 hover:shadow-md transition-all group"
-                data-testid={`category-${category.id}`}
-              >
-                <div className="text-4xl mb-4">{category.icon}</div>
-                <h3 className="text-lg font-bold text-dark-navy mb-2 group-hover:text-primary">
-                  {category.name}
-                </h3>
-                <p className="text-slate-custom">
-                  {category.count} upcoming
-                </p>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Featured Businesses */}
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-dark-navy mb-8" data-testid="featured-title">
-            Featured Upcoming Businesses
-          </h2>
-          
-          <div className="grid md:grid-cols-3 gap-8">
-            {FEATURED_BUSINESSES.map((business) => (
-              <div 
-                key={business.id}
-                className="bg-white rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow"
-                data-testid={`featured-business-${business.id}`}
-              >
-                <div className="text-6xl mb-4 text-center">{business.image}</div>
-                <h3 className="text-xl font-bold text-dark-navy mb-2">{business.name}</h3>
-                <div className="flex items-center space-x-2 text-sm text-slate-custom mb-2">
-                  <span>{business.category}</span>
-                  <span>•</span>
-                  <span>{business.city}</span>
-                </div>
-                <p className="text-slate-custom mb-4">{business.description}</p>
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-primary">
-                    Opening {business.opening}
-                  </span>
-                  <Button size="sm" variant="outline">
-                    Follow
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Call to Action */}
-      <section className="py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-dark-navy mb-6">
-            Don't See Your Category?
-          </h2>
-          <p className="text-xl text-slate-custom mb-8">
-            We're always adding new categories and businesses. Suggest a category or list your business with us.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button className="bg-primary hover:bg-primary/90">
-              Suggest Category
-            </Button>
-            <Button 
-              variant="outline"
-              onClick={() => setLocation('/list-business')}
-            >
-              List Your Business
-            </Button>
-          </div>
-        </div>
-      </section>
-
-      <Footer />
+      {/* Floating CTA */}
+      <div className="fixed bottom-6 right-6 z-50">
+        <Button
+          onClick={() => setLocation('/list-business')}
+          size="lg"
+          className="bg-gradient-to-r from-accent to-accent/90 hover:from-accent/90 hover:to-accent/80 text-white shadow-xl hover:shadow-2xl rounded-2xl px-6 py-4 font-semibold transition-all duration-300 hover:scale-105"
+          data-testid="button-floating-list"
+        >
+          <Building className="mr-2" size={20} />
+          <span className="hidden sm:inline">List Your Business for Free</span>
+          <span className="sm:hidden">List Free</span>
+        </Button>
+      </div>
     </div>
   );
 }
