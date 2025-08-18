@@ -101,35 +101,36 @@ export default function CookieConsent() {
   return (
     <>
       {/* Cookie Banner */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 p-4 bg-white border-t-2 border-gray-200 shadow-2xl">
-        <div className="max-w-6xl mx-auto">
-          <Card className="p-6 border-0 shadow-none">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0">
-                <div className="w-10 h-10 bg-num-teal/10 rounded-lg flex items-center justify-center">
-                  <Cookie className="text-num-teal" size={20} />
+      <div className="fixed bottom-0 left-0 right-0 z-40 p-2 sm:p-4 bg-white border-t border-gray-200 shadow-lg">
+        <div className="max-w-4xl mx-auto">
+          <Card className="p-3 sm:p-4 border-0 shadow-none">
+            <div className="flex flex-col sm:flex-row items-start gap-3">
+              <div className="flex-shrink-0 hidden sm:block">
+                <div className="w-8 h-8 bg-num-teal/10 rounded-lg flex items-center justify-center">
+                  <Cookie className="text-num-teal" size={16} />
                 </div>
               </div>
               
               <div className="flex-1 min-w-0">
-                <h3 className="text-lg font-semibold text-black mb-2">
+                <h3 className="text-base sm:text-lg font-semibold text-black mb-2">
                   We use cookies to improve your experience
                 </h3>
-                <p className="text-gray-600 text-sm leading-relaxed mb-4">
-                  We use necessary cookies to make our site work. We'd also like to set optional analytics and marketing cookies to help us improve our website and show you relevant content. 
+                <p className="text-gray-600 text-xs sm:text-sm leading-relaxed mb-3">
+                  We use necessary cookies to make our site work. We'd also like to set optional analytics and marketing cookies. 
                   <button 
                     onClick={() => setShowSettings(true)}
                     className="text-num-teal hover:underline ml-1"
                     data-testid="link-cookie-settings"
                   >
-                    Learn more about our cookie policy
+                    Learn more
                   </button>.
                 </p>
                 
-                <div className="flex flex-col sm:flex-row gap-3">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <Button
                     onClick={handleAcceptAll}
-                    className="bg-num-teal hover:bg-num-teal/90 text-white"
+                    size="sm"
+                    className="bg-num-teal hover:bg-num-teal/90 text-white text-xs sm:text-sm"
                     data-testid="button-accept-all-cookies"
                   >
                     Accept All
@@ -137,7 +138,8 @@ export default function CookieConsent() {
                   <Button
                     onClick={handleAcceptNecessary}
                     variant="outline"
-                    className="border-gray-300 text-black hover:bg-gray-50"
+                    size="sm"
+                    className="border-gray-300 text-black hover:bg-gray-50 text-xs sm:text-sm"
                     data-testid="button-accept-necessary-cookies"
                   >
                     Necessary Only
@@ -145,10 +147,11 @@ export default function CookieConsent() {
                   <Button
                     onClick={() => setShowSettings(true)}
                     variant="ghost"
-                    className="text-gray-600 hover:text-black"
+                    size="sm"
+                    className="text-gray-600 hover:text-black text-xs sm:text-sm"
                     data-testid="button-cookie-settings"
                   >
-                    <Settings size={16} className="mr-2" />
+                    <Settings size={14} className="mr-1" />
                     Settings
                   </Button>
                 </div>
@@ -156,10 +159,10 @@ export default function CookieConsent() {
               
               <button
                 onClick={() => setShowBanner(false)}
-                className="flex-shrink-0 p-1 text-gray-400 hover:text-gray-600"
+                className="flex-shrink-0 p-1 text-gray-400 hover:text-gray-600 absolute top-2 right-2 sm:relative sm:top-0 sm:right-0"
                 data-testid="button-close-cookie-banner"
               >
-                <X size={20} />
+                <X size={16} />
               </button>
             </div>
           </Card>
