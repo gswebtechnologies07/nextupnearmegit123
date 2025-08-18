@@ -34,10 +34,10 @@ const locationSchema = z.object({
 const businessFormSchema = z.object({
   businessName: z.string().min(1, "Business name is required"),
   businessType: z.string().min(1, "Business type is required"),
-  address: z.string().min(1, "Address is required"),
   city: z.string().min(1, "City is required"),
-  state: z.string().min(1, "State is required"),
   zipCode: z.string().min(5, "Valid ZIP code required"),
+  address: z.string().min(1, "Address is required"),
+  state: z.string().min(1, "State is required"),
   openingDate: z.string().optional(),
   estimatedTimeframe: z.string().optional(),
   isRelocating: z.boolean().default(false),
@@ -53,6 +53,8 @@ const businessFormSchema = z.object({
 const eventFormSchema = z.object({
   eventTitle: z.string().min(1, "Event title is required"),
   eventType: z.string().min(1, "Event type is required"),
+  city: z.string().min(1, "City is required"),
+  zipCode: z.string().min(5, "Valid ZIP code required"),
   address: z.string().optional(),
   isVirtual: z.boolean().default(false),
   startDate: z.string().min(1, "Start date is required"),
@@ -85,7 +87,7 @@ interface ListingData {
 
 export default function ListBusiness() {
   const [, setLocation] = useLocation();
-  const [currentStep, setCurrentStep] = useState<"chooser" | "location" | "form" | "preview" | "tier2-payment" | "thank-you">("chooser");
+  const [currentStep, setCurrentStep] = useState<"chooser" | "form" | "preview" | "tier2-payment" | "thank-you">("chooser");
   const [showChooserModal, setShowChooserModal] = useState(false);
   const [listingData, setListingData] = useState<Partial<ListingData>>({});
   const [cityLaunched, setCityLaunched] = useState(true); // Mock - would check against API
@@ -108,10 +110,44 @@ export default function ListBusiness() {
 
   const businessForm = useForm<BusinessFormData>({
     resolver: zodResolver(businessFormSchema),
+    defaultValues: {
+      businessName: "",
+      businessType: "",
+      city: "",
+      zipCode: "",
+      address: "",
+      state: "",
+      openingDate: "",
+      estimatedTimeframe: "",
+      isRelocating: false,
+      isNewLocation: false,
+      description: "",
+      contactEmail: "",
+      contactPhone: "",
+      website: "",
+      socialMedia: "",
+    },
   });
 
   const eventForm = useForm<EventFormData>({
     resolver: zodResolver(eventFormSchema),
+    defaultValues: {
+      eventTitle: "",
+      eventType: "",
+      city: "",
+      zipCode: "",
+      address: "",
+      isVirtual: false,
+      startDate: "",
+      endDate: "",
+      isMultiDay: false,
+      description: "",
+      ticketLink: "",
+      contactEmail: "",
+      contactPhone: "",
+      website: "",
+      socialMedia: "",
+    },
   });
 
   const submitMutation = useMutation({
@@ -143,24 +179,15 @@ export default function ListBusiness() {
   const handleChooserSubmit = (data: ChooserData) => {
     setListingData({ ...listingData, ...data });
     setShowChooserModal(false);
-    setCurrentStep("location");
-  };
-
-  const handleLocationSubmit = (data: LocationData) => {
-    // Mock city launch check - would be API call
-    const isLaunched = data.city.toLowerCase() !== "coming-soon-city";
-    setCityLaunched(isLaunched);
-    
-    setListingData({ 
-      ...listingData, 
-      city: data.city, 
-      zipCode: data.zipCode,
-      cityLaunched: isLaunched 
-    });
     setCurrentStep("form");
   };
 
   const handleFormSubmit = (data: BusinessFormData | EventFormData) => {
+    // Mock city launch check - would be API call
+    const city = 'city' in data ? data.city : '';
+    const isLaunched = city.toLowerCase() !== "coming-soon-city";
+    setCityLaunched(isLaunched);
+    
     // Mock duplicate check - would be API call
     const isDuplicate = false; // Mock logic
     setDuplicateFound(isDuplicate);
@@ -174,7 +201,13 @@ export default function ListBusiness() {
       return;
     }
 
-    setListingData({ ...listingData, formData: data });
+    setListingData({ 
+      ...listingData, 
+      formData: data,
+      city: city,
+      zipCode: 'zipCode' in data ? data.zipCode : '',
+      cityLaunched: isLaunched 
+    });
     setCurrentStep("preview");
   };
 
@@ -376,8 +409,12 @@ export default function ListBusiness() {
     );
   }
 
-  // Location Step
-  if (currentStep === "location") {
+
+
+  // Core Form Step
+  if (currentStep === "form") {
+    const isBusinessForm = listingData.listingType === "business";
+    
     return (
       <div className="min-h-screen bg-white text-slate-custom">
         <Header />
@@ -397,115 +434,36 @@ export default function ListBusiness() {
           </div>
         </div>
 
-        {/* Location Header */}
-        <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="location-title">
-              Where is your {listingData.listingType}?
-            </h1>
-            <p className="text-xl text-slate-custom">
-              Enter your city or ZIP code to get started
-            </p>
-          </div>
-        </section>
-
-        {/* Location Form */}
-        <section className="py-16">
-          <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Form {...locationForm}>
-              <form onSubmit={locationForm.handleSubmit(handleLocationSubmit)} className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-4">
-                  <FormField
-                    control={locationForm.control}
-                    name="city"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>City</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="Enter city name" 
-                            {...field} 
-                            data-testid="input-city"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={locationForm.control}
-                    name="zipCode"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>ZIP Code</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="Enter ZIP code" 
-                            {...field} 
-                            data-testid="input-zipcode"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="text-center">
-                  <Button 
-                    type="submit" 
-                    size="lg"
-                    className="bg-primary hover:bg-primary/90 px-8"
-                    data-testid="button-continue-location"
-                  >
-                    Continue <ChevronRight className="ml-2" size={20} />
-                  </Button>
-                </div>
-              </form>
-            </Form>
-          </div>
-        </section>
-
-        <Footer />
-        <ScrollToTop />
-      </div>
-    );
-  }
-
-  // Core Form Step
-  if (currentStep === "form") {
-    const isBusinessForm = listingData.listingType === "business";
-    
-    return (
-      <div className="min-h-screen bg-white text-slate-custom">
-        <Header />
-        
-        {/* Back Button */}
-        <div className="bg-gray-50 py-4">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Button
-              variant="ghost"
-              onClick={() => setCurrentStep("location")}
-              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
-              data-testid="button-back-location"
-            >
-              <ArrowLeft size={20} />
-              <span>Back to Location</span>
-            </Button>
-          </div>
-        </div>
-
         {/* Form Header */}
         <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            {!cityLaunched && (
-              <div className="mb-6">
-                <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-300">
-                  Coming Soon City - Your listing will be published when {listingData.city} launches
-                </Badge>
+            {/* Progress Indicator */}
+            <div className="mb-8">
+              <div className="flex items-center justify-center space-x-2">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium">
+                    1
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-primary">Details</span>
+                </div>
+                <div className="w-8 h-0.5 bg-gray-300"></div>
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-gray-300 text-gray-500 rounded-full flex items-center justify-center text-sm font-medium">
+                    2
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-gray-500">Preview</span>
+                </div>
+                <div className="w-8 h-0.5 bg-gray-300"></div>
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-gray-300 text-gray-500 rounded-full flex items-center justify-center text-sm font-medium">
+                    3
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-gray-500">Publish</span>
+                </div>
               </div>
-            )}
+              <p className="text-sm text-slate-custom mt-2">Step 1 of 3</p>
+            </div>
+            
             <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="form-title">
               {isBusinessForm ? "Business Details" : "Event Details"}
             </h1>
@@ -560,6 +518,44 @@ export default function ListBusiness() {
                     )}
                   />
 
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={businessForm.control}
+                      name="city"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>City *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter city name" 
+                              {...field} 
+                              data-testid="input-city"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={businessForm.control}
+                      name="zipCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>ZIP Code *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter ZIP code" 
+                              {...field} 
+                              data-testid="input-zipcode"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
                   <FormField
                     control={businessForm.control}
                     name="address"
@@ -578,56 +574,20 @@ export default function ListBusiness() {
                     )}
                   />
 
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <FormField
-                      control={businessForm.control}
-                      name="city"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>City *</FormLabel>
-                          <FormControl>
-                            <Input 
-                              value={listingData.city}
-                              disabled
-                              data-testid="input-city-readonly"
-                            />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={businessForm.control}
-                      name="state"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>State *</FormLabel>
-                          <FormControl>
-                            <Input 
-                              placeholder="Enter state" 
-                              {...field} 
-                              data-testid="input-state"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
                   <FormField
                     control={businessForm.control}
-                    name="zipCode"
+                    name="state"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>ZIP Code *</FormLabel>
+                        <FormLabel>State *</FormLabel>
                         <FormControl>
                           <Input 
-                            value={listingData.zipCode}
-                            disabled
-                            data-testid="input-zipcode-readonly"
+                            placeholder="Enter state" 
+                            {...field} 
+                            data-testid="input-state"
                           />
                         </FormControl>
+                        <FormMessage />
                       </FormItem>
                     )}
                   />
@@ -787,6 +747,44 @@ export default function ListBusiness() {
                     )}
                   />
 
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <FormField
+                      control={eventForm.control}
+                      name="city"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>City *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter city name" 
+                              {...field} 
+                              data-testid="input-event-city"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={eventForm.control}
+                      name="zipCode"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>ZIP Code *</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Enter ZIP code" 
+                              {...field} 
+                              data-testid="input-event-zipcode"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+
                   <FormField
                     control={eventForm.control}
                     name="isVirtual"
@@ -916,6 +914,33 @@ export default function ListBusiness() {
         {/* Preview Header */}
         <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            {/* Progress Indicator */}
+            <div className="mb-8">
+              <div className="flex items-center justify-center space-x-2">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                    ✓
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-green-600">Details</span>
+                </div>
+                <div className="w-8 h-0.5 bg-green-500"></div>
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium">
+                    2
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-primary">Preview</span>
+                </div>
+                <div className="w-8 h-0.5 bg-gray-300"></div>
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-gray-300 text-gray-500 rounded-full flex items-center justify-center text-sm font-medium">
+                    3
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-gray-500">Publish</span>
+                </div>
+              </div>
+              <p className="text-sm text-slate-custom mt-2">Step 2 of 3</p>
+            </div>
+            
             <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="preview-title">
               Preview Your Listing
             </h1>
@@ -1153,6 +1178,33 @@ export default function ListBusiness() {
         
         <section className="py-16">
           <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Progress Indicator */}
+            <div className="mb-8">
+              <div className="flex items-center justify-center space-x-2">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                    ✓
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-green-600">Details</span>
+                </div>
+                <div className="w-8 h-0.5 bg-green-500"></div>
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                    ✓
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-green-600">Preview</span>
+                </div>
+                <div className="w-8 h-0.5 bg-green-500"></div>
+                <div className="flex items-center">
+                  <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                    ✓
+                  </div>
+                  <span className="ml-2 text-sm font-medium text-green-600">Publish</span>
+                </div>
+              </div>
+              <p className="text-sm text-slate-custom mt-2">Step 3 of 3 - Complete!</p>
+            </div>
+
             {/* Success Message */}
             <div className="text-center mb-8">
               <div className="mx-auto w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mb-6">
