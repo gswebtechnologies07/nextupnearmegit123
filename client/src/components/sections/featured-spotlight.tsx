@@ -52,10 +52,10 @@ export default function FeaturedSpotlight() {
     <section className="py-16" data-testid="featured-spotlight-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="spotlight-title">
-            Entrepreneur Spotlight
+          <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="spotlight-title">
+            Spotlight: Local Stories from Entrepreneurs and Organizers
           </h2>
-          <p className="text-xl text-slate-custom max-w-3xl mx-auto" data-testid="spotlight-subtitle">
+          <p className="text-xl text-num-medium-gray max-w-3xl mx-auto" data-testid="spotlight-subtitle">
             Meet the passionate entrepreneurs bringing new experiences to their communities
           </p>
         </div>
