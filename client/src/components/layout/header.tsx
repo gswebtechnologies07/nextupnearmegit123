@@ -70,7 +70,7 @@ export default function Header() {
                 <div className="relative max-w-sm">
                   <CitySearch 
                     onCitySelect={handleCitySelect}
-                    placeholder="Enter city name"
+                    placeholder="Enter city or ZIP"
                     className="py-2 text-sm rounded-lg bg-gray-50 w-full"
                     showButton={false}
                     simpleMode={true}
@@ -137,7 +137,7 @@ export default function Header() {
                       handleCitySelect(city);
                       setIsMenuOpen(false);
                     }}
-                    placeholder="Enter city name"
+                    placeholder="Enter city or ZIP"
                     className="py-2 text-sm rounded-lg bg-gray-50 w-full"
                     showButton={false}
                     simpleMode={true}

@@ -31,7 +31,7 @@ export default function HowItWorks() {
                 </div>
                 <div>
                   <h4 className="text-base sm:text-lg font-semibold text-num-black mb-1 sm:mb-2">1. Search Your City</h4>
-                  <p className="text-num-medium-gray text-sm sm:text-base">Enter your city name to discover what's coming to your neighborhood.</p>
+                  <p className="text-num-medium-gray text-sm sm:text-base">Enter your city or ZIP code to discover what's coming to your neighborhood.</p>
                 </div>
               </div>
               

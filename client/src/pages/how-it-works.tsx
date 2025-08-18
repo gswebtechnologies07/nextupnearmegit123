@@ -48,7 +48,7 @@ const HOW_IT_WORKS_STEPS = [
   {
     step: "01",
     title: "Search Your City",
-    description: "Enter your city name or browse our growing list of supported locations. We cover major metropolitan areas and are constantly expanding.",
+    description: "Enter your city or ZIP code to browse our growing list of supported locations. We cover major metropolitan areas and are constantly expanding.",
     icon: <MapPin className="w-8 h-8 text-primary" />,
     color: "bg-blue-50 border-blue-200"
   },
@@ -230,7 +230,7 @@ export default function HowItWorks() {
           {
             "@type": "HowToStep",
             "name": "Search Your City",
-            "text": "Enter your city name or browse our growing list of supported locations."
+            "text": "Enter your city or ZIP code to browse our growing list of supported locations."
           },
           {
             "@type": "HowToStep", 

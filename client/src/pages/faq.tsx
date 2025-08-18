@@ -31,7 +31,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "how-does-it-work",
     question: "How does NextUpNearMe work?",
-    answer: "Simply enter your city name to see what's opening near you. Browse by category, check out featured listings, or sign up for our weekly digest to get updates delivered to your inbox every Friday. Business owners can also list their upcoming openings to build excitement before launch.",
+    answer: "Simply enter your city or ZIP code to see what's opening near you. Browse by category, check out featured listings, or sign up for our weekly digest to get updates delivered to your inbox every Friday. Business owners can also list their upcoming openings to build excitement before launch.",
     category: "general",
     popular: true
   },

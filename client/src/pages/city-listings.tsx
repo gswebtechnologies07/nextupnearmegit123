@@ -406,7 +406,7 @@ export default function CityListings() {
                 <div className="max-w-2xl mx-auto mb-4">
                   <CitySearch 
                     onCitySelect={handleCitySearch}
-                    placeholder="Enter city name to discover upcoming businesses & events"
+                    placeholder="Enter city or ZIP to discover upcoming businesses & events"
                     className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
                     data-testid="input-city-search"
                   />
