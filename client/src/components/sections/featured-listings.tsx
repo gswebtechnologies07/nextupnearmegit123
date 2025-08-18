@@ -11,6 +11,7 @@ import {
   SelectValue 
 } from "@/components/ui/select";
 import { useState } from "react";
+import { POPULAR_CITIES, DEFAULT_CITY } from "@shared/home-config";
 
 const FEATURED_BUSINESSES = [
   {
@@ -63,17 +64,8 @@ const FEATURED_BUSINESSES = [
   }
 ];
 
-const POPULAR_CITIES = [
-  { value: "austin", label: "Austin, TX" },
-  { value: "denver", label: "Denver, CO" },
-  { value: "portland", label: "Portland, OR" },
-  { value: "seattle", label: "Seattle, WA" },
-  { value: "san-francisco", label: "San Francisco, CA" },
-  { value: "new-york", label: "New York, NY" },
-];
-
 export default function FeaturedListings() {
-  const [selectedCity, setSelectedCity] = useState("austin");
+  const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
   const [, setLocation] = useLocation();
   const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery<typeof FEATURED_BUSINESSES>({
     queryKey: ['/api/businesses/featured'],

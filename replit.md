@@ -12,6 +12,14 @@ Preferred communication style: Simple, everyday language.
 
 ## Important Platform Features
 
+### Home Page Configuration System
+- **Central configuration** in `shared/home-config.ts` for easy content management
+- **Popular Cities**: Configure 3-6 cities for city selector dropdowns
+- **Home Page Categories**: Select any 4 categories from 8 available options  
+- **Automatic validation** warns of configuration issues in development
+- **Hot reload support** - changes take effect immediately without component edits
+- **Documentation**: Complete guide in `README_HOME_CONFIG.md`
+
 ### Business Login System
 - Only Tier 3 featured businesses ($29.99) receive login credentials and dashboard access
 - Featured businesses get automatic account creation upon tier 3 subscription

@@ -1,0 +1,71 @@
+// Home page configuration - easily manage content without touching component code
+// This file controls what appears on the home page sections
+
+export interface City {
+  value: string;
+  label: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  icon: string;
+  count: number;
+  color: string;
+}
+
+// POPULAR CITIES CONFIGURATION
+// You can have 3-6 cities here. Just add/remove cities as needed.
+export const POPULAR_CITIES: City[] = [
+  { value: "austin", label: "Austin, TX" },
+  { value: "denver", label: "Denver, CO" },
+  { value: "portland", label: "Portland, OR" },
+  { value: "seattle", label: "Seattle, WA" },
+  { value: "san-francisco", label: "San Francisco, CA" },
+  { value: "new-york", label: "New York, NY" },
+];
+
+// HOME PAGE CATEGORIES CONFIGURATION  
+// These 4 categories will show on the home page. Change the order or swap out categories as needed.
+// Available categories: food-drink, retail, services, fitness, entertainment, automotive, health, professional
+export const HOME_PAGE_CATEGORIES: Category[] = [
+  { id: 'food-drink', name: 'Food & Drink', icon: '🍕', count: 245, color: 'bg-red-50 hover:bg-red-100' },
+  { id: 'retail', name: 'Retail & Shopping', icon: '🛍️', count: 189, color: 'bg-purple-50 hover:bg-purple-100' },
+  { id: 'services', name: 'Services', icon: '✂️', count: 134, color: 'bg-blue-50 hover:bg-blue-100' },
+  { id: 'fitness', name: 'Fitness & Wellness', icon: '💪', count: 98, color: 'bg-green-50 hover:bg-green-100' },
+];
+
+// ALL AVAILABLE CATEGORIES 
+// This is the complete list of categories. Don't modify this unless adding new category types.
+export const ALL_CATEGORIES: Category[] = [
+  { id: 'food-drink', name: 'Food & Drink', icon: '🍕', count: 245, color: 'bg-red-50 hover:bg-red-100' },
+  { id: 'retail', name: 'Retail & Shopping', icon: '🛍️', count: 189, color: 'bg-purple-50 hover:bg-purple-100' },
+  { id: 'services', name: 'Services', icon: '✂️', count: 134, color: 'bg-blue-50 hover:bg-blue-100' },
+  { id: 'fitness', name: 'Fitness & Wellness', icon: '💪', count: 98, color: 'bg-green-50 hover:bg-green-100' },
+  { id: 'entertainment', name: 'Entertainment', icon: '🎬', count: 76, color: 'bg-yellow-50 hover:bg-yellow-100' },
+  { id: 'automotive', name: 'Automotive', icon: '🚗', count: 45, color: 'bg-gray-50 hover:bg-gray-100' },
+  { id: 'health', name: 'Healthcare', icon: '🏥', count: 67, color: 'bg-teal-50 hover:bg-teal-100' },
+  { id: 'professional', name: 'Professional Services', icon: '💼', count: 112, color: 'bg-indigo-50 hover:bg-indigo-100' },
+];
+
+// Helper function to validate configuration
+export function validateHomeConfig() {
+  if (POPULAR_CITIES.length < 3 || POPULAR_CITIES.length > 6) {
+    console.warn(`Warning: POPULAR_CITIES should have 3-6 cities, currently has ${POPULAR_CITIES.length}`);
+  }
+  
+  if (HOME_PAGE_CATEGORIES.length !== 4) {
+    console.warn(`Warning: HOME_PAGE_CATEGORIES should have exactly 4 categories, currently has ${HOME_PAGE_CATEGORIES.length}`);
+  }
+  
+  // Check if home page categories exist in all categories
+  const allCategoryIds = ALL_CATEGORIES.map(cat => cat.id);
+  const invalidCategories = HOME_PAGE_CATEGORIES.filter(cat => !allCategoryIds.includes(cat.id));
+  
+  if (invalidCategories.length > 0) {
+    console.warn(`Warning: Invalid categories in HOME_PAGE_CATEGORIES:`, invalidCategories.map(cat => cat.id));
+  }
+}
+
+// Default city for initial load
+export const DEFAULT_CITY = POPULAR_CITIES[0]?.value || "austin";

@@ -1,20 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
-
-const CATEGORIES = [
-  { id: 'food-drink', name: 'Food & Drink', icon: '🍕', count: 245, color: 'bg-red-50 hover:bg-red-100' },
-  { id: 'retail', name: 'Retail & Shopping', icon: '🛍️', count: 189, color: 'bg-purple-50 hover:bg-purple-100' },
-  { id: 'services', name: 'Services', icon: '✂️', count: 134, color: 'bg-blue-50 hover:bg-blue-100' },
-  { id: 'fitness', name: 'Fitness & Wellness', icon: '💪', count: 98, color: 'bg-green-50 hover:bg-green-100' },
-  { id: 'entertainment', name: 'Entertainment', icon: '🎬', count: 76, color: 'bg-yellow-50 hover:bg-yellow-100' },
-  { id: 'automotive', name: 'Automotive', icon: '🚗', count: 45, color: 'bg-gray-50 hover:bg-gray-100' },
-  { id: 'health', name: 'Healthcare', icon: '🏥', count: 67, color: 'bg-teal-50 hover:bg-teal-100' },
-  { id: 'professional', name: 'Professional Services', icon: '💼', count: 112, color: 'bg-indigo-50 hover:bg-indigo-100' },
-];
+import { HOME_PAGE_CATEGORIES, validateHomeConfig } from "@shared/home-config";
 
 export default function Categories() {
   const [, setLocation] = useLocation();
+
+  // Validate configuration on component load
+  if (process.env.NODE_ENV === 'development') {
+    validateHomeConfig();
+  }
 
   const handleCategoryClick = (categoryId: string) => {
     setLocation(`/categories?category=${categoryId}`);
@@ -33,7 +28,7 @@ export default function Categories() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {CATEGORIES.slice(0, 4).map((category) => (
+          {HOME_PAGE_CATEGORIES.map((category) => (
             <button
               key={category.id}
               onClick={() => handleCategoryClick(category.id)}
