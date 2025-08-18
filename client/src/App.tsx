@@ -19,6 +19,7 @@ import CityListings from "@/pages/city-listings";
 import HowItWorks from "@/pages/how-it-works";
 import AdminConsole from "@/pages/admin";
 import BusinessProfile from "@/pages/business-profile";
+import FAQ from "@/pages/faq";
 
 function Router() {
   return (
@@ -38,6 +39,7 @@ function Router() {
       <Route path="/how-it-works" component={HowItWorks} />
       <Route path="/admin" component={AdminConsole} />
       <Route path="/business/:id" component={BusinessProfile} />
+      <Route path="/faq" component={FAQ} />
       <Route component={NotFound} />
     </Switch>
   );

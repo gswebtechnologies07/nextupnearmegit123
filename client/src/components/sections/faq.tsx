@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, ArrowRight } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
 
 const FAQ_ITEMS = [
   {
@@ -93,16 +95,28 @@ export default function FAQ() {
         </div>
 
         <div className="text-center mt-12">
-          <p className="text-slate-custom mb-4">
-            Still have questions? We're here to help!
-          </p>
-          <a 
-            href="/contact"
-            className="inline-flex items-center text-primary hover:text-primary/80 font-semibold"
-            data-testid="link-contact-us"
-          >
-            Contact Us →
-          </a>
+          <div className="space-y-4">
+            <Link href="/faq">
+              <Button 
+                variant="outline" 
+                className="inline-flex items-center space-x-2 mb-4"
+                data-testid="button-view-more-faq"
+              >
+                <span>View More Questions</span>
+                <ArrowRight size={16} />
+              </Button>
+            </Link>
+            <div>
+              <p className="text-slate-custom mb-4">
+                Still have questions? We're here to help!
+              </p>
+              <Link href="/admin">
+                <span className="inline-flex items-center text-primary hover:text-primary/80 font-semibold cursor-pointer" data-testid="link-contact-us">
+                  Contact Us →
+                </span>
+              </Link>
+            </div>
+          </div>
         </div>
       </div>
     </section>

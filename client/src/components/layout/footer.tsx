@@ -66,7 +66,7 @@ export default function Footer() {
               <li><Link href="/city/austin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-browse-category">Browse by Category</Link></li>
               <li><Link href="/city/austin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-events-promotions">Events & Promotions</Link></li>
               <li><Link href="/city/austin?filter=recently_opened" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-just-opened">Just Opened</Link></li>
-              <li><Link href="/admin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-faq">Admin Console</Link></li>
+              <li><Link href="/faq" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-faq">FAQ</Link></li>
             </ul>
           </div>
           
