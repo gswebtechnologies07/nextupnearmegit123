@@ -1,0 +1,205 @@
+Got it — thanks for catching that. I’ll rewrite the Email Document for NextUpNearMe under the correct brand name, with all flows included.
+
+
+---
+
+📧 NextUpNearMe — Email Document
+
+1. Free Listing Emails
+
+A. Confirmation (Free Listing)
+
+Trigger: User submits a business/event with free option.
+
+Subject Line: “Your business/event has been added to NextUpNearMe!”
+
+Body:
+
+Thank them for submitting.
+
+Provide a preview of how the listing will appear.
+
+Mention that it is pending admin approval before going live.
+
+Upsell CTA: “Upgrade to Featured for $29 — get priority placement and city-wide exposure.”
+
+
+
+
+---
+
+B. Approval (Free Listing)
+
+Trigger: Admin approves listing.
+
+Subject Line: “Your listing is now live on NextUpNearMe!”
+
+Body:
+
+Confirm that their listing is live.
+
+Include direct link to their profile page.
+
+Highlight limited exposure for free tier.
+
+Upsell CTA: “Upgrade anytime to Featured to be seen first in your category.”
+
+
+
+
+---
+
+2. Featured (Tier 2) Listing Emails
+
+A. Confirmation (Featured Listing)
+
+Trigger: User submits & pays for featured listing.
+
+Subject Line: “Your Featured Listing is live on NextUpNearMe!”
+
+Body:
+
+Thank them for choosing Featured.
+
+Confirm auto-publish status.
+
+Explain benefits:
+
+Top spot in category/subcategory.
+
+Opening Day city-wide spotlight.
+
+Renew anytime.
+
+
+Include direct link to their dashboard.
+
+
+
+
+---
+
+B. Performance Reports
+
+Trigger:
+
+Weekly: engagement update.
+
+End of 30-day cycle: final performance summary.
+
+
+Body:
+
+Weekly: “Your listing had X views, Y clicks this week.”
+
+Final: “Your Featured Listing reached [X] views, [Y] clicks in 30 days.”
+
+Renew CTA: “Keep your business at the top — renew Featured today.”
+
+
+
+
+---
+
+3. Tier 3 (Unlock Basic Info) Emails
+
+A. Upgrade Prompt
+
+Trigger: Free listings limited to name + category only. User receives email to unlock full profile.
+
+Subject Line: “Want more people to discover your business?”
+
+Body:
+
+Explain that free tier hides details like description, contact, social links.
+
+Offer unlock for flat fee (Tier 3).
+
+CTA: “Unlock full details now.”
+
+
+
+
+---
+
+4. Event-Specific Emails
+
+A. Event Confirmation
+
+Trigger: Event organizer submits listing.
+
+Body:
+
+Confirmation with event details.
+
+Reminder: Event listings expire the day after the event.
+
+Upsell CTA for Featured visibility before the event date.
+
+
+
+B. Event Expiration
+
+Trigger: One day after event.
+
+Body:
+
+Thank organizer.
+
+Link to “Suggest another event” flow.
+
+Upsell CTA: Featured listing for future events.
+
+
+
+
+---
+
+5. Lifecycle & Status Emails
+
+Pending Approval Notice: Confirmation that admin review is ongoing.
+
+Approved & Live: Goes out after admin action.
+
+Flagged Listing Notice: If user submission is flagged for duplicate or incorrect info.
+
+Archived Notice:
+
+Business: 30 days after opening date.
+
+Event: 1 day after event date.
+
+Email includes link to archived profile + upsell CTA.
+
+
+
+
+---
+
+6. Waitlist & Notification Emails
+
+Waitlist (Featured Slots Full):
+
+Subject: “Featured spot currently full — you’re on the Priority List.”
+
+Notify when spot opens.
+
+
+City Launch Notification:
+
+When a fallback “Coming Soon” city launches, all waitlist signups get notified.
+
+
+Notify Me (Visitor):
+
+Visitors who clicked “Notify Me” for a business/event receive launch/opening reminders.
+
+
+
+
+---
+
+✅ This email doc now matches the NextUpNearMe brand, includes free → Tier 2 → Tier 3 upgrade logic, and accounts for business + event flows as well as status/lifecycle rules.
+
+Do you want me to now map each email to its exact trigger + listing status (Pending, Verified, Featured, Archived, etc.) so it ties into the workflow you asked for earlier?
+

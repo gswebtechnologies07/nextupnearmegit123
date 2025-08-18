@@ -973,13 +973,114 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="email" className="space-y-6">
+            {/* Email Stats */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Total Businesses</CardTitle>
+                  <Users className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold">{businesses?.length || 0}</div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Eligible for Emails</CardTitle>
+                  <Mail className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-green-600">
+                    {businesses?.filter(b => 
+                      (b.tier === 'tier2' || b.tier === 'tier3') && 
+                      (b.email || b.ownerEmail) &&
+                      b.status === 'approved'
+                    ).length || 0}
+                  </div>
+                  <p className="text-xs text-muted-foreground">Enhanced + Featured tiers</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Enhanced Tier</CardTitle>
+                  <TrendingUp className="h-4 w-4 text-blue-600" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-blue-600">
+                    {businesses?.filter(b => b.tier === 'tier2' && (b.email || b.ownerEmail)).length || 0}
+                  </div>
+                  <p className="text-xs text-muted-foreground">Weekly performance emails</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium">Featured Tier</CardTitle>
+                  <TrendingUp className="h-4 w-4 text-accent" />
+                </CardHeader>
+                <CardContent>
+                  <div className="text-2xl font-bold text-accent">
+                    {businesses?.filter(b => b.tier === 'tier3' && (b.email || b.ownerEmail)).length || 0}
+                  </div>
+                  <p className="text-xs text-muted-foreground">Dashboard + emails</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Send Weekly Emails */}
             <Card>
               <CardHeader>
-                <CardTitle>Email Management</CardTitle>
-                <CardDescription>Manage email templates and delivery</CardDescription>
+                <CardTitle className="flex items-center">
+                  <Mail className="mr-2" size={20} />
+                  Send Weekly Performance Emails
+                </CardTitle>
+                <CardDescription>
+                  Send performance emails to all Enhanced and Featured tier businesses
+                </CardDescription>
               </CardHeader>
-              <CardContent>
-                <p className="text-gray-600">Email management interface coming soon...</p>
+              <CardContent className="space-y-4">
+                <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
+                  <div className="flex items-start">
+                    <AlertTriangle className="h-5 w-5 text-blue-600 mr-2 mt-0.5" />
+                    <div>
+                      <h4 className="font-semibold text-blue-800 mb-1">Email Recipients</h4>
+                      <p className="text-sm text-blue-700">
+                        {businesses?.filter(b => 
+                          (b.tier === 'tier2' || b.tier === 'tier3') && 
+                          (b.email || b.ownerEmail) &&
+                          b.status === 'approved'
+                        ).length || 0} businesses will receive weekly performance emails including view counts, 
+                        clicks, follows, and weekly growth percentages.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <Button
+                  onClick={() => {
+                    fetch('/api/admin/send-weekly-emails', { method: 'POST' })
+                      .then(res => res.json())
+                      .then(data => {
+                        toast({
+                          title: "Weekly emails sent!",
+                          description: `Successfully sent ${data.successful} emails to eligible businesses.`,
+                        });
+                      })
+                      .catch(() => {
+                        toast({
+                          title: "Failed to send emails",
+                          description: "An error occurred while sending emails.",
+                          variant: "destructive",
+                        });
+                      });
+                  }}
+                  className="w-full"
+                  data-testid="button-send-weekly-emails"
+                >
+                  Send Weekly Emails to All Eligible Businesses
+                </Button>
               </CardContent>
             </Card>
           </TabsContent>

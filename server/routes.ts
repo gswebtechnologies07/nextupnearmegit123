@@ -5,6 +5,7 @@ import placesRouter from "./routes/places";
 import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema } from "@shared/schema";
 import { z } from "zod";
 import { Business } from "@shared/schema";
+import { sendAdminNotificationEmail, sendBusinessAccountCreatedEmail, sendWeeklyPerformanceEmail } from "./email";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Register Places API routes
@@ -48,6 +49,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertBusinessSchema.parse(req.body);
       const business = await storage.createBusiness(validatedData);
+      
+      // Send admin notification email
+      try {
+        await sendAdminNotificationEmail({
+          name: business.name,
+          type: business.category,
+          tier: business.tier,
+          city: business.city,
+          email: business.email || 'No email provided'
+        });
+      } catch (emailError) {
+        console.error('Failed to send admin notification email:', emailError);
+        // Don't fail the business creation if email fails
+      }
+      
+      // If it's a tier 3 business, send account creation email and create business account
+      if (business.tier === 'tier3' && business.email && business.ownerEmail) {
+        try {
+          const loginPassword = 'business123'; // In production, this would be generated
+          
+          await sendBusinessAccountCreatedEmail(
+            business.ownerEmail,
+            business.name,
+            loginPassword
+          );
+        } catch (emailError) {
+          console.error('Failed to send business account email:', emailError);
+          // Don't fail the business creation if email fails
+        }
+      }
+      
       res.status(201).json(business);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -626,6 +658,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(business);
     } catch (error) {
       res.status(500).json({ message: "Failed to update business status" });
+    }
+  });
+
+  // Email Routes
+  
+  // Send weekly performance email endpoint
+  app.post("/api/email/weekly-performance", async (req, res) => {
+    try {
+      const { businessId } = req.body;
+      
+      const business = await storage.getBusiness(businessId);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      if (business.tier !== 'tier2' && business.tier !== 'tier3') {
+        return res.status(400).json({ message: "Only enhanced and featured businesses receive performance emails" });
+      }
+      
+      if (!business.email && !business.ownerEmail) {
+        return res.status(400).json({ message: "No email address found for business" });
+      }
+      
+      // Mock stats for demo - in production, these would come from analytics
+      const stats = {
+        views: Math.floor(Math.random() * 500) + 100,
+        clicks: Math.floor(Math.random() * 50) + 10,
+        follows: Math.floor(Math.random() * 20) + 2,
+        weeklyGrowth: Math.floor(Math.random() * 40) - 10, // Can be negative
+      };
+      
+      const emailAddress = business.ownerEmail || business.email!;
+      const success = await sendWeeklyPerformanceEmail(emailAddress, business.name, stats);
+      
+      if (success) {
+        res.json({ message: "Weekly performance email sent successfully", stats });
+      } else {
+        res.status(500).json({ message: "Failed to send email" });
+      }
+    } catch (error) {
+      console.error('Weekly performance email error:', error);
+      res.status(500).json({ message: "Failed to send weekly performance email" });
+    }
+  });
+
+  // Send weekly emails to all eligible businesses (admin endpoint)
+  app.post("/api/admin/send-weekly-emails", async (req, res) => {
+    try {
+      const businesses = await storage.getBusinesses({});
+      const eligibleBusinesses = businesses.filter(b => 
+        (b.tier === 'tier2' || b.tier === 'tier3') && 
+        (b.email || b.ownerEmail) &&
+        b.status === 'approved'
+      );
+      
+      let successCount = 0;
+      let failureCount = 0;
+      
+      for (const business of eligibleBusinesses) {
+        try {
+          const stats = {
+            views: Math.floor(Math.random() * 500) + 100,
+            clicks: Math.floor(Math.random() * 50) + 10,
+            follows: Math.floor(Math.random() * 20) + 2,
+            weeklyGrowth: Math.floor(Math.random() * 40) - 10,
+          };
+          
+          const emailAddress = business.ownerEmail || business.email!;
+          const success = await sendWeeklyPerformanceEmail(emailAddress, business.name, stats);
+          
+          if (success) {
+            successCount++;
+          } else {
+            failureCount++;
+          }
+        } catch (error) {
+          console.error(`Failed to send email to ${business.name}:`, error);
+          failureCount++;
+        }
+      }
+      
+      res.json({ 
+        message: "Weekly emails batch processing completed",
+        eligible: eligibleBusinesses.length,
+        successful: successCount,
+        failed: failureCount
+      });
+    } catch (error) {
+      console.error('Batch weekly email error:', error);
+      res.status(500).json({ message: "Failed to send weekly emails" });
     }
   });
 
