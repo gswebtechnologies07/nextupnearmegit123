@@ -19,6 +19,11 @@ Preferred communication style: Simple, everyday language.
 - Login access points: header "Business Login" button, footer link, mobile menu button
 - Test credentials: joe@joespizza.com / business123
 
+### Tier System Benefits
+- **Free Tier**: Basic listing, admin approval required, no stats or emails
+- **Enhanced Tier ($9.99)**: Full profile, contact info, photos, weekly performance email with stats
+- **Featured Tier ($29.99)**: Exclusive placement (only one per business type), dashboard access, real-time analytics, homepage spotlight, newsletter inclusion
+
 ## System Architecture
 
 ### Frontend Architecture

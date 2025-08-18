@@ -1158,6 +1158,12 @@ export default function ListBusiness() {
                           <strong>Featured badge</strong> - Stand out with an "Enhanced Listing" badge that builds trust
                         </div>
                       </li>
+                      <li className="flex items-start">
+                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <strong>Weekly performance email</strong> - Get insights on views, clicks, and engagement stats
+                        </div>
+                      </li>
                     </ul>
                     
                     <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg mb-6">
@@ -1197,7 +1203,7 @@ export default function ListBusiness() {
                     Free listings require admin approval before going live
                   </p>
                   <p className="text-xs text-gray-500 mt-1">
-                    <strong>Note:</strong> Business dashboard access is only available with Featured listings ($29.99)
+                    <strong>Note:</strong> Free listings don't receive performance stats or emails. Business dashboard access is only available with Featured listings ($29.99)
                   </p>
                 </div>
               </div>
@@ -1239,6 +1245,7 @@ export default function ListBusiness() {
                   <li>✓ Custom photos & logo upload</li>
                   <li>✓ Interactive map integration</li>
                   <li>✓ Higher search ranking</li>
+                  <li>✓ Weekly performance email with stats</li>
                 </ul>
                 
                 <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg">
@@ -1344,8 +1351,8 @@ export default function ListBusiness() {
                     <CardTitle className="text-2xl text-dark-navy">Featured Spot Available!</CardTitle>
                   </div>
                   <CardDescription className="text-lg text-center">
-                    Be first in your business type in {listingData.city}. 
-                    Upgrade to Featured for $29.99. Limited slot available.
+                    Be THE ONLY featured business in your type in {listingData.city}. 
+                    Upgrade to Featured for $29.99. Exclusive slot available.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -1364,12 +1371,13 @@ export default function ListBusiness() {
                       <h4 className="font-semibold text-dark-navy mb-3">Featured Benefits:</h4>
                       <ul className="text-sm text-slate-custom space-y-1">
                         <li>• <strong>Business dashboard login account</strong> - Manage your listing & view analytics</li>
+                        <li>• <strong>Exclusive placement</strong> - Only one featured business per business type</li>
                         <li>• Top placement in your business type</li>
                         <li>• Featured badge & spotlight</li>
                         <li>• Homepage spotlight on opening day</li>
                         <li>• Newsletter feature inclusion</li>
                         <li>• Social media promotion</li>
-                        <li>• Engagement analytics</li>
+                        <li>• Real-time engagement analytics</li>
                         <li>• 30-day featured period</li>
                       </ul>
                     </div>
@@ -1382,7 +1390,7 @@ export default function ListBusiness() {
                       Upgrade to Featured Now - $29.99
                     </Button>
                     <p className="text-xs text-slate-custom text-center">
-                      Slot will be held for 12 minutes during checkout
+                      Exclusive slot will be held for 12 minutes during checkout. Only one featured business per business type.
                     </p>
                   </div>
                 </CardContent>
