@@ -63,8 +63,8 @@ export default function Header() {
           {/* Desktop Navigation */}
           <div className="hidden md:block">
             <div className="ml-10 flex items-center space-x-4">
-              {/* Sticky search bar - only shows when scrolled on homepage */}
-              {isHomepage && showStickySearch && (
+              {isHomepage && showStickySearch ? (
+                /* Sticky search bar - shows when scrolled on homepage, replaces navigation */
                 <div className="relative max-w-sm">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                   <CitySearch 
@@ -75,20 +75,20 @@ export default function Header() {
                     simpleMode={true}
                   />
                 </div>
+              ) : (
+                /* Navigation links - visible when not showing sticky search */
+                <div className="flex items-baseline space-x-4">
+                  <Link href="/categories" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
+                    Browse
+                  </Link>
+                  <Link href="/city/all?filter=just-opened" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
+                    Just Opened
+                  </Link>
+                  <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
+                    How It Works
+                  </Link>
+                </div>
               )}
-              
-              {/* Navigation links - always visible */}
-              <div className="flex items-baseline space-x-4">
-                <Link href="/categories" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
-                  Browse
-                </Link>
-                <Link href="/city/all?filter=just-opened" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
-                  Just Opened
-                </Link>
-                <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
-                  How It Works
-                </Link>
-              </div>
             </div>
           </div>
           
@@ -127,8 +127,8 @@ export default function Header() {
         {isMenuOpen && (
           <div className="md:hidden" data-testid="mobile-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
-              {/* Mobile search when on homepage and scrolled */}
-              {isHomepage && showStickySearch && (
+              {isHomepage && showStickySearch ? (
+                /* Mobile search when on homepage and scrolled - replaces navigation */
                 <div className="mb-4">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
@@ -144,16 +144,20 @@ export default function Header() {
                     />
                   </div>
                 </div>
+              ) : (
+                /* Mobile navigation links - visible when not showing sticky search */
+                <>
+                  <Link href="/categories" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+                    Browse
+                  </Link>
+                  <Link href="/city/all?filter=just-opened" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+                    Just Opened
+                  </Link>
+                  <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+                    How It Works
+                  </Link>
+                </>
               )}
-              <Link href="/categories" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
-                Browse
-              </Link>
-              <Link href="/city/all?filter=just-opened" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
-                Just Opened
-              </Link>
-              <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
-                How It Works
-              </Link>
               <Button 
                 onClick={() => {setLocation('/list-business'); setIsMenuOpen(false);}}
                 className="bg-accent-lime hover:bg-green-400 text-dark-navy font-semibold w-full mt-4"
