@@ -22,9 +22,9 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <p className="text-num-medium-gray text-lg">
-              <span className="font-semibold text-num-teal">2,847</span> new businesses & events listed • 
-              <span className="font-semibold text-num-teal ml-2">156</span> cities • 
-              <span className="font-semibold text-num-teal ml-2">43,291</span> people getting weekly updates
+              <span className="font-semibold text-num-black">2,847</span> new businesses & events listed • 
+              <span className="font-semibold text-num-black ml-2">156</span> cities • 
+              <span className="font-semibold text-num-black ml-2">43,291</span> people getting weekly updates
             </p>
           </div>
         </div>

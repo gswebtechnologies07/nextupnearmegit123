@@ -24,7 +24,7 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
       <Card className="group cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-[1.02]" data-testid={`business-card-${business.id}`}>
         <div className="relative">
           {/* Business Image - Enhanced for Tier 2+, basic for Free */}
-          <div className="w-full h-48 bg-gradient-to-r from-num-teal to-num-dark-teal relative overflow-hidden">
+          <div className="w-full h-48 bg-gradient-to-r from-gray-500 to-gray-600 relative overflow-hidden">
             {/* Images/Logo Upload - Only for Tier 2+ */}
             {(business.tier === 'tier2' || business.tier === 'tier3') && business.images && business.images.length > 0 ? (
               <img 
@@ -39,7 +39,7 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
                 <div className="flex flex-wrap gap-2">
                   {/* Badge Display - Only for Tier 3 (Featured) */}
                   {actuallyFeatured && business.tier === 'tier3' && (
-                    <Badge className="bg-gradient-to-r from-num-teal to-num-dark-teal text-white">
+                    <Badge className="bg-yellow-500 text-yellow-900">
                       <Star className="w-3 h-3 mr-1" />
                       Featured
                     </Badge>

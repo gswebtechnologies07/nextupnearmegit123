@@ -51,7 +51,7 @@ export default function Header() {
             <div className="flex-shrink-0">
               <Link href="/">
                 <div className="flex items-center space-x-2 cursor-pointer" data-testid="logo-container">
-                  <div className="bg-num-teal text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg">
+                  <div className="bg-num-black text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg">
                     NUM
                   </div>
                   <span className="text-xl font-bold text-num-black">NextUpNearMe</span>
@@ -77,13 +77,13 @@ export default function Header() {
               ) : (
                 /* Navigation links - visible when not showing sticky search */
                 <div className="flex items-baseline space-x-4">
-                  <Link href="/categories" className="text-num-medium-gray hover:text-num-teal px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
+                  <Link href="/categories" className="text-num-medium-gray hover:text-num-black px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
                     Browse
                   </Link>
-                  <Link href="/city/all?filter=just-opened" className="text-num-medium-gray hover:text-num-teal px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
+                  <Link href="/city/all?filter=just-opened" className="text-num-medium-gray hover:text-num-black px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
                     Just Opened
                   </Link>
-                  <Link href="/how-it-works" className="text-num-medium-gray hover:text-num-teal px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
+                  <Link href="/how-it-works" className="text-num-medium-gray hover:text-num-black px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
                     How It Works
                   </Link>
                 </div>
@@ -103,7 +103,7 @@ export default function Header() {
             <Button 
               variant="ghost" 
               onClick={() => setLocation('/business/login')}
-              className="text-num-medium-gray hover:text-num-teal"
+              className="text-num-medium-gray hover:text-num-black"
               data-testid="button-business-login"
             >
               Business Login
