@@ -160,7 +160,7 @@ export default function ListBusiness() {
       toast({
         title: "Listing submitted successfully!",
         description: listingData.tier === "free" 
-          ? "Your listing will be reviewed and published soon."
+          ? "Your listing will be reviewed and go live soon."
           : "Your enhanced listing is now live!",
       });
     },
@@ -213,7 +213,7 @@ export default function ListBusiness() {
     setCurrentStep("preview");
   };
 
-  const handlePublishFree = () => {
+  const handleListFree = () => {
     const finalData: ListingData = {
       listingType: listingData.listingType!,
       businessType: listingData.businessType,
@@ -1136,7 +1136,7 @@ export default function ListBusiness() {
                       className="w-full bg-primary hover:bg-primary/90 mb-3"
                       data-testid="button-upgrade-tier2"
                     >
-                      Unlock & Publish - $9.99
+                      Unlock & List - $9.99
                     </Button>
                   </CardContent>
                 </Card>
@@ -1144,14 +1144,14 @@ export default function ListBusiness() {
                 {/* Free Option */}
                 <div className="text-center">
                   <Button
-                    onClick={handlePublishFree}
+                    onClick={handleListFree}
                     variant="outline"
                     size="lg"
                     className="w-full"
                     disabled={submitMutation.isPending}
-                    data-testid="button-publish-free"
+                    data-testid="button-list-free"
                   >
-                    {submitMutation.isPending ? "Publishing..." : "Publish Free"}
+                    {submitMutation.isPending ? "Listing..." : "List Free"}
                   </Button>
                   <p className="text-sm text-slate-custom mt-2">
                     Free listings require admin approval before going live
@@ -1269,18 +1269,18 @@ export default function ListBusiness() {
                 <Check className="w-10 h-10 text-green-600" />
               </div>
               <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="thank-you-title">
-                {listingData.tier === "free" ? "Listing Submitted!" : "Listing Published!"}
+                {listingData.tier === "free" ? "Listing Submitted!" : "Listing Live!"}
               </h1>
               <p className="text-xl text-slate-custom mb-6">
                 {listingData.tier === "free" 
-                  ? "Your listing will be reviewed and published within 24 hours."
+                  ? "Your listing will be reviewed and go live within 24 hours."
                   : "Your enhanced listing is now live and visible to customers!"
                 }
               </p>
               {!cityLaunched && (
                 <div className="mb-6">
                   <Badge variant="outline" className="bg-yellow-100 text-yellow-800 border-yellow-300">
-                    Your listing will be published when {listingData.city} launches
+                    Your listing will go live when {listingData.city} launches
                   </Badge>
                 </div>
               )}
