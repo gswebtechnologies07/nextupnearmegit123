@@ -1,19 +1,14 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import CitySearch from "@/components/ui/city-search";
 import { Badge } from "@/components/ui/badge";
 import { Mail, MapPin, Sparkles, Clock } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
-const CITIES = [
-  "Atlanta, GA", "Austin, TX", "Boston, MA", "Chicago, IL", "Dallas, TX",
-  "Denver, CO", "Houston, TX", "Los Angeles, CA", "Miami, FL", "New York, NY",
-  "Philadelphia, PA", "Phoenix, AZ", "Portland, OR", "San Diego, CA", 
-  "San Francisco, CA", "Seattle, WA", "Washington, DC"
-];
+
 
 const SAMPLE_DIGEST_ITEMS = [
   {
@@ -149,18 +144,15 @@ export default function WeeklyDigest() {
                 <label htmlFor="digest-city" className="block text-sm font-medium text-num-black mb-2">
                   Your City
                 </label>
-                <Select value={city} onValueChange={setCity} required>
-                  <SelectTrigger data-testid="select-digest-city">
-                    <SelectValue placeholder="Select your city" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CITIES.map((cityOption) => (
-                      <SelectItem key={cityOption} value={cityOption}>
-                        {cityOption}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <CitySearch
+                  onCitySelect={(selectedCity) => {
+                    setCity(`${selectedCity.name}, ${selectedCity.state}`);
+                  }}
+                  placeholder="Enter your city"
+                  showButton={false}
+                  simpleMode={true}
+                  className="w-full"
+                />
               </div>
 
               <Button

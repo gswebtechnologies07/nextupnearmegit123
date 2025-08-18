@@ -3,13 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Star, Heart } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
+import CitySearch from "@/components/ui/city-search";
 import { useState } from "react";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 
@@ -99,20 +93,22 @@ export default function FeaturedListings() {
           
           {/* City Selector */}
           <div className="flex justify-center mb-6 sm:mb-8">
-            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 bg-gray-50 rounded-xl p-2 w-full max-w-xs sm:max-w-none sm:w-auto">
-              <span className="text-sm font-medium text-gray-600 px-2">Show in:</span>
-              <Select value={selectedCity} onValueChange={setSelectedCity}>
-                <SelectTrigger className="w-full sm:w-48 border-0 bg-white shadow-sm" data-testid="select-city-featured">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {POPULAR_CITIES.map((city) => (
-                    <SelectItem key={city.value} value={city.value}>
-                      {city.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 bg-gray-50 rounded-xl p-3 w-full max-w-md sm:max-w-lg">
+              <span className="text-sm font-medium text-gray-600">Show in:</span>
+              <CitySearch
+                onCitySelect={(city) => {
+                  // Find matching city in POPULAR_CITIES or use the city name
+                  const matchingCity = POPULAR_CITIES.find(p => 
+                    p.label.toLowerCase().includes(city.name.toLowerCase()) ||
+                    p.value.toLowerCase().includes(city.name.toLowerCase())
+                  );
+                  setSelectedCity(matchingCity?.value || `${city.name.toLowerCase()}-${city.state.toLowerCase()}`);
+                }}
+                placeholder="Enter city name"
+                showButton={false}
+                simpleMode={true}
+                className="flex-1 min-w-48"
+              />
             </div>
           </div>
         </div>

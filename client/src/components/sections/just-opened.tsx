@@ -1,13 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, ExternalLink, ChevronDown } from "lucide-react";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
+import CitySearch from "@/components/ui/city-search";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
@@ -102,20 +96,22 @@ export default function JustOpened() {
           
           {/* City Selector */}
           <div className="flex justify-center mb-8">
-            <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-2">
-              <span className="text-sm font-medium text-gray-600 pl-2">Show in:</span>
-              <Select value={selectedCity} onValueChange={setSelectedCity}>
-                <SelectTrigger className="w-48 border-0 bg-white shadow-sm" data-testid="select-city-just-opened">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {POPULAR_CITIES.map((city) => (
-                    <SelectItem key={city.value} value={city.value}>
-                      {city.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-3 max-w-md">
+              <span className="text-sm font-medium text-gray-600">Show in:</span>
+              <CitySearch
+                onCitySelect={(city) => {
+                  // Find matching city in POPULAR_CITIES or use the city name
+                  const matchingCity = POPULAR_CITIES.find(p => 
+                    p.label.toLowerCase().includes(city.name.toLowerCase()) ||
+                    p.value.toLowerCase().includes(city.name.toLowerCase())
+                  );
+                  setSelectedCity(matchingCity?.value || `${city.name.toLowerCase()}-${city.state.toLowerCase()}`);
+                }}
+                placeholder="Enter city name"
+                showButton={false}
+                simpleMode={true}
+                className="w-48"
+              />
             </div>
           </div>
         </div>
