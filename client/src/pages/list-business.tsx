@@ -505,16 +505,26 @@ export default function ListBusiness() {
             </div>
             
             <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="form-title">
-              {isBusinessForm ? "Business Details" : 
+              {isBusinessForm ? (
+                listingData.businessType === "relocating" ? "Business Relocation Details" :
+                listingData.businessType === "expansion" ? "Business Expansion Details" :
+                "New Business Details"
+              ) : (
                 listingData.eventType === "promotion" ? "Promotion Details" :
                 listingData.eventType === "special" ? "Special Event Details" :
-                "Event Details"}
+                "Event Details"
+              )}
             </h1>
             <p className="text-xl text-slate-custom">
-              Tell us about your {isBusinessForm ? "business" : 
+              Tell us about your {isBusinessForm ? (
+                listingData.businessType === "relocating" ? "business relocation" :
+                listingData.businessType === "expansion" ? "business expansion" :
+                "new business"
+              ) : (
                 listingData.eventType === "promotion" ? "promotion" :
                 listingData.eventType === "special" ? "special event" :
-                "event"}
+                "event"
+              )}
             </p>
           </div>
         </section>
