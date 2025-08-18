@@ -445,6 +445,75 @@ export async function sendAdminNotificationEmail(
   });
 }
 
+// Weekly digest confirmation email
+export async function sendWeeklyDigestConfirmationEmail(
+  subscriberEmail: string,
+  subscriberName: string,
+  cityName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Welcome to NextUpNearMe Weekly Digest!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px 0; }
+        .highlight { background: #E0F7F4; padding: 15px; border-radius: 8px; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+        .button { display: inline-block; background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎉 Welcome to NextUpNearMe!</h1>
+          <p>You're now subscribed to our weekly digest</p>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${subscriberName},</p>
+          
+          <p>Thank you for subscribing to the NextUpNearMe weekly digest for <strong>${cityName}</strong>!</p>
+          
+          <div class="highlight">
+            <h3>What to expect:</h3>
+            <ul>
+              <li>📍 New businesses opening in ${cityName}</li>
+              <li>🎉 Exciting events and promotions</li>
+              <li>🏪 Business relocations and expansions</li>
+              <li>⭐ Featured business spotlights</li>
+            </ul>
+          </div>
+          
+          <p>Your weekly digest will be delivered every Monday morning, keeping you informed about all the new and exciting things happening in your community.</p>
+          
+          <p>In the meantime, feel free to explore what's already opening near you:</p>
+          
+          <a href="https://nextupnearme.com/${cityName.toLowerCase().replace(/\s+/g, '-')}" class="button">Explore ${cityName}</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="#">Unsubscribe</a> | <a href="#">Update Preferences</a></p>
+          <p>Questions? Reply to this email or contact hello@nextupnearme.com</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: subscriberEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `Welcome to NextUpNearMe - ${cityName} Weekly Digest`,
+    html,
+  });
+}
+
 // Newsletter digest email
 export async function sendWeeklyDigestEmail(
   subscriberEmail: string,

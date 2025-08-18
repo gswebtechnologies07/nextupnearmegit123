@@ -188,6 +188,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const digest = await storage.createWeeklyDigest(validatedData);
+      
+      // Send confirmation email
+      try {
+        const { sendWeeklyDigestConfirmationEmail } = await import("./email");
+        await sendWeeklyDigestConfirmationEmail(
+          validatedData.email,
+          validatedData.name || "Subscriber",
+          validatedData.city
+        );
+        console.log(`Sent weekly digest confirmation email to ${validatedData.email}`);
+      } catch (emailError) {
+        console.error('Failed to send weekly digest confirmation email:', emailError);
+        // Don't fail the subscription creation if email fails
+      }
+      
       res.status(201).json(digest);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -200,8 +215,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Newsletter subscription (alternative endpoint)
   app.post("/api/newsletter/subscribe", async (req, res) => {
     try {
-      const { email, city } = req.body;
+      const { email, city, name } = req.body;
       const validatedData = insertWeeklyDigestSchema.parse({
+        name: name || "Subscriber",
         email,
         city: city || "Unknown",
         isActive: true
@@ -214,6 +230,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const digest = await storage.createWeeklyDigest(validatedData);
+      
+      // Send confirmation email
+      try {
+        const { sendWeeklyDigestConfirmationEmail } = await import("./email");
+        await sendWeeklyDigestConfirmationEmail(
+          validatedData.email,
+          validatedData.name || "Subscriber",
+          validatedData.city
+        );
+        console.log(`Sent newsletter confirmation email to ${validatedData.email}`);
+      } catch (emailError) {
+        console.error('Failed to send newsletter confirmation email:', emailError);
+        // Don't fail the subscription creation if email fails
+      }
+      
       res.status(201).json(digest);
     } catch (error) {
       if (error instanceof z.ZodError) {
