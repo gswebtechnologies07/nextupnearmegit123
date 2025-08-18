@@ -43,6 +43,147 @@ export class MemStorage implements IStorage {
     this.businesses = new Map();
     this.notifications = new Map();
     this.weeklyDigests = new Map();
+    
+    // Add sample data for demo
+    this.initSampleData();
+  }
+
+  private initSampleData() {
+    const now = new Date();
+    const futureDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days from now
+    const pastDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); // 7 days ago
+    
+    // Featured businesses
+    this.businesses.set("1", {
+      id: "1",
+      name: "Joe's Pizza",
+      description: "Authentic wood-fired pizza with locally sourced ingredients",
+      category: "Restaurant",
+      address: "123 Main Street",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30301",
+      phone: "(404) 555-0123",
+      email: "info@joespizza.com",
+      website: "https://joespizza.com",
+      openingDate: futureDate,
+      status: "approved",
+      listingType: "business",
+      tier: 3,
+      isFeatured: true,
+      isJustOpened: false,
+      images: [],
+      specialOffers: "Grand opening special: 20% off all pizzas",
+      submittedAt: now,
+      expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Joe Smith",
+      ownerEmail: "joe@joespizza.com"
+    });
+
+    this.businesses.set("2", {
+      id: "2",
+      name: "Sweat Society",
+      description: "Modern fitness studio with state-of-the-art equipment",
+      category: "Fitness",
+      address: "456 Oak Avenue",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30302",
+      phone: "(404) 555-0124",
+      email: "hello@sweatsociety.com",
+      website: "https://sweatsociety.com",
+      openingDate: futureDate,
+      status: "approved",
+      listingType: "business",
+      tier: 3,
+      isFeatured: true,
+      isJustOpened: false,
+      images: [],
+      specialOffers: "First month free for early members",
+      submittedAt: now,
+      expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Sarah Johnson",
+      ownerEmail: "sarah@sweatsociety.com"
+    });
+
+    this.businesses.set("3", {
+      id: "3",
+      name: "Brew & Bites Café",
+      description: "Specialty coffee and fresh pastries in a cozy atmosphere",
+      category: "Coffee Shop",
+      address: "789 Pine Street",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30303",
+      phone: "(404) 555-0125",
+      email: "info@brewandbites.com",
+      website: "https://brewandbites.com",
+      openingDate: futureDate,
+      status: "approved",
+      listingType: "business",
+      tier: 3,
+      isFeatured: true,
+      isJustOpened: false,
+      images: [],
+      specialOffers: "Free pastry with any coffee purchase on opening week",
+      submittedAt: now,
+      expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Mike Chen",
+      ownerEmail: "mike@brewandbites.com"
+    });
+
+    // Recently opened businesses
+    this.businesses.set("4", {
+      id: "4",
+      name: "Sweet Roots Café",
+      description: "Farm-to-table café featuring locally grown ingredients",
+      category: "Restaurant",
+      address: "321 Elm Street",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30304",
+      phone: "(404) 555-0126",
+      email: "hello@sweetroots.com",
+      website: "https://sweetroots.com",
+      openingDate: pastDate,
+      status: "approved",
+      listingType: "business",
+      tier: 1,
+      isFeatured: false,
+      isJustOpened: true,
+      images: [],
+      specialOffers: null,
+      submittedAt: new Date(pastDate.getTime() - 7 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(pastDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Lisa Wong",
+      ownerEmail: "lisa@sweetroots.com"
+    });
+
+    this.businesses.set("5", {
+      id: "5",
+      name: "The Vinyl Lounge",
+      description: "Record store and listening lounge for music enthusiasts",
+      category: "Entertainment",
+      address: "654 Music Row",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30305",
+      phone: "(404) 555-0127",
+      email: "info@vinyllounge.com",
+      website: "https://vinyllounge.com",
+      openingDate: pastDate,
+      status: "approved",
+      listingType: "business",
+      tier: 1,
+      isFeatured: false,
+      isJustOpened: true,
+      images: [],
+      specialOffers: null,
+      submittedAt: new Date(pastDate.getTime() - 5 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(pastDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Dave Martinez",
+      ownerEmail: "dave@vinyllounge.com"
+    });
   }
 
   async getUser(id: string): Promise<User | undefined> {
@@ -122,6 +263,7 @@ export class MemStorage implements IStorage {
       id,
       status: "approved", // Auto-approve for demo
       submittedAt: now,
+      description: insertBusiness.description || null,
       expiresAt: insertBusiness.openingDate ? 
         new Date(new Date(insertBusiness.openingDate).getTime() + 30 * 24 * 60 * 60 * 1000) : // 30 days after opening
         new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
@@ -151,6 +293,7 @@ export class MemStorage implements IStorage {
     const notification: Notification = {
       ...insertNotification,
       id,
+      isActive: insertNotification.isActive ?? true,
       createdAt: new Date(),
     };
     this.notifications.set(id, notification);
@@ -174,6 +317,7 @@ export class MemStorage implements IStorage {
     const digest: WeeklyDigest = {
       ...insertWeeklyDigest,
       id,
+      isActive: insertWeeklyDigest.isActive ?? true,
       createdAt: new Date(),
     };
     this.weeklyDigests.set(id, digest);
