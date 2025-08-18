@@ -33,7 +33,7 @@ const STEPS_FOR_USERS = [
     step: 1,
     icon: MapPin,
     title: "Enter Your City",
-    description: "Start by entering your city or ZIP code to see what's opening near you.",
+    description: "Start by entering your city name to see what's opening near you.",
     details: "Our smart city detection helps you discover upcoming businesses and events in your specific area. We cover major cities with more launching regularly.",
     color: "bg-blue-100 text-blue-600"
   },

@@ -112,7 +112,7 @@ export default function CitySearchPage() {
           <div className="max-w-2xl mx-auto">
             <CitySearch
               onCitySelect={handleCitySelect}
-              placeholder="Enter ZIP Code or City (e.g., 10001 or Brooklyn)"
+              placeholder="Enter city name (e.g., Brooklyn or Austin)"
               buttonText="Search"
               className="w-full"
             />
