@@ -1,11 +1,12 @@
 import { useState, useEffect, useMemo } from "react";
-import { Search, MapPin, ChevronDown } from "lucide-react";
+import { Search, MapPin, ChevronDown, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useQuery } from "@tanstack/react-query";
 
 const POPULAR_CITIES = [
+  // Major US Cities
   { name: "New York", state: "NY", country: "USA" },
   { name: "Los Angeles", state: "CA", country: "USA" },
   { name: "Chicago", state: "IL", country: "USA" },
@@ -27,10 +28,8 @@ const POPULAR_CITIES = [
   { name: "Denver", state: "CO", country: "USA" },
   { name: "Washington", state: "DC", country: "USA" },
   { name: "Boston", state: "MA", country: "USA" },
-  { name: "El Paso", state: "TX", country: "USA" },
   { name: "Nashville", state: "TN", country: "USA" },
   { name: "Detroit", state: "MI", country: "USA" },
-  { name: "Oklahoma City", state: "OK", country: "USA" },
   { name: "Portland", state: "OR", country: "USA" },
   { name: "Las Vegas", state: "NV", country: "USA" },
   { name: "Memphis", state: "TN", country: "USA" },
@@ -41,10 +40,8 @@ const POPULAR_CITIES = [
   { name: "Tucson", state: "AZ", country: "USA" },
   { name: "Fresno", state: "CA", country: "USA" },
   { name: "Sacramento", state: "CA", country: "USA" },
-  { name: "Mesa", state: "AZ", country: "USA" },
   { name: "Kansas City", state: "MO", country: "USA" },
   { name: "Atlanta", state: "GA", country: "USA" },
-  { name: "Long Beach", state: "CA", country: "USA" },
   { name: "Colorado Springs", state: "CO", country: "USA" },
   { name: "Raleigh", state: "NC", country: "USA" },
   { name: "Miami", state: "FL", country: "USA" },
@@ -54,7 +51,58 @@ const POPULAR_CITIES = [
   { name: "Minneapolis", state: "MN", country: "USA" },
   { name: "Tulsa", state: "OK", country: "USA" },
   { name: "Arlington", state: "TX", country: "USA" },
-  { name: "New Orleans", state: "LA", country: "USA" }
+  { name: "New Orleans", state: "LA", country: "USA" },
+  { name: "Wichita", state: "KS", country: "USA" },
+  { name: "Cleveland", state: "OH", country: "USA" },
+  { name: "Tampa", state: "FL", country: "USA" },
+  { name: "Bakersfield", state: "CA", country: "USA" },
+  { name: "Aurora", state: "CO", country: "USA" },
+  { name: "Anaheim", state: "CA", country: "USA" },
+  { name: "Honolulu", state: "HI", country: "USA" },
+  { name: "Santa Ana", state: "CA", country: "USA" },
+  { name: "Corpus Christi", state: "TX", country: "USA" },
+  { name: "Riverside", state: "CA", country: "USA" },
+  { name: "Lexington", state: "KY", country: "USA" },
+  { name: "Stockton", state: "CA", country: "USA" },
+  { name: "Henderson", state: "NV", country: "USA" },
+  { name: "Saint Paul", state: "MN", country: "USA" },
+  { name: "St. Louis", state: "MO", country: "USA" },
+  { name: "Cincinnati", state: "OH", country: "USA" },
+  { name: "Pittsburgh", state: "PA", country: "USA" },
+  { name: "Greensboro", state: "NC", country: "USA" },
+  { name: "Anchorage", state: "AK", country: "USA" },
+  { name: "Plano", state: "TX", country: "USA" },
+  { name: "Lincoln", state: "NE", country: "USA" },
+  { name: "Orlando", state: "FL", country: "USA" },
+  { name: "Irvine", state: "CA", country: "USA" },
+  { name: "Newark", state: "NJ", country: "USA" },
+  { name: "Durham", state: "NC", country: "USA" },
+  { name: "Chula Vista", state: "CA", country: "USA" },
+  { name: "Toledo", state: "OH", country: "USA" },
+  { name: "Fort Wayne", state: "IN", country: "USA" },
+  { name: "St. Petersburg", state: "FL", country: "USA" },
+  { name: "Laredo", state: "TX", country: "USA" },
+  { name: "Jersey City", state: "NJ", country: "USA" },
+  { name: "Chandler", state: "AZ", country: "USA" },
+  { name: "Madison", state: "WI", country: "USA" },
+  { name: "Lubbock", state: "TX", country: "USA" },
+  { name: "Scottsdale", state: "AZ", country: "USA" },
+  { name: "Reno", state: "NV", country: "USA" },
+  { name: "Buffalo", state: "NY", country: "USA" },
+  { name: "Gilbert", state: "AZ", country: "USA" },
+  { name: "Glendale", state: "AZ", country: "USA" },
+  { name: "North Las Vegas", state: "NV", country: "USA" },
+  { name: "Winston-Salem", state: "NC", country: "USA" },
+  { name: "Chesapeake", state: "VA", country: "USA" },
+  { name: "Norfolk", state: "VA", country: "USA" },
+  { name: "Fremont", state: "CA", country: "USA" },
+  { name: "Garland", state: "TX", country: "USA" },
+  { name: "Irving", state: "TX", country: "USA" },
+  { name: "Hialeah", state: "FL", country: "USA" },
+  { name: "Richmond", state: "VA", country: "USA" },
+  { name: "Boise", state: "ID", country: "USA" },
+  { name: "Spokane", state: "WA", country: "USA" },
+  { name: "Baton Rouge", state: "LA", country: "USA" }
 ];
 
 interface CitySearchProps {
@@ -155,9 +203,22 @@ export default function CitySearch({
               // Delay hiding suggestions to allow for clicks
               setTimeout(() => setShowSuggestions(false), 150);
             }}
-            className="pl-12 pr-4 py-3 text-base rounded-l-xl border-r-0 focus:border-primary focus:ring-primary"
+            className="pl-12 pr-12 py-3 text-base rounded-l-xl border-r-0 focus:border-primary focus:ring-primary"
             data-testid="input-city-search"
           />
+          {query && (
+            <button
+              onClick={() => {
+                setQuery("");
+                setSelectedCity(null);
+                setShowSuggestions(false);
+              }}
+              className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              data-testid="button-clear-search"
+            >
+              <X size={18} />
+            </button>
+          )}
         </div>
         {showButton && (
           <Button 
