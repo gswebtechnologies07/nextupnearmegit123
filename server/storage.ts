@@ -1,4 +1,17 @@
-import { type User, type InsertUser, type Business, type InsertBusiness, type Notification, type InsertNotification, type WeeklyDigest, type InsertWeeklyDigest } from "@shared/schema";
+import { 
+  type User, 
+  type InsertUser, 
+  type Business, 
+  type InsertBusiness, 
+  type Notification, 
+  type InsertNotification, 
+  type WeeklyDigest, 
+  type InsertWeeklyDigest,
+  type FeaturedAlert,
+  type InsertFeaturedAlert,
+  type StatusTransition,
+  type InsertStatusTransition
+} from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -20,6 +33,8 @@ export interface IStorage {
   createBusiness(business: InsertBusiness): Promise<Business>;
   updateBusiness(id: string, updates: Partial<Business>): Promise<Business | undefined>;
   deleteBusiness(id: string): Promise<boolean>;
+  updateBusinessStatus(id: string, newStatus: string, reason?: string, triggeredBy?: string): Promise<Business | undefined>;
+  flagBusiness(id: string, reason: string): Promise<Business | undefined>;
   
   // Notifications
   createNotification(notification: InsertNotification): Promise<Notification>;
@@ -32,6 +47,16 @@ export interface IStorage {
   getWeeklyDigestsByCity(city: string): Promise<WeeklyDigest[]>;
   getWeeklyDigestByEmail(email: string, city: string): Promise<WeeklyDigest | undefined>;
   getWeeklyDigestByEmailAndCity(email: string, city: string): Promise<WeeklyDigest | undefined>;
+  
+  // Featured Alerts
+  createFeaturedAlert(alert: InsertFeaturedAlert): Promise<FeaturedAlert>;
+  getFeaturedAlerts(): Promise<FeaturedAlert[]>;
+  getFeaturedAlertsByCategory(category: string): Promise<FeaturedAlert[]>;
+  notifyFeaturedSpotAvailable(category: string): Promise<number>;
+  
+  // Status Transitions
+  createStatusTransition(transition: InsertStatusTransition): Promise<StatusTransition>;
+  getStatusTransitionsByBusiness(businessId: string): Promise<StatusTransition[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -39,12 +64,16 @@ export class MemStorage implements IStorage {
   private businesses: Map<string, Business>;
   private notifications: Map<string, Notification>;
   private weeklyDigests: Map<string, WeeklyDigest>;
+  private featuredAlerts: Map<string, FeaturedAlert>;
+  private statusTransitions: Map<string, StatusTransition>;
 
   constructor() {
     this.users = new Map();
     this.businesses = new Map();
     this.notifications = new Map();
     this.weeklyDigests = new Map();
+    this.featuredAlerts = new Map();
+    this.statusTransitions = new Map();
     
     // Add sample data for demo
     this.initSampleData();
@@ -54,6 +83,7 @@ export class MemStorage implements IStorage {
     const now = new Date();
     const futureDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days from now
     const pastDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); // 7 days ago
+    const recentlyOpened = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000); // 3 days ago
     
     // Featured businesses
     this.businesses.set("1", {
@@ -187,31 +217,160 @@ export class MemStorage implements IStorage {
       ownerEmail: "dave@vinyllounge.com"
     });
 
-    // Add diverse tier examples for admin demo
+    // Comprehensive status examples
     this.businesses.set("20", {
       id: "20",
-      name: "Corner Bookstore",
-      description: "Local independent bookstore",
-      category: "Bookstore",
+      name: "Draft Coffee Shop",
+      description: "Modern coffee shop with artisanal blends",
+      category: "Coffee Shop",
       address: "555 Main St",
       city: "Atlanta",
       state: "GA", 
       zipCode: "30301",
       phone: "(404) 555-0301",
-      email: "info@cornerbookstore.com",
+      email: "info@draftcoffee.com",
       website: null,
       openingDate: futureDate,
-      status: "approved",
+      status: "draft",
       listingType: "business",
       tier: "free",
       isFeatured: false,
       isJustOpened: false,
+      isSponsored: false,
+      isVerified: false,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: now,
       images: [],
       specialOffers: null,
       submittedAt: now,
       expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Mary Williams",
-      ownerEmail: "mary@cornerbookstore.com"
+      ownerEmail: "mary@draftcoffee.com"
+    });
+
+    this.businesses.set("25", {
+      id: "25",
+      name: "Pending Review Bakery",
+      description: "Artisanal bakery with fresh daily breads",
+      category: "Bakery",
+      address: "222 Oak Ave",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30302",
+      phone: "(404) 555-0325",
+      email: "info@pendingreview.com",
+      website: null,
+      openingDate: futureDate,
+      status: "pending",
+      listingType: "business",
+      tier: "free",
+      isFeatured: false,
+      isJustOpened: false,
+      isSponsored: false,
+      isVerified: false,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: now,
+      images: [],
+      specialOffers: null,
+      submittedAt: now,
+      expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "John Baker",
+      ownerEmail: "john@pendingreview.com"
+    });
+
+    this.businesses.set("26", {
+      id: "26",
+      name: "Recently Opened Gym",
+      description: "State-of-the-art fitness facility",
+      category: "Fitness",
+      address: "333 Pine St",
+      city: "Austin",
+      state: "TX",
+      zipCode: "78702",
+      phone: "(512) 555-0326",
+      email: "info@recentgym.com",
+      website: "https://recentgym.com",
+      openingDate: recentlyOpened,
+      status: "recently_opened",
+      listingType: "business",
+      tier: "tier2",
+      isFeatured: false,
+      isJustOpened: true,
+      isSponsored: false,
+      isVerified: true,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: recentlyOpened,
+      images: [],
+      specialOffers: "First month free for new members!",
+      submittedAt: new Date(recentlyOpened.getTime() - 7 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(recentlyOpened.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Fitness Pro",
+      ownerEmail: "owner@recentgym.com"
+    });
+
+    this.businesses.set("27", {
+      id: "27",
+      name: "Flagged Restaurant",
+      description: "Restaurant reported for incorrect information",
+      category: "Restaurant",
+      address: "444 Elm St",
+      city: "Austin",
+      state: "TX",
+      zipCode: "78703",
+      phone: "(512) 555-0327",
+      email: "info@flaggedrest.com",
+      website: null,
+      openingDate: futureDate,
+      status: "flagged",
+      listingType: "business",
+      tier: "free",
+      isFeatured: false,
+      isJustOpened: false,
+      isSponsored: false,
+      isVerified: false,
+      flagCount: 3,
+      flagReasons: ["Wrong opening date", "Duplicate listing", "Inaccurate contact info"],
+      lastStatusChange: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
+      images: [],
+      specialOffers: null,
+      submittedAt: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
+      expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Restaurant Owner",
+      ownerEmail: "owner@flaggedrest.com"
+    });
+
+    this.businesses.set("28", {
+      id: "28",
+      name: "Under Review Premium Spa",
+      description: "Luxury spa with premium treatments",
+      category: "Spa",
+      address: "555 Wellness Dr",
+      city: "Austin",
+      state: "TX",
+      zipCode: "78704",
+      phone: "(512) 555-0328",
+      email: "info@premiumspa.com",
+      website: "https://premiumspa.com",
+      openingDate: futureDate,
+      status: "under_review",
+      listingType: "business",
+      tier: "tier3",
+      isFeatured: true,
+      isJustOpened: false,
+      isSponsored: false,
+      isVerified: false, // Not yet verified by admin
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: now,
+      images: [],
+      specialOffers: "Grand opening: 50% off first treatment",
+      submittedAt: now,
+      expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Spa Manager",
+      ownerEmail: "manager@premiumspa.com"
     });
 
     this.businesses.set("21", {
@@ -401,6 +560,58 @@ export class MemStorage implements IStorage {
     return this.businesses.delete(id);
   }
 
+  async updateBusinessStatus(id: string, newStatus: string, reason?: string, triggeredBy: string = "system"): Promise<Business | undefined> {
+    const business = this.businesses.get(id);
+    if (!business) return undefined;
+
+    const oldStatus = business.status;
+    const now = new Date();
+
+    // Create status transition record
+    const transition: StatusTransition = {
+      id: randomUUID(),
+      businessId: id,
+      fromStatus: oldStatus,
+      toStatus: newStatus,
+      reason: reason || `Status changed from ${oldStatus} to ${newStatus}`,
+      triggeredBy,
+      automatedAt: triggeredBy === "system" ? now : null,
+      createdAt: now
+    };
+    this.statusTransitions.set(transition.id, transition);
+
+    // Update business status and related fields
+    const updatedBusiness: Business = {
+      ...business,
+      status: newStatus as any,
+      lastStatusChange: now,
+      isVerified: newStatus === "active_featured" || newStatus === "active_free" || newStatus === "active_basic" ? true : business.isVerified
+    };
+
+    this.businesses.set(id, updatedBusiness);
+    return updatedBusiness;
+  }
+
+  async flagBusiness(id: string, reason: string): Promise<Business | undefined> {
+    const business = this.businesses.get(id);
+    if (!business) return undefined;
+
+    const updatedBusiness: Business = {
+      ...business,
+      status: "flagged",
+      flagCount: business.flagCount + 1,
+      flagReasons: [...(business.flagReasons || []), reason],
+      lastStatusChange: new Date()
+    };
+
+    this.businesses.set(id, updatedBusiness);
+    
+    // Create status transition
+    await this.updateBusinessStatus(id, "flagged", `Flagged: ${reason}`, "user");
+    
+    return updatedBusiness;
+  }
+
   async createNotification(insertNotification: InsertNotification): Promise<Notification> {
     const id = randomUUID();
     const notification: Notification = {
@@ -455,6 +666,66 @@ export class MemStorage implements IStorage {
 
   async deleteNotification(id: string): Promise<boolean> {
     return this.notifications.delete(id);
+  }
+
+  // Featured Alerts
+  async createFeaturedAlert(alert: InsertFeaturedAlert): Promise<FeaturedAlert> {
+    const newAlert: FeaturedAlert = {
+      id: randomUUID(),
+      ...alert,
+      createdAt: new Date()
+    };
+    this.featuredAlerts.set(newAlert.id, newAlert);
+    return newAlert;
+  }
+
+  async getFeaturedAlerts(): Promise<FeaturedAlert[]> {
+    return Array.from(this.featuredAlerts.values()).filter(alert => alert.isActive);
+  }
+
+  async getFeaturedAlertsByCategory(category: string): Promise<FeaturedAlert[]> {
+    return Array.from(this.featuredAlerts.values()).filter(
+      alert => alert.category === category && alert.isActive
+    );
+  }
+
+  async notifyFeaturedSpotAvailable(category: string): Promise<number> {
+    const alerts = await this.getFeaturedAlertsByCategory(category);
+    const now = new Date();
+    const upgradeWindow = new Date(now.getTime() + 15 * 60 * 1000); // 15 minutes
+
+    let notifiedCount = 0;
+    for (const alert of alerts) {
+      if (!alert.notificationSent) {
+        // Mark as notified and set upgrade window
+        const updatedAlert: FeaturedAlert = {
+          ...alert,
+          notificationSent: true,
+          upgradeWindowExpires: upgradeWindow
+        };
+        this.featuredAlerts.set(alert.id, updatedAlert);
+        notifiedCount++;
+      }
+    }
+
+    return notifiedCount;
+  }
+
+  // Status Transitions
+  async createStatusTransition(transition: InsertStatusTransition): Promise<StatusTransition> {
+    const newTransition: StatusTransition = {
+      id: randomUUID(),
+      ...transition,
+      createdAt: new Date()
+    };
+    this.statusTransitions.set(newTransition.id, newTransition);
+    return newTransition;
+  }
+
+  async getStatusTransitionsByBusiness(businessId: string): Promise<StatusTransition[]> {
+    return Array.from(this.statusTransitions.values()).filter(
+      transition => transition.businessId === businessId
+    );
   }
 }
 

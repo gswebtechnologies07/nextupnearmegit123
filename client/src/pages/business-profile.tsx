@@ -21,7 +21,8 @@ import {
   ArrowLeft,
   Clock,
   DollarSign,
-  Users
+  Users,
+  Flag
 } from "lucide-react";
 import { type Business } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -32,7 +33,9 @@ export default function BusinessProfile() {
   const { toast } = useToast();
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [flagDialogOpen, setFlagDialogOpen] = useState(false);
   const [alertEmail, setAlertEmail] = useState("");
+  const [flagReason, setFlagReason] = useState("");
 
   const { data: business, isLoading } = useQuery<Business>({
     queryKey: ['/api/businesses', id],
@@ -62,7 +65,53 @@ export default function BusinessProfile() {
     },
   });
 
+  const flagMutation = useMutation({
+    mutationFn: (reason: string) =>
+      apiRequest(`/api/businesses/${id}/flag`, 'POST', { reason }),
+    onSuccess: () => {
+      toast({
+        title: "Report submitted",
+        description: "Thank you for reporting this listing. We'll review it shortly.",
+      });
+      setFlagDialogOpen(false);
+      setFlagReason("");
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to submit report. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "active_free": return "bg-green-100 text-green-800";
+      case "active_featured": return "bg-blue-100 text-blue-800";
+      case "active_basic": return "bg-purple-100 text-purple-800";
+      case "active_sponsored": return "bg-orange-100 text-orange-800";
+      case "recently_opened": return "bg-emerald-100 text-emerald-800";
+      case "under_review": return "bg-amber-100 text-amber-800";
+      case "flagged": return "bg-red-100 text-red-800";
+      default: return "bg-gray-100 text-gray-600";
+    }
+  };
+
+  const getStatusDisplayName = (status: string) => {
+    switch (status) {
+      case "active_free": return "Active";
+      case "active_featured": return "Featured";
+      case "active_basic": return "Premium";
+      case "active_sponsored": return "Sponsored";
+      case "recently_opened": return "Recently Opened";
+      case "under_review": return "Under Review";
+      case "flagged": return "Under Review";
+      default: return "Active";
+    }
+  };
 
   const handleShare = async () => {
     if (navigator.share && business) {
@@ -271,6 +320,68 @@ export default function BusinessProfile() {
                     </div>
                   </DialogContent>
                 </Dialog>
+
+                <Dialog open={flagDialogOpen} onOpenChange={setFlagDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm" data-testid="button-flag">
+                      <Flag className="w-4 h-4 mr-2" />
+                      Report
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Report Business</DialogTitle>
+                      <DialogDescription>
+                        Help us maintain quality by reporting any issues with this listing.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="flag-reason">Reason for reporting</Label>
+                        <Input
+                          id="flag-reason"
+                          placeholder="e.g., Inappropriate content, incorrect information..."
+                          value={flagReason}
+                          onChange={(e) => setFlagReason(e.target.value)}
+                          className="mt-1"
+                        />
+                      </div>
+                      <Button 
+                        onClick={() => flagMutation.mutate(flagReason)} 
+                        className="w-full"
+                        disabled={flagMutation.isPending || !flagReason.trim()}
+                      >
+                        {flagMutation.isPending ? (
+                          "Submitting Report..."
+                        ) : (
+                          <>
+                            <Flag className="w-4 h-4 mr-2" />
+                            Submit Report
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
+
+            {/* Status Information */}
+            <div className="border-t pt-6 mt-6">
+              <div className="flex items-center space-x-4">
+                <Badge className={getStatusColor(business.status)}>
+                  {getStatusDisplayName(business.status)}
+                </Badge>
+                {business.isVerified && (
+                  <Badge className="bg-blue-100 text-blue-800">
+                    ✓ Verified Business
+                  </Badge>
+                )}
+                {business.isSponsored && (
+                  <Badge className="bg-orange-100 text-orange-800">
+                    Sponsored
+                  </Badge>
+                )}
               </div>
             </div>
           </div>

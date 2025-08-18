@@ -1,0 +1,137 @@
+Here’s the detailed lifecycle of how long a business or event lasts on Opening Near Me, and the statuses they go through. This includes free, Tier 2, and Tier 3 offerings, plus what happens after expiration.
+
+
+---
+
+🔹 Business Listings (Free & Paid)
+
+1. Submission Stage
+
+Business submits via “List Your Business/Event” form.
+
+Status: Pending Review (if free) / Under Review (if paid but auto-published).
+
+Verification happens before it goes live.
+
+
+
+2. Live Status
+
+Once approved (free) or auto-published (featured):
+
+Status: Active / Upcoming until opening date.
+
+Business appears in search results and city/category pages.
+
+
+
+
+3. Opening Date Hits
+
+The day the business opens:
+
+If Featured: also gets city-wide spotlight blast.
+
+Status: Open Today (1-day flag).
+
+
+
+
+4. Post-Opening (0–30 Days)
+
+Status: Recently Opened (business visible with special tag).
+
+Remains in search results for 30 days after opening date.
+
+
+
+5. Expiration / Archiving
+
+After 30 days post-opening:
+
+Status: Archived.
+
+Listing page remains live (SEO value) but with:
+
+Banner “This business has already opened.”
+
+Suggested active businesses/events below.
+
+
+Archived listings may optionally have noindex, follow tag if low-value.
+
+
+
+
+
+
+---
+
+🔹 Event Listings
+
+1. Submission Stage
+
+Event submitted with date(s).
+
+Status: Pending Review / Under Review.
+
+
+
+2. Live Status
+
+Active until event date.
+
+Visible on city/event category pages.
+
+
+
+3. Event Date Passes
+
+The day after the event:
+
+Status: Archived.
+
+Listing page still live with:
+
+Banner: “This event has ended.”
+
+Suggested active events/businesses.
+
+
+
+
+
+
+
+---
+
+🔹 Tiered Offerings (Upsells)
+
+Tier 1 (Featured Listing): $29 ($1/day) for early access — highlighted in subcategory. Lasts until opening + 30 days.
+
+Tier 2 (Unlock Basic Info): Paid upgrade (Phase 2). Business unlocks contact, description, socials without being featured. Lasts same as free listing duration (until opening + 30 days).
+
+Tier 3 (Post-Launch / Recently Opened Extension): Phase 2 upsell where businesses can extend visibility for up to 90 days with a “Recently Opened” tag, or shift into Sponsored Listings after 90+ days.
+
+
+
+---
+
+🔹 Status Flow Summary
+
+Free Business: Pending → Approved → Upcoming → Open Today → Recently Opened (30 days) → Archived.
+
+Featured Business (Tier 1): Under Review → Auto-Published → Upcoming → Opening Day Spotlight → Recently Opened (30 days) → Archived.
+
+Event: Pending → Approved → Active → (after event date) Archived.
+
+Tier 2 Upgrade: Same lifecycle as free but with unlocked info.
+
+Tier 3 Upgrade: Adds extended visibility beyond 30 days with special tags or sponsored placements.
+
+
+
+---
+
+Would you like me to also map this into a full step-by-step visual workflow (like a flow diagram / structured outline) so it’s easier to hand off to your AI/developers?
+

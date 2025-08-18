@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
-import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema } from "@shared/schema";
+import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema } from "@shared/schema";
 import { z } from "zod";
 import { Business } from "@shared/schema";
 
@@ -125,7 +125,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Admin endpoints
+  // Status management endpoints
+  app.patch("/api/businesses/:id/status", async (req, res) => {
+    try {
+      const { status, reason, triggeredBy } = req.body;
+      const business = await storage.updateBusinessStatus(req.params.id, status, reason, triggeredBy);
+      
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+
+      res.json(business);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update business status" });
+    }
+  });
+
+  // Flag business for review
+  app.post("/api/businesses/:id/flag", async (req, res) => {
+    try {
+      const { reason } = req.body;
+      const business = await storage.flagBusiness(req.params.id, reason);
+      
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+
+      res.json(business);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to flag business" });
+    }
+  });
+
+  // Get status transitions for a business
+  app.get("/api/businesses/:id/status-transitions", async (req, res) => {
+    try {
+      const transitions = await storage.getStatusTransitionsByBusiness(req.params.id);
+      res.json(transitions);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch status transitions" });
+    }
+  });
+
+  // Admin endpoints  
   app.patch("/api/admin/businesses/:id/approve", async (req, res) => {
     try {
       const business = await storage.getBusiness(req.params.id);
@@ -133,7 +175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Business not found" });
       }
       
-      const updatedBusiness = await storage.updateBusiness(req.params.id, { status: "approved" });
+      const updatedBusiness = await storage.updateBusinessStatus(req.params.id, "active_free", "Approved by admin", "admin");
       res.json(updatedBusiness);
     } catch (error) {
       res.status(500).json({ message: "Failed to approve business" });
@@ -147,7 +189,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Business not found" });
       }
       
-      const updatedBusiness = await storage.updateBusiness(req.params.id, { status: "rejected" });
+      const updatedBusiness = await storage.updateBusinessStatus(req.params.id, "rejected", "Rejected by admin", "admin");
       res.json(updatedBusiness);
     } catch (error) {
       res.status(500).json({ message: "Failed to reject business" });
@@ -434,24 +476,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Featured alert system
   app.post('/api/featured-alerts', async (req, res) => {
     try {
-      const { businessId, email, category } = req.body;
-      
-      if (!email || !category) {
-        return res.status(400).json({ error: 'Email and category are required' });
-      }
-      
-      // Store the alert (in real app, this would go to database)
-      console.log(`Featured alert created: ${email} for ${category} category`);
-      
-      res.json({ 
-        success: true, 
-        message: 'Alert set successfully',
-        email,
-        category
-      });
+      const validatedData = insertFeaturedAlertSchema.parse(req.body);
+      const alert = await storage.createFeaturedAlert(validatedData);
+      res.status(201).json(alert);
     } catch (error) {
-      console.error('Failed to create featured alert:', error);
-      res.status(500).json({ error: 'Failed to create alert' });
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid featured alert data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create featured alert" });
+    }
+  });
+
+  // Get featured alerts by category
+  app.get("/api/featured-alerts/:category", async (req, res) => {
+    try {
+      const alerts = await storage.getFeaturedAlertsByCategory(req.params.category);
+      res.json(alerts);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch featured alerts" });
     }
   });
 
@@ -489,32 +531,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Featured spot notification system (when a spot becomes available)
-  app.post('/api/admin/notify-featured-spot', async (req, res) => {
+  // Notify featured spot available
+  app.post("/api/featured-alerts/:category/notify", async (req, res) => {
     try {
-      const { category } = req.body;
-      
-      if (!category) {
-        return res.status(400).json({ error: 'Category is required' });
-      }
-      
-      // In real implementation, get all businesses waiting for alerts in this category
-      console.log(`Notifying businesses about available featured spot in ${category}`);
-      
-      // TODO: Implement actual email sending with SendGrid
-      // This would:
-      // 1. Find all businesses with alerts set for this category
-      // 2. Send email notifications with 15-minute upgrade window
-      // 3. Set up timer to give spot to next business if no response
-      
-      res.json({ 
-        success: true, 
-        message: `Notifications sent for ${category} featured spot`,
-        upgradeWindow: '15 minutes'
-      });
+      const notifiedCount = await storage.notifyFeaturedSpotAvailable(req.params.category);
+      res.json({ notifiedCount, message: `Notified ${notifiedCount} businesses about available featured spot` });
     } catch (error) {
-      console.error('Failed to send notifications:', error);
-      res.status(500).json({ error: 'Failed to send notifications' });
+      res.status(500).json({ message: "Failed to send notifications" });
     }
   });
 

@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { type Business } from "@shared/schema";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+import { useToast } from "@/hooks/use-toast";
 
 interface AdminStats {
   totalListings: number;
@@ -47,6 +48,7 @@ interface AdminStats {
 }
 
 export default function AdminConsole() {
+  const { toast } = useToast();
   const [selectedTab, setSelectedTab] = useState("overview");
   const [selectedCity, setSelectedCity] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
@@ -98,6 +100,11 @@ export default function AdminConsole() {
       tier: "free",
       isFeatured: false,
       isJustOpened: false,
+      isSponsored: false,
+      isVerified: false,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: new Date("2025-01-15"),
       openingDate: new Date("2025-02-01"),
       email: "owner@coffeelab.com",
       phone: "(512) 555-0123",
@@ -106,7 +113,9 @@ export default function AdminConsole() {
       website: null,
       socialMediaLinks: null,
       ownerName: "John Doe",
-      ownerEmail: "owner@coffeelab.com"
+      ownerEmail: "owner@coffeelab.com",
+      specialOffers: null,
+      images: []
     }
   ];
 
@@ -180,18 +189,18 @@ export default function AdminConsole() {
 
   const handleNotifyFeaturedSpot = async (category: string) => {
     try {
-      const response = await fetch('/api/admin/notify-featured-spot', {
+      const response = await fetch(`/api/featured-alerts/${category}/notify`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ category }),
       });
 
       if (response.ok) {
+        const result = await response.json();
         toast({
           title: "Notifications Sent",
-          description: `Businesses waiting for ${category} featured spots have been notified.`,
+          description: result.message,
         });
       } else {
         toast({
@@ -207,6 +216,112 @@ export default function AdminConsole() {
         description: "Failed to send notifications.",
         variant: "destructive",
       });
+    }
+  };
+
+  const handleStatusChange = async (businessId: string, newStatus: string, reason?: string) => {
+    try {
+      const response = await fetch(`/api/businesses/${businessId}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ 
+          status: newStatus, 
+          reason: reason || `Status changed to ${newStatus}`,
+          triggeredBy: 'admin'
+        }),
+      });
+
+      if (response.ok) {
+        window.location.reload();
+        toast({
+          title: "Status Updated",
+          description: `Business status changed to ${getStatusDisplayName(newStatus)}.`,
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to update status.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Failed to update status:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update status.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleFlagBusiness = async (businessId: string, reason: string) => {
+    try {
+      const response = await fetch(`/api/businesses/${businessId}/flag`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ reason }),
+      });
+
+      if (response.ok) {
+        window.location.reload();
+        toast({
+          title: "Business Flagged",
+          description: "Business has been flagged for review.",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to flag business.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Failed to flag business:', error);
+      toast({
+        title: "Error",
+        description: "Failed to flag business.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "draft": return "bg-gray-100 text-gray-800";
+      case "pending": return "bg-yellow-100 text-yellow-800";
+      case "active_free": return "bg-green-100 text-green-800";
+      case "active_featured": return "bg-blue-100 text-blue-800";
+      case "active_basic": return "bg-purple-100 text-purple-800";
+      case "active_sponsored": return "bg-orange-100 text-orange-800";
+      case "under_review": return "bg-amber-100 text-amber-800";
+      case "flagged": return "bg-red-100 text-red-800";
+      case "recently_opened": return "bg-emerald-100 text-emerald-800";
+      case "archived": return "bg-slate-100 text-slate-800";
+      case "expired": return "bg-gray-100 text-gray-800";
+      case "rejected": return "bg-red-100 text-red-800";
+      default: return "bg-gray-100 text-gray-600";
+    }
+  };
+
+  const getStatusDisplayName = (status: string) => {
+    switch (status) {
+      case "draft": return "Draft";
+      case "pending": return "Pending Approval";
+      case "active_free": return "Active (Free)";
+      case "active_featured": return "Featured";
+      case "active_basic": return "Basic Upgrade";
+      case "active_sponsored": return "Sponsored";
+      case "under_review": return "Under Review";
+      case "flagged": return "Flagged";
+      case "recently_opened": return "Recently Opened";
+      case "archived": return "Archived";
+      case "expired": return "Expired";
+      case "rejected": return "Rejected";
+      default: return status;
     }
   };
 
@@ -446,8 +561,17 @@ export default function AdminConsole() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">All Status</SelectItem>
-                      <SelectItem value="pending">Pending</SelectItem>
-                      <SelectItem value="approved">Approved</SelectItem>
+                      <SelectItem value="draft">Draft</SelectItem>
+                      <SelectItem value="pending">Pending Approval</SelectItem>
+                      <SelectItem value="active_free">Active (Free)</SelectItem>
+                      <SelectItem value="active_featured">Featured</SelectItem>
+                      <SelectItem value="active_basic">Basic Upgrade</SelectItem>
+                      <SelectItem value="active_sponsored">Sponsored</SelectItem>
+                      <SelectItem value="under_review">Under Review</SelectItem>
+                      <SelectItem value="flagged">Flagged</SelectItem>
+                      <SelectItem value="recently_opened">Recently Opened</SelectItem>
+                      <SelectItem value="archived">Archived</SelectItem>
+                      <SelectItem value="expired">Expired</SelectItem>
                       <SelectItem value="rejected">Rejected</SelectItem>
                     </SelectContent>
                   </Select>
@@ -491,12 +615,19 @@ export default function AdminConsole() {
                             <h3 className="text-lg font-semibold text-gray-900">
                               {business.name}
                             </h3>
-                            <Badge 
-                              variant={business.status === 'pending' ? 'default' : 
-                                     business.status === 'approved' ? 'secondary' : 'destructive'}
-                            >
-                              {business.status}
+                            <Badge className={getStatusColor(business.status)}>
+                              {getStatusDisplayName(business.status)}
                             </Badge>
+                            {business.flagCount > 0 && (
+                              <Badge className="bg-red-100 text-red-800">
+                                🚩 {business.flagCount} flags
+                              </Badge>
+                            )}
+                            {business.isVerified && (
+                              <Badge className="bg-blue-100 text-blue-800">
+                                ✓ Verified
+                              </Badge>
+                            )}
                             <Badge variant="outline">
                               {business.tier === "free" ? "Free" : 
                                business.tier === "tier2" ? "Tier 2" : 
@@ -534,31 +665,64 @@ export default function AdminConsole() {
                         </div>
                         
                         <div className="flex flex-col space-y-2 ml-6">
-                          <Button size="sm" onClick={() => handleApprove(business.id)} data-testid={`button-approve-${business.id}`}>
-                            <CheckCircle className="w-4 h-4 mr-2" />
-                            Approve
-                          </Button>
-                          <Button size="sm" variant="destructive" onClick={() => handleReject(business.id)} data-testid={`button-reject-${business.id}`}>
-                            <XCircle className="w-4 h-4 mr-2" />
-                            Reject
-                          </Button>
-                          <Button size="sm" variant="outline" data-testid={`button-edit-${business.id}`}>
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit
-                          </Button>
-                          <Button size="sm" variant="outline" data-testid={`button-view-${business.id}`}>
-                            <Eye className="w-4 h-4 mr-2" />
-                            View
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant={business.isFeatured || business.tier === "tier3" ? "default" : "outline"}
-                            onClick={() => handleToggleFeatured(business.id, business.isFeatured)}
-                            data-testid={`button-toggle-featured-${business.id}`}
-                          >
-                            <Star className="w-4 h-4 mr-2" />
-                            {business.isFeatured || business.tier === "tier3" ? "Remove Featured" : "Make Featured"}
-                          </Button>
+                          {/* Status Actions */}
+                          <div className="grid grid-cols-2 gap-2">
+                            <Select onValueChange={(value) => handleStatusChange(business.id, value)}>
+                              <SelectTrigger className="w-full">
+                                <SelectValue placeholder="Change Status" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="active_free">Approve (Free)</SelectItem>
+                                <SelectItem value="active_featured">Make Featured</SelectItem>
+                                <SelectItem value="active_basic">Basic Upgrade</SelectItem>
+                                <SelectItem value="under_review">Under Review</SelectItem>
+                                <SelectItem value="rejected">Reject</SelectItem>
+                                <SelectItem value="archived">Archive</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            
+                            <Button 
+                              size="sm" 
+                              variant="outline"
+                              onClick={() => handleFlagBusiness(business.id, "Flagged for admin review")}
+                              data-testid={`button-flag-${business.id}`}
+                            >
+                              <Flag className="w-4 h-4 mr-1" />
+                              Flag
+                            </Button>
+                          </div>
+
+                          {/* Additional Actions */}
+                          <div className="grid grid-cols-2 gap-2">
+                            <Button size="sm" variant="outline" data-testid={`button-edit-${business.id}`}>
+                              <Edit className="w-4 h-4 mr-1" />
+                              Edit
+                            </Button>
+                            <Button size="sm" variant="outline" data-testid={`button-view-${business.id}`}>
+                              <Eye className="w-4 h-4 mr-1" />
+                              View
+                            </Button>
+                          </div>
+
+                          {/* Featured Management */}
+                          {business.status === "active_featured" && (
+                            <Button 
+                              size="sm" 
+                              variant="default"
+                              onClick={() => handleNotifyFeaturedSpot(business.category)}
+                              data-testid={`button-notify-featured-${business.id}`}
+                            >
+                              <Star className="w-4 h-4 mr-1" />
+                              Notify Waitlist
+                            </Button>
+                          )}
+
+                          {/* Status Info */}
+                          {business.flagReasons && business.flagReasons.length > 0 && (
+                            <div className="text-xs text-red-600 bg-red-50 p-2 rounded">
+                              Flags: {business.flagReasons.join(", ")}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>

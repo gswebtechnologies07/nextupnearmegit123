@@ -1,0 +1,195 @@
+Here’s a comprehensive breakdown of the different listing statuses you’ll need for the Opening Near Me platform. These statuses will drive both frontend display (what users see) and backend workflows (what admins manage).
+
+
+---
+
+1. Draft
+
+Definition: A business or event has started the submission process but hasn’t been submitted yet.
+
+Trigger: User exits the form before final submission.
+
+Use Case: For abandoned form tracking, reminders (“Finish your listing” emails).
+
+
+
+---
+
+2. Pending Approval
+
+Definition: Listing has been submitted (free tier) and is awaiting admin verification before going live.
+
+Trigger: User completes submission, but admin has not yet reviewed.
+
+Frontend Display: Not visible to the public.
+
+Backend Role: Admin reviews for accuracy, spam, and duplicates.
+
+
+
+---
+
+3. Active – Free Listing
+
+Definition: A verified free listing that is visible to the public.
+
+Trigger: Admin approves a free submission.
+
+Frontend Display: Listed under the correct city, category, and subcategory.
+
+Duration:
+
+Businesses: Until 30 days post–opening date.
+
+Events: Until 1 day after event date.
+
+
+
+
+---
+
+4. Active – Featured (Tier 1)
+
+Definition: A paid featured listing with top visibility in its subcategory.
+
+Trigger: User selects featured upgrade, completes payment, and is automatically published (with “Under Review” tag for admin).
+
+Frontend Display:
+
+Highlighted in subcategory search results.
+
+Included in “Today’s Opening” (if date is today).
+
+
+Duration: 30 days after business/event opening.
+
+
+
+---
+
+5. Active – Basic Upgrade (Tier 2)
+
+Definition: Paid upgrade where business unlocks full details (description, contact info, socials) but is not featured.
+
+Trigger: User selects Tier 2 during upsell or after free listing approval.
+
+Frontend Display: Listing appears normally but with unlocked business details.
+
+
+
+---
+
+6. Active – Sponsored/Extended (Tier 3 / AVEN)
+
+Definition: Businesses/events that pay for extra visibility outside featured slots. Includes:
+
+Sponsored Listings (appear just below featured slots).
+
+Post-launch extensions (“Recently Opened Boost” or “Sponsored Visibility”).
+
+
+Trigger: Available via upsell when featured slots are full or when listings near expiration.
+
+Frontend Display:
+
+Tagged as “Sponsored” or “Boosted.”
+
+Still tied to location and category relevance.
+
+
+
+
+---
+
+7. Under Review (Featured Auto-Publish)
+
+Definition: Featured listings go live immediately but are flagged for backend verification.
+
+Trigger: Payment is completed → auto-published.
+
+Admin Role: Must verify accuracy and compliance.
+
+Frontend Display: Shows “Verified” badge only after admin approval.
+
+
+
+---
+
+8. Flagged
+
+Definition: Listings reported by users as inaccurate (wrong dates, already open, duplicate, etc.).
+
+Trigger: User clicks “Report Incorrect Info.”
+
+Frontend Display: Still visible but flagged in backend.
+
+Admin Role: Review and decide whether to correct, archive, or delete.
+
+
+
+---
+
+9. Recently Opened
+
+Definition: A tag applied to businesses that have passed their opening date within the last 30 days.
+
+Trigger: System automatically updates status once opening date hits.
+
+Frontend Display: Shows “Recently Opened” badge with tooltip: “This business recently opened and was listed on Opening Near Me.”
+
+Duration: 30 days after opening date.
+
+
+
+---
+
+10. Archived
+
+Definition: Expired listings that remain live for SEO but are no longer active.
+
+Trigger:
+
+Business → 30 days post-opening date.
+
+Event → 1 day after event date.
+
+
+Frontend Display:
+
+Banner: “This event has ended” or “This business has been archived.”
+
+Suggests related businesses/events.
+
+
+SEO Logic:
+
+Optionally noindex, follow if low value.
+
+Internal links to active listings.
+
+
+
+
+---
+
+11. Expired/Rejected
+
+Definition: Listings that did not pass review or were submitted with invalid details.
+
+Trigger: Admin rejection or past-date cutoff at submission.
+
+Frontend Display: Not visible.
+
+Backend Role: May be tagged for manual review.
+
+
+
+---
+
+✅ With these statuses, you’ll have a complete lifecycle flow for businesses and events — from draft to archived — while supporting your Tier 1, Tier 2, and Tier 3 revenue models.
+
+
+---
+
+Would you like me to map these statuses into a flow diagram (step-by-step transitions from one status to another), so your devs and AI agents can use it directly when building?
+
