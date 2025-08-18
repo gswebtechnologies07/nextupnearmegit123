@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Star, Heart, Users, Building, Camera, Send, CheckCircle } from "lucide-react";
+import { Star, Heart, Users, Building, Camera, Send, CheckCircle, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -118,6 +118,20 @@ export default function ShareStoryPage() {
     <div className="min-h-screen bg-white">
       <SEOHead seoData={seoData} />
       <Header />
+      
+      {/* Back Arrow */}
+      <div className="bg-gray-50 border-b">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <button
+            onClick={() => window.history.back()}
+            className="flex items-center gap-2 text-gray-600 hover:text-black transition-colors"
+            data-testid="button-back"
+          >
+            <ArrowLeft size={20} />
+            Back
+          </button>
+        </div>
+      </div>
       
       {/* Hero Section */}
       <section className="py-16 bg-gradient-to-br from-black to-gray-900 text-white">

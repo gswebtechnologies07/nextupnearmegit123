@@ -90,6 +90,7 @@ export default function Footer() {
               <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-about">About Us</Link></li>
               <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-privacy-policy">Privacy Policy</Link></li>
               <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-terms-conditions">Terms & Conditions</Link></li>
+              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-cookie-policy">Cookie Policy</Link></li>
             </ul>
           </div>
           
