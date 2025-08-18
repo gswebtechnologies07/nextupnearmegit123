@@ -354,30 +354,25 @@ export default function BrowseCategories() {
       
       {/* Hero Section with Sticky Search */}
       <section className="sticky top-16 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          {/* Back Button */}
-          <div className="mb-4">
-            <Button
-              variant="ghost"
-              onClick={() => setLocation('/')}
-              className="flex items-center gap-2 text-gray-600 hover:text-primary"
-              data-testid="button-back-home"
-            >
-              <ArrowLeft size={16} />
-              <span>Back to Home</span>
-            </Button>
-          </div>
-          
-          {/* Search and City Info */}
-          <div className="text-center mb-6">
-            <div className="mb-4">
-              <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy mb-2">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          {/* Header with Back Arrow */}
+          <div className="text-center mb-4">
+            <div className="relative mb-4">
+              <Button
+                variant="ghost"
+                onClick={() => setLocation('/')}
+                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-gray-600 hover:text-num-teal"
+                data-testid="button-back-home"
+              >
+                <ArrowLeft size={20} />
+              </Button>
+              <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
                 Browse by Category
               </h1>
-              <p className="text-gray-600 text-sm sm:text-base">
-                Discover upcoming businesses organized by what matters to you
-              </p>
             </div>
+            <p className="text-gray-600 text-sm sm:text-base mb-4">
+              Discover upcoming businesses organized by what matters to you
+            </p>
             
             <div className="max-w-2xl mx-auto relative">
               {/* Unified search bar with same design as CitySearch component */}
