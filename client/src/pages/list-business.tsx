@@ -36,7 +36,7 @@ const locationSchema = z.object({
 
 const businessFormSchema = z.object({
   businessName: z.string().min(1, "Business name is required"),
-  businessType: z.string().min(1, "Business type is required"),
+  businessCategory: z.string().min(1, "Business category is required"),
   city: z.string().min(1, "City is required"),
   zipCode: z.string().min(5, "Valid ZIP code required"),
   address: z.string().min(1, "Address is required"),
@@ -115,7 +115,7 @@ export default function ListBusiness() {
     resolver: zodResolver(businessFormSchema),
     defaultValues: {
       businessName: "",
-      businessType: "",
+      businessCategory: "",
       city: "",
       zipCode: "",
       address: "",
@@ -555,15 +555,15 @@ export default function ListBusiness() {
 
                   <FormField
                     control={businessForm.control}
-                    name="businessType"
+                    name="businessCategory"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Type of Business *</FormLabel>
+                        <FormLabel>Business Category *</FormLabel>
                         <FormControl>
                           <Input 
                             placeholder="e.g., Restaurant, Retail Store, Gym, Salon" 
                             {...field} 
-                            data-testid="input-business-type"
+                            data-testid="input-business-category"
                           />
                         </FormControl>
                         <FormDescription>
