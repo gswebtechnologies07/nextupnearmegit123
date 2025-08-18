@@ -1175,6 +1175,9 @@ export default function ListBusiness() {
                     >
                       Unlock & List - $9.99
                     </Button>
+                    <p className="text-xs text-gray-500 text-center">
+                      <strong>Note:</strong> Business dashboard access is only available with Featured listings ($29.99)
+                    </p>
                   </CardContent>
                 </Card>
 
@@ -1192,6 +1195,9 @@ export default function ListBusiness() {
                   </Button>
                   <p className="text-sm text-slate-custom mt-2">
                     Free listings require admin approval before going live
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">
+                    <strong>Note:</strong> Business dashboard access is only available with Featured listings ($29.99)
                   </p>
                 </div>
               </div>
@@ -1234,6 +1240,12 @@ export default function ListBusiness() {
                   <li>✓ Interactive map integration</li>
                   <li>✓ Higher search ranking</li>
                 </ul>
+                
+                <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg">
+                  <p className="text-xs text-yellow-800">
+                    <strong>Business Dashboard Access:</strong> Only Featured listings ($29.99) include login credentials and dashboard access for managing your listing and viewing analytics.
+                  </p>
+                </div>
 
                 <Button
                   onClick={handleTier2Payment}
@@ -1338,9 +1350,20 @@ export default function ListBusiness() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
+                    <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-4">
+                      <div className="flex items-center mb-2">
+                        <Lock className="w-5 h-5 text-blue-600 mr-2" />
+                        <h4 className="font-semibold text-blue-800">Exclusive Business Dashboard Access</h4>
+                      </div>
+                      <p className="text-sm text-blue-700">
+                        Only Featured businesses receive login credentials and access to a professional dashboard for managing listings and viewing analytics.
+                      </p>
+                    </div>
+                    
                     <div className="text-left">
                       <h4 className="font-semibold text-dark-navy mb-3">Featured Benefits:</h4>
                       <ul className="text-sm text-slate-custom space-y-1">
+                        <li>• <strong>Business dashboard login account</strong> - Manage your listing & view analytics</li>
                         <li>• Top placement in your business type</li>
                         <li>• Featured badge & spotlight</li>
                         <li>• Homepage spotlight on opening day</li>

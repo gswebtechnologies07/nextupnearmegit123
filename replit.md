@@ -10,6 +10,15 @@ The application is built as a full-stack web application with a React frontend, 
 
 Preferred communication style: Simple, everyday language.
 
+## Important Platform Features
+
+### Business Login System
+- Only Tier 3 featured businesses ($29.99) receive login credentials and dashboard access
+- Featured businesses get automatic account creation upon tier 3 subscription
+- Business dashboard includes analytics, listing management, and notifications
+- Login access points: header "Business Login" button, footer link, mobile menu button
+- Test credentials: joe@joespizza.com / business123
+
 ## System Architecture
 
 ### Frontend Architecture
