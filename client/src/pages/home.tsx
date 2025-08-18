@@ -4,6 +4,7 @@ import Hero from "@/components/sections/hero";
 import FeaturedListings from "@/components/sections/featured-listings";
 import Categories from "@/components/sections/categories";
 import RecentOpenings from "@/components/sections/recent-openings";
+import Spotlight from "@/components/sections/spotlight";
 import Testimonials from "@/components/sections/testimonials";
 import Benefits from "@/components/sections/benefits";
 import HowItWorks from "@/components/sections/how-it-works";
@@ -32,9 +33,10 @@ export default function Home() {
       <FeaturedListings />
       <Categories />
       <RecentOpenings />
+      <Spotlight />
+      <HowItWorks />
       <Testimonials />
       <Benefits />
-      <HowItWorks />
       <FAQ />
       <Footer />
       <FloatingCTA />

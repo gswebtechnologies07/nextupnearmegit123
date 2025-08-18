@@ -1,24 +1,36 @@
-import { Plus, Users, Rocket } from "lucide-react";
+import { Plus, Users, Bell, Search, Clock, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const steps = [
+const businessSteps = [
   {
-    number: 1,
-    icon: Plus,
-    title: "List your business or event for free",
-    description: "Add your upcoming business or event in less than 2 minutes. It's completely free to start."
+    title: "Add your listing",
+    description: "Create your business profile with photos, details, and opening date"
   },
   {
-    number: 2,
-    icon: Users,
-    title: "Locals discover and follow your listing",
-    description: "People searching for new openings find you and sign up for notifications."
+    title: "Reach local customers",
+    description: "Connect with people actively looking for new places to visit"
   },
   {
-    number: 3,
-    icon: Rocket,
-    title: "Show up strong on opening day",
-    description: "Your followers get notified when you open, bringing customers from day one."
+    title: "Welcome new visitors",
+    description: "Build excitement and followers before you even open your doors"
+  }
+];
+
+const customerSteps = [
+  {
+    icon: Search,
+    title: "Browse new openings",
+    description: "Discover upcoming businesses and events in your area"
+  },
+  {
+    icon: Bell,
+    title: "Get notified about launches",
+    description: "Never miss when your anticipated spots finally open"
+  },
+  {
+    icon: Clock,
+    title: "Be the first to know",
+    description: "Get early access to grand openings and special events"
   }
 ];
 
@@ -27,41 +39,69 @@ export default function HowItWorks() {
     <section className="py-16 bg-gray-50" data-testid="how-it-works-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-dark-navy mb-4" data-testid="how-it-works-title">
-            How it works
+          <h2 className="text-4xl font-bold text-dark-navy mb-8" data-testid="how-it-works-title">
+            How It Works
           </h2>
-          <p className="text-xl text-slate-custom" data-testid="how-it-works-description">
-            Simple steps to get discovered and build your audience
-          </p>
         </div>
         
-        <div className="grid md:grid-cols-3 gap-8" data-testid="how-it-works-steps">
-          {steps.map((step, index) => (
-            <div key={index} className="text-center" data-testid={`step-${index + 1}`}>
-              <div className="w-20 h-20 bg-primary-blue rounded-full flex items-center justify-center mx-auto mb-6">
-                <span className="text-2xl font-bold text-white" data-testid={`step-number-${index + 1}`}>
-                  {step.number}
-                </span>
-              </div>
-              <div className="mb-4">
-                <step.icon className="text-4xl text-primary-blue mx-auto" size={48} />
-              </div>
-              <h3 className="text-xl font-bold text-dark-navy mb-3" data-testid={`step-title-${index + 1}`}>
-                {step.title}
-              </h3>
-              <p className="text-slate-custom" data-testid={`step-description-${index + 1}`}>
-                {step.description}
-              </p>
+        <div className="grid md:grid-cols-2 gap-16" data-testid="how-it-works-columns">
+          {/* For Businesses */}
+          <div data-testid="businesses-column">
+            <h3 className="text-2xl font-bold text-dark-navy mb-8" data-testid="businesses-title">
+              For Businesses
+            </h3>
+            <div className="space-y-8">
+              {businessSteps.map((step, index) => (
+                <div key={index} data-testid={`business-step-${index}`}>
+                  <h4 className="text-xl font-bold text-dark-navy mb-2" data-testid={`business-step-title-${index}`}>
+                    {step.title}
+                  </h4>
+                  <p className="text-slate-custom" data-testid={`business-step-description-${index}`}>
+                    {step.description}
+                  </p>
+                </div>
+              ))}
             </div>
-          ))}
+          </div>
+          
+          {/* For Customers */}
+          <div data-testid="customers-column">
+            <h3 className="text-2xl font-bold text-dark-navy mb-8" data-testid="customers-title">
+              For Customers
+            </h3>
+            <div className="space-y-8">
+              {customerSteps.map((step, index) => (
+                <div key={index} className="flex items-start space-x-4" data-testid={`customer-step-${index}`}>
+                  <div className="bg-primary-blue p-3 rounded-full flex-shrink-0">
+                    <step.icon className="text-white w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="text-xl font-bold text-dark-navy mb-2" data-testid={`customer-step-title-${index}`}>
+                      {step.title}
+                    </h4>
+                    <p className="text-slate-custom" data-testid={`customer-step-description-${index}`}>
+                      {step.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
         
-        <div className="text-center mt-12">
+        <div className="flex justify-center space-x-4 mt-12">
           <Button 
-            className="bg-primary-blue hover:bg-blue-600 text-white px-8 py-4 rounded-xl font-bold text-lg transition-colors"
-            data-testid="button-list-business-how-it-works"
+            className="bg-primary-blue hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold transition-colors"
+            data-testid="button-list-business"
           >
-            List a Business or Event for Free
+            List Your Business for Free
+          </Button>
+          <Button 
+            variant="outline"
+            className="border-primary-blue text-primary-blue hover:bg-primary-blue hover:text-white px-8 py-3 rounded-lg font-semibold transition-colors"
+            data-testid="button-get-notified"
+          >
+            Get Notified About New Openings
           </Button>
         </div>
       </div>

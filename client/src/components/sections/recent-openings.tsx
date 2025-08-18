@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import BusinessCard from "@/components/ui/business-card";
+import { Badge } from "@/components/ui/badge";
+import { MapPin, Calendar } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Business } from "@shared/schema";
 
 export default function RecentOpenings() {
@@ -10,18 +12,16 @@ export default function RecentOpenings() {
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-gray-50" data-testid="recent-openings-loading">
+      <section className="py-16 bg-white" data-testid="recent-openings-loading">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <Skeleton className="h-8 w-64 mb-2" />
-              <Skeleton className="h-6 w-48" />
-            </div>
-            <Skeleton className="h-6 w-16" />
+          <div className="text-center mb-8">
+            <Skeleton className="h-10 w-80 mx-auto mb-2" />
+            <Skeleton className="h-6 w-48 mx-auto mb-6" />
+            <Skeleton className="h-10 w-48 mx-auto" />
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-3 gap-6">
             {[...Array(3)].map((_, i) => (
-              <Skeleton key={i} className="h-80 w-full rounded-xl" />
+              <Skeleton key={i} className="h-96 w-full rounded-xl" />
             ))}
           </div>
         </div>
@@ -30,30 +30,74 @@ export default function RecentOpenings() {
   }
 
   return (
-    <section className="py-16 bg-gray-50" data-testid="recent-openings-section">
+    <section className="py-16 bg-white" data-testid="recent-openings-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h2 className="text-3xl font-bold text-dark-navy mb-2" data-testid="recent-openings-title">
-              Recently opened in Atlanta
-            </h2>
-            <p className="text-xl text-slate-custom" data-testid="recent-openings-description">
-              New businesses and events that opened this month
-            </p>
+        <div className="text-center mb-8">
+          <h2 className="text-4xl font-bold text-dark-navy mb-2" data-testid="recent-openings-title">
+            Recently Opened <span className="text-primary-blue">in Atlanta</span>
+          </h2>
+          <p className="text-slate-custom mb-6" data-testid="recent-openings-subtitle">
+            New in Atlanta This Month
+          </p>
+          
+          <div className="flex justify-center mb-8">
+            <Select defaultValue="atlanta">
+              <SelectTrigger className="w-48 bg-gray-100 border-0">
+                <SelectValue placeholder="Browse City" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="atlanta">Atlanta</SelectItem>
+                <SelectItem value="new-york">New York</SelectItem>
+                <SelectItem value="chicago">Chicago</SelectItem>
+                <SelectItem value="los-angeles">Los Angeles</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
-          <a 
-            href="#" 
-            className="text-primary-blue hover:text-blue-600 font-semibold transition-colors"
-            data-testid="link-view-all-recent"
-          >
-            View all
-          </a>
         </div>
         
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="recent-openings-grid">
+        <div className="grid md:grid-cols-3 gap-6" data-testid="recent-openings-grid">
           {recentBusinesses && recentBusinesses.length > 0 ? (
             recentBusinesses.map((business) => (
-              <BusinessCard key={business.id} business={business} isRecent />
+              <div key={business.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow" data-testid={`recent-business-card-${business.id}`}>
+                {/* Image placeholder */}
+                <div className="h-48 bg-gray-100 flex items-center justify-center relative">
+                  <div className="w-12 h-12 bg-gray-300 rounded flex items-center justify-center">
+                    <span className="text-gray-500 text-sm">📷</span>
+                  </div>
+                  <Badge 
+                    className="absolute top-3 left-3 bg-primary-blue text-white px-3 py-1 text-sm font-semibold" 
+                    data-testid={`recent-badge-${business.id}`}
+                  >
+                    Recently Opened
+                  </Badge>
+                </div>
+                
+                {/* Content */}
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-dark-navy mb-1" data-testid={`recent-business-name-${business.id}`}>
+                    {business.name}
+                  </h3>
+                  <p className="text-slate-custom mb-4" data-testid={`recent-business-category-${business.id}`}>
+                    {business.category}
+                  </p>
+                  
+                  <div className="flex items-center justify-between text-sm text-slate-custom">
+                    <div className="flex items-center" data-testid={`recent-business-location-${business.id}`}>
+                      <MapPin size={16} className="mr-1" />
+                      <span>{business.city}</span>
+                    </div>
+                    <div className="flex items-center" data-testid={`recent-business-date-${business.id}`}>
+                      <Calendar size={16} className="mr-1" />
+                      <span>
+                        {business.openingDate ? 
+                          new Date(business.openingDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) :
+                          'Recently Opened'
+                        }
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             ))
           ) : (
             <div className="col-span-full text-center py-12" data-testid="no-recent-message">
