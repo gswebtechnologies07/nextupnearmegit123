@@ -66,11 +66,10 @@ export default function Header() {
               {isHomepage && showStickySearch ? (
                 /* Sticky search bar - shows when scrolled on homepage, replaces navigation */
                 <div className="relative max-w-sm">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
                   <CitySearch 
                     onCitySelect={handleCitySelect}
                     placeholder="Enter city or ZIP code"
-                    className="pl-10 py-2 text-sm rounded-lg shadow-sm border-gray-200 w-full"
+                    className="py-2 text-sm rounded-lg shadow-sm border-gray-200 w-full"
                     showButton={false}
                     simpleMode={true}
                   />
@@ -130,19 +129,16 @@ export default function Header() {
               {isHomepage && showStickySearch ? (
                 /* Mobile search when on homepage and scrolled - replaces navigation */
                 <div className="mb-4">
-                  <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
-                    <CitySearch 
-                      onCitySelect={(city) => {
-                        handleCitySelect(city);
-                        setIsMenuOpen(false);
-                      }}
-                      placeholder="Enter city or ZIP code"
-                      className="pl-10 py-2 text-sm rounded-lg shadow-sm border-gray-200 w-full"
-                      showButton={false}
-                      simpleMode={true}
-                    />
-                  </div>
+                  <CitySearch 
+                    onCitySelect={(city) => {
+                      handleCitySelect(city);
+                      setIsMenuOpen(false);
+                    }}
+                    placeholder="Enter city or ZIP code"
+                    className="py-2 text-sm rounded-lg shadow-sm border-gray-200 w-full"
+                    showButton={false}
+                    simpleMode={true}
+                  />
                 </div>
               ) : (
                 /* Mobile navigation links - visible when not showing sticky search */
