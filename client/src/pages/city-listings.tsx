@@ -43,7 +43,6 @@ interface Listing {
 
 const CATEGORIES = [
   "All Categories",
-  "Just Opened",
   "Food & Drink",
   "Retail & Shopping", 
   "Health & Wellness",
@@ -56,6 +55,13 @@ const CATEGORIES = [
   "Professional Services",
   "Technology",
   "Other"
+];
+
+const SORT_OPTIONS = [
+  { value: "soonest", label: "Soonest Opening" },
+  { value: "featured", label: "Featured First" },
+  { value: "recent", label: "Recently Added" },
+  { value: "just-opened", label: "Just Opened" }
 ];
 
 const MOCK_LISTINGS: Listing[] = [
@@ -133,7 +139,7 @@ export default function CityListings() {
     const filterParam = urlParams.get('filter');
     if (filterParam === 'just-opened') {
       setStatusFilter('recently-opened');
-      setSelectedCategory('Just Opened');
+      setSortBy('just-opened');
     } else if (filterParam === 'featured') {
       setStatusFilter('featured');
     }
@@ -146,20 +152,18 @@ export default function CityListings() {
       // Simulate API call
       return new Promise<Listing[]>((resolve) => {
         setTimeout(() => {
-          let filtered = MOCK_LISTINGS.filter(listing => 
-            listing.city.toLowerCase() === cityName.toLowerCase()
-          );
+          let filtered = cityName === 'all' ? 
+            MOCK_LISTINGS : 
+            MOCK_LISTINGS.filter(listing => 
+              listing.city.toLowerCase() === cityName.toLowerCase()
+            );
           
           if (selectedCategory !== "All Categories") {
-            if (selectedCategory === "Just Opened") {
-              filtered = filtered.filter(listing => listing.status === "recently-opened");
-            } else {
-              filtered = filtered.filter(listing => listing.category === selectedCategory);
-            }
+            filtered = filtered.filter(listing => listing.category === selectedCategory);
           }
           
-          // Apply status filter
-          if (statusFilter === "recently-opened") {
+          // Apply status filter or sort filter
+          if (statusFilter === "recently-opened" || sortBy === "just-opened") {
             filtered = filtered.filter(listing => listing.status === "recently-opened");
           } else if (statusFilter === "featured") {
             filtered = filtered.filter(listing => listing.tier === "tier3");
@@ -174,6 +178,11 @@ export default function CityListings() {
             } else if (sortBy === "featured") {
               const tierOrder = { tier3: 0, tier2: 1, free: 2 };
               return tierOrder[a.tier] - tierOrder[b.tier];
+            } else if (sortBy === "just-opened") {
+              // Sort by recently opened date, most recent first
+              const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2020-01-01");
+              const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2020-01-01");
+              return dateB.getTime() - dateA.getTime();
             }
             return 0;
           });
@@ -232,10 +241,16 @@ export default function CityListings() {
             {cityName && (
               <div className="mb-4">
                 <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy capitalize mb-2">
-                  {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
+                  {cityName === 'all' ? 'All Cities' : 
+                   cityName === 'austin' ? 'Austin, TX' : 
+                   cityName === 'new-york' ? 'New York, NY' : 
+                   cityName === 'san-francisco' ? 'San Francisco, CA' : 
+                   cityName.replace('-', ' ')}
                 </h1>
                 <p className="text-gray-600 text-sm sm:text-base">
-                  Discover what's opening soon — restaurants, shops, events, and more
+                  {cityName === 'all' ? 
+                    'Discover what\'s opening soon across all cities' :
+                    'Discover what\'s opening soon — restaurants, shops, events, and more'}
                 </p>
               </div>
             )}
@@ -277,9 +292,11 @@ export default function CityListings() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="soonest">Soonest Opening</SelectItem>
-                  <SelectItem value="featured">Featured First</SelectItem>
-                  <SelectItem value="recent">Recently Added</SelectItem>
+                  {SORT_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -292,7 +309,7 @@ export default function CityListings() {
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
             {/* Recently Opened Section - Only show if not filtering */}
-            {recentlyOpened.length > 0 && statusFilter === "all" && selectedCategory === "All Categories" && (
+            {recentlyOpened.length > 0 && statusFilter === "all" && selectedCategory === "All Categories" && sortBy !== "just-opened" && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-gradient-to-r from-accent to-accent/80 rounded-xl flex items-center justify-center">
@@ -331,7 +348,7 @@ export default function CityListings() {
             )}
 
             {/* Upcoming Events Section - Only show if not filtering */}
-            {upcomingEvents.length > 0 && statusFilter === "all" && selectedCategory === "All Categories" && (
+            {upcomingEvents.length > 0 && statusFilter === "all" && selectedCategory === "All Categories" && sortBy !== "just-opened" && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
@@ -377,17 +394,21 @@ export default function CityListings() {
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-dark-navy mb-1">
-                    {statusFilter === "recently-opened" || selectedCategory === "Just Opened" ? "Just Opened in " : 
-                     statusFilter === "featured" ? "Featured Listings in " :
-                     selectedCategory === "All Categories" ? "All Listings in " : selectedCategory + " in "}{cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
+                    {statusFilter === "recently-opened" || sortBy === "just-opened" ? 
+                      (cityName === 'all' ? "Just Opened" : "Just Opened in ") : 
+                     statusFilter === "featured" ? 
+                      (cityName === 'all' ? "Featured Listings" : "Featured Listings in ") :
+                     selectedCategory === "All Categories" ? 
+                      (cityName === 'all' ? "All Listings" : "All Listings in ") : 
+                      (cityName === 'all' ? selectedCategory : selectedCategory + " in ")}{cityName === 'all' ? '' : cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
                   </h2>
                   <p className="text-gray-600 text-sm">
                     {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
-                    {(statusFilter !== "all" || selectedCategory === "Just Opened") && (
+                    {(statusFilter !== "all" || sortBy === "just-opened") && (
                       <button 
                         onClick={() => {
                           setStatusFilter("all");
-                          setSelectedCategory("All Categories");
+                          setSortBy("soonest");
                           window.history.replaceState({}, '', `/city/${cityName}`);
                         }}
                         className="ml-2 text-primary hover:underline text-sm"
