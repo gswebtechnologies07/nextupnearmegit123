@@ -190,7 +190,8 @@ export default function FeaturedListings() {
                     className="bg-num-teal hover:bg-num-dark-teal text-white flex-1 sm:flex-none text-xs sm:text-sm"
                     data-testid="button-learn-more"
                   >
-                    Learn More
+                    <span className="sm:hidden">View</span>
+                    <span className="hidden sm:inline">Learn More</span>
                   </Button>
                 </div>
               </div>

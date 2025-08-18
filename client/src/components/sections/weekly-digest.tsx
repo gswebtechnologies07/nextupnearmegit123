@@ -218,7 +218,17 @@ export default function WeeklyDigest() {
                 disabled={subscribeToDigest.isPending || !name || !email || !city}
                 data-testid="button-subscribe-digest"
               >
-                {subscribeToDigest.isPending ? "Subscribing..." : "Get Weekly Updates"}
+                {subscribeToDigest.isPending ? (
+                  <>
+                    <span className="sm:hidden">Subscribing...</span>
+                    <span className="hidden sm:inline">Subscribing...</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="sm:hidden">Subscribe</span>
+                    <span className="hidden sm:inline">Get Weekly Updates</span>
+                  </>
+                )}
               </Button>
             </form>
 

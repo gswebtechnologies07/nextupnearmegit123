@@ -770,7 +770,9 @@ export default function ListBusiness() {
                       className="bg-primary hover:bg-primary/90 px-8"
                       data-testid="button-continue-form"
                     >
-                      Continue to Preview <ChevronRight className="ml-2" size={20} />
+                      <span className="sm:hidden">Continue</span>
+                      <span className="hidden sm:inline">Continue to Preview</span>
+                      <ChevronRight className="ml-2" size={20} />
                     </Button>
                   </div>
                 </form>
@@ -983,7 +985,9 @@ export default function ListBusiness() {
                       className="bg-primary hover:bg-primary/90 px-8"
                       data-testid="button-continue-event-form"
                     >
-                      Continue to Preview <ChevronRight className="ml-2" size={20} />
+                      <span className="sm:hidden">Continue</span>
+                      <span className="hidden sm:inline">Continue to Preview</span>
+                      <ChevronRight className="ml-2" size={20} />
                     </Button>
                   </div>
                 </form>
@@ -1306,7 +1310,17 @@ export default function ListBusiness() {
                   disabled={submitMutation.isPending}
                   data-testid="button-complete-payment"
                 >
-                  {submitMutation.isPending ? "Processing Payment..." : "Complete Payment - $9.99"}
+                  {submitMutation.isPending ? (
+                    <>
+                      <span className="sm:hidden">Processing...</span>
+                      <span className="hidden sm:inline">Processing Payment...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="sm:hidden">Pay $9.99</span>
+                      <span className="hidden sm:inline">Complete Payment - $9.99</span>
+                    </>
+                  )}
                 </Button>
 
                 <Button
@@ -1433,7 +1447,8 @@ export default function ListBusiness() {
                       className="w-full bg-accent hover:bg-accent/90 text-dark-navy"
                       data-testid="button-upgrade-featured"
                     >
-                      Claim Featured Spot - $29.99
+                      <span className="sm:hidden">Featured $29.99</span>
+                      <span className="hidden sm:inline">Claim Featured Spot - $29.99</span>
                     </Button>
                     <p className="text-xs text-slate-custom text-center">
                       Exclusive slot will be held for 12 minutes during checkout. Only one featured business per business type.
@@ -1463,7 +1478,8 @@ export default function ListBusiness() {
                     className="w-full"
                     data-testid="button-join-waitlist"
                   >
-                    Join Featured Waitlist
+                    <span className="sm:hidden">Join Waitlist</span>
+                    <span className="hidden sm:inline">Join Featured Waitlist</span>
                   </Button>
                 </CardContent>
               </Card>
