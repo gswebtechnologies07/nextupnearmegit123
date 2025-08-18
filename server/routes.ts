@@ -1,11 +1,14 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import placesRouter from "./routes/places";
 import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema } from "@shared/schema";
 import { z } from "zod";
 import { Business } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Register Places API routes
+  app.use("/api/places", placesRouter);
   // Get businesses with filters
   app.get("/api/businesses", async (req, res) => {
     try {
@@ -229,7 +232,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/cities', async (req, res) => {
     try {
       const businesses = await storage.getBusinesses({});
-      const cities = [...new Set(businesses.map(b => b.city))];
+      const cities = Array.from(new Set(businesses.map(b => b.city)));
       res.json(cities);
     } catch (error) {
       res.status(500).json({ error: 'Failed to fetch cities' });

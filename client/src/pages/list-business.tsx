@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { AddressAutocomplete } from "@/components/ui/address-autocomplete";
+import { StateSelect } from "@/components/ui/state-select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -563,10 +565,24 @@ export default function ListBusiness() {
                       <FormItem>
                         <FormLabel>Street Address *</FormLabel>
                         <FormControl>
-                          <Input 
-                            placeholder="Enter street address" 
-                            {...field} 
+                          <AddressAutocomplete
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="Enter street address"
                             data-testid="input-address"
+                            onPlaceSelect={(place) => {
+                              // Auto-fill city, state, zip if available
+                              if (place.details?.address_components) {
+                                const components = place.details.address_components;
+                                const city = components.find((c: any) => c.types.includes('locality'))?.long_name;
+                                const state = components.find((c: any) => c.types.includes('administrative_area_level_1'))?.short_name;
+                                const zipCode = components.find((c: any) => c.types.includes('postal_code'))?.long_name;
+                                
+                                if (city) businessForm.setValue('city', city);
+                                if (state) businessForm.setValue('state', state);
+                                if (zipCode) businessForm.setValue('zipCode', zipCode);
+                              }
+                            }}
                           />
                         </FormControl>
                         <FormMessage />
@@ -581,10 +597,11 @@ export default function ListBusiness() {
                       <FormItem>
                         <FormLabel>State *</FormLabel>
                         <FormControl>
-                          <Input 
-                            placeholder="Enter state" 
-                            {...field} 
-                            data-testid="input-state"
+                          <StateSelect
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="Select state"
+                            data-testid="select-state"
                           />
                         </FormControl>
                         <FormMessage />
@@ -815,10 +832,22 @@ export default function ListBusiness() {
                         <FormItem>
                           <FormLabel>Venue Address</FormLabel>
                           <FormControl>
-                            <Input 
-                              placeholder="Enter venue address" 
-                              {...field} 
+                            <AddressAutocomplete
+                              value={field.value || ""}
+                              onChange={field.onChange}
+                              placeholder="Enter venue address"
                               data-testid="input-venue-address"
+                              onPlaceSelect={(place) => {
+                                // Auto-fill city, state, zip if available for events
+                                if (place.details?.address_components) {
+                                  const components = place.details.address_components;
+                                  const city = components.find((c: any) => c.types.includes('locality'))?.long_name;
+                                  const zipCode = components.find((c: any) => c.types.includes('postal_code'))?.long_name;
+                                  
+                                  if (city) eventForm.setValue('city', city);
+                                  if (zipCode) eventForm.setValue('zipCode', zipCode);
+                                }
+                              }}
                             />
                           </FormControl>
                           <FormMessage />
