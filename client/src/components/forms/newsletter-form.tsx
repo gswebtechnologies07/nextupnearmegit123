@@ -33,6 +33,7 @@ export default function NewsletterForm({ defaultCity = "", onSuccess, className 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      name: "",
       email: "",
       city: defaultCity,
       isActive: true,
@@ -43,10 +44,7 @@ export default function NewsletterForm({ defaultCity = "", onSuccess, className 
   const subscribeMutation = useMutation({
     mutationFn: async (data: FormData) => {
       const { captchaVerified: _, ...subscriptionData } = data;
-      return apiRequest('/api/newsletter/subscribe', {
-        method: 'POST',
-        body: subscriptionData
-      });
+      return apiRequest('POST', '/api/weekly-digest', subscriptionData);
     },
     onSuccess: () => {
       toast({
@@ -90,6 +88,24 @@ export default function NewsletterForm({ defaultCity = "", onSuccess, className 
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Name *</FormLabel>
+                <FormControl>
+                  <Input 
+                    placeholder="Enter your name" 
+                    {...field} 
+                    data-testid="input-newsletter-name"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
             name="email"
             render={({ field }) => (
               <FormItem>
@@ -112,7 +128,7 @@ export default function NewsletterForm({ defaultCity = "", onSuccess, className 
             name="city"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>City *</FormLabel>
+                <FormLabel>Preferred City *</FormLabel>
                 <FormControl>
                   <Input 
                     placeholder="Enter your city" 
