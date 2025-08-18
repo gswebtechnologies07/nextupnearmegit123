@@ -17,17 +17,13 @@ export default function Hero() {
   const handleCitySelect = (city: { name: string; state: string; country: string }) => {
     console.log("Selected city:", city);
     
-    // List of active cities (in real app, this would come from API)
-    const activeCities = [
-      'Austin, TX', 'Miami, FL', 'Denver, CO', 'Seattle, WA', 'Atlanta, GA',
-      'Nashville, TN', 'Portland, OR', 'Charlotte, NC', 'Raleigh, NC'
-    ];
+    // Check if city is launched (Austin, New York, Brooklyn, Manhattan for now)
+    const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan'];
+    const isLaunched = launchedCities.includes(city.name.toLowerCase());
     
-    const cityKey = `${city.name}, ${city.state}`;
-    
-    if (activeCities.includes(cityKey)) {
-      // Navigate to city search results
-      setLocation(`/search?city=${encodeURIComponent(cityKey)}`);
+    if (isLaunched) {
+      // Navigate to city listings page
+      setLocation(`/city/${city.name.toLowerCase()}`);
     } else {
       // Navigate to coming soon page
       const citySlug = city.name.toLowerCase().replace(/\s+/g, '-');

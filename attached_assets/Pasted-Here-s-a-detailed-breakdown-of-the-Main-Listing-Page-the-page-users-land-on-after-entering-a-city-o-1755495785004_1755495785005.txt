@@ -1,0 +1,156 @@
+Here’s a detailed breakdown of the Main Listing Page (the page users land on after entering a city or ZIP code in the homepage search).
+
+
+---
+
+Hero Section
+
+Search Bar (Primary Hero Element):
+
+Input field: City or ZIP code (sticky at the top when scrolling).
+
+Placeholder example: “Enter city or ZIP to discover upcoming businesses & events.”
+
+Autocomplete: Suggested cities, trending areas, and fallback options if city isn’t live yet.
+
+
+Supporting Text (Subheadline):
+
+Example: “See what’s opening soon near you — restaurants, shops, events, and more.”
+
+
+Call-to-Action Bubble/Button (secondary, floating bottom-right):
+
+“List Your Business or Event for Free.”
+
+Stays visible while scrolling.
+
+
+
+
+---
+
+Results Section
+
+Once a location is entered:
+
+Listings Grid/Feed
+
+Default: all listings in that location (no category filter applied yet).
+
+Each listing card shows:
+
+Name of business/event
+
+Category & subcategory tag
+
+Opening date or estimated timeframe
+
+City/Neighborhood
+
+Thumbnail (logo, fallback image, or uploaded image)
+
+CTA: “Notify Me” and “Share”
+
+Badge if applicable:
+
+Featured
+
+Recently Opened
+
+Relocating or New Location
+
+
+
+
+Layout:
+
+Grid (3-column desktop, 2-column tablet, 1-column mobile).
+
+Infinite scroll or “Load More” button.
+
+
+
+
+---
+
+Filters & Sorting
+
+Category/Type Filter: Dropdown to filter by 12 categories (Food & Drink, Events, etc.).
+
+Subcategory Filter: Dynamically updates based on selected category.
+
+Sort Options:
+
+Soonest Opening Date
+
+Recently Added
+
+Featured First
+
+
+Location Adjustments: Users can refine by neighborhood, radius (e.g., “within 10 miles”), or switch city.
+
+
+
+---
+
+Sidebar (Optional on Desktop)
+
+Trending Now: Most viewed businesses/events in that city.
+
+Spotlight Stories: A testimonial or highlight story block.
+
+City Sponsor Slot: If available, display sponsor branding.
+
+
+
+---
+
+Dynamic Content Blocks
+
+“Just Opened in [City]” Section: Carousel or vertical scroll of businesses that opened in last 30 days.
+
+“Upcoming Events” Section: If events are tagged for that city, they appear in their own row/module.
+
+Fallback/Empty State: If no listings:
+
+Message: “Be the first to know! Get notified when businesses & events launch in [City].”
+
+CTA: “Get Notified” signup.
+
+CTAs for suggesting businesses/events.
+
+
+
+
+---
+
+Footer
+
+Links: About, How It Works, FAQ, Contact.
+
+“List Your Business or Event for Free” CTA repeated.
+
+City-specific navigation if user is on a city page (e.g., Explore more in Atlanta: Food, Events, Retail).
+
+
+
+---
+
+✅ The Main Listing Page serves as the hub for discovery. It balances:
+
+Local relevancy (city/ZIP specific results).
+
+Monetization (featured badges, city sponsors).
+
+Engagement (Notify Me, Share CTAs).
+
+SEO (dynamic title/meta, JSON-LD structured data per city + category).
+
+
+
+---
+
+Would you like me to also mock up the wireframe layout (in text or Figma-ready structure) for this Main Listing Page so you can see how each block fits visually?
+
