@@ -458,7 +458,7 @@ export default function ListBusiness() {
                   <div className="w-8 h-8 bg-gray-300 text-gray-500 rounded-full flex items-center justify-center text-sm font-medium">
                     3
                   </div>
-                  <span className="ml-2 text-sm font-medium text-gray-500">Publish</span>
+                  <span className="ml-2 text-sm font-medium text-gray-500">List</span>
                 </div>
               </div>
               <p className="text-sm text-slate-custom mt-2">Step 1 of 3</p>
@@ -935,7 +935,7 @@ export default function ListBusiness() {
                   <div className="w-8 h-8 bg-gray-300 text-gray-500 rounded-full flex items-center justify-center text-sm font-medium">
                     3
                   </div>
-                  <span className="ml-2 text-sm font-medium text-gray-500">Publish</span>
+                  <span className="ml-2 text-sm font-medium text-gray-500">List</span>
                 </div>
               </div>
               <p className="text-sm text-slate-custom mt-2">Step 2 of 3</p>
@@ -1199,7 +1199,7 @@ export default function ListBusiness() {
                   <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center text-sm font-medium">
                     ✓
                   </div>
-                  <span className="ml-2 text-sm font-medium text-green-600">Publish</span>
+                  <span className="ml-2 text-sm font-medium text-green-600">List</span>
                 </div>
               </div>
               <p className="text-sm text-slate-custom mt-2">Step 3 of 3 - Complete!</p>
