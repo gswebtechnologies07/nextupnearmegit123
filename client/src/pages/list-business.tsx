@@ -290,7 +290,7 @@ export default function ListBusiness() {
             Get discovered before you open. Build excitement and gather followers for your upcoming business or event.
           </p>
           <Button 
-            onClick={() => setShowForm(true)}
+            onClick={() => setCurrentStep("selection")}
             className="bg-primary hover:bg-primary/90 text-white px-8 py-4 text-lg font-semibold rounded-xl"
             data-testid="button-start-listing"
           >
@@ -323,7 +323,10 @@ export default function ListBusiness() {
                   <li>• Franchise locations</li>
                 </ul>
                 <Button 
-                  onClick={() => setShowForm(true)}
+                  onClick={() => {
+                    form.setValue("listingType", "business");
+                    setCurrentStep("selection");
+                  }}
                   className="w-full bg-primary hover:bg-primary/90"
                   data-testid="button-list-business"
                 >
@@ -347,7 +350,10 @@ export default function ListBusiness() {
                   <li>• Pop-up experiences</li>
                 </ul>
                 <Button 
-                  onClick={() => setShowForm(true)}
+                  onClick={() => {
+                    form.setValue("listingType", "event");
+                    setCurrentStep("selection");
+                  }}
                   className="w-full bg-primary hover:bg-primary/90"
                   data-testid="button-list-event"
                 >
@@ -380,7 +386,7 @@ export default function ListBusiness() {
                   <li>✓ Search visibility</li>
                 </ul>
                 <Button 
-                  onClick={() => setShowForm(true)}
+                  onClick={() => setCurrentStep("selection")}
                   variant="outline"
                   className="w-full"
                   data-testid="button-free-listing"
@@ -404,7 +410,7 @@ export default function ListBusiness() {
                   <li>✓ Higher search ranking</li>
                 </ul>
                 <Button 
-                  onClick={() => setShowForm(true)}
+                  onClick={() => setCurrentStep("selection")}
                   className="w-full bg-primary hover:bg-primary/90"
                   data-testid="button-enhanced-listing"
                 >
@@ -434,7 +440,7 @@ export default function ListBusiness() {
                   <li>✓ Priority customer support</li>
                 </ul>
                 <Button 
-                  onClick={() => setShowForm(true)}
+                  onClick={() => setCurrentStep("selection")}
                   className="w-full bg-primary hover:bg-primary/90"
                   data-testid="button-featured-listing"
                 >
