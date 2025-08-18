@@ -173,12 +173,19 @@ const SORT_OPTIONS = [
   { value: "recent", label: "Recently Added" }
 ];
 
+const LISTING_TYPE_OPTIONS = [
+  { value: "All", label: "All" },
+  { value: "Businesses", label: "Businesses" },
+  { value: "Events/Promotions", label: "Events/Promotions" }
+];
+
 export default function BrowseCategories() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [selectedSubcategory, setSelectedSubcategory] = useState("All Subcategories");
   const [sortBy, setSortBy] = useState("soonest");
+  const [listingType, setListingType] = useState("All");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const { toast } = useToast();
 
@@ -222,7 +229,7 @@ export default function BrowseCategories() {
 
   // Mock query for listings - show all listings across cities when category is selected
   const { data: listings = [], isLoading } = useQuery({
-    queryKey: ['/api/listings', selectedCategory, selectedSubcategory, sortBy],
+    queryKey: ['/api/listings', selectedCategory, selectedSubcategory, sortBy, listingType],
     queryFn: () => {
       return new Promise<Listing[]>((resolve) => {
         setTimeout(() => {
@@ -234,6 +241,13 @@ export default function BrowseCategories() {
           
           if (selectedSubcategory !== "All Subcategories") {
             filtered = filtered.filter(listing => listing.subcategory === selectedSubcategory);
+          }
+          
+          // Apply listing type filter
+          if (listingType === "Businesses") {
+            filtered = filtered.filter(listing => listing.type === "business");
+          } else if (listingType === "Events/Promotions") {
+            filtered = filtered.filter(listing => listing.type === "event");
           }
           
           // Sort listings
@@ -451,6 +465,19 @@ export default function BrowseCategories() {
                 </SelectTrigger>
                 <SelectContent>
                   {SORT_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
+              <Select value={listingType} onValueChange={setListingType}>
+                <SelectTrigger className="w-48 rounded-lg" data-testid="select-listing-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LISTING_TYPE_OPTIONS.map((option) => (
                     <SelectItem key={option.value} value={option.value}>
                       {option.label}
                     </SelectItem>
