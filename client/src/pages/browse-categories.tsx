@@ -40,7 +40,8 @@ const CATEGORIES = [
     icon: '🍕', 
     count: 245, 
     color: 'bg-gradient-to-br from-orange-50 to-red-50',
-    description: 'Restaurants, cafes, bars, and food trucks'
+    description: 'Restaurants, cafes, bars, and food trucks',
+    subcategories: ['Coffee Shop', 'Restaurant', 'Bar & Lounge', 'Food Truck', 'Bakery', 'Fast Casual', 'Fine Dining']
   },
   { 
     id: 'retail', 
@@ -48,7 +49,8 @@ const CATEGORIES = [
     icon: '🛍️', 
     count: 189, 
     color: 'bg-gradient-to-br from-pink-50 to-purple-50',
-    description: 'Stores, boutiques, and shopping centers'
+    description: 'Stores, boutiques, and shopping centers',
+    subcategories: ['Clothing Store', 'Electronics', 'Home & Garden', 'Bookstore', 'Jewelry', 'Specialty Store', 'Department Store']
   },
   { 
     id: 'fitness', 
@@ -56,7 +58,8 @@ const CATEGORIES = [
     icon: '💪', 
     count: 98, 
     color: 'bg-gradient-to-br from-green-50 to-emerald-50',
-    description: 'Gyms, spas, yoga studios, and wellness centers'
+    description: 'Gyms, spas, yoga studios, and wellness centers',
+    subcategories: ['Gym', 'Yoga Studio', 'Spa', 'Martial Arts', 'Dance Studio', 'Pilates', 'Wellness Center']
   },
   { 
     id: 'entertainment', 
@@ -64,7 +67,8 @@ const CATEGORIES = [
     icon: '🎬', 
     count: 76, 
     color: 'bg-gradient-to-br from-blue-50 to-indigo-50',
-    description: 'Movie theaters, clubs, bars, and venues'
+    description: 'Movie theaters, clubs, bars, and venues',
+    subcategories: ['Movie Theater', 'Live Music Venue', 'Comedy Club', 'Gaming Center', 'Bowling Alley', 'Arcade', 'Event Venue']
   },
   { 
     id: 'services', 
@@ -72,7 +76,8 @@ const CATEGORIES = [
     icon: '✂️', 
     count: 134, 
     color: 'bg-gradient-to-br from-yellow-50 to-orange-50',
-    description: 'Salons, repair shops, and professional services'
+    description: 'Salons, repair shops, and professional services',
+    subcategories: ['Hair Salon', 'Barber Shop', 'Nail Salon', 'Repair Shop', 'Cleaning Service', 'Pet Grooming', 'Laundry Service']
   },
   { 
     id: 'health', 
@@ -80,7 +85,8 @@ const CATEGORIES = [
     icon: '🏥', 
     count: 67, 
     color: 'bg-gradient-to-br from-teal-50 to-cyan-50',
-    description: 'Clinics, dental offices, and medical centers'
+    description: 'Clinics, dental offices, and medical centers',
+    subcategories: ['Dental Office', 'Medical Clinic', 'Pharmacy', 'Urgent Care', 'Veterinary Clinic', 'Eye Care', 'Physical Therapy']
   },
   { 
     id: 'automotive', 
@@ -88,7 +94,8 @@ const CATEGORIES = [
     icon: '🚗', 
     count: 45, 
     color: 'bg-gradient-to-br from-gray-50 to-slate-50',
-    description: 'Car dealerships, repair shops, and services'
+    description: 'Car dealerships, repair shops, and services',
+    subcategories: ['Auto Repair', 'Car Dealership', 'Car Wash', 'Auto Parts', 'Gas Station', 'Tire Shop', 'Oil Change']
   },
   { 
     id: 'professional', 
@@ -96,7 +103,8 @@ const CATEGORIES = [
     icon: '💼', 
     count: 112, 
     color: 'bg-gradient-to-br from-violet-50 to-purple-50',
-    description: 'Law firms, consultancies, and business services'
+    description: 'Law firms, consultancies, and business services',
+    subcategories: ['Law Firm', 'Accounting', 'Real Estate', 'Insurance', 'Consulting', 'Marketing Agency', 'Financial Services']
   },
 ];
 
@@ -163,6 +171,7 @@ export default function BrowseCategories() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
+  const [selectedSubcategory, setSelectedSubcategory] = useState("All Subcategories");
   const [sortBy, setSortBy] = useState("soonest");
   const { toast } = useToast();
 
@@ -182,6 +191,7 @@ export default function BrowseCategories() {
     const category = CATEGORIES.find(cat => cat.id === categoryId);
     if (category) {
       setSelectedCategory(category.name);
+      setSelectedSubcategory("All Subcategories"); // Reset subcategory when category changes
     }
   };
 
@@ -204,7 +214,7 @@ export default function BrowseCategories() {
 
   // Mock query for listings - show all listings across cities when category is selected
   const { data: listings = [], isLoading } = useQuery({
-    queryKey: ['/api/listings', selectedCategory, sortBy],
+    queryKey: ['/api/listings', selectedCategory, selectedSubcategory, sortBy],
     queryFn: () => {
       return new Promise<Listing[]>((resolve) => {
         setTimeout(() => {
@@ -212,6 +222,10 @@ export default function BrowseCategories() {
           
           if (selectedCategory !== "All Categories") {
             filtered = filtered.filter(listing => listing.category === selectedCategory);
+          }
+          
+          if (selectedSubcategory !== "All Subcategories") {
+            filtered = filtered.filter(listing => listing.subcategory === selectedSubcategory);
           }
           
           // Sort listings
@@ -284,6 +298,25 @@ export default function BrowseCategories() {
                   data-testid="input-category-search"
                 />
               </div>
+              
+              {/* Subcategory Dropdown - Only show when a specific category is selected */}
+              {selectedCategory !== "All Categories" && (
+                <div className="mt-4">
+                  <Select value={selectedSubcategory} onValueChange={setSelectedSubcategory}>
+                    <SelectTrigger className="w-full rounded-xl border-gray-200" data-testid="select-subcategory">
+                      <SelectValue placeholder="Select subcategory..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="All Subcategories">All Subcategories</SelectItem>
+                      {CATEGORIES.find(cat => cat.name === selectedCategory)?.subcategories?.map((subcategory) => (
+                        <SelectItem key={subcategory} value={subcategory}>
+                          {subcategory}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
             </div>
           </div>
           
@@ -375,13 +408,17 @@ export default function BrowseCategories() {
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-dark-navy mb-1">
-                    {selectedCategory === "All Categories" ? "Featured Listings" : selectedCategory}
+                    {selectedCategory === "All Categories" ? "Featured Listings" : 
+                     selectedSubcategory !== "All Subcategories" ? selectedSubcategory : selectedCategory}
                   </h2>
                   <p className="text-gray-600 text-sm">
                     {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
-                    {selectedCategory !== "All Categories" && (
+                    {(selectedCategory !== "All Categories" || selectedSubcategory !== "All Subcategories") && (
                       <button 
-                        onClick={() => setSelectedCategory("All Categories")}
+                        onClick={() => {
+                          setSelectedCategory("All Categories");
+                          setSelectedSubcategory("All Subcategories");
+                        }}
                         className="ml-2 text-primary hover:underline text-sm"
                       >
                         • Show all categories
@@ -430,7 +467,7 @@ export default function BrowseCategories() {
                     No listings found in this category
                   </h3>
                   <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
-                    Be the first to know when businesses in {selectedCategory} launch near you. 
+                    Be the first to know when {selectedSubcategory !== "All Subcategories" ? selectedSubcategory.toLowerCase() + " businesses" : selectedCategory.toLowerCase() + " businesses"} launch near you. 
                   </p>
                   <div className="flex flex-col sm:flex-row justify-center gap-4">
                     <Button 
