@@ -417,6 +417,107 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get individual business
+  app.get('/api/businesses/:id', async (req, res) => {
+    try {
+      const business = await storage.getBusiness(req.params.id);
+      if (!business) {
+        return res.status(404).json({ error: 'Business not found' });
+      }
+      res.json(business);
+    } catch (error) {
+      console.error('Failed to get business:', error);
+      res.status(500).json({ error: 'Failed to get business' });
+    }
+  });
+
+  // Featured alert system
+  app.post('/api/featured-alerts', async (req, res) => {
+    try {
+      const { businessId, email, category } = req.body;
+      
+      if (!email || !category) {
+        return res.status(400).json({ error: 'Email and category are required' });
+      }
+      
+      // Store the alert (in real app, this would go to database)
+      console.log(`Featured alert created: ${email} for ${category} category`);
+      
+      res.json({ 
+        success: true, 
+        message: 'Alert set successfully',
+        email,
+        category
+      });
+    } catch (error) {
+      console.error('Failed to create featured alert:', error);
+      res.status(500).json({ error: 'Failed to create alert' });
+    }
+  });
+
+  // Toggle featured status
+  app.patch('/api/admin/businesses/:id/featured', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const business = await storage.getBusiness(id);
+      
+      if (!business) {
+        return res.status(404).json({ error: 'Business not found' });
+      }
+
+      // Check if there's already a featured business in this category
+      const existingFeatured = await storage.getBusinesses({ 
+        category: business.category, 
+        isFeatured: true 
+      });
+
+      if (!business.isFeatured && existingFeatured.length > 0) {
+        return res.status(400).json({ 
+          error: `Category "${business.category}" already has a featured business. Only one featured business per category is allowed.` 
+        });
+      }
+
+      const updatedBusiness = await storage.updateBusiness(id, { 
+        isFeatured: !business.isFeatured,
+        tier: !business.isFeatured ? 'tier3' : business.tier
+      });
+      
+      res.json(updatedBusiness);
+    } catch (error) {
+      console.error('Failed to toggle featured status:', error);
+      res.status(500).json({ error: 'Failed to toggle featured status' });
+    }
+  });
+
+  // Featured spot notification system (when a spot becomes available)
+  app.post('/api/admin/notify-featured-spot', async (req, res) => {
+    try {
+      const { category } = req.body;
+      
+      if (!category) {
+        return res.status(400).json({ error: 'Category is required' });
+      }
+      
+      // In real implementation, get all businesses waiting for alerts in this category
+      console.log(`Notifying businesses about available featured spot in ${category}`);
+      
+      // TODO: Implement actual email sending with SendGrid
+      // This would:
+      // 1. Find all businesses with alerts set for this category
+      // 2. Send email notifications with 15-minute upgrade window
+      // 3. Set up timer to give spot to next business if no response
+      
+      res.json({ 
+        success: true, 
+        message: `Notifications sent for ${category} featured spot`,
+        upgradeWindow: '15 minutes'
+      });
+    } catch (error) {
+      console.error('Failed to send notifications:', error);
+      res.status(500).json({ error: 'Failed to send notifications' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

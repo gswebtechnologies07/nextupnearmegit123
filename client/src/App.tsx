@@ -18,6 +18,7 @@ import CityComingSoonPage from "@/pages/city-coming-soon";
 import CityListings from "@/pages/city-listings";
 import HowItWorks from "@/pages/how-it-works";
 import AdminConsole from "@/pages/admin";
+import BusinessProfile from "@/pages/business-profile";
 
 function Router() {
   return (
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/city/:cityName/coming-soon" component={CityComingSoonPage} />
       <Route path="/how-it-works" component={HowItWorks} />
       <Route path="/admin" component={AdminConsole} />
+      <Route path="/business/:id" component={BusinessProfile} />
       <Route component={NotFound} />
     </Switch>
   );

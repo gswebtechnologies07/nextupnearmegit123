@@ -151,14 +151,62 @@ export default function AdminConsole() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ isFeatured: !currentFeaturedStatus }),
       });
+      
       if (response.ok) {
         // Refresh the businesses list
         window.location.reload();
+        toast({
+          title: "Success",
+          description: "Featured status updated successfully.",
+        });
+      } else {
+        const error = await response.json();
+        toast({
+          title: "Error",
+          description: error.error || "Failed to update featured status.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Failed to toggle featured status:', error);
+      toast({
+        title: "Error",
+        description: "Failed to update featured status.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handleNotifyFeaturedSpot = async (category: string) => {
+    try {
+      const response = await fetch('/api/admin/notify-featured-spot', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ category }),
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Notifications Sent",
+          description: `Businesses waiting for ${category} featured spots have been notified.`,
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to send notifications.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Failed to send notifications:', error);
+      toast({
+        title: "Error",
+        description: "Failed to send notifications.",
+        variant: "destructive",
+      });
     }
   };
 

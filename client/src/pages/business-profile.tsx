@@ -1,0 +1,421 @@
+import { useState } from "react";
+import { useParams, Link } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import Header from "@/components/layout/header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  MapPin, 
+  Phone, 
+  Mail, 
+  Globe, 
+  Calendar, 
+  Share2, 
+  Bell, 
+  Star,
+  ArrowLeft,
+  Clock,
+  DollarSign,
+  Users
+} from "lucide-react";
+import { type Business } from "@shared/schema";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import ScrollToTop from "@/components/ui/scroll-to-top";
+
+export default function BusinessProfile() {
+  const { id } = useParams<{ id: string }>();
+  const { toast } = useToast();
+  const [alertDialogOpen, setAlertDialogOpen] = useState(false);
+  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [alertEmail, setAlertEmail] = useState("");
+
+  const { data: business, isLoading } = useQuery<Business>({
+    queryKey: ['/api/businesses', id],
+  });
+
+  const alertMutation = useMutation({
+    mutationFn: (email: string) =>
+      apiRequest('/api/featured-alerts', 'POST', { 
+        businessId: id, 
+        email,
+        category: business?.category 
+      }),
+    onSuccess: () => {
+      toast({
+        title: "Alert set successfully!",
+        description: "You'll be notified when a featured spot becomes available in this category.",
+      });
+      setAlertDialogOpen(false);
+      setAlertEmail("");
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to set alert. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+
+  const handleShare = async () => {
+    if (navigator.share && business) {
+      try {
+        await navigator.share({
+          title: business.name,
+          text: business.description || `Check out ${business.name} on NextUpNearMe`,
+          url: shareUrl,
+        });
+      } catch (error) {
+        // Fallback to clipboard
+        navigator.clipboard.writeText(shareUrl);
+        toast({
+          title: "Link copied!",
+          description: "Share link copied to clipboard.",
+        });
+      }
+    } else {
+      // Fallback to clipboard
+      navigator.clipboard.writeText(shareUrl);
+      toast({
+        title: "Link copied!",
+        description: "Share link copied to clipboard.",
+      });
+    }
+    setShareDialogOpen(false);
+  };
+
+  const handleSetAlert = () => {
+    if (!alertEmail) {
+      toast({
+        title: "Email required",
+        description: "Please enter your email address.",
+        variant: "destructive",
+      });
+      return;
+    }
+    alertMutation.mutate(alertEmail);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2 mb-8"></div>
+            <div className="h-64 bg-gray-200 rounded mb-8"></div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!business) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <Header />
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="text-center">
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">Business Not Found</h1>
+            <p className="text-gray-600 mb-8">The business you're looking for doesn't exist.</p>
+            <Link href="/">
+              <Button>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back to Home
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const isFeatured = business.tier === "tier3" || business.isFeatured;
+  const isJustOpened = business.isJustOpened;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Back Navigation */}
+        <div className="mb-6">
+          <Link href="/">
+            <Button variant="outline" size="sm">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Listings
+            </Button>
+          </Link>
+        </div>
+
+        {/* Business Header */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
+          <div className="p-8">
+            <div className="flex items-start justify-between mb-6">
+              <div className="flex-1">
+                <div className="flex items-center space-x-3 mb-4">
+                  <h1 className="text-3xl font-bold text-gray-900" data-testid="business-name">
+                    {business.name}
+                  </h1>
+                  {isFeatured && (
+                    <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white font-medium">
+                      ⭐ Featured
+                    </Badge>
+                  )}
+                  {isJustOpened && (
+                    <Badge className="bg-green-100 text-green-800">
+                      Just Opened!
+                    </Badge>
+                  )}
+                </div>
+                
+                <div className="flex items-center space-x-4 text-gray-600 mb-4">
+                  <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium">
+                    {business.category}
+                  </span>
+                  <div className="flex items-center">
+                    <MapPin className="w-4 h-4 mr-1" />
+                    <span>{business.city}, {business.state}</span>
+                  </div>
+                </div>
+
+                {business.description && (
+                  <p className="text-gray-700 text-lg leading-relaxed mb-6">
+                    {business.description}
+                  </p>
+                )}
+              </div>
+              
+              <div className="flex flex-col space-y-3 ml-8">
+                <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" data-testid="button-share">
+                      <Share2 className="w-4 h-4 mr-2" />
+                      Share
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Share {business.name}</DialogTitle>
+                      <DialogDescription>
+                        Share this business with your friends and family.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="share-url">Business URL</Label>
+                        <Input
+                          id="share-url"
+                          value={shareUrl}
+                          readOnly
+                          className="mt-1"
+                        />
+                      </div>
+                      <Button onClick={handleShare} className="w-full">
+                        <Share2 className="w-4 h-4 mr-2" />
+                        Share Now
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+
+                <Dialog open={alertDialogOpen} onOpenChange={setAlertDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button data-testid="button-alert">
+                      <Bell className="w-4 h-4 mr-2" />
+                      Alert Me
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Set Featured Spot Alert</DialogTitle>
+                      <DialogDescription>
+                        Get notified when a featured spot becomes available in the {business.category} category.
+                        You'll have 15 minutes to claim the spot.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div>
+                        <Label htmlFor="alert-email">Your Email Address</Label>
+                        <Input
+                          id="alert-email"
+                          type="email"
+                          placeholder="Enter your email"
+                          value={alertEmail}
+                          onChange={(e) => setAlertEmail(e.target.value)}
+                          className="mt-1"
+                        />
+                      </div>
+                      <Button 
+                        onClick={handleSetAlert} 
+                        className="w-full"
+                        disabled={alertMutation.isPending}
+                      >
+                        {alertMutation.isPending ? (
+                          "Setting Alert..."
+                        ) : (
+                          <>
+                            <Bell className="w-4 h-4 mr-2" />
+                            Set Alert
+                          </>
+                        )}
+                      </Button>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Business Details */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Contact Information */}
+          <div className="lg:col-span-2 space-y-8">
+            <Card>
+              <CardHeader>
+                <CardTitle>Contact Information</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex items-center">
+                  <MapPin className="w-5 h-5 text-gray-500 mr-3" />
+                  <span>{business.address}, {business.city}, {business.state} {business.zipCode}</span>
+                </div>
+                
+                {business.phone && (
+                  <div className="flex items-center">
+                    <Phone className="w-5 h-5 text-gray-500 mr-3" />
+                    <a href={`tel:${business.phone}`} className="text-blue-600 hover:underline">
+                      {business.phone}
+                    </a>
+                  </div>
+                )}
+                
+                {business.email && (
+                  <div className="flex items-center">
+                    <Mail className="w-5 h-5 text-gray-500 mr-3" />
+                    <a href={`mailto:${business.email}`} className="text-blue-600 hover:underline">
+                      {business.email}
+                    </a>
+                  </div>
+                )}
+                
+                {business.website && (
+                  <div className="flex items-center">
+                    <Globe className="w-5 h-5 text-gray-500 mr-3" />
+                    <a 
+                      href={business.website} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="text-blue-600 hover:underline"
+                    >
+                      Visit Website
+                    </a>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {business.specialOffers && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <DollarSign className="w-5 h-5 mr-2" />
+                    Special Offers
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-700">{business.specialOffers}</p>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Calendar className="w-5 h-5 mr-2" />
+                  Opening Details
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {business.openingDate && (
+                  <div>
+                    <p className="text-sm font-medium text-gray-600 mb-1">Opening Date</p>
+                    <p className="text-lg font-semibold">
+                      {new Date(business.openingDate).toLocaleDateString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                      })}
+                    </p>
+                  </div>
+                )}
+                
+                <div>
+                  <p className="text-sm font-medium text-gray-600 mb-1">Status</p>
+                  <Badge 
+                    variant={business.status === 'approved' ? 'secondary' : 'default'}
+                    className="capitalize"
+                  >
+                    {business.status}
+                  </Badge>
+                </div>
+
+                <div>
+                  <p className="text-sm font-medium text-gray-600 mb-1">Listing Type</p>
+                  <p className="capitalize">{business.listingType}</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {!isFeatured && (
+              <Card className="border-amber-200 bg-amber-50">
+                <CardHeader>
+                  <CardTitle className="text-amber-800 flex items-center">
+                    <Star className="w-5 h-5 mr-2" />
+                    Become Featured
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-amber-700 text-sm mb-4">
+                    Boost your visibility! Featured listings appear at the top of search results.
+                  </p>
+                  <div className="space-y-2 text-sm text-amber-700">
+                    <div className="flex items-center">
+                      <Clock className="w-4 h-4 mr-2" />
+                      <span>15-minute upgrade window when spots open</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Users className="w-4 h-4 mr-2" />
+                      <span>Only 1 featured spot per category</span>
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full mt-4 bg-amber-600 hover:bg-amber-700"
+                    onClick={() => setAlertDialogOpen(true)}
+                  >
+                    Get Notified
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </div>
+      
+      <ScrollToTop />
+    </div>
+  );
+}
