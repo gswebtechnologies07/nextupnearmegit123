@@ -479,7 +479,7 @@ export default function ListBusiness() {
         </div>
 
         {/* Form Header */}
-        <section className="py-8 bg-gradient-to-br from-primary/10 to-accent/10">
+        <section className="py-12 bg-gradient-to-br from-primary/10 to-accent/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             {/* Progress Indicator */}
             <div className="mb-8">
@@ -535,7 +535,7 @@ export default function ListBusiness() {
 
         {/* Business Form */}
         {isBusinessForm && (
-          <section className="py-8">
+          <section className="py-12">
             <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
               <Form {...businessForm}>
                 <form onSubmit={businessForm.handleSubmit(handleFormSubmit)} className="space-y-6">
@@ -740,7 +740,7 @@ export default function ListBusiness() {
 
         {/* Event Form */}
         {!isBusinessForm && (
-          <section className="py-8">
+          <section className="py-12">
             <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
               <Form {...eventForm}>
                 <form onSubmit={eventForm.handleSubmit(handleFormSubmit)} className="space-y-6">
