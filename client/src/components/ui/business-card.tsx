@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, ExternalLink } from "lucide-react";
+import { MapPin, Calendar, Star, ExternalLink, Lock, Phone, Mail, Globe } from "lucide-react";
 import { type Business } from "@shared/schema";
 import { Link } from "wouter";
 
@@ -23,13 +23,22 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
     <Link href={`/business/${business.id}`}>
       <Card className="group cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-[1.02]" data-testid={`business-card-${business.id}`}>
         <div className="relative">
-          {/* Business Image */}
+          {/* Business Image - Enhanced for Tier 2+, basic for Free */}
           <div className="w-full h-48 bg-gradient-to-r from-blue-500 to-purple-600 relative overflow-hidden">
+            {/* Images/Logo Upload - Only for Tier 2+ */}
+            {(business.tier === 'tier2' || business.tier === 'tier3') && business.images && business.images.length > 0 ? (
+              <img 
+                src={business.images[0]} 
+                alt={business.name}
+                className="w-full h-full object-cover"
+              />
+            ) : null}
             <div className="absolute inset-0 bg-black/20"></div>
             <div className="absolute bottom-4 left-4 right-4">
               <div className="flex items-center justify-between">
                 <div className="flex flex-wrap gap-2">
-                  {actuallyFeatured && (
+                  {/* Badge Display - Only for Tier 3 (Featured) */}
+                  {actuallyFeatured && business.tier === 'tier3' && (
                     <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white">
                       <Star className="w-3 h-3 mr-1" />
                       Featured
@@ -77,13 +86,49 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
               </div>
             )}
             
-            {business.description && (
-              <p className="text-gray-600 text-sm line-clamp-2">
+            {/* Description - Only for Tier 2+ (Basic Paid and Featured) */}
+            {business.description && (business.tier === 'tier2' || business.tier === 'tier3') && (
+              <p className="text-gray-600 text-sm line-clamp-2" data-testid={`business-description-${business.id}`}>
                 {business.description}
               </p>
             )}
             
-            {business.specialOffers && (
+            {/* Contact Information Display - Only for Tier 2+ */}
+            {(business.tier === 'tier2' || business.tier === 'tier3') && (business.phone || business.email || business.website) && (
+              <div className="space-y-1">
+                {business.phone && (
+                  <div className="flex items-center text-gray-600 text-sm">
+                    <Phone className="w-3 h-3 mr-2 flex-shrink-0" />
+                    <span className="truncate">{business.phone}</span>
+                  </div>
+                )}
+                {business.email && (
+                  <div className="flex items-center text-gray-600 text-sm">
+                    <Mail className="w-3 h-3 mr-2 flex-shrink-0" />
+                    <span className="truncate">{business.email}</span>
+                  </div>
+                )}
+                {business.website && (
+                  <div className="flex items-center text-gray-600 text-sm">
+                    <Globe className="w-3 h-3 mr-2 flex-shrink-0" />
+                    <span className="truncate">{business.website}</span>
+                  </div>
+                )}
+              </div>
+            )}
+            
+            {/* Free Tier Restriction Notice - Only for Free listings */}
+            {business.tier === 'free' && (
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+                <div className="flex items-center text-gray-600 text-sm">
+                  <Lock className="w-3 h-3 mr-2 flex-shrink-0" />
+                  <span>Contact details available with paid upgrade</span>
+                </div>
+              </div>
+            )}
+            
+            {/* Special Offers - Only for Tier 2+ */}
+            {business.specialOffers && (business.tier === 'tier2' || business.tier === 'tier3') && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
                 <p className="text-amber-800 text-sm font-medium">
                   🎉 {business.specialOffers}

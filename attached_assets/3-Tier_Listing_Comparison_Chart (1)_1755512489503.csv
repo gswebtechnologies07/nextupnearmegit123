@@ -1,0 +1,16 @@
+Feature / Benefit,Tier 1 — Free,Tier 2 — Basic Paid,Tier 3 — Featured
+Listing on Platform,✔,✔,✔
+Opening Date Display,✔,✔,✔
+Category & Subcategory Tagging,✔ (backend tagging),✔ (backend tagging),✔ (backend tagging)
+City-Level Visibility,✔,✔,✔
+Ranking Priority,Below paid listings,"Below Featured, above Free",Top of subcategory
+Contact Information Display,✘,✔,✔
+Business Description,✘,✔,✔
+Images / Logo Upload,✘,✔,✔
+Map Location,Static tag only,✔,✔
+Interactive Map,✘,✔,✔
+Homepage Placement,✘,✘,✔ (priority section)
+Email/Digest Inclusion,Only if space after paid listings,✔ (standard position),✔ (priority placement)
+Opening Day Spotlight Blast,✘,✘,✔
+Analytics Dashboard,✘,✘,✔ (full metrics)
+Badge Display,✘,✘,✔

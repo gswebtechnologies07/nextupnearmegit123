@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { ArrowLeft, Building, Calendar, MapPin, Lock, Crown, Check, AlertCircle, ChevronRight, X } from "lucide-react";
+import TierComparison from "@/components/tier-comparison";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -230,7 +231,7 @@ export default function ListBusiness() {
       website: 'website' in formData ? formData.website : '',
       socialMedia: 'socialMedia' in formData ? formData.socialMedia : '',
       status: "pending" as const,
-      tier: 1 as const, // Free tier
+      tier: "free" as const, // Free tier
       isFeatured: false,
       isJustOpened: false,
       openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
@@ -262,7 +263,7 @@ export default function ListBusiness() {
       website: 'website' in formData ? formData.website : '',
       socialMedia: 'socialMedia' in formData ? formData.socialMedia : '',
       status: "approved" as const, // Tier 2 is auto-approved
-      tier: 2 as const, // Tier 2
+      tier: "tier2" as const, // Tier 2
       isFeatured: false,
       isJustOpened: false,
       openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
@@ -291,7 +292,7 @@ export default function ListBusiness() {
       website: 'website' in formData ? formData.website : '',
       socialMedia: 'socialMedia' in formData ? formData.socialMedia : '',
       status: "approved" as const,
-      tier: 3 as const, // Tier 3 Featured
+      tier: "tier3" as const, // Tier 3 Featured
       isFeatured: true, // This makes it featured
       isJustOpened: false,
       openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,

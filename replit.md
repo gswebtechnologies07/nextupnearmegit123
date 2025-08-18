@@ -20,9 +20,9 @@ Preferred communication style: Simple, everyday language.
 - Test credentials: joe@joespizza.com / business123
 
 ### Tier System Benefits
-- **Free Tier**: Basic listing, admin approval required, no stats or emails
-- **Enhanced Tier ($9.99)**: Full profile, contact info, photos, weekly performance email with stats
-- **Featured Tier ($29.99)**: Exclusive placement (only one per business type), dashboard access, real-time analytics, homepage spotlight, newsletter inclusion
+- **Tier 1 (Free)**: Basic listing on platform, opening date display, category tagging, city visibility, NO contact info/description/images/map interaction/homepage placement/analytics/badge
+- **Tier 2 (Basic Paid - $9.99)**: All Tier 1 features PLUS contact info, description, images/logo, interactive map, email digest inclusion, ranking above free listings
+- **Tier 3 (Featured - $29.99)**: All Tier 2 features PLUS top subcategory ranking, homepage priority section, opening day spotlight blast, full analytics dashboard, featured badge display
 
 ### Email System (SendGrid Integration)
 - **Comprehensive email automation**: All business and event lifecycle emails automated
