@@ -33,6 +33,13 @@ Preferred communication style: Simple, everyday language.
 - **Waitlist & Notifications**: Priority alerts, city launches, visitor notifications
 - **Admin Management**: Email dashboard in admin console for batch sending and testing
 
+### Color Palette (Black + Teal Brand Identity)
+- **Primary Colors**: Black (#000000) for headlines/text, Teal (#00BFA6) for CTAs/accents
+- **Support Colors**: White (#FFFFFF), Light Gray (#F5F5F5), Medium Gray (#A0A0A0)
+- **Accent Variations**: Dark Teal (#008577) for hover states, Teal Tint (#E0F7F4) for backgrounds
+- **Usage Guidelines**: Black hero backgrounds with teal CTAs, white card backgrounds with teal accents
+- **Implementation**: Custom CSS variables and utility classes (num-black, num-teal, etc.)
+
 ## System Architecture
 
 ### Frontend Architecture
