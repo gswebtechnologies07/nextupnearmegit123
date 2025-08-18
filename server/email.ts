@@ -17,6 +17,11 @@ interface EmailParams {
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
+    if (!process.env.SENDGRID_API_KEY) {
+      console.error('SENDGRID_API_KEY is not configured');
+      return false;
+    }
+    
     await mailService.send({
       to: params.to,
       from: params.from,
