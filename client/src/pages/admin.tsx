@@ -34,6 +34,7 @@ import {
 import SecurityDashboard from "@/components/admin/security-dashboard";
 import StatsManagement from "@/components/admin/stats-management";
 import ManualBusinessForm from "@/components/admin/manual-business-form";
+import CityLaunchManager from "@/components/admin/city-launch-manager";
 import { type Business } from "@shared/schema";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { useToast } from "@/hooks/use-toast";
@@ -600,6 +601,7 @@ export default function AdminConsole() {
           <TabsContent value="stats" className="space-y-6">
             <StatsManagement />
             <ManualBusinessForm />
+            <CityLaunchManager />
           </TabsContent>
 
           <TabsContent value="moderation" className="space-y-6">

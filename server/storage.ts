@@ -12,7 +12,11 @@ import {
   type StatusTransition,
   type InsertStatusTransition,
   type PlatformStats,
-  type InsertPlatformStats
+  type InsertPlatformStats,
+  type City,
+  type InsertCity,
+  type CityWaitlist,
+  type InsertCityWaitlist
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -70,6 +74,20 @@ export interface IStorage {
   getPlatformStats(): Promise<PlatformStats | undefined>;
   updatePlatformStats(stats: Partial<InsertPlatformStats>): Promise<PlatformStats>;
   generateAutomatedStats(): Promise<PlatformStats>;
+  
+  // City Management
+  getCities(): Promise<City[]>;
+  getCity(id: string): Promise<City | undefined>;
+  getCityByName(name: string, state?: string): Promise<City | undefined>;
+  createCity(city: InsertCity): Promise<City>;
+  updateCity(id: string, updates: Partial<InsertCity>): Promise<City | undefined>;
+  launchCity(id: string): Promise<{ city: City; emailsSent: number }>;
+  
+  // City Waitlist
+  createCityWaitlistEntry(entry: InsertCityWaitlist): Promise<CityWaitlist>;
+  getCityWaitlistByCity(cityName: string): Promise<CityWaitlist[]>;
+  getCityWaitlistByEmail(email: string, cityName: string): Promise<CityWaitlist | undefined>;
+  notifyCityWaitlist(cityName: string): Promise<number>;
 }
 
 export class MemStorage implements IStorage {
@@ -80,6 +98,8 @@ export class MemStorage implements IStorage {
   private featuredAlerts: Map<string, FeaturedAlert>;
   private statusTransitions: Map<string, StatusTransition>;
   private platformStats: PlatformStats | null;
+  private cities: Map<string, City>;
+  private cityWaitlist: Map<string, CityWaitlist>;
 
   constructor() {
     this.users = new Map();
@@ -89,9 +109,12 @@ export class MemStorage implements IStorage {
     this.featuredAlerts = new Map();
     this.statusTransitions = new Map();
     this.platformStats = null;
+    this.cities = new Map();
+    this.cityWaitlist = new Map();
     
-    // Initialize platform stats
+    // Initialize platform stats and sample cities
     this.initPlatformStats();
+    this.initSampleCities();
     
     // Add sample data for demo
     this.initSampleData();
@@ -1047,6 +1070,170 @@ export class MemStorage implements IStorage {
 
     this.platformStats = automatedStats;
     return automatedStats;
+  }
+
+  // Initialize sample cities
+  private initSampleCities(): void {
+    const sampleCities = [
+      { name: "Atlanta", state: "GA", isActive: true, isLaunched: true, businessCount: 15, waitlistCount: 234 },
+      { name: "Austin", state: "TX", isActive: true, isLaunched: true, businessCount: 12, waitlistCount: 189 },
+      { name: "Nashville", state: "TN", isActive: true, isLaunched: false, businessCount: 3, waitlistCount: 156 },
+      { name: "Charlotte", state: "NC", isActive: false, isLaunched: false, businessCount: 0, waitlistCount: 87 },
+      { name: "Raleigh", state: "NC", isActive: false, isLaunched: false, businessCount: 0, waitlistCount: 67 }
+    ];
+
+    sampleCities.forEach(cityData => {
+      const city: City = {
+        id: randomUUID(),
+        name: cityData.name,
+        state: cityData.state,
+        isActive: cityData.isActive,
+        isLaunched: cityData.isLaunched,
+        launchDate: cityData.isLaunched ? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) : null,
+        waitlistCount: cityData.waitlistCount,
+        businessCount: cityData.businessCount,
+        addedBy: "system",
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      this.cities.set(city.id, city);
+    });
+  }
+
+  // City Management Methods
+  async getCities(): Promise<City[]> {
+    return Array.from(this.cities.values()).sort((a, b) => 
+      a.name.localeCompare(b.name)
+    );
+  }
+
+  async getCity(id: string): Promise<City | undefined> {
+    return this.cities.get(id);
+  }
+
+  async getCityByName(name: string, state?: string): Promise<City | undefined> {
+    return Array.from(this.cities.values()).find(city => 
+      city.name.toLowerCase() === name.toLowerCase() && 
+      (!state || city.state === state)
+    );
+  }
+
+  async createCity(insertCity: InsertCity): Promise<City> {
+    const id = randomUUID();
+    const city: City = {
+      ...insertCity,
+      id,
+      waitlistCount: 0,
+      businessCount: 0,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.cities.set(id, city);
+    return city;
+  }
+
+  async updateCity(id: string, updates: Partial<InsertCity>): Promise<City | undefined> {
+    const city = this.cities.get(id);
+    if (!city) return undefined;
+
+    const updatedCity: City = {
+      ...city,
+      ...updates,
+      updatedAt: new Date()
+    };
+    this.cities.set(id, updatedCity);
+    return updatedCity;
+  }
+
+  async launchCity(id: string): Promise<{ city: City; emailsSent: number }> {
+    const city = this.cities.get(id);
+    if (!city) throw new Error("City not found");
+
+    // Update city status
+    const launchedCity: City = {
+      ...city,
+      isActive: true,
+      isLaunched: true,
+      launchDate: new Date(),
+      updatedAt: new Date()
+    };
+    this.cities.set(id, launchedCity);
+
+    // Get waitlist for this city and mark as notified
+    const waitlist = Array.from(this.cityWaitlist.values()).filter(
+      entry => entry.city.toLowerCase() === city.name.toLowerCase() && 
+               entry.isActive && 
+               !entry.hasBeenNotified
+    );
+
+    let emailsSent = 0;
+    for (const entry of waitlist) {
+      const updatedEntry: CityWaitlist = {
+        ...entry,
+        hasBeenNotified: true,
+        notificationSentAt: new Date()
+      };
+      this.cityWaitlist.set(entry.id, updatedEntry);
+      emailsSent++;
+    }
+
+    return { city: launchedCity, emailsSent };
+  }
+
+  // City Waitlist Methods
+  async createCityWaitlistEntry(insertEntry: InsertCityWaitlist): Promise<CityWaitlist> {
+    const id = randomUUID();
+    const entry: CityWaitlist = {
+      ...insertEntry,
+      id,
+      isActive: true,
+      hasBeenNotified: false,
+      createdAt: new Date()
+    };
+    this.cityWaitlist.set(id, entry);
+
+    // Update city waitlist count
+    const city = await this.getCityByName(entry.city, entry.state);
+    if (city) {
+      const updatedCity: City = {
+        ...city,
+        waitlistCount: (city.waitlistCount || 0) + 1,
+        updatedAt: new Date()
+      };
+      this.cities.set(city.id, updatedCity);
+    }
+
+    return entry;
+  }
+
+  async getCityWaitlistByCity(cityName: string): Promise<CityWaitlist[]> {
+    return Array.from(this.cityWaitlist.values()).filter(
+      entry => entry.city.toLowerCase() === cityName.toLowerCase() && entry.isActive
+    );
+  }
+
+  async getCityWaitlistByEmail(email: string, cityName: string): Promise<CityWaitlist | undefined> {
+    return Array.from(this.cityWaitlist.values()).find(
+      entry => entry.email === email && 
+               entry.city.toLowerCase() === cityName.toLowerCase() && 
+               entry.isActive
+    );
+  }
+
+  async notifyCityWaitlist(cityName: string): Promise<number> {
+    const waitlist = await this.getCityWaitlistByCity(cityName);
+    const unnotified = waitlist.filter(entry => !entry.hasBeenNotified);
+    
+    for (const entry of unnotified) {
+      const updatedEntry: CityWaitlist = {
+        ...entry,
+        hasBeenNotified: true,
+        notificationSentAt: new Date()
+      };
+      this.cityWaitlist.set(entry.id, updatedEntry);
+    }
+
+    return unnotified.length;
   }
 }
 

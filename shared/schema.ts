@@ -112,6 +112,34 @@ export const platformStats = pgTable("platform_stats", {
   updatedBy: text("updated_by").default("admin"), // Track who updated the stats
 });
 
+// City management and launch system
+export const cities = pgTable("cities", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  state: text("state"),
+  isActive: boolean("is_active").default(false),
+  isLaunched: boolean("is_launched").default(false),
+  launchDate: timestamp("launch_date"),
+  waitlistCount: integer("waitlist_count").default(0),
+  businessCount: integer("business_count").default(0),
+  addedBy: text("added_by").default("system"), // 'manual' or 'auto' or admin username
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// City waitlist signups
+export const cityWaitlist = pgTable("city_waitlist", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: text("email").notNull(),
+  name: text("name"),
+  city: text("city").notNull(),
+  state: text("state"),
+  isActive: boolean("is_active").default(true),
+  hasBeenNotified: boolean("has_been_notified").default(false),
+  notificationSentAt: timestamp("notification_sent_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -150,6 +178,17 @@ export const insertPlatformStatsSchema = createInsertSchema(platformStats).omit(
   lastUpdated: true,
 });
 
+export const insertCitySchema = createInsertSchema(cities).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertCityWaitlistSchema = createInsertSchema(cityWaitlist).omit({
+  id: true,
+  createdAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertBusiness = z.infer<typeof insertBusinessSchema>;
@@ -164,3 +203,7 @@ export type InsertStatusTransition = z.infer<typeof insertStatusTransitionSchema
 export type StatusTransition = typeof statusTransitions.$inferSelect;
 export type InsertPlatformStats = z.infer<typeof insertPlatformStatsSchema>;
 export type PlatformStats = typeof platformStats.$inferSelect;
+export type InsertCity = z.infer<typeof insertCitySchema>;
+export type City = typeof cities.$inferSelect;
+export type InsertCityWaitlist = z.infer<typeof insertCityWaitlistSchema>;
+export type CityWaitlist = typeof cityWaitlist.$inferSelect;

@@ -27,6 +27,15 @@ Preferred communication style: Simple, everyday language.
 - **Status Management**: Set pending, approved, upcoming, recently opened, flagged, rejected statuses
 - **Owner Dashboard Access**: Tier 3 businesses automatically receive dashboard login credentials
 
+### City Launch Management System
+- **Comprehensive City Control**: Cities auto-populate from business listings or can be added manually by admin
+- **Waitlist Management**: Users can join city waitlists for launch notifications before cities go live
+- **Email Notifications**: Automatic launch emails sent to all waitlist subscribers when cities activate
+- **Launch Tracking**: Track waitlist size, business count, launch dates, and notification status per city
+- **Admin Launch Console**: Single-click city activation with instant email campaign to waitlist subscribers
+- **City Status Management**: Toggle cities active/inactive, view launch history, manage waitlist data
+- **Auto City Creation**: New cities automatically created when businesses submit listings in unlisted cities
+
 ## Important Platform Features
 
 ### Weekly Digest Signup System

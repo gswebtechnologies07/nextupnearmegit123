@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
-import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema } from "@shared/schema";
+import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema } from "@shared/schema";
 import { z } from "zod";
 import { Business } from "@shared/schema";
 import { 
@@ -1066,6 +1066,127 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(automatedStats);
     } catch (error) {
       res.status(500).json({ error: 'Failed to generate automated statistics' });
+    }
+  });
+
+  // City Management Routes
+  app.get('/api/admin/cities-management', async (req, res) => {
+    try {
+      const cities = await storage.getCities();
+      res.json(cities);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch cities' });
+    }
+  });
+
+  app.post('/api/admin/cities', async (req, res) => {
+    try {
+      const validatedData = insertCitySchema.parse(req.body);
+      const city = await storage.createCity(validatedData);
+      res.status(201).json(city);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Invalid data', errors: error.errors });
+      }
+      res.status(500).json({ error: 'Failed to create city' });
+    }
+  });
+
+  app.patch('/api/admin/cities/:id', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updates = req.body;
+      const city = await storage.updateCity(id, updates);
+      if (!city) {
+        return res.status(404).json({ error: 'City not found' });
+      }
+      res.json(city);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to update city' });
+    }
+  });
+
+  app.post('/api/admin/cities/:id/launch', async (req, res) => {
+    try {
+      const { id } = req.params;
+      const result = await storage.launchCity(id);
+      
+      // Send launch emails to waitlist
+      try {
+        const { sendCityLaunchEmail } = await import("./email");
+        const waitlist = await storage.getCityWaitlistByCity(result.city.name);
+        
+        for (const entry of waitlist.filter(e => !e.hasBeenNotified)) {
+          await sendCityLaunchEmail(
+            entry.email,
+            entry.name || "Friend",
+            result.city.name,
+            result.city.state
+          );
+        }
+      } catch (emailError) {
+        console.error('Failed to send city launch emails:', emailError);
+        // Don't fail the launch if email fails
+      }
+
+      res.json({
+        message: 'City launched successfully',
+        city: result.city.name,
+        emailsSent: result.emailsSent
+      });
+    } catch (error) {
+      if (error instanceof Error && error.message === "City not found") {
+        return res.status(404).json({ error: 'City not found' });
+      }
+      res.status(500).json({ error: 'Failed to launch city' });
+    }
+  });
+
+  // City Waitlist Routes
+  app.post('/api/city-waitlist', async (req, res) => {
+    try {
+      const validatedData = insertCityWaitlistSchema.parse(req.body);
+      
+      // Check if already exists
+      const existing = await storage.getCityWaitlistByEmail(validatedData.email, validatedData.city);
+      if (existing) {
+        return res.status(409).json({ message: 'Already on waitlist for this city' });
+      }
+
+      // Create or find city
+      let city = await storage.getCityByName(validatedData.city, validatedData.state);
+      if (!city) {
+        // Auto-create city when someone joins waitlist
+        city = await storage.createCity({
+          name: validatedData.city,
+          state: validatedData.state,
+          isActive: false,
+          isLaunched: false,
+          addedBy: 'auto'
+        });
+      }
+
+      const entry = await storage.createCityWaitlistEntry(validatedData);
+      
+      // Send confirmation email
+      try {
+        const { sendCityWaitlistConfirmationEmail } = await import("./email");
+        await sendCityWaitlistConfirmationEmail(
+          validatedData.email,
+          validatedData.name || "Friend",
+          validatedData.city
+        );
+      } catch (emailError) {
+        console.error('Failed to send waitlist confirmation email:', emailError);
+        // Don't fail the signup if email fails
+      }
+
+      res.status(201).json(entry);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Invalid data', errors: error.errors });
+      }
+      res.status(500).json({ error: 'Failed to join city waitlist' });
     }
   });
 
