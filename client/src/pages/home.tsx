@@ -17,7 +17,7 @@ export default function Home() {
   const seoData = SEOTemplates.homepage();
   
   return (
-    <div className="min-h-screen bg-white text-num-black">
+    <div className="min-h-screen bg-white text-num-black relative">
       <SEOHead seoData={seoData} />
       <Header />
       <Hero />

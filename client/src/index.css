@@ -97,13 +97,21 @@
     position: relative;
   }
   
-  /* Ensure sticky header works properly */
+  /* Ensure sticky header works properly in all browsers */
   header[data-testid="header-main"] {
+    position: -webkit-sticky !important;
     position: sticky !important;
     top: 0 !important;
-    z-index: 50 !important;
+    z-index: 9999 !important;
     background: white !important;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+    width: 100% !important;
+  }
+  
+  /* Ensure the sticky context is properly established */
+  html, body {
+    height: auto !important;
+    overflow-x: hidden;
   }
 }
 
