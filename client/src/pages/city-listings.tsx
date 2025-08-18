@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -275,25 +276,26 @@ export default function CityListings() {
 
   const onSubmitNotification = async (values: z.infer<typeof notificationFormSchema>) => {
     try {
-      // Here you would normally send the data to your API
-      console.log('Notification signup:', {
-        ...values,
-        businessId: selectedBusinessForNotification?.id,
-        businessName: selectedBusinessForNotification?.name,
-        isSpecificBusiness: !!selectedBusinessForNotification
-      });
-      
       if (selectedBusinessForNotification) {
-        // Specific business notification
+        // Specific business notification - use /api/notifications
+        await apiRequest("POST", "/api/notifications", {
+          businessId: selectedBusinessForNotification.id,
+          name: values.name,
+          email: values.email,
+          city: values.city
+        });
+        
         toast({
           title: "Notification set!",
-          description: `We'll notify you when ${selectedBusinessForNotification.name} opens.`,
+          description: `We'll send you an email when ${selectedBusinessForNotification.name} opens.`,
         });
       } else {
-        // General area notifications
+        // General area notifications - use weekly digest
+        await apiRequest("POST", "/api/weekly-digest", values);
+        
         toast({
           title: "Notifications enabled!",
-          description: `We'll notify you about new listings in ${values.city}.`,
+          description: `You'll receive weekly updates about new listings in ${values.city}.`,
         });
       }
       
@@ -310,6 +312,18 @@ export default function CityListings() {
   };
 
   const handleShare = (listing: Listing) => {
+    const subject = encodeURIComponent(`Check out ${listing.name} - Opening Soon in ${listing.city}!`);
+    const body = encodeURIComponent(
+      `I thought you'd be interested in this new ${listing.category.toLowerCase()} opening soon in ${listing.city}:\n\n` +
+      `${listing.name}\n` +
+      `${listing.description || 'Coming soon to your area!'}\n\n` +
+      `Opening: ${listing.openingDate ? new Date(listing.openingDate).toLocaleDateString() : listing.estimatedTimeframe || 'Soon'}\n` +
+      `Location: ${listing.neighborhood || listing.city}\n\n` +
+      `See more details: ${window.location.href}\n\n` +
+      `Found this on NextUpNearMe - discover what's opening near you!`
+    );
+    
+    // Try native sharing first
     if (navigator.share) {
       navigator.share({
         title: `${listing.name} - Opening Soon`,
@@ -317,11 +331,8 @@ export default function CityListings() {
         url: window.location.href,
       });
     } else {
-      navigator.clipboard.writeText(window.location.href);
-      toast({
-        title: "Link copied!",
-        description: "Share link copied to clipboard.",
-      });
+      // Open email client with pre-filled content
+      window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
     }
   };
 

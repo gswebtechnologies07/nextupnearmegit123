@@ -21,8 +21,8 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
       to: params.to,
       from: params.from,
       subject: params.subject,
-      text: params.text || undefined,
-      html: params.html || undefined,
+      text: params.text,
+      html: params.html,
     });
     return true;
   } catch (error) {
@@ -871,6 +871,74 @@ export async function sendFlaggedListingEmail(
     to: businessEmail,
     from: 'noreply@nextupnearme.com',
     subject: 'Action needed on your listing',
+    html,
+  });
+}
+
+// Specific Business Notification Confirmation
+export async function sendBusinessNotificationConfirmationEmail(
+  userEmail: string,
+  userName: string,
+  businessName: string,
+  openingDate?: string,
+  businessCategory?: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>You'll be notified when ${businessName} opens!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .business-card { background: #f8fafc; border: 2px solid #e5e7eb; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🔔 Notification Set!</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${userName}!</p>
+          
+          <p>You'll receive an email notification when <strong>${businessName}</strong> opens.</p>
+          
+          <div class="business-card">
+            <h4>${businessName}</h4>
+            ${businessCategory ? `<p>Category: ${businessCategory}</p>` : ''}
+            ${openingDate ? `<p>Expected Opening: ${openingDate}</p>` : '<p>Opening: Soon</p>'}
+          </div>
+          
+          <p>We'll send you all the details including:</p>
+          <ul>
+            <li>Opening day announcement</li>
+            <li>Contact information and hours</li>
+            <li>Any grand opening specials</li>
+            <li>Location and directions</li>
+          </ul>
+          
+          <p>Thanks for staying connected with what's opening in your area!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="#">Manage notifications</a> | <a href="#">Unsubscribe</a></p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: userEmail,
+    from: 'noreply@nextupnearme.com',
+    subject: `You'll be notified when ${businessName} opens!`,
     html,
   });
 }

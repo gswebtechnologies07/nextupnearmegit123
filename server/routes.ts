@@ -151,6 +151,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const notification = await storage.createNotification(validatedData);
+      
+      // Send confirmation email
+      try {
+        const { sendBusinessNotificationConfirmationEmail } = await import("./email");
+        await sendBusinessNotificationConfirmationEmail(
+          validatedData.email,
+          validatedData.name,
+          business.name,
+          business.openingDate,
+          business.category
+        );
+      } catch (emailError) {
+        console.error('Failed to send notification confirmation email:', emailError);
+        // Don't fail the notification creation if email fails
+      }
+      
       res.status(201).json(notification);
     } catch (error) {
       if (error instanceof z.ZodError) {
