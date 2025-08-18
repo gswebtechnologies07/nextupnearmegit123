@@ -301,20 +301,13 @@ export default function CityListings() {
                  cityName === 'new-york' ? 'New York, NY' : 
                  cityName === 'san-francisco' ? 'San Francisco, CA' : 
                  cityName.replace('-', ' ')}
-                <span className="text-xs text-red-500 ml-2">({filtersExpanded ? 'OPEN' : 'CLOSED'})</span>
               </h1>
             </div>
             
             {/* Menu/Close Button - toggles search and filters panel */}
             <Button
               variant="ghost" 
-              onClick={() => {
-                console.log('Menu button clicked, current state:', filtersExpanded);
-                setFiltersExpanded(prev => {
-                  console.log('Setting filtersExpanded to:', !prev);
-                  return !prev;
-                });
-              }}
+              onClick={() => setFiltersExpanded(!filtersExpanded)}
               className="p-2 text-gray-600 hover:text-num-teal"
               data-testid="button-toggle-menu"
             >
