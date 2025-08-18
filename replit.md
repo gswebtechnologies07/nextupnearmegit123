@@ -4,7 +4,7 @@
 
 NextUpNearMe is a local discovery platform that helps people find upcoming businesses and events in their city. The platform highlights places that are about to open, recently opened, relocating, or expanding, serving both locals looking for new experiences and business owners seeking visibility before their launch.
 
-The application is built as a full-stack web application with a React frontend, Express.js backend, and PostgreSQL database. It features a modern, mobile-first design with comprehensive business listing capabilities, notification systems, city-specific landing pages optimized for SEO, dynamic sticky search functionality, and comprehensive SEO implementation with structured data, friendly URLs, and meta optimization for maximum search visibility.
+The application is built as a full-stack web application with a React frontend, Express.js backend, and PostgreSQL database. It features a modern, mobile-first design with alternating section backgrounds for visual contrast, comprehensive business listing capabilities, notification systems, city-specific landing pages optimized for SEO, dynamic sticky search functionality, and comprehensive SEO implementation with structured data, friendly URLs, and meta optimization for maximum search visibility.
 
 ## User Preferences
 
@@ -49,7 +49,8 @@ Preferred communication style: Simple, everyday language.
 - **Primary Colors**: Black (#000000) for headlines/text, Teal (#00BFA6) for CTAs/accents
 - **Support Colors**: White (#FFFFFF), Light Gray (#F5F5F5), Medium Gray (#A0A0A0)
 - **Accent Variations**: Dark Teal (#008577) for hover states, Teal Tint (#E0F7F4) for backgrounds
-- **Usage Guidelines**: Black hero backgrounds with teal CTAs, white card backgrounds with teal accents
+- **Usage Guidelines**: Teal limited to CTAs only, alternating section backgrounds for visual contrast
+- **Design Pattern**: Black hero section, alternating white/light gray sections throughout page
 - **Implementation**: Custom CSS variables and utility classes (num-black, num-teal, etc.)
 
 ## System Architecture
