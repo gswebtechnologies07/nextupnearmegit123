@@ -279,110 +279,110 @@ export default function CityListings() {
         <Header />
       </div>
       
-      {/* Hero Section with Fixed Search - positioned at top on mobile */}
+      {/* Compact Fixed Header - Only back arrow and city title */}
       <section className="fixed top-0 md:top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          {/* Header with Back Arrow */}
-          <div className="text-center mb-4">
-            {cityName && (
-              <div className="relative mb-4">
-                <Button
-                  variant="ghost"
-                  onClick={() => setLocation('/')}
-                  className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-gray-600 hover:text-num-teal"
-                  data-testid="button-back-home"
-                >
-                  <ArrowLeft size={20} />
-                </Button>
-                <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy capitalize">
-                  {cityName === 'all' ? 'All Cities' : 
-                   cityName === 'austin' ? 'Austin, TX' : 
-                   cityName === 'new-york' ? 'New York, NY' : 
-                   cityName === 'san-francisco' ? 'San Francisco, CA' : 
-                   cityName.replace('-', ' ')}
-                </h1>
-              </div>
-            )}
-            <p className="text-gray-600 text-sm sm:text-base mb-4">
-              {cityName === 'all' ? 
-                'Discover what\'s opening soon across all cities' :
-                'Discover what\'s opening soon — restaurants, shops, events, and more'}
-            </p>
-            
-            <div className="max-w-2xl mx-auto">
-              <div className="relative">
-                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                <CitySearch 
-                  onCitySelect={handleCitySearch}
-                  placeholder="Enter city or ZIP to discover upcoming businesses & events"
-                  className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
-                />
-              </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          {/* Compact Header - Only back arrow, title, and search icon */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Button
+                variant="ghost"
+                onClick={() => setLocation('/')}
+                className="p-2 text-gray-600 hover:text-num-teal"
+                data-testid="button-back-home"
+              >
+                <ArrowLeft size={20} />
+              </Button>
+              <h1 className="text-lg sm:text-xl font-bold text-dark-navy">
+                {cityName === 'all' ? 'All Cities' : 
+                 cityName === 'austin' ? 'Austin, TX' : 
+                 cityName === 'new-york' ? 'New York, NY' : 
+                 cityName === 'san-francisco' ? 'San Francisco, CA' : 
+                 cityName.replace('-', ' ')}
+              </h1>
             </div>
+            
+            {/* Search Icon Button - toggles search panel */}
+            <Button
+              variant="ghost" 
+              onClick={() => setFiltersExpanded(!filtersExpanded)}
+              className="p-2 text-gray-600 hover:text-num-teal"
+              data-testid="button-toggle-search"
+            >
+              <Search size={20} />
+            </Button>
           </div>
           
-          {/* Collapsible Filters */}
-          <div>
-            <button
-              onClick={() => setFiltersExpanded(!filtersExpanded)}
-              className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-4 hover:text-num-teal transition-colors mx-auto"
-              data-testid="button-toggle-filters"
-            >
-              <Filter size={16} />
-              <span>Filter by</span>
-              {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </button>
-            
-            {filtersExpanded && (
-              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center animate-in slide-in-from-top-2 duration-200">
-                <div className="flex gap-3 flex-wrap justify-center">
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          {/* Expandable Search and Filters Section */}
+          {filtersExpanded && (
+            <div className="mt-4 space-y-4 animate-in slide-in-from-top-2 duration-200">
+              <p className="text-gray-600 text-sm text-center">
+                {cityName === 'all' ? 
+                  'Discover what\'s opening soon across all cities' :
+                  'Discover what\'s opening soon — restaurants, shops, events, and more'}
+              </p>
               
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-44 rounded-lg" data-testid="select-sort">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SORT_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              
-              <Select value={listingType} onValueChange={setListingType}>
-                <SelectTrigger className="w-48 rounded-lg" data-testid="select-listing-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {LISTING_TYPE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="max-w-2xl mx-auto">
+                <div className="relative">
+                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                  <CitySearch 
+                    onCitySelect={handleCitySearch}
+                    placeholder="Enter city or ZIP to discover upcoming businesses & events"
+                    className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
+                  />
                 </div>
               </div>
-            )}
-          </div>
+              
+              {/* Filter Controls */}
+              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                <div className="flex gap-3 flex-wrap justify-center">
+                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                    <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {CATEGORIES.map((category) => (
+                        <SelectItem key={category} value={category}>
+                          {category}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger className="w-44 rounded-lg" data-testid="select-sort">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SORT_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  <Select value={listingType} onValueChange={setListingType}>
+                    <SelectTrigger className="w-48 rounded-lg" data-testid="select-listing-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LISTING_TYPE_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Main content with proper top spacing for fixed search section */}
-      <div className="pt-44 md:pt-52 min-h-screen">
+      {/* Main content with reduced top spacing for compact header */}
+      <div className="pt-16 md:pt-20 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
