@@ -1,5 +1,6 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
+import SEOHead from "@/components/layout/seo-head";
 import Hero from "@/components/sections/hero";
 import FeaturedListings from "@/components/sections/featured-listings";
 import Categories from "@/components/sections/categories";
@@ -10,10 +11,14 @@ import WeeklyDigest from "@/components/sections/weekly-digest";
 import FAQ from "@/components/sections/faq";
 import FloatingCTA from "@/components/ui/floating-cta";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+import { SEOTemplates } from "@/lib/seo";
 
 export default function Home() {
+  const seoData = SEOTemplates.homepage();
+  
   return (
     <div className="min-h-screen bg-white text-num-black">
+      <SEOHead seoData={seoData} />
       <Header />
       <Hero />
       

@@ -33,6 +33,15 @@ Preferred communication style: Simple, everyday language.
 - **Waitlist & Notifications**: Priority alerts, city launches, visitor notifications
 - **Admin Management**: Email dashboard in admin console for batch sending and testing
 
+### SEO Implementation (Comprehensive)
+- **URL Structure**: City-specific URLs (/city/category/subcategory), business profiles, featured/just-opened pages
+- **Meta Tags**: Dynamic titles, descriptions, keywords based on page context and location
+- **Structured Data**: LocalBusiness schema for profiles, ItemList for listings, FAQPage for FAQ, SearchAction for homepage
+- **SEO Templates**: Homepage, city pages, category/subcategory pages, business profiles, featured listings, just opened, events
+- **Internal Linking**: Strategic cross-linking between city pages, categories, and business profiles
+- **Canonical URLs**: Proper canonical tags to prevent duplicate content issues
+- **Open Graph**: Social media optimization with dynamic OG tags for sharing
+
 ### Color Palette (Black + Teal Brand Identity)
 - **Primary Colors**: Black (#000000) for headlines/text, Teal (#00BFA6) for CTAs/accents
 - **Support Colors**: White (#FFFFFF), Light Gray (#F5F5F5), Medium Gray (#A0A0A0)

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useParams, Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import Header from "@/components/layout/header";
+import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +28,7 @@ import {
 import { type Business } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+import { SEOTemplates } from "@/lib/seo";
 
 export default function BusinessProfile() {
   const { id } = useParams<{ id: string }>();
@@ -40,6 +42,20 @@ export default function BusinessProfile() {
   const { data: business, isLoading } = useQuery<Business>({
     queryKey: ['/api/businesses', id],
   });
+
+  // Generate SEO data for business profile
+  const seoData = business ? 
+    SEOTemplates.businessProfile(
+      business.name,
+      business.city || 'Unknown City',
+      business.category || 'Business',
+      business.openingDate
+    ) : 
+    {
+      title: "Business Profile | NextUpNearMe",
+      description: "Discover new businesses opening soon near you on NextUpNearMe.",
+      keywords: "business profile, opening soon, new businesses"
+    };
 
   const alertMutation = useMutation({
     mutationFn: (email: string) =>
@@ -192,6 +208,7 @@ export default function BusinessProfile() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <SEOHead seoData={seoData} />
       <Header />
       
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

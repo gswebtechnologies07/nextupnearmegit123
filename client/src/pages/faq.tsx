@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
+import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -175,6 +176,26 @@ export default function FAQ() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
+  // SEO data for FAQ page
+  const seoData = {
+    title: "FAQ - Frequently Asked Questions | NextUpNearMe",
+    description: "Get answers to frequently asked questions about NextUpNearMe. Learn how to find new businesses, list your business, and discover opening soon events.",
+    keywords: "NextUpNearMe FAQ, help, questions, business listings, new openings, how to use",
+    canonical: "https://www.nextupnearme.com/faq/",
+    schema: {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": FAQ_DATA.slice(0, 10).map(faq => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": faq.answer
+        }
+      }))
+    }
+  };
+
   const filteredFAQs = FAQ_DATA.filter(faq => {
     const matchesSearch = faq.question.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          faq.answer.toLowerCase().includes(searchTerm.toLowerCase());
@@ -186,6 +207,7 @@ export default function FAQ() {
 
   return (
     <div className="min-h-screen bg-white">
+      <SEOHead seoData={seoData} />
       <Header />
       
       {/* Hero Section */}

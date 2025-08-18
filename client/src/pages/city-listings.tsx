@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useRoute, useLocation } from "wouter";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
+import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -24,6 +25,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import CitySearch from "@/components/ui/city-search";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+import { SEOTemplates } from "@/lib/seo";
 
 interface Listing {
   id: string;
@@ -140,6 +142,28 @@ export default function CityListings() {
 
   const cityName = params?.cityName || searchQuery;
   
+  // Format city name for display
+  const displayCityName = cityName === 'all' ? 'All Cities' : 
+                         cityName === 'austin' ? 'Austin' : 
+                         cityName === 'new-york' ? 'New York' : 
+                         cityName === 'san-francisco' ? 'San Francisco' : 
+                         cityName ? cityName.replace('-', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'Your City';
+
+  // Generate SEO data based on page context
+  const getSEOData = () => {
+    if (statusFilter === 'recently-opened' || sortBy === 'just-opened') {
+      return SEOTemplates.justOpenedPage(displayCityName);
+    } else if (statusFilter === 'featured') {
+      return SEOTemplates.featuredPage(displayCityName);
+    } else if (selectedCategory !== "All Categories") {
+      return SEOTemplates.categoryPage(displayCityName, selectedCategory);
+    } else {
+      return SEOTemplates.cityPage(displayCityName);
+    }
+  };
+
+  const seoData = getSEOData();
+  
   // Check URL params for filters
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -245,6 +269,7 @@ export default function CityListings() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+      <SEOHead seoData={seoData} />
       <Header />
       
       {/* Hero Section with Sticky Search */}

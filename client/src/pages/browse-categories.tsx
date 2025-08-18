@@ -2,12 +2,14 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
+import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingUp, Bell, Share2, Clock, ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
+import { SEOTemplates } from "@/lib/seo";
 import { 
   Select, 
   SelectContent, 
@@ -189,6 +191,16 @@ export default function BrowseCategories() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const { toast } = useToast();
 
+  // Generate SEO data for browse categories page
+  const seoData = selectedCategory !== "All Categories" ? 
+    SEOTemplates.categoryPage("All Cities", selectedCategory) :
+    {
+      title: "Browse Business Categories | NextUpNearMe",
+      description: "Discover upcoming businesses organized by category. Find new restaurants, shops, services, and events opening soon near you.",
+      keywords: "browse categories, business types, new businesses, restaurants, shops, services, upcoming openings",
+      canonical: "https://www.nextupnearme.com/browse/"
+    };
+
   // Get URL parameters for selected category
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -333,6 +345,7 @@ export default function BrowseCategories() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+      <SEOHead seoData={seoData} />
       <Header />
       
       {/* Hero Section with Sticky Search */}

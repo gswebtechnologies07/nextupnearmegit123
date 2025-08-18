@@ -1,0 +1,171 @@
+Got it — let’s create a full SEO specification for NextUpNearMe with URL structure, meta titles, meta descriptions, and SEO strings. I’ll break this down into core areas so you can give this directly to your developers/AI for site setup.
+
+
+---
+
+🌐 SEO Doc for NextUpNearMe
+
+1. URL Structure
+
+Homepage:
+https://www.nextupnearme.com/
+
+City pages:
+https://www.nextupnearme.com/[city]/
+Example: /atlanta/
+
+Category pages within a city:
+https://www.nextupnearme.com/[city]/[category]/
+Example: /atlanta/restaurants/
+
+Subcategory pages within a city:
+https://www.nextupnearme.com/[city]/[category]/[subcategory]/
+Example: /atlanta/restaurants/pizza/
+
+Featured Listings page:
+https://www.nextupnearme.com/[city]/featured/
+
+Just Opened page:
+https://www.nextupnearme.com/[city]/just-opened/
+
+Open Today page (Phase 2):
+https://www.nextupnearme.com/[city]/open-today/
+
+Events:
+https://www.nextupnearme.com/[city]/events/
+https://www.nextupnearme.com/[city]/events/[subcategory]/
+
+Business Profile:
+https://www.nextupnearme.com/[city]/[category]/[business-name]/
+
+
+
+---
+
+2. Meta Title & Description Templates
+
+Homepage
+
+Title: Discover New Businesses & Events Near You | NextUpNearMe
+
+Meta: Find the latest businesses opening soon, new restaurants, and upcoming events in your city. Stay ahead with NextUpNearMe.
+
+
+City Page
+
+Title: New Businesses Opening in [City] | NextUpNearMe
+
+Meta: Discover upcoming businesses and events in [City]. From restaurants to shops, NextUpNearMe shows what’s opening near you.
+
+
+Category Page
+
+Title: Upcoming [Category] in [City] | NextUpNearMe
+
+Meta: See all new [Category] businesses opening in [City]. Find the latest [category keyword] near you.
+
+
+Subcategory Page
+
+Title: New [Subcategory] in [City] | NextUpNearMe
+
+Meta: Check out the newest [subcategory] businesses opening soon in [City]. Discover what’s next near you.
+
+
+Featured Listings
+
+Title: Featured Businesses in [City] | NextUpNearMe
+
+Meta: Top-rated and promoted businesses opening soon in [City]. Discover featured spots first.
+
+
+Just Opened Page
+
+Title: Recently Opened in [City] | NextUpNearMe
+
+Meta: See businesses that just opened in [City] this month. Stay updated on the newest openings near you.
+
+
+Open Today Page
+
+Title: Open Today in [City] | NextUpNearMe
+
+Meta: Find businesses and events opening their doors today in [City]. Don’t miss the latest local openings.
+
+
+Event Listings
+
+Title: Upcoming Events in [City] | NextUpNearMe
+
+Meta: Stay updated on upcoming events in [City]. From concerts to festivals, see what’s happening near you.
+
+
+Business Profile
+
+Title: [Business Name] – Coming Soon in [City] | NextUpNearMe
+
+Meta: [Business Name] is opening soon in [City]. Find details, opening date, and location on NextUpNearMe.
+
+
+
+
+---
+
+3. SEO Strings / Keywords
+
+"new businesses opening near me"
+
+"restaurants opening soon in [city]"
+
+"upcoming events in [city]"
+
+"new [subcategory] in [city]"
+
+"recently opened [city]"
+
+"featured businesses in [city]"
+
+"what’s opening near me"
+
+"next businesses opening [city]"
+
+"grand opening events [city]"
+
+
+
+---
+
+4. JSON-LD Schema (Applied by Page Type)
+
+Homepage: WebSite schema with SearchAction
+
+City & Category Pages: ItemList schema (businesses/events list)
+
+Business Profile: LocalBusiness schema with openingDate
+
+Event Pages: Event schema with startDate and location
+
+Just Opened: ItemList schema with datePublished for each listing
+
+
+
+---
+
+5. Internal Linking Strategy
+
+Homepage: links to major cities + featured categories
+
+City pages: links to category and subcategory pages
+
+Category pages: links to individual business listings + subcategories
+
+Business profiles: suggest related businesses/events + link back to city page
+
+Archived pages: noindex + internal link suggestions to active pages
+
+
+
+---
+
+👉 Question for you: Do you want me to generate sample SEO metadata for the top 12 categories and their subcategories (e.g., Food & Drink → Restaurants, Cafes, Bars) so you can plug them directly into your AI site builder?
+
