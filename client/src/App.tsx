@@ -21,6 +21,8 @@ import HowItWorksFull from "@/pages/how-it-works-full";
 import AdminConsole from "@/pages/admin";
 import BusinessProfile from "@/pages/business-profile";
 import FAQ from "@/pages/faq";
+import BusinessLogin from "@/pages/business-login";
+import BusinessDashboard from "@/pages/business-dashboard";
 
 function Router() {
   return (
@@ -39,6 +41,8 @@ function Router() {
       <Route path="/city/:cityName/coming-soon" component={CityComingSoonPage} />
       <Route path="/how-it-works" component={HowItWorksFull} />
       <Route path="/admin" component={AdminConsole} />
+      <Route path="/business/login" component={BusinessLogin} />
+      <Route path="/business/dashboard" component={BusinessDashboard} />
       <Route path="/business/:id" component={BusinessProfile} />
       <Route path="/faq" component={FAQ} />
       <Route component={NotFound} />

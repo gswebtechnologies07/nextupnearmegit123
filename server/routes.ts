@@ -629,6 +629,117 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Business authentication routes
+  app.post("/api/business/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
+
+      // Find business by owner email
+      const businesses = await storage.getBusinesses({ tier: "tier3" });
+      const business = businesses.find(b => b.ownerEmail === email);
+      
+      if (!business) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // In a real app, you'd verify the password hash here
+      // For now, we'll use a simple check (this should be replaced with proper authentication)
+      if (password !== "business123") {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Generate a simple token (in production, use JWT)
+      const token = `business_${business.id}_${Date.now()}`;
+      
+      res.json({ 
+        token, 
+        business: {
+          id: business.id,
+          name: business.name,
+          email: business.email
+        }
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  app.post("/api/business/reset-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      // Find business by owner email
+      const businesses = await storage.getBusinesses({ tier: "tier3" });
+      const business = businesses.find(b => b.ownerEmail === email);
+      
+      if (!business) {
+        return res.status(404).json({ message: "No account found with this email address" });
+      }
+
+      // In a real app, you'd send an actual email here
+      // For now, we'll just return success
+      res.json({ message: "Password reset email sent" });
+    } catch (error) {
+      res.status(500).json({ message: "Reset request failed" });
+    }
+  });
+
+  app.get("/api/business/dashboard", async (req, res) => {
+    try {
+      // In a real app, you'd verify the token from the Authorization header
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      // Extract business ID from token (simplified for demo)
+      const token = authHeader.replace('Bearer ', '');
+      const businessId = token.split('_')[1];
+      
+      const business = await storage.getBusiness(businessId);
+      if (!business || business.tier !== "tier3") {
+        return res.status(404).json({ message: "Business not found or not eligible" });
+      }
+
+      // Mock analytics data
+      const dashboardData = {
+        business,
+        analytics: {
+          views: Math.floor(Math.random() * 5000) + 1000,
+          clicks: Math.floor(Math.random() * 500) + 100,
+          follows: Math.floor(Math.random() * 200) + 50,
+          weeklyGrowth: Math.floor(Math.random() * 30) + 5
+        },
+        notifications: [
+          {
+            id: "1",
+            type: "success",
+            message: "Your listing has been approved and is now live!",
+            date: new Date().toISOString().split('T')[0]
+          },
+          {
+            id: "2", 
+            type: "info",
+            message: "Your opening date is approaching. Don't forget to update your status.",
+            date: new Date().toISOString().split('T')[0]
+          }
+        ]
+      };
+
+      res.json(dashboardData);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch dashboard data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
