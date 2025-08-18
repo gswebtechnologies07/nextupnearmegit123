@@ -468,7 +468,7 @@ export default function ListBusiness() {
         <div className="bg-white pt-4 pb-8">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             {/* Back Button */}
-            <div className="mb-6">
+            <div className="mb-4">
               <Button
                 variant="ghost"
                 onClick={() => setShowChooserModal(true)}
@@ -480,7 +480,7 @@ export default function ListBusiness() {
             </div>
             
             {/* Progress Indicator */}
-            <div className="text-center mb-8">
+            <div className="text-center mb-6">
               <div className="flex items-center justify-center space-x-2 mb-2">
                 <div className="flex items-center">
                   <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium">
