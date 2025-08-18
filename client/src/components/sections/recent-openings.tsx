@@ -45,7 +45,7 @@ export default function RecentOpenings() {
               <span className="text-sm font-medium text-gray-600 block mb-2">Show in:</span>
               <div className="bg-gray-50 rounded-xl p-3">
                 <Select defaultValue="atlanta">
-                  <SelectTrigger className="w-48 bg-gray-100 border-0">
+                  <SelectTrigger className="w-48 bg-white border border-gray-200">
                     <SelectValue placeholder="Browse City" />
                   </SelectTrigger>
                   <SelectContent>
