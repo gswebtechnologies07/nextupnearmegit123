@@ -43,6 +43,7 @@ interface Listing {
 
 const CATEGORIES = [
   "All Categories",
+  "Just Opened",
   "Food & Drink",
   "Retail & Shopping", 
   "Health & Wellness",
@@ -132,6 +133,7 @@ export default function CityListings() {
     const filterParam = urlParams.get('filter');
     if (filterParam === 'just-opened') {
       setStatusFilter('recently-opened');
+      setSelectedCategory('Just Opened');
     } else if (filterParam === 'featured') {
       setStatusFilter('featured');
     }
@@ -149,7 +151,11 @@ export default function CityListings() {
           );
           
           if (selectedCategory !== "All Categories") {
-            filtered = filtered.filter(listing => listing.category === selectedCategory);
+            if (selectedCategory === "Just Opened") {
+              filtered = filtered.filter(listing => listing.status === "recently-opened");
+            } else {
+              filtered = filtered.filter(listing => listing.category === selectedCategory);
+            }
           }
           
           // Apply status filter
@@ -286,7 +292,7 @@ export default function CityListings() {
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
             {/* Recently Opened Section - Only show if not filtering */}
-            {recentlyOpened.length > 0 && statusFilter === "all" && (
+            {recentlyOpened.length > 0 && statusFilter === "all" && selectedCategory === "All Categories" && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-gradient-to-r from-accent to-accent/80 rounded-xl flex items-center justify-center">
@@ -325,7 +331,7 @@ export default function CityListings() {
             )}
 
             {/* Upcoming Events Section - Only show if not filtering */}
-            {upcomingEvents.length > 0 && statusFilter === "all" && (
+            {upcomingEvents.length > 0 && statusFilter === "all" && selectedCategory === "All Categories" && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
@@ -371,16 +377,17 @@ export default function CityListings() {
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-dark-navy mb-1">
-                    {statusFilter === "recently-opened" ? "Just Opened" : 
+                    {statusFilter === "recently-opened" || selectedCategory === "Just Opened" ? "Just Opened" : 
                      statusFilter === "featured" ? "Featured Listings" :
                      selectedCategory === "All Categories" ? "All Listings" : selectedCategory} in {cityName.replace('-', ' ')}
                   </h2>
                   <p className="text-gray-600 text-sm">
                     {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
-                    {statusFilter !== "all" && (
+                    {(statusFilter !== "all" || selectedCategory === "Just Opened") && (
                       <button 
                         onClick={() => {
                           setStatusFilter("all");
+                          setSelectedCategory("All Categories");
                           window.history.replaceState({}, '', `/city/${cityName}`);
                         }}
                         className="ml-2 text-primary hover:underline text-sm"
