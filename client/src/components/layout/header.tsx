@@ -1,11 +1,46 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Search } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import CitySearch from "@/components/ui/city-search";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [, setLocation] = useLocation();
+  const [location] = useLocation();
+  const [showStickySearch, setShowStickySearch] = useState(false);
+  
+  // Check if we're on the homepage
+  const isHomepage = location === '/';
+  
+  useEffect(() => {
+    if (!isHomepage) return;
+    
+    const handleScroll = () => {
+      // Show sticky search when user scrolls past the hero section (roughly 300px)
+      setShowStickySearch(window.scrollY > 300);
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isHomepage]);
+  
+  const handleCitySelect = (city: { name: string; state: string; country: string } | string) => {
+    const cityObj = typeof city === 'string' ? { name: city, state: '', country: '' } : city;
+    
+    // Check if city is launched (Austin, New York, Brooklyn, Manhattan for now)
+    const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan'];
+    const isLaunched = launchedCities.includes(cityObj.name.toLowerCase());
+    
+    if (isLaunched) {
+      // Navigate to city listings page
+      setLocation(`/city/${cityObj.name.toLowerCase()}`);
+    } else {
+      // Navigate to coming soon page
+      const citySlug = cityObj.name.toLowerCase().replace(/\s+/g, '-');
+      setLocation(`/city/${citySlug}/coming-soon`);
+    }
+  };
 
   return (
     <header className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50" data-testid="header-main">
@@ -25,16 +60,31 @@ export default function Header() {
             </div>
           </div>
           
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation - Show navigation or sticky search based on homepage scroll */}
           <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-4">
-              <Link href="/categories" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
-                Browse
-              </Link>
-              <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
-                How It Works
-              </Link>
-            </div>
+            {isHomepage && showStickySearch ? (
+              // Sticky search bar for homepage when scrolled
+              <div className="ml-10 flex items-center max-w-md">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                  <CitySearch 
+                    onCitySelect={handleCitySelect}
+                    placeholder="Enter city or ZIP code"
+                    className="pl-10 py-2 text-sm rounded-lg shadow-sm border-gray-200 w-full"
+                  />
+                </div>
+              </div>
+            ) : (
+              // Regular navigation
+              <div className="ml-10 flex items-baseline space-x-4">
+                <Link href="/categories" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
+                  Browse
+                </Link>
+                <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
+                  How It Works
+                </Link>
+              </div>
+            )}
           </div>
           
           {/* CTA Buttons */}
@@ -72,6 +122,22 @@ export default function Header() {
         {isMenuOpen && (
           <div className="md:hidden" data-testid="mobile-menu">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+              {/* Mobile search when on homepage and scrolled */}
+              {isHomepage && showStickySearch && (
+                <div className="mb-4">
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
+                    <CitySearch 
+                      onCitySelect={(city) => {
+                        handleCitySelect(city);
+                        setIsMenuOpen(false);
+                      }}
+                      placeholder="Enter city or ZIP code"
+                      className="pl-10 py-2 text-sm rounded-lg shadow-sm border-gray-200 w-full"
+                    />
+                  </div>
+                </div>
+              )}
               <Link href="/categories" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 Browse
               </Link>
