@@ -326,16 +326,12 @@ export default function CityListings() {
                 </p>
                 
                 <div className="max-w-2xl mx-auto mb-4">
-                  <div className="relative">
-                    <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                    <CitySearch 
-                      onCitySelect={handleCitySearch}
-                      placeholder="Enter city or ZIP to discover upcoming businesses & events"
-                      className="w-full pl-12 pr-4 py-3 rounded-xl border-2 border-gray-300 focus:border-num-teal focus:outline-none text-gray-700"
-                      showPopularCities={true}
-                      data-testid="input-city-search"
-                    />
-                  </div>
+                  <CitySearch 
+                    onCitySelect={handleCitySearch}
+                    placeholder="Enter city or ZIP to discover upcoming businesses & events"
+                    className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
+                    data-testid="input-city-search"
+                  />
                 </div>
                 
                 {/* Filter Controls */}
