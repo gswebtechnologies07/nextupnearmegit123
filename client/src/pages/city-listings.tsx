@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { 
   MapPin, 
   Calendar, 
@@ -28,6 +30,9 @@ import {
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import CitySearch from "@/components/ui/city-search";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
@@ -144,9 +149,26 @@ export default function CityListings() {
   const [listingType, setListingType] = useState("All");
   const [statusFilter, setStatusFilter] = useState<"all" | "recently-opened" | "featured">("all");
   const [filtersExpanded, setFiltersExpanded] = useState(false);
+  const [showNotificationDialog, setShowNotificationDialog] = useState(false);
   const { toast } = useToast();
 
   const cityName = params?.cityName || searchQuery;
+
+  // Notification form schema
+  const notificationFormSchema = z.object({
+    name: z.string().min(2, "Name must be at least 2 characters"),
+    email: z.string().email("Please enter a valid email address"),
+    city: z.string().min(2, "Please enter a city name"),
+  });
+
+  const notificationForm = useForm<z.infer<typeof notificationFormSchema>>({
+    resolver: zodResolver(notificationFormSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      city: cityName === 'all' ? '' : cityName.replace('-', ' '),
+    },
+  });
   
   // Format city name for display
   const displayCityName = cityName === 'all' ? 'All Cities' : 
@@ -245,10 +267,28 @@ export default function CityListings() {
   };
 
   const handleNotifyMe = (listingId: string) => {
-    toast({
-      title: "Notification set!",
-      description: "We'll notify you when this opens.",
-    });
+    setShowNotificationDialog(true);
+  };
+
+  const onSubmitNotification = async (values: z.infer<typeof notificationFormSchema>) => {
+    try {
+      // Here you would normally send the data to your API
+      console.log('Notification signup:', values);
+      
+      toast({
+        title: "Notifications enabled!",
+        description: `We'll notify you about new listings in ${values.city}.`,
+      });
+      
+      setShowNotificationDialog(false);
+      notificationForm.reset();
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to set up notifications. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleShare = (listing: Listing) => {
@@ -308,7 +348,7 @@ export default function CityListings() {
             <Button
               variant="ghost" 
               onClick={() => setFiltersExpanded(!filtersExpanded)}
-              className="p-2 text-gray-600 hover:text-gray-800"
+              className={`p-2 transition-colors ${filtersExpanded ? 'text-gray-800 hover:text-gray-900' : 'text-gray-600 hover:text-gray-800'}`}
               data-testid="button-toggle-menu"
             >
               {filtersExpanded ? (
@@ -550,13 +590,8 @@ export default function CityListings() {
                   </p>
                   <div className="flex flex-col sm:flex-row justify-center gap-4">
                     <Button 
-                      onClick={() => {
-                        toast({
-                          title: "Notifications enabled!",
-                          description: `We'll notify you about new listings in ${cityName.replace('-', ' ')}.`,
-                        });
-                      }}
-                      className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300"
+                      onClick={() => setShowNotificationDialog(true)}
+                      className="bg-gradient-to-r from-num-teal to-num-teal/90 hover:from-num-teal/90 hover:to-num-teal/80 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300"
                       data-testid="button-get-notified"
                     >
                       <Bell className="mr-2" size={18} />
@@ -750,6 +785,80 @@ export default function CityListings() {
 
       <Footer />
       <ScrollToTop />
+
+      {/* Notification Dialog */}
+      <Dialog open={showNotificationDialog} onOpenChange={setShowNotificationDialog}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-dark-navy">Get Notified</DialogTitle>
+            <DialogDescription className="text-gray-600">
+              Enter your details to receive notifications about new businesses and events in your area.
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...notificationForm}>
+            <form onSubmit={notificationForm.handleSubmit(onSubmitNotification)} className="space-y-4">
+              <FormField
+                control={notificationForm.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Your name" {...field} data-testid="input-notification-name" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={notificationForm.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input placeholder="your@email.com" type="email" {...field} data-testid="input-notification-email" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={notificationForm.control}
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>City</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter your city" {...field} data-testid="input-notification-city" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex gap-3 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setShowNotificationDialog(false)}
+                  className="flex-1"
+                  data-testid="button-cancel-notification"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="flex-1 bg-num-teal hover:bg-num-teal/90 text-white"
+                  data-testid="button-submit-notification"
+                >
+                  <Bell className="mr-2" size={16} />
+                  Get Notified
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
