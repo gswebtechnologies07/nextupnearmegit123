@@ -184,6 +184,7 @@ export default function BrowseCategories() {
       const category = CATEGORIES.find(cat => cat.id === categoryParam);
       if (category) {
         setSelectedCategory(category.name);
+        setSelectedSubcategory("All Subcategories");
       }
     }
   }, []);
@@ -262,14 +263,14 @@ export default function BrowseCategories() {
   
   // Filter suggestions based on search term
   const searchSuggestions = searchTerm.length > 0 ? 
-    [...new Set([
+    Array.from(new Set([
       ...CATEGORIES.filter(cat => 
         cat.name.toLowerCase().includes(searchTerm.toLowerCase())
       ).map(cat => cat.name),
       ...allSubcategories.filter(sub => 
         sub.toLowerCase().includes(searchTerm.toLowerCase())
       )
-    ])].slice(0, 6) : [];
+    ])).slice(0, 6) : [];
 
   const handleSearchSubmit = () => {
     if (searchTerm.trim()) {

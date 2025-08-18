@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
 
 const CATEGORIES = [
-  { id: 'restaurants', name: 'Restaurants', icon: '🍕', count: 245, color: 'bg-red-50 hover:bg-red-100' },
+  { id: 'food-drink', name: 'Food & Drink', icon: '🍕', count: 245, color: 'bg-red-50 hover:bg-red-100' },
   { id: 'retail', name: 'Retail & Shopping', icon: '🛍️', count: 189, color: 'bg-purple-50 hover:bg-purple-100' },
   { id: 'services', name: 'Services', icon: '✂️', count: 134, color: 'bg-blue-50 hover:bg-blue-100' },
   { id: 'fitness', name: 'Fitness & Wellness', icon: '💪', count: 98, color: 'bg-green-50 hover:bg-green-100' },
@@ -17,7 +17,7 @@ export default function Categories() {
   const [, setLocation] = useLocation();
 
   const handleCategoryClick = (categoryId: string) => {
-    setLocation(`/browse-categories?category=${categoryId}`);
+    setLocation(`/categories?category=${categoryId}`);
   };
 
   return (
@@ -58,7 +58,7 @@ export default function Categories() {
         {/* View All Categories */}
         <div className="text-center mt-12">
           <Button 
-            onClick={() => setLocation('/browse-categories')}
+            onClick={() => setLocation('/categories')}
             className="bg-primary hover:bg-primary/90 text-white px-8 py-3 text-lg font-semibold"
             data-testid="button-view-all-categories"
           >
