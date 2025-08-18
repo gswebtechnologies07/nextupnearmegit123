@@ -171,7 +171,7 @@ export default function FeaturedListings() {
         {/* View All Button */}
         <div className="text-center mt-12">
           <Button 
-            onClick={() => setLocation('/search')}
+            onClick={() => window.location.href = '/city/austin?filter=featured'}
             variant="outline" 
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-featured"

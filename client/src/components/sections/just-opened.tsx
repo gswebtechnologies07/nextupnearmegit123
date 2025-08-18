@@ -159,6 +159,7 @@ export default function JustOpened() {
         <div className="text-center mt-12">
           <Button 
             variant="outline" 
+            onClick={() => window.location.href = '/city/austin?filter=just-opened'}
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-opened"
           >

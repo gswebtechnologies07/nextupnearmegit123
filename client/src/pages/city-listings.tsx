@@ -121,13 +121,25 @@ export default function CityListings() {
   const [searchQuery, setSearchQuery] = useState(params?.cityName || "");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [sortBy, setSortBy] = useState("soonest");
+  const [statusFilter, setStatusFilter] = useState<"all" | "recently-opened" | "featured">("all");
   const { toast } = useToast();
 
   const cityName = params?.cityName || searchQuery;
+  
+  // Check URL params for filters
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const filterParam = urlParams.get('filter');
+    if (filterParam === 'just-opened') {
+      setStatusFilter('recently-opened');
+    } else if (filterParam === 'featured') {
+      setStatusFilter('featured');
+    }
+  }, []);
 
   // Mock query for listings
   const { data: listings = [], isLoading } = useQuery({
-    queryKey: ['/api/listings', cityName, selectedCategory, sortBy],
+    queryKey: ['/api/listings', cityName, selectedCategory, sortBy, statusFilter],
     queryFn: () => {
       // Simulate API call
       return new Promise<Listing[]>((resolve) => {
@@ -138,6 +150,13 @@ export default function CityListings() {
           
           if (selectedCategory !== "All Categories") {
             filtered = filtered.filter(listing => listing.category === selectedCategory);
+          }
+          
+          // Apply status filter
+          if (statusFilter === "recently-opened") {
+            filtered = filtered.filter(listing => listing.status === "recently-opened");
+          } else if (statusFilter === "featured") {
+            filtered = filtered.filter(listing => listing.tier === "tier3");
           }
           
           // Sort listings
@@ -266,8 +285,8 @@ export default function CityListings() {
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
-            {/* Recently Opened Section */}
-            {recentlyOpened.length > 0 && (
+            {/* Recently Opened Section - Only show if not filtering */}
+            {recentlyOpened.length > 0 && statusFilter === "all" && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-gradient-to-r from-accent to-accent/80 rounded-xl flex items-center justify-center">
@@ -305,8 +324,8 @@ export default function CityListings() {
               </section>
             )}
 
-            {/* Upcoming Events Section */}
-            {upcomingEvents.length > 0 && (
+            {/* Upcoming Events Section - Only show if not filtering */}
+            {upcomingEvents.length > 0 && statusFilter === "all" && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
@@ -352,10 +371,23 @@ export default function CityListings() {
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-dark-navy mb-1">
-                    {selectedCategory === "All Categories" ? "All Listings" : selectedCategory} in {cityName.replace('-', ' ')}
+                    {statusFilter === "recently-opened" ? "Just Opened" : 
+                     statusFilter === "featured" ? "Featured Listings" :
+                     selectedCategory === "All Categories" ? "All Listings" : selectedCategory} in {cityName.replace('-', ' ')}
                   </h2>
                   <p className="text-gray-600 text-sm">
                     {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
+                    {statusFilter !== "all" && (
+                      <button 
+                        onClick={() => {
+                          setStatusFilter("all");
+                          window.history.replaceState({}, '', `/city/${cityName}`);
+                        }}
+                        className="ml-2 text-primary hover:underline text-sm"
+                      >
+                        • Show all listings
+                      </button>
+                    )}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
