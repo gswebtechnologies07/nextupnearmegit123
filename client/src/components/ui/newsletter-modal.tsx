@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import CitySearch from "@/components/ui/city-search";
-import { Bell, CheckCircle } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { Bell, CheckCircle, MapPin } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -28,7 +27,21 @@ export default function NewsletterModal({
   const [email, setEmail] = useState("");
   const [city, setCity] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const { toast } = useToast();
+
+  // Fetch city suggestions
+  const { data: locationSuggestions = [] } = useQuery({
+    queryKey: ['/api/search/locations', city],
+    enabled: city.length >= 2,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Filter and limit suggestions
+  const suggestions = useMemo(() => {
+    if (!city || city.length < 2) return [];
+    return locationSuggestions.slice(0, 5);
+  }, [locationSuggestions, city]);
 
   const subscribeToNewsletter = useMutation({
     mutationFn: async (data: { name: string; email: string; city: string }) => {
@@ -108,15 +121,44 @@ export default function NewsletterModal({
                 />
               </div>
               
-              <div>
+              <div className="relative">
                 <Label htmlFor="city">Preferred City</Label>
-                <CitySearch
+                <Input
+                  id="city"
+                  type="text"
                   placeholder="Enter your city"
                   value={city}
-                  onLocationSelect={setCity}
-                  simpleMode={true}
+                  onChange={(e) => {
+                    setCity(e.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                  required
                   data-testid="input-newsletter-city"
                 />
+                
+                {/* City Suggestions */}
+                {showSuggestions && suggestions.length > 0 && (
+                  <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
+                    {suggestions.map((suggestion: any, index: number) => (
+                      <button
+                        key={index}
+                        type="button"
+                        className="w-full px-3 py-2 text-left hover:bg-gray-100 flex items-center"
+                        onClick={() => {
+                          setCity(suggestion.formatted_address || suggestion.description || suggestion.place_name);
+                          setShowSuggestions(false);
+                        }}
+                      >
+                        <MapPin size={16} className="text-gray-400 mr-2 flex-shrink-0" />
+                        <span className="text-sm">
+                          {suggestion.formatted_address || suggestion.description || suggestion.place_name}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
               
               <div className="flex space-x-3 pt-4">
