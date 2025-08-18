@@ -31,7 +31,7 @@ export default function Header() {
               <Link href="/categories" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
                 Browse
               </Link>
-              <Link href="/search" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
+              <Link href="/city/austin?filter=just-opened" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
                 Just Opened
               </Link>
               <Link href="/about" className="text-slate-custom hover:text-primary-blue px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
@@ -78,7 +78,7 @@ export default function Header() {
               <Link href="/categories" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 Browse
               </Link>
-              <Link href="/search" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+              <Link href="/city/austin?filter=just-opened" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
                 Just Opened
               </Link>
               <Link href="/about" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">

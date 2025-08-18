@@ -232,7 +232,7 @@ export default function CityListings() {
             {cityName && (
               <div className="mb-4">
                 <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy capitalize mb-2">
-                  {cityName.replace('-', ' ')}
+                  {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
                 </h1>
                 <p className="text-gray-600 text-sm sm:text-base">
                   Discover what's opening soon — restaurants, shops, events, and more
@@ -300,7 +300,7 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Just Opened in {cityName.replace('-', ' ')}
+                      Just Opened in {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
                     </h2>
                     <p className="text-gray-600 text-sm">Fresh arrivals in your area</p>
                   </div>
@@ -339,7 +339,7 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Upcoming Events in {cityName.replace('-', ' ')}
+                      Upcoming Events in {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
                     </h2>
                     <p className="text-gray-600 text-sm">Don't miss what's happening soon</p>
                   </div>
@@ -377,9 +377,9 @@ export default function CityListings() {
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-dark-navy mb-1">
-                    {statusFilter === "recently-opened" || selectedCategory === "Just Opened" ? "Just Opened" : 
-                     statusFilter === "featured" ? "Featured Listings" :
-                     selectedCategory === "All Categories" ? "All Listings" : selectedCategory} in {cityName.replace('-', ' ')}
+                    {statusFilter === "recently-opened" || selectedCategory === "Just Opened" ? "Just Opened in " : 
+                     statusFilter === "featured" ? "Featured Listings in " :
+                     selectedCategory === "All Categories" ? "All Listings in " : selectedCategory + " in "}{cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
                   </h2>
                   <p className="text-gray-600 text-sm">
                     {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
@@ -567,7 +567,7 @@ export default function CityListings() {
                     </div>
                     <div>
                       <CardTitle className="text-lg text-dark-navy">
-                        Trending in {cityName.replace('-', ' ')}
+                        Trending in {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
                       </CardTitle>
                       <p className="text-xs text-gray-600">Most viewed this week</p>
                     </div>
@@ -616,7 +616,7 @@ export default function CityListings() {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-dark-navy">The Coffee Lab</p>
-                      <p className="text-xs text-gray-600">Downtown {cityName.replace('-', ' ')}</p>
+                      <p className="text-xs text-gray-600">Downtown {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}</p>
                     </div>
                   </div>
                 </CardContent>
