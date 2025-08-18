@@ -311,9 +311,9 @@ export default function CitySearch({
 
       {/* Popular Cities - only show when not in simple mode */}
       {!simpleMode && (
-        <div className="mt-4">
-          <p className="text-sm text-gray-600 mb-2">Popular cities:</p>
-          <div className="flex flex-wrap gap-2">
+        <div className="mt-4 px-1">
+          <p className="text-xs sm:text-sm text-gray-600 mb-2 text-center">Popular cities:</p>
+          <div className="flex flex-wrap gap-1.5 sm:gap-2 justify-center">
             {POPULAR_CITIES.slice(0, 6).map((city) => (
               <button
                 key={`${city.name}-${city.state}`}
@@ -321,7 +321,7 @@ export default function CitySearch({
                   e.preventDefault(); // Prevent focus loss
                   handleCitySelect(city);
                 }}
-                className="px-3 py-1 text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors"
+                className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors whitespace-nowrap"
                 data-testid={`popular-city-${city.name.toLowerCase().replace(/\s+/g, '-')}`}
               >
                 {city.name}

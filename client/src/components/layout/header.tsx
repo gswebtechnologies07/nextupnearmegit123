@@ -51,10 +51,10 @@ export default function Header() {
             <div className="flex-shrink-0">
               <Link href="/">
                 <div className="flex items-center space-x-2 cursor-pointer" data-testid="logo-container">
-                  <div className="bg-num-black text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg">
+                  <div className="bg-num-black text-white w-8 sm:w-10 h-8 sm:h-10 rounded-lg flex items-center justify-center font-bold text-sm sm:text-lg">
                     NUM
                   </div>
-                  <span className="text-xl font-bold text-num-black">
+                  <span className="text-lg sm:text-xl font-bold text-num-black">
                     NextUp<span className="text-num-teal">NearMe</span>
                   </span>
                 </div>
@@ -94,18 +94,18 @@ export default function Header() {
           </div>
           
           {/* CTA Buttons */}
-          <div className="flex items-center space-x-3">
+          <div className="hidden sm:flex items-center space-x-2 lg:space-x-3">
             <Button 
               variant="ghost" 
               onClick={() => setLocation('/business/login')}
-              className="text-num-medium-gray hover:text-num-black"
+              className="text-num-medium-gray hover:text-num-black text-sm lg:text-base px-2 lg:px-4"
               data-testid="button-business-login"
             >
               Business Login
             </Button>
             <Button 
               onClick={() => setLocation('/list-business')}
-              className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold"
+              className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold text-sm lg:text-base px-3 lg:px-4 py-2"
               data-testid="button-list-for-free"
             >
               List for Free
@@ -146,13 +146,13 @@ export default function Header() {
               ) : (
                 /* Mobile navigation links - visible when not showing sticky search */
                 <>
-                  <Link href="/categories" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+                  <Link href="/categories" className="text-num-medium-gray hover:text-num-black block px-3 py-2 text-base font-medium transition-colors" onClick={() => setIsMenuOpen(false)}>
                     Browse
                   </Link>
-                  <Link href="/city/all?filter=just-opened" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+                  <Link href="/city/all?filter=just-opened" className="text-num-medium-gray hover:text-num-black block px-3 py-2 text-base font-medium transition-colors" onClick={() => setIsMenuOpen(false)}>
                     Just Opened
                   </Link>
-                  <Link href="/how-it-works" className="text-slate-custom hover:text-primary-blue block px-3 py-2 text-base font-medium">
+                  <Link href="/how-it-works" className="text-num-medium-gray hover:text-num-black block px-3 py-2 text-base font-medium transition-colors" onClick={() => setIsMenuOpen(false)}>
                     How It Works
                   </Link>
                 </>

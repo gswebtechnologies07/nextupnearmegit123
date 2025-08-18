@@ -47,15 +47,15 @@ export default function Hero() {
     <section className="bg-num-black text-white py-12 sm:py-16 lg:py-24" data-testid="hero-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold text-white mb-4 sm:mb-6 leading-tight" data-testid="hero-title">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold text-white mb-4 sm:mb-6 leading-tight px-4 sm:px-2" data-testid="hero-title">
             {HOME_PAGE_COPY.hero.title}
           </h1>
-          <p className="text-base sm:text-lg lg:text-xl text-gray-300 mb-6 sm:mb-8 max-w-3xl mx-auto px-2" data-testid="hero-description">
+          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 mb-6 sm:mb-8 max-w-3xl mx-auto px-4 sm:px-2 leading-relaxed" data-testid="hero-description">
             {HOME_PAGE_COPY.hero.subtitle}
           </p>
           
           {/* Smart City Search */}
-          <div className="max-w-2xl mx-auto mb-6 sm:mb-8 px-2" data-testid="hero-search-form">
+          <div className="max-w-2xl mx-auto mb-6 sm:mb-8 px-4 sm:px-2" data-testid="hero-search-form">
             <CitySearch
               onCitySelect={handleCitySelect}
               placeholder={HOME_PAGE_COPY.hero.searchPlaceholder}
@@ -65,10 +65,10 @@ export default function Hero() {
           </div>
           
           {/* Hero CTAs */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center px-2" data-testid="hero-cta-buttons">
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center px-4 sm:px-2" data-testid="hero-cta-buttons">
             <Button
               onClick={handleWeeklyDigest}
-              className="bg-num-teal hover:bg-num-dark-teal text-white px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold rounded-xl w-full sm:w-auto"
+              className="bg-num-teal hover:bg-num-dark-teal text-white px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base lg:text-lg font-semibold rounded-xl w-full sm:w-auto max-w-xs sm:max-w-none"
               data-testid="button-weekly-digest"
             >
               {HOME_PAGE_COPY.hero.weeklyDigestButton}
@@ -76,10 +76,10 @@ export default function Hero() {
             <Button
               variant="outline"
               onClick={scrollToHowItWorks}
-              className="px-6 sm:px-8 py-3 sm:py-4 text-base sm:text-lg font-semibold rounded-xl border-2 border-num-black bg-white text-num-black hover:bg-num-black hover:text-white w-full sm:w-auto"
-              data-testid="button-learn-more"
+              className="border-2 border-white text-white hover:bg-white hover:text-num-black px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base lg:text-lg font-semibold rounded-xl bg-transparent w-full sm:w-auto max-w-xs sm:max-w-none"
+              data-testid="button-how-it-works"
             >
-              <ArrowDown className="w-4 h-4 mr-2" />
+              <ArrowDown size={16} className="mr-1 sm:mr-2" />
               {HOME_PAGE_COPY.hero.learnMoreButton}
             </Button>
           </div>
