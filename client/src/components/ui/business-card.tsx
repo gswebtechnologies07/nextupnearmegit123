@@ -69,8 +69,9 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
   };
 
   const getStatusBadge = () => {
-    if (isFeatured) {
-      return <span className="bg-accent-lime text-dark-navy px-3 py-1 rounded-full text-sm font-semibold">Featured</span>;
+    // Priority order: Featured > Just Opened > Opening Soon
+    if (isFeatured || business.isFeatured || business.tier === 3) {
+      return <span className="bg-accent-lime text-dark-navy px-3 py-1 rounded-full text-sm font-semibold">✨ Featured</span>;
     }
     if (isRecent || business.isJustOpened) {
       return <span className="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-semibold">Just Opened</span>;

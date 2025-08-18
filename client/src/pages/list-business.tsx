@@ -153,8 +153,8 @@ export default function ListBusiness() {
   });
 
   const submitMutation = useMutation({
-    mutationFn: (data: ListingData) =>
-      apiRequest('/api/listings', 'POST', data),
+    mutationFn: (data: any) =>
+      apiRequest('/api/businesses', 'POST', data),
     onSuccess: () => {
       setCurrentStep("thank-you");
       toast({
@@ -214,18 +214,31 @@ export default function ListBusiness() {
   };
 
   const handleListFree = () => {
-    const finalData: ListingData = {
-      listingType: listingData.listingType!,
-      businessType: listingData.businessType,
-      eventType: listingData.eventType,
+    const formData = listingData.formData!;
+    
+    // Transform the form data to match business schema
+    const businessData = {
+      name: 'businessName' in formData ? formData.businessName : '',
+      description: formData.description || '',
+      category: listingData.businessType || '',
+      address: formData.address || '',
       city: listingData.city!,
+      state: 'state' in formData ? formData.state : '',
       zipCode: listingData.zipCode!,
-      formData: listingData.formData!,
-      tier: "free",
-      cityLaunched: cityLaunched,
+      phone: 'contactPhone' in formData ? formData.contactPhone : '',
+      email: 'contactEmail' in formData ? formData.contactEmail : '',
+      website: 'website' in formData ? formData.website : '',
+      socialMedia: 'socialMedia' in formData ? formData.socialMedia : '',
+      status: "pending" as const,
+      tier: 1 as const, // Free tier
+      isFeatured: false,
+      isJustOpened: false,
+      openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
+      ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
+      ownerName: 'businessName' in formData ? formData.businessName : '',
     };
     
-    submitMutation.mutate(finalData);
+    submitMutation.mutate(businessData);
   };
 
   const handleUpgradeToTier2 = () => {
@@ -233,36 +246,60 @@ export default function ListBusiness() {
   };
 
   const handleTier2Payment = () => {
-    // Mock payment processing
-    const finalData: ListingData = {
-      listingType: listingData.listingType!,
-      businessType: listingData.businessType,
-      eventType: listingData.eventType,
+    const formData = listingData.formData!;
+    
+    // Transform the form data to match business schema for Tier 2
+    const businessData = {
+      name: 'businessName' in formData ? formData.businessName : '',
+      description: formData.description || '',
+      category: listingData.businessType || '',
+      address: formData.address || '',
       city: listingData.city!,
+      state: 'state' in formData ? formData.state : '',
       zipCode: listingData.zipCode!,
-      formData: listingData.formData!,
-      tier: "tier2",
-      cityLaunched: cityLaunched,
+      phone: 'contactPhone' in formData ? formData.contactPhone : '',
+      email: 'contactEmail' in formData ? formData.contactEmail : '',
+      website: 'website' in formData ? formData.website : '',
+      socialMedia: 'socialMedia' in formData ? formData.socialMedia : '',
+      status: "approved" as const, // Tier 2 is auto-approved
+      tier: 2 as const, // Tier 2
+      isFeatured: false,
+      isJustOpened: false,
+      openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
+      ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
+      ownerName: 'businessName' in formData ? formData.businessName : '',
     };
     
     setListingData({ ...listingData, tier: "tier2" });
-    submitMutation.mutate(finalData);
+    submitMutation.mutate(businessData);
   };
 
   const handleUpgradeToTier3 = () => {
-    // Mock Tier 3 upgrade
-    const finalData: ListingData = {
-      listingType: listingData.listingType!,
-      businessType: listingData.businessType,
-      eventType: listingData.eventType,
+    const formData = listingData.formData!;
+    
+    // Transform the form data to match business schema for Tier 3 (Featured)
+    const businessData = {
+      name: 'businessName' in formData ? formData.businessName : '',
+      description: formData.description || '',
+      category: listingData.businessType || '',
+      address: formData.address || '',
       city: listingData.city!,
+      state: 'state' in formData ? formData.state : '',
       zipCode: listingData.zipCode!,
-      formData: listingData.formData!,
-      tier: "tier3",
-      cityLaunched: cityLaunched,
+      phone: 'contactPhone' in formData ? formData.contactPhone : '',
+      email: 'contactEmail' in formData ? formData.contactEmail : '',
+      website: 'website' in formData ? formData.website : '',
+      socialMedia: 'socialMedia' in formData ? formData.socialMedia : '',
+      status: "approved" as const,
+      tier: 3 as const, // Tier 3 Featured
+      isFeatured: true, // This makes it featured
+      isJustOpened: false,
+      openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
+      ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
+      ownerName: 'businessName' in formData ? formData.businessName : '',
     };
     
-    submitMutation.mutate(finalData);
+    submitMutation.mutate(businessData);
   };
 
   const watchedListingType = chooserForm.watch("listingType");
