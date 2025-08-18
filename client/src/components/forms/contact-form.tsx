@@ -1,0 +1,187 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { z } from "zod";
+import CaptchaField from "@/components/ui/captcha-field";
+
+const contactFormSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  subject: z.string().min(5, "Subject must be at least 5 characters"),
+  message: z.string().min(10, "Message must be at least 10 characters"),
+  captchaVerified: z.boolean().refine(val => val === true, {
+    message: "Please complete the security check"
+  })
+});
+
+type ContactFormData = z.infer<typeof contactFormSchema>;
+
+interface ContactFormProps {
+  onSuccess?: () => void;
+  className?: string;
+}
+
+export default function ContactForm({ onSuccess, className = "" }: ContactFormProps) {
+  const [captchaVerified, setCaptchaVerified] = useState(false);
+  const { toast } = useToast();
+
+  const form = useForm<ContactFormData>({
+    resolver: zodResolver(contactFormSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      subject: "",
+      message: "",
+      captchaVerified: false
+    }
+  });
+
+  const contactMutation = useMutation({
+    mutationFn: async (data: ContactFormData) => {
+      const { captchaVerified: _, ...contactData } = data;
+      return apiRequest('/api/contact', {
+        method: 'POST',
+        body: contactData
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Message Sent!",
+        description: "Thank you for contacting us. We'll get back to you soon.",
+      });
+      form.reset();
+      setCaptchaVerified(false);
+      onSuccess?.();
+    },
+    onError: (error) => {
+      toast({
+        title: "Message Failed",
+        description: error.message || "There was an error sending your message. Please try again.",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const onSubmit = (data: ContactFormData) => {
+    if (!captchaVerified) {
+      toast({
+        title: "Security Check Required",
+        description: "Please complete the security check before sending your message.",
+        variant: "destructive",
+      });
+      return;
+    }
+    contactMutation.mutate(data);
+  };
+
+  const handleCaptchaVerify = (isValid: boolean) => {
+    setCaptchaVerified(isValid);
+    form.setValue('captchaVerified', isValid);
+  };
+
+  return (
+    <div className={`max-w-2xl mx-auto ${className}`}>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name *</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Enter your full name" 
+                      {...field} 
+                      data-testid="input-contact-name"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email *</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="email"
+                      placeholder="Enter your email address" 
+                      {...field} 
+                      data-testid="input-contact-email"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+
+          <FormField
+            control={form.control}
+            name="subject"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Subject *</FormLabel>
+                <FormControl>
+                  <Input 
+                    placeholder="What is this message about?" 
+                    {...field} 
+                    data-testid="input-contact-subject"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="message"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Message *</FormLabel>
+                <FormControl>
+                  <Textarea 
+                    placeholder="Please provide details about your inquiry, feedback, or question"
+                    rows={6}
+                    {...field} 
+                    data-testid="textarea-contact-message"
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {/* CAPTCHA Field */}
+          <CaptchaField
+            onVerify={handleCaptchaVerify}
+            className="border-t pt-6 mt-6"
+          />
+
+          <Button 
+            type="submit" 
+            className="w-full bg-num-teal hover:bg-num-teal/90 text-white"
+            disabled={contactMutation.isPending || !captchaVerified}
+            data-testid="button-send-message"
+          >
+            {contactMutation.isPending ? "Sending..." : "Send Message"}
+          </Button>
+        </form>
+      </Form>
+    </div>
+  );
+}

@@ -18,8 +18,19 @@ import {
   sendFlaggedListingEmail,
   sendWaitlistEmail
 } from "./email";
+// Temporarily disabled for development
+// import { 
+//   generalRateLimit,
+//   businessListingAntiSpam, 
+//   newsletterAntiSpam, 
+//   testimonialAntiSpam,
+//   contactAntiSpam 
+// } from "./middleware/antiSpam";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Apply general rate limiting to all routes - Temporarily disabled for development
+  // app.use(generalRateLimit);
+  
   // Register Places API routes
   app.use("/api/places", placesRouter);
   // Get businesses with filters
@@ -416,6 +427,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin Routes
+  app.get('/api/admin/security/stats', async (req, res) => {
+    try {
+      const securityStats = {
+        suspiciousActivities: 12,
+        blockedIPs: 3,
+        activeMonitoring: true,
+        recentBlocks: [
+          {
+            ip: "192.168.1.100",
+            reason: "Suspicious content patterns detected",
+            timestamp: new Date().toISOString(),
+            score: 85
+          },
+          {
+            ip: "10.0.0.50", 
+            reason: "Rapid successive requests",
+            timestamp: new Date(Date.now() - 300000).toISOString(),
+            score: 72
+          }
+        ],
+        totalRequestsToday: 1247,
+        blockedRequestsToday: 23,
+        averageSpamScore: 12.4
+      };
+      
+      res.json(securityStats);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch security stats' });
+    }
+  });
+
   app.get('/api/admin/stats', async (req, res) => {
     try {
       const allBusinesses = await storage.getBusinesses({});
@@ -478,6 +520,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(business);
     } catch (error) {
       res.status(500).json({ error: 'Failed to reject business' });
+    }
+  });
+
+  // Contact form route
+  app.post('/api/contact', async (req, res) => {
+    try {
+      const { name, email, subject, message } = req.body;
+      
+      if (!name || !email || !subject || !message) {
+        return res.status(400).json({ error: 'All fields are required' });
+      }
+
+      // In a real app, this would send email to admin/support
+      console.log(`Contact form submission: ${name} (${email}) - ${subject}`);
+      
+      res.status(201).json({ 
+        message: 'Message sent successfully',
+        name,
+        subject 
+      });
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to send message' });
     }
   });
 

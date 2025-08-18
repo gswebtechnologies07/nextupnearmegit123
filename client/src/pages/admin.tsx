@@ -28,8 +28,10 @@ import {
   Calendar,
   RefreshCw,
   ArrowUp,
-  AlertTriangle
+  AlertTriangle,
+  Shield
 } from "lucide-react";
+import SecurityDashboard from "@/components/admin/security-dashboard";
 import { type Business } from "@shared/schema";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { useToast } from "@/hooks/use-toast";
@@ -542,7 +544,7 @@ export default function AdminConsole() {
 
         {/* Admin Tabs */}
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-8">
+          <TabsList className="grid w-full grid-cols-9">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="moderation">Moderation</TabsTrigger>
             <TabsTrigger value="featured">Featured</TabsTrigger>
@@ -550,6 +552,7 @@ export default function AdminConsole() {
             <TabsTrigger value="revenue">Revenue</TabsTrigger>
             <TabsTrigger value="email">Email</TabsTrigger>
             <TabsTrigger value="content">Content</TabsTrigger>
+            <TabsTrigger value="security">Security</TabsTrigger>
             <TabsTrigger value="analytics">Analytics</TabsTrigger>
           </TabsList>
 
@@ -1107,6 +1110,11 @@ export default function AdminConsole() {
                 <p className="text-gray-600">Analytics dashboard coming soon...</p>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Security Dashboard Tab */}
+          <TabsContent value="security" className="space-y-6">
+            <SecurityDashboard />
           </TabsContent>
         </Tabs>
       </div>
