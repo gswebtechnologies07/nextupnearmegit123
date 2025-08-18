@@ -174,15 +174,15 @@ export class MemStorage implements IStorage {
     this.businesses.set("4", {
       id: "4",
       name: "Sweet Roots Café",
-      description: "Farm-to-table café featuring locally grown ingredients",
+      description: null, // Free tier - no description
       category: "Restaurant",
       address: "321 Elm Street",
       city: "Atlanta",
       state: "GA",
       zipCode: "30304",
-      phone: "(404) 555-0126",
-      email: "hello@sweetroots.com",
-      website: "https://sweetroots.com",
+      phone: null, // Free tier - no contact info
+      email: null, // Free tier - no contact info
+      website: null, // Free tier - no contact info
       openingDate: pastDate,
       status: "approved",
       listingType: "business",
@@ -190,7 +190,7 @@ export class MemStorage implements IStorage {
       isFeatured: false,
       isJustOpened: true,
       images: [],
-      specialOffers: null,
+      specialOffers: null, // Free tier - no special offers
       submittedAt: new Date(pastDate.getTime() - 7 * 24 * 60 * 60 * 1000),
       expiresAt: new Date(pastDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Lisa Wong",
@@ -212,15 +212,42 @@ export class MemStorage implements IStorage {
       openingDate: pastDate,
       status: "approved",
       listingType: "business",
-      tier: "free",
+      tier: "tier2",
       isFeatured: false,
       isJustOpened: true,
       images: [],
-      specialOffers: null,
+      specialOffers: "Opening week: 10% off all vinyl",
       submittedAt: new Date(pastDate.getTime() - 5 * 24 * 60 * 60 * 1000),
       expiresAt: new Date(pastDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Dave Martinez",
       ownerEmail: "dave@vinyllounge.com"
+    });
+
+    // Add Tier 2 business example
+    this.businesses.set("6", {
+      id: "6",
+      name: "Urban Yoga Studio",
+      description: "Modern yoga studio offering classes for all levels with experienced instructors",
+      category: "Fitness",
+      address: "987 Wellness Way",
+      city: "Atlanta",
+      state: "GA",
+      zipCode: "30306",
+      phone: "(404) 555-0128",
+      email: "hello@urbanyoga.com",
+      website: "https://urbanyoga.com",
+      openingDate: futureDate,
+      status: "approved",
+      listingType: "business",
+      tier: "tier2",
+      isFeatured: false,
+      isJustOpened: false,
+      images: [],
+      specialOffers: "First class free for new students",
+      submittedAt: now,
+      expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
+      ownerName: "Maya Patel",
+      ownerEmail: "maya@urbanyoga.com"
     });
 
     // Comprehensive status examples
