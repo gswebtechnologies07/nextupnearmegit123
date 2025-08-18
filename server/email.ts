@@ -40,9 +40,20 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
     }
     
     await mailerSend.email.send(emailParams);
+    console.log(`Successfully sent email to ${params.to}: ${params.subject}`);
     return true;
   } catch (error) {
     console.error('MailerSend email error:', error);
+    
+    // Check if it's a trial account restriction
+    if (error && typeof error === 'object' && 'body' in error) {
+      const errorBody = error.body as any;
+      if (errorBody?.message?.includes('Trial accounts can only send emails to the administrator')) {
+        console.log('Note: Trial accounts can only send emails to the account owner\'s email address.');
+        console.log('To send to any email address, verify your domain or upgrade your MailerSend account.');
+      }
+    }
+    
     return false;
   }
 }
