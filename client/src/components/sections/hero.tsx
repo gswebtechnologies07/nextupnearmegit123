@@ -43,13 +43,13 @@ export default function Hero() {
   };
 
   return (
-    <section className="bg-gradient-to-br from-num-black to-gray-900 py-16 lg:py-24 text-white" data-testid="hero-section">
+    <section className="bg-white py-16 lg:py-24" data-testid="hero-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h1 className="text-4xl lg:text-6xl font-bold text-white mb-6" data-testid="hero-title">
-            Find new businesses and events <span className="text-num-teal">coming soon</span> near you
+          <h1 className="text-4xl lg:text-6xl font-bold text-num-black mb-6" data-testid="hero-title">
+            Find new businesses and events <span className="text-num-black">coming soon</span> near you
           </h1>
-          <p className="text-xl text-gray-300 mb-8 max-w-3xl mx-auto" data-testid="hero-description">
+          <p className="text-xl text-num-medium-gray mb-8 max-w-3xl mx-auto" data-testid="hero-description">
             Be the first to discover new restaurants, shops, and events opening in your area. Get notified before they launch and never miss the next big thing in your city.
           </p>
           
@@ -75,7 +75,7 @@ export default function Hero() {
             <Button
               variant="outline"
               onClick={scrollToHowItWorks}
-              className="px-8 py-4 text-lg font-semibold rounded-xl border-2 border-num-teal text-num-teal hover:bg-num-teal hover:text-white"
+              className="px-8 py-4 text-lg font-semibold rounded-xl border-2 border-num-black text-num-black hover:bg-num-black hover:text-white"
               data-testid="button-learn-more"
             >
               <ArrowDown className="w-4 h-4 mr-2" />
