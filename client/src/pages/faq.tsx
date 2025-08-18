@@ -157,7 +157,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "upgrade-listing",
     question: "Can I upgrade my listing after submission?",
-    answer: "Yes! You can upgrade from Free to Enhanced or Featured at any time. The upgrade takes effect immediately, and you'll only pay the difference in price. Featured upgrades are subject to availability in your category.",
+    answer: "You can upgrade from Free to Enhanced at any time. Featured listings are limited to one per subcategory and only become available when the current featured business's spot opens up. You can join the waitlist to be notified when Featured spots become available.",
     category: "billing"
   }
 ];

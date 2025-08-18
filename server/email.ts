@@ -76,7 +76,7 @@ export async function sendFreeListingConfirmationEmail(
           <p>Your listing is pending admin approval before going live. We'll notify you once it's approved!</p>
           
           <p><strong>Want instant visibility?</strong></p>
-          <a href="https://nextupnearme.com/list-business?upgrade=featured" class="button">Upgrade to Featured for $29.99 — Get Priority Placement & City-wide Exposure</a>
+          <a href="https://nextupnearme.com/list-business?upgrade=featured" class="button">Apply for Featured Spot ($29.99) — Limited availability, priority placement & city-wide exposure</a>
           
           <p>Featured businesses get:</p>
           <ul>
@@ -684,7 +684,7 @@ export async function sendEventConfirmationEmail(
           <p><strong>Important reminder:</strong> Event listings automatically expire the day after your event ends to keep our platform current.</p>
           
           <p><strong>Want maximum visibility before your event?</strong></p>
-          <a href="https://nextupnearme.com/list-business?upgrade=featured&type=event" class="button">Upgrade to Featured for priority placement</a>
+          <a href="https://nextupnearme.com/list-business?upgrade=featured&type=event" class="button">Apply for Featured Event Spot - Limited availability</a>
           
           <p>Featured events get top placement in event categories and homepage spotlight during the week leading up to your event.</p>
         </div>

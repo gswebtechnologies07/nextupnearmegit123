@@ -282,7 +282,7 @@ export default function BusinessLogin() {
             <Alert>
               <Crown className="h-4 w-4" />
               <AlertDescription>
-                <strong>Tier 3 Featured Businesses:</strong> Your account was automatically created when you subscribed to featured listings. Check your email for login credentials.
+                <strong>Tier 3 Featured Businesses:</strong> Your account was automatically created when you secured a featured listing spot. Check your email for login credentials.
               </AlertDescription>
             </Alert>
 
@@ -290,12 +290,12 @@ export default function BusinessLogin() {
               <CardContent className="p-4">
                 <h3 className="font-semibold text-dark-navy mb-2">Don't have an account?</h3>
                 <p className="text-sm text-slate-custom mb-3">
-                  Business accounts are automatically created when you upgrade to Tier 3 Featured listings.
+                  Business accounts are automatically created when you subscribe to Tier 3 Featured listings (when spots are available).
                 </p>
                 <Link href="/list-business">
                   <Button variant="outline" className="w-full" data-testid="button-upgrade-to-featured">
                     <ArrowRight className="w-4 h-4 mr-2" />
-                    Upgrade to Featured Listing
+                    Apply for Featured Listing
                   </Button>
                 </Link>
               </CardContent>

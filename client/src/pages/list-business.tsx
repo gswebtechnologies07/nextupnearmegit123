@@ -1353,7 +1353,7 @@ export default function ListBusiness() {
                   </div>
                   <CardDescription className="text-lg text-center">
                     Be THE ONLY featured business in your type in {listingData.city}. 
-                    Upgrade to Featured for $29.99. Exclusive slot available.
+                    Claim Featured spot for $29.99. Limited availability - only one per business type.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -1388,7 +1388,7 @@ export default function ListBusiness() {
                       className="w-full bg-accent hover:bg-accent/90 text-dark-navy"
                       data-testid="button-upgrade-featured"
                     >
-                      Upgrade to Featured Now - $29.99
+                      Claim Featured Spot - $29.99
                     </Button>
                     <p className="text-xs text-slate-custom text-center">
                       Exclusive slot will be held for 12 minutes during checkout. Only one featured business per business type.
