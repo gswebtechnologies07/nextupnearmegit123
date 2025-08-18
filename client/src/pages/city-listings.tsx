@@ -196,29 +196,46 @@ export default function CityListings() {
   const upcomingEvents = listings.filter(listing => listing.type === "event");
 
   return (
-    <div className="min-h-screen bg-gray-50 text-slate-custom">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
       <Header />
       
       {/* Hero Section with Sticky Search */}
-      <section className="sticky top-16 z-40 bg-white border-b shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col md:flex-row gap-4 items-center">
-            <div className="flex-1 max-w-lg">
+      <section className="sticky top-16 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {/* Search and City Info */}
+          <div className="text-center mb-6">
+            {cityName && (
+              <div className="mb-4">
+                <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy capitalize mb-2">
+                  {cityName.replace('-', ' ')}
+                </h1>
+                <p className="text-gray-600 text-sm sm:text-base">
+                  Discover what's opening soon — restaurants, shops, events, and more
+                </p>
+              </div>
+            )}
+            
+            <div className="max-w-2xl mx-auto">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                 <CitySearch 
-                  value={searchQuery}
                   onCitySelect={handleCitySearch}
                   placeholder="Enter city or ZIP to discover upcoming businesses & events"
-                  className="pl-10"
+                  className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
                 />
               </div>
             </div>
-            
-            {/* Filters */}
-            <div className="flex gap-3 items-center">
+          </div>
+          
+          {/* Filters */}
+          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <Filter size={16} />
+              <span className="font-medium">Filter by:</span>
+            </div>
+            <div className="flex gap-3">
               <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-48" data-testid="select-category">
+                <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -231,7 +248,7 @@ export default function CityListings() {
               </Select>
               
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-40" data-testid="select-sort">
+                <SelectTrigger className="w-44 rounded-lg" data-testid="select-sort">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -242,38 +259,43 @@ export default function CityListings() {
               </Select>
             </div>
           </div>
-          
-          {cityName && (
-            <div className="mt-2">
-              <p className="text-slate-custom">
-                See what's opening soon in <strong>{cityName}</strong> — restaurants, shops, events, and more
-              </p>
-            </div>
-          )}
         </div>
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-3 space-y-10">
             {/* Recently Opened Section */}
             {recentlyOpened.length > 0 && (
-              <section className="mb-8">
-                <h2 className="text-2xl font-bold text-dark-navy mb-4 flex items-center gap-2">
-                  <Star className="text-accent" size={24} />
-                  Just Opened in {cityName}
-                </h2>
+              <section>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 bg-gradient-to-r from-accent to-accent/80 rounded-xl flex items-center justify-center">
+                    <Star className="text-white" size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-dark-navy">
+                      Just Opened in {cityName.replace('-', ' ')}
+                    </h2>
+                    <p className="text-gray-600 text-sm">Fresh arrivals in your area</p>
+                  </div>
+                </div>
                 <div className="grid md:grid-cols-2 gap-4">
                   {recentlyOpened.slice(0, 4).map((listing) => (
-                    <Card key={listing.id} className="border-l-4 border-l-accent">
-                      <CardContent className="p-4">
-                        <div className="flex items-start gap-3">
-                          <div className="text-2xl">{listing.image}</div>
+                    <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-accent bg-gradient-to-r from-accent/5 to-transparent">
+                      <CardContent className="p-5">
+                        <div className="flex items-start gap-4">
+                          <div className="text-3xl group-hover:scale-110 transition-transform duration-300">
+                            {listing.image}
+                          </div>
                           <div className="flex-1">
-                            <h3 className="font-semibold text-dark-navy">{listing.name}</h3>
-                            <p className="text-sm text-gray-600">{listing.subcategory}</p>
-                            <Badge className="mt-1 bg-accent text-white">Recently Opened</Badge>
+                            <h3 className="font-bold text-lg text-dark-navy group-hover:text-accent transition-colors">
+                              {listing.name}
+                            </h3>
+                            <p className="text-sm text-gray-600 mb-2">{listing.subcategory}</p>
+                            <Badge className="bg-accent/10 text-accent border-accent/20 font-medium">
+                              Recently Opened
+                            </Badge>
                           </div>
                         </div>
                       </CardContent>
@@ -285,23 +307,34 @@ export default function CityListings() {
 
             {/* Upcoming Events Section */}
             {upcomingEvents.length > 0 && (
-              <section className="mb-8">
-                <h2 className="text-2xl font-bold text-dark-navy mb-4 flex items-center gap-2">
-                  <Calendar className="text-primary" size={24} />
-                  Upcoming Events in {cityName}
-                </h2>
+              <section>
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
+                    <Calendar className="text-white" size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-dark-navy">
+                      Upcoming Events in {cityName.replace('-', ' ')}
+                    </h2>
+                    <p className="text-gray-600 text-sm">Don't miss what's happening soon</p>
+                  </div>
+                </div>
                 <div className="grid md:grid-cols-2 gap-4">
                   {upcomingEvents.map((listing) => (
-                    <Card key={listing.id} className="border-l-4 border-l-primary">
-                      <CardContent className="p-4">
-                        <div className="flex items-start gap-3">
-                          <div className="text-2xl">{listing.image}</div>
+                    <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-primary bg-gradient-to-r from-primary/5 to-transparent">
+                      <CardContent className="p-5">
+                        <div className="flex items-start gap-4">
+                          <div className="text-3xl group-hover:scale-110 transition-transform duration-300">
+                            {listing.image}
+                          </div>
                           <div className="flex-1">
-                            <h3 className="font-semibold text-dark-navy">{listing.name}</h3>
-                            <p className="text-sm text-gray-600">{listing.subcategory}</p>
-                            <div className="flex items-center gap-1 mt-1">
-                              <Calendar size={14} className="text-gray-500" />
-                              <span className="text-sm text-gray-600">
+                            <h3 className="font-bold text-lg text-dark-navy group-hover:text-primary transition-colors">
+                              {listing.name}
+                            </h3>
+                            <p className="text-sm text-gray-600 mb-2">{listing.subcategory}</p>
+                            <div className="flex items-center gap-1">
+                              <Calendar size={14} className="text-primary" />
+                              <span className="text-sm text-gray-700 font-medium">
                                 {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString() : listing.estimatedTimeframe}
                               </span>
                             </div>
@@ -316,125 +349,163 @@ export default function CityListings() {
 
             {/* Main Listings Grid */}
             <section>
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-dark-navy">
-                  {selectedCategory === "All Categories" ? "All Listings" : selectedCategory} in {cityName}
-                </h2>
-                <div className="text-sm text-gray-600">
-                  {listings.length} listings found
+              <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
+                <div>
+                  <h2 className="text-2xl font-bold text-dark-navy mb-1">
+                    {selectedCategory === "All Categories" ? "All Listings" : selectedCategory} in {cityName.replace('-', ' ')}
+                  </h2>
+                  <p className="text-gray-600 text-sm">
+                    {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Building size={16} className="text-gray-400" />
+                  <span className="text-sm text-gray-600">
+                    Showing {listings.length > 0 ? '1' : '0'}-{listings.length} of {listings.length}
+                  </span>
                 </div>
               </div>
 
               {isLoading ? (
-                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {[...Array(6)].map((_, i) => (
-                    <Card key={i} className="animate-pulse">
+                    <Card key={i} className="animate-pulse bg-white rounded-2xl shadow-sm">
                       <CardContent className="p-6">
-                        <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                        <div className="h-3 bg-gray-200 rounded mb-4"></div>
-                        <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                        <div className="flex items-start gap-4 mb-4">
+                          <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                          <div className="flex-1 space-y-2">
+                            <div className="h-4 bg-gray-200 rounded"></div>
+                            <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="h-3 bg-gray-200 rounded"></div>
+                          <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                        </div>
+                        <div className="flex gap-2 mt-4">
+                          <div className="h-8 bg-gray-200 rounded flex-1"></div>
+                          <div className="h-8 w-8 bg-gray-200 rounded"></div>
+                        </div>
                       </CardContent>
                     </Card>
                   ))}
                 </div>
               ) : listings.length === 0 ? (
-                <Card className="p-12 text-center">
-                  <div className="text-6xl mb-4">🔍</div>
-                  <h3 className="text-xl font-semibold text-dark-navy mb-2">
-                    Be the first to know!
+                <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
+                  <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center">
+                    <div className="text-4xl">🔍</div>
+                  </div>
+                  <h3 className="text-2xl font-bold text-dark-navy mb-3">
+                    Be the first to discover!
                   </h3>
-                  <p className="text-gray-600 mb-6">
-                    Get notified when businesses & events launch in {cityName}
+                  <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
+                    Get notified when new businesses and events launch in {cityName.replace('-', ' ')}. 
+                    You'll be among the first to know about the next big thing in your area.
                   </p>
-                  <div className="flex justify-center gap-4">
+                  <div className="flex flex-col sm:flex-row justify-center gap-4">
                     <Button 
                       onClick={() => {
                         toast({
                           title: "Notifications enabled!",
-                          description: `We'll notify you about new listings in ${cityName}.`,
+                          description: `We'll notify you about new listings in ${cityName.replace('-', ' ')}.`,
                         });
                       }}
-                      className="bg-primary hover:bg-primary/90"
+                      className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300"
                       data-testid="button-get-notified"
                     >
-                      <Bell className="mr-2" size={16} />
+                      <Bell className="mr-2" size={18} />
                       Get Notified
                     </Button>
                     <Button 
                       variant="outline"
                       onClick={() => setLocation('/list-business')}
+                      className="border-2 border-gray-300 hover:border-primary hover:text-primary px-6 py-3 rounded-xl font-medium transition-all duration-300"
                       data-testid="button-suggest-business"
                     >
-                      <Plus className="mr-2" size={16} />
+                      <Plus className="mr-2" size={18} />
                       Suggest a Business
                     </Button>
                   </div>
-                </Card>
+                </div>
               ) : (
-                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {listings.map((listing) => (
-                    <Card key={listing.id} className="hover:shadow-lg transition-shadow">
-                      <CardContent className="p-6">
-                        <div className="flex items-start gap-4 mb-4">
-                          <div className="text-3xl">{listing.image}</div>
-                          <div className="flex-1">
-                            <div className="flex items-start justify-between mb-2">
-                              <h3 className="font-bold text-lg text-dark-navy leading-tight">
-                                {listing.name}
-                              </h3>
-                              {listing.tier === "tier3" && (
-                                <Badge className="bg-accent text-white ml-2">
-                                  Featured
-                                </Badge>
-                              )}
+                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
+                      <CardContent className="p-0">
+                        {/* Card Header */}
+                        <div className="p-6 pb-4">
+                          <div className="flex items-start gap-4 mb-4">
+                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                              {listing.image}
                             </div>
-                            
-                            <div className="space-y-1 mb-3">
-                              <Badge variant="secondary" className="text-xs">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2 mb-2">
+                                <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
+                                  {listing.name}
+                                </h3>
+                                {listing.tier === "tier3" && (
+                                  <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium shrink-0 shadow-sm">
+                                    Featured
+                                  </Badge>
+                                )}
+                              </div>
+                              
+                              <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
                                 {listing.subcategory}
                               </Badge>
-                              
-                              <div className="flex items-center gap-1 text-sm text-gray-600">
-                                <MapPin size={14} />
-                                <span>{listing.neighborhood || listing.city}</span>
-                              </div>
-                              
-                              <div className="flex items-center gap-1 text-sm text-gray-600">
-                                <Clock size={14} />
-                                <span>
-                                  {listing.openingDate 
-                                    ? new Date(listing.openingDate).toLocaleDateString()
-                                    : listing.estimatedTimeframe
-                                  }
-                                </span>
-                              </div>
                             </div>
+                          </div>
 
-                            {listing.description && (
-                              <p className="text-sm text-gray-700 mb-4 line-clamp-2">
-                                {listing.description}
-                              </p>
-                            )}
-
-                            <div className="flex gap-2">
-                              <Button
-                                size="sm"
-                                onClick={() => handleNotifyMe(listing.id)}
-                                className="flex-1 bg-primary hover:bg-primary/90"
-                                data-testid={`button-notify-${listing.id}`}
-                              >
-                                <Bell size={14} className="mr-1" />
-                                Notify Me
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleShare(listing)}
-                                data-testid={`button-share-${listing.id}`}
-                              >
-                                <Share2 size={14} />
-                              </Button>
+                          {/* Location and Date */}
+                          <div className="space-y-2 mb-4">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <MapPin size={14} className="text-gray-400" />
+                              <span className="font-medium">{listing.neighborhood || listing.city}</span>
                             </div>
+                            
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <Clock size={14} className="text-gray-400" />
+                              <span>
+                                {listing.openingDate 
+                                  ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
+                                      month: 'short', 
+                                      day: 'numeric',
+                                      year: 'numeric'
+                                    })
+                                  : listing.estimatedTimeframe
+                                }
+                              </span>
+                            </div>
+                          </div>
+
+                          {listing.description && (
+                            <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
+                              {listing.description}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Card Actions */}
+                        <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
+                          <div className="flex gap-3">
+                            <Button
+                              size="sm"
+                              onClick={() => handleNotifyMe(listing.id)}
+                              className="flex-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                              data-testid={`button-notify-${listing.id}`}
+                            >
+                              <Bell size={14} className="mr-1" />
+                              Notify Me
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleShare(listing)}
+                              className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
+                              data-testid={`button-share-${listing.id}`}
+                            >
+                              <Share2 size={14} />
+                            </Button>
                           </div>
                         </div>
                       </CardContent>
@@ -449,38 +520,64 @@ export default function CityListings() {
           <div className="lg:col-span-1">
             <div className="sticky top-32 space-y-6">
               {/* Trending Now */}
-              <Card>
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-lg flex items-center gap-2">
-                    <TrendingUp size={20} className="text-primary" />
-                    Trending in {cityName}
-                  </CardTitle>
+              <Card className="bg-white rounded-2xl shadow-sm border border-gray-100">
+                <CardHeader className="pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-gradient-to-r from-primary to-primary/80 rounded-lg flex items-center justify-center">
+                      <TrendingUp size={16} className="text-white" />
+                    </div>
+                    <div>
+                      <CardTitle className="text-lg text-dark-navy">
+                        Trending in {cityName.replace('-', ' ')}
+                      </CardTitle>
+                      <p className="text-xs text-gray-600">Most viewed this week</p>
+                    </div>
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {listings.slice(0, 3).map((listing) => (
-                    <div key={listing.id} className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50">
-                      <div className="text-lg">{listing.image}</div>
-                      <div className="flex-1">
-                        <h4 className="font-medium text-sm text-dark-navy">{listing.name}</h4>
-                        <p className="text-xs text-gray-600">{listing.subcategory}</p>
+                  {listings.slice(0, 3).map((listing, index) => (
+                    <div key={listing.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors duration-200 group cursor-pointer">
+                      <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-200">
+                        {listing.image}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-sm text-dark-navy truncate group-hover:text-primary transition-colors">
+                          {listing.name}
+                        </h4>
+                        <p className="text-xs text-gray-600 truncate">{listing.subcategory}</p>
+                      </div>
+                      <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-xs font-bold text-primary">
+                        {index + 1}
                       </div>
                     </div>
                   ))}
+                  {listings.length === 0 && (
+                    <div className="text-center py-4">
+                      <p className="text-sm text-gray-500">No trending listings yet</p>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 
               {/* Spotlight Story */}
-              <Card className="bg-gradient-to-br from-primary/10 to-accent/10">
+              <Card className="bg-gradient-to-br from-primary/10 via-white to-accent/10 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <CardContent className="p-6">
-                  <h3 className="font-bold text-dark-navy mb-2">Success Story</h3>
-                  <p className="text-sm text-gray-700 mb-3">
-                    "NextUpNearMe helped us connect with 500+ local customers before we even opened our doors!"
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <div className="text-lg">☕</div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-8 h-8 bg-gradient-to-r from-accent to-accent/80 rounded-lg flex items-center justify-center">
+                      <Star size={16} className="text-white" />
+                    </div>
+                    <h3 className="font-bold text-dark-navy">Success Story</h3>
+                  </div>
+                  <blockquote className="text-sm text-gray-700 mb-4 leading-relaxed italic">
+                    "NextUpNearMe helped us connect with 500+ local customers before we even opened our doors! The buzz we generated was incredible."
+                  </blockquote>
+                  <div className="flex items-center gap-3 p-3 bg-white/60 rounded-xl">
+                    <div className="w-10 h-10 bg-orange-100 rounded-xl flex items-center justify-center text-lg">
+                      ☕
+                    </div>
                     <div>
-                      <p className="text-xs font-medium">The Coffee Lab</p>
-                      <p className="text-xs text-gray-600">Downtown {cityName}</p>
+                      <p className="text-sm font-semibold text-dark-navy">The Coffee Lab</p>
+                      <p className="text-xs text-gray-600">Downtown {cityName.replace('-', ' ')}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -495,11 +592,12 @@ export default function CityListings() {
         <Button
           onClick={() => setLocation('/list-business')}
           size="lg"
-          className="bg-accent hover:bg-accent/90 text-white shadow-lg rounded-full px-6 py-3"
+          className="bg-gradient-to-r from-accent to-accent/90 hover:from-accent/90 hover:to-accent/80 text-white shadow-xl hover:shadow-2xl rounded-2xl px-6 py-4 font-semibold transition-all duration-300 hover:scale-105"
           data-testid="button-floating-list"
         >
           <Plus className="mr-2" size={20} />
-          List Your Business or Event for Free
+          <span className="hidden sm:inline">List Your Business or Event for Free</span>
+          <span className="sm:hidden">List Free</span>
         </Button>
       </div>
 
