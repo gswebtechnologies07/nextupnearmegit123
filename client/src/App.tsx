@@ -17,6 +17,7 @@ import SearchPage from "@/pages/search";
 import CityComingSoonPage from "@/pages/city-coming-soon";
 import CityListings from "@/pages/city-listings";
 import HowItWorks from "@/pages/how-it-works";
+import HowItWorksFull from "@/pages/how-it-works-full";
 import AdminConsole from "@/pages/admin";
 import BusinessProfile from "@/pages/business-profile";
 import FAQ from "@/pages/faq";
@@ -36,7 +37,7 @@ function Router() {
       <Route path="/search" component={SearchPage} />
       <Route path="/city/:cityName" component={CityListings} />
       <Route path="/city/:cityName/coming-soon" component={CityComingSoonPage} />
-      <Route path="/how-it-works" component={HowItWorks} />
+      <Route path="/how-it-works" component={HowItWorksFull} />
       <Route path="/admin" component={AdminConsole} />
       <Route path="/business/:id" component={BusinessProfile} />
       <Route path="/faq" component={FAQ} />

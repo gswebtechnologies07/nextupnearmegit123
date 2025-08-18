@@ -156,6 +156,7 @@ export default function FeaturedSpotlight() {
             We love featuring entrepreneurs who are making a difference in their communities
           </p>
           <Button 
+            onClick={() => window.location.href = '/list-business'}
             className="bg-primary hover:bg-primary/90 px-8 py-3 text-lg font-semibold"
             data-testid="button-share-story"
           >

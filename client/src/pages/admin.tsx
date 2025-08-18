@@ -130,6 +130,15 @@ export default function AdminConsole() {
   const currentBusinesses = businesses || mockBusinesses;
   const currentCities = cities || mockCities;
 
+  // Filter businesses based on selected criteria
+  const filteredBusinesses = currentBusinesses.filter(business => {
+    if (selectedCity !== "all" && business.city !== selectedCity) return false;
+    if (selectedStatus !== "all" && business.status !== selectedStatus) return false;
+    if (selectedTier !== "all" && business.tier !== selectedTier) return false;
+    if (selectedListingType !== "all" && business.listingType !== selectedListingType) return false;
+    return true;
+  });
+
   const handleApprove = async (businessId: string) => {
     try {
       const response = await fetch(`/api/admin/businesses/${businessId}/approve`, {

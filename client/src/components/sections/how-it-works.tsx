@@ -1,6 +1,7 @@
-import { Search, Bell, MapPin, Star } from "lucide-react";
+import { Search, Bell, MapPin, Star, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
+import { Link } from "wouter";
 
 export default function HowItWorks() {
   const [, setLocation] = useLocation();
@@ -123,22 +124,34 @@ export default function HowItWorks() {
           <p className="text-slate-custom mb-6">
             Join thousands of locals discovering what's next in their city
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Button 
-              onClick={() => setLocation('/search')}
-              className="bg-primary hover:bg-primary/90 text-white px-8 py-3 text-lg font-semibold"
-              data-testid="button-browse-businesses"
-            >
-              Browse Upcoming Businesses
-            </Button>
-            <Button 
-              variant="outline"
-              onClick={() => setLocation('/list-business')}
-              className="px-8 py-3 text-lg font-semibold border-2"
-              data-testid="button-list-your-business"
-            >
-              List Your Business
-            </Button>
+          <div className="space-y-4">
+            <Link href="/how-it-works">
+              <Button 
+                variant="outline" 
+                className="inline-flex items-center space-x-2 mb-4"
+                data-testid="button-view-more-how-it-works"
+              >
+                <span>Learn More About How It Works</span>
+                <ArrowRight size={16} />
+              </Button>
+            </Link>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <Button 
+                onClick={() => setLocation('/search')}
+                className="bg-primary hover:bg-primary/90 text-white px-8 py-3 text-lg font-semibold"
+                data-testid="button-browse-businesses"
+              >
+                Browse Upcoming Businesses
+              </Button>
+              <Button 
+                variant="outline"
+                onClick={() => setLocation('/list-business')}
+                className="px-8 py-3 text-lg font-semibold border-2"
+                data-testid="button-list-your-business"
+              >
+                List Your Business
+              </Button>
+            </div>
           </div>
         </div>
       </div>
