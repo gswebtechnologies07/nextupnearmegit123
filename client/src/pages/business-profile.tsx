@@ -210,7 +210,10 @@ export default function BusinessProfile() {
   return (
     <div className="min-h-screen bg-gray-50">
       <SEOHead seoData={seoData} />
-      <Header />
+      {/* Hide header on mobile for subpages to maximize screen space */}
+      <div className="hidden md:block">
+        <Header />
+      </div>
       
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Navigation - Arrow Only */}

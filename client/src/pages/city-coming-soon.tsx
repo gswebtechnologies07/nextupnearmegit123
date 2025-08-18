@@ -125,8 +125,8 @@ export default function CityComingSoonPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
       <SEOHead seoData={seoData} />
-      {/* Header - Arrow Only */}
-      <div className="bg-white border-b">
+      {/* Header - Arrow Only - positioned at top on mobile */}
+      <div className="bg-white border-b sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="relative flex items-center justify-center">
             <Button

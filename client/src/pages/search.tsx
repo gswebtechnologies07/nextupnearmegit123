@@ -61,8 +61,8 @@ export default function SearchPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header - Arrow Only */}
-      <div className="bg-white border-b">
+      {/* Header - Arrow Only - positioned at top on mobile */}
+      <div className="bg-white border-b sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
           <div className="relative flex items-center justify-center">
             <Button

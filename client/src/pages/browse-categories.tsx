@@ -350,10 +350,13 @@ export default function BrowseCategories() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
       <SEOHead seoData={seoData} />
-      <Header />
+      {/* Hide header on mobile for subpages to maximize screen space */}
+      <div className="hidden md:block">
+        <Header />
+      </div>
       
-      {/* Hero Section with Sticky Search */}
-      <section className="sticky top-16 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+      {/* Hero Section with Sticky Search - positioned at top on mobile */}
+      <section className="sticky top-0 md:top-16 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           {/* Header with Back Arrow */}
           <div className="text-center mb-4">

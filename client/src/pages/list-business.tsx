@@ -459,10 +459,13 @@ export default function ListBusiness() {
     
     return (
       <div className="min-h-screen bg-white text-slate-custom">
-        <Header />
+        {/* Hide header on mobile for subpages to maximize screen space */}
+        <div className="hidden md:block">
+          <Header />
+        </div>
         
-        {/* Back Button - Arrow Only */}
-        <div className="bg-gray-50 py-3">
+        {/* Back Button - Arrow Only - sticky on mobile */}
+        <div className="bg-gray-50 py-3 sticky top-0 md:static z-40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Button
               variant="ghost"
@@ -1002,10 +1005,13 @@ export default function ListBusiness() {
     
     return (
       <div className="min-h-screen bg-white text-slate-custom">
-        <Header />
+        {/* Hide header on mobile for subpages to maximize screen space */}
+        <div className="hidden md:block">
+          <Header />
+        </div>
         
-        {/* Back Button - Arrow Only */}
-        <div className="bg-gray-50 py-3">
+        {/* Back Button - Arrow Only - sticky on mobile */}
+        <div className="bg-gray-50 py-3 sticky top-0 md:static z-40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Button
               variant="ghost"
