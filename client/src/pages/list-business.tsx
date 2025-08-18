@@ -479,10 +479,10 @@ export default function ListBusiness() {
         </div>
 
         {/* Form Header */}
-        <section className="py-12 bg-gradient-to-br from-primary/10 to-accent/10">
+        <section className="py-6 bg-gradient-to-br from-primary/10 to-accent/10">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
             {/* Progress Indicator */}
-            <div className="mb-8">
+            <div className="mb-6">
               <div className="flex items-center justify-center space-x-2">
                 <div className="flex items-center">
                   <div className="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium">
