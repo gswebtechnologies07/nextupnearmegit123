@@ -1,108 +1,144 @@
-import { Plus, Users, Bell, Search, Clock, Rocket } from "lucide-react";
+import { Search, Bell, MapPin, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-const businessSteps = [
-  {
-    title: "Add your listing",
-    description: "Create your business profile with photos, details, and opening date"
-  },
-  {
-    title: "Reach local customers",
-    description: "Connect with people actively looking for new places to visit"
-  },
-  {
-    title: "Welcome new visitors",
-    description: "Build excitement and followers before you even open your doors"
-  }
-];
-
-const customerSteps = [
-  {
-    icon: Search,
-    title: "Browse new openings",
-    description: "Discover upcoming businesses and events in your area"
-  },
-  {
-    icon: Bell,
-    title: "Get notified about launches",
-    description: "Never miss when your anticipated spots finally open"
-  },
-  {
-    icon: Clock,
-    title: "Be the first to know",
-    description: "Get early access to grand openings and special events"
-  }
-];
+import { useLocation } from "wouter";
 
 export default function HowItWorks() {
+  const [, setLocation] = useLocation();
+
   return (
-    <section className="py-16 bg-gray-50" data-testid="how-it-works-section">
+    <section id="how-it-works" className="py-16 bg-gray-50" data-testid="how-it-works-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-dark-navy mb-8" data-testid="how-it-works-title">
-            How It Works
+          <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="how-it-works-title">
+            How NextUpNearMe Works
           </h2>
+          <p className="text-xl text-slate-custom max-w-3xl mx-auto" data-testid="how-it-works-subtitle">
+            Discover and connect with new businesses before they open their doors
+          </p>
         </div>
-        
-        <div className="grid md:grid-cols-2 gap-16" data-testid="how-it-works-columns">
-          {/* For Businesses */}
-          <div data-testid="businesses-column">
-            <h3 className="text-2xl font-bold text-dark-navy mb-8" data-testid="businesses-title">
-              For Businesses
+
+        <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
+          {/* For Locals */}
+          <div>
+            <h3 className="text-2xl font-bold text-dark-navy mb-6" data-testid="locals-title">
+              For Locals & Community Members
             </h3>
-            <div className="space-y-8">
-              {businessSteps.map((step, index) => (
-                <div key={index} data-testid={`business-step-${index}`}>
-                  <h4 className="text-xl font-bold text-dark-navy mb-2" data-testid={`business-step-title-${index}`}>
-                    {step.title}
-                  </h4>
-                  <p className="text-slate-custom" data-testid={`business-step-description-${index}`}>
-                    {step.description}
-                  </p>
+            <div className="space-y-6">
+              <div className="flex items-start space-x-4" data-testid="step-search">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Search className="text-primary" size={24} />
                 </div>
-              ))}
+                <div>
+                  <h4 className="text-lg font-semibold text-dark-navy mb-2">1. Search Your City</h4>
+                  <p className="text-slate-custom">Enter your ZIP code or city name to discover what's coming to your neighborhood.</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-4" data-testid="step-discover">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <MapPin className="text-primary" size={24} />
+                </div>
+                <div>
+                  <h4 className="text-lg font-semibold text-dark-navy mb-2">2. Discover New Places</h4>
+                  <p className="text-slate-custom">Browse upcoming restaurants, shops, services, and events opening near you.</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-4" data-testid="step-follow">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Bell className="text-primary" size={24} />
+                </div>
+                <div>
+                  <h4 className="text-lg font-semibold text-dark-navy mb-2">3. Get Notified</h4>
+                  <p className="text-slate-custom">Subscribe to weekly updates and be the first to know when they open.</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-4" data-testid="step-experience">
+                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Star className="text-primary" size={24} />
+                </div>
+                <div>
+                  <h4 className="text-lg font-semibold text-dark-navy mb-2">4. Be First to Experience</h4>
+                  <p className="text-slate-custom">Enjoy grand opening specials and become part of the early community.</p>
+                </div>
+              </div>
             </div>
           </div>
-          
-          {/* For Customers */}
-          <div data-testid="customers-column">
-            <h3 className="text-2xl font-bold text-dark-navy mb-8" data-testid="customers-title">
-              For Customers
+
+          {/* For Business Owners */}
+          <div>
+            <h3 className="text-2xl font-bold text-dark-navy mb-6" data-testid="business-owners-title">
+              For Business Owners & Entrepreneurs
             </h3>
-            <div className="space-y-8">
-              {customerSteps.map((step, index) => (
-                <div key={index} className="flex items-start space-x-4" data-testid={`customer-step-${index}`}>
-                  <div className="bg-primary-blue p-3 rounded-full flex-shrink-0">
-                    <step.icon className="text-white w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="text-xl font-bold text-dark-navy mb-2" data-testid={`customer-step-title-${index}`}>
-                      {step.title}
-                    </h4>
-                    <p className="text-slate-custom" data-testid={`customer-step-description-${index}`}>
-                      {step.description}
-                    </p>
-                  </div>
+            <div className="space-y-6">
+              <div className="flex items-start space-x-4" data-testid="step-list">
+                <div className="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-accent font-bold text-lg">1</span>
                 </div>
-              ))}
+                <div>
+                  <h4 className="text-lg font-semibold text-dark-navy mb-2">1. List Your Business</h4>
+                  <p className="text-slate-custom">Create a free listing for your upcoming business, relocation, or expansion.</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-4" data-testid="step-build-community">
+                <div className="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-accent font-bold text-lg">2</span>
+                </div>
+                <div>
+                  <h4 className="text-lg font-semibold text-dark-navy mb-2">2. Build Your Community</h4>
+                  <p className="text-slate-custom">Connect with potential customers and gather followers before you open.</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-4" data-testid="step-generate-buzz">
+                <div className="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-accent font-bold text-lg">3</span>
+                </div>
+                <div>
+                  <h4 className="text-lg font-semibold text-dark-navy mb-2">3. Generate Buzz</h4>
+                  <p className="text-slate-custom">Share updates, special offers, and opening day details with your audience.</p>
+                </div>
+              </div>
+              
+              <div className="flex items-start space-x-4" data-testid="step-launch-strong">
+                <div className="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-accent font-bold text-lg">4</span>
+                </div>
+                <div>
+                  <h4 className="text-lg font-semibold text-dark-navy mb-2">4. Launch Strong</h4>
+                  <p className="text-slate-custom">Open your doors with a built-in customer base and community support.</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        
-        <div className="flex justify-center space-x-4 mt-12">
-          <Button 
-            className="bg-primary-blue hover:bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold transition-colors"
-            data-testid="button-list-business"
-          >
-            List Your Business for Free
-          </Button>
-          <Button 
-            variant="outline"
-            className="border-primary-blue text-primary-blue hover:bg-primary-blue hover:text-white px-8 py-3 rounded-lg font-semibold transition-colors"
-            data-testid="button-get-notified"
-          >
-            Get Notified About New Openings
-          </Button>
+
+        {/* Call to Action */}
+        <div className="text-center bg-white rounded-2xl p-8 shadow-sm">
+          <h3 className="text-2xl font-bold text-dark-navy mb-4" data-testid="cta-title">
+            Ready to Get Started?
+          </h3>
+          <p className="text-slate-custom mb-6">
+            Join thousands of locals discovering what's next in their city
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button 
+              className="bg-primary hover:bg-primary/90 text-white px-8 py-3 text-lg font-semibold"
+              data-testid="button-browse-businesses"
+            >
+              Browse Upcoming Businesses
+            </Button>
+            <Button 
+              variant="outline"
+              onClick={() => setLocation('/list-business')}
+              className="px-8 py-3 text-lg font-semibold border-2"
+              data-testid="button-list-your-business"
+            >
+              List Your Business
+            </Button>
+          </div>
         </div>
       </div>
     </section>

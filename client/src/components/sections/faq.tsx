@@ -1,77 +1,107 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp, ArrowRight } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
-const faqs = [
+const FAQ_ITEMS = [
   {
-    question: "How long do free listings stay live?",
-    answer: "Until 30 days after your opening date. Events end the day after they're over."
+    question: "How does NextUpNearMe work?",
+    answer: "NextUpNearMe connects locals with upcoming businesses and events in their city. Business owners list their upcoming openings, and community members can discover, follow, and get notified when they launch. It's completely free to browse and follow businesses."
   },
   {
-    question: "Can I upgrade my listing later?",
-    answer: "Yes. Tier 2 anytime; Tier 3 Featured only when a slot opens."
+    question: "Is it free to use NextUpNearMe?",
+    answer: "Yes! Browsing businesses and subscribing to weekly updates is completely free. Business owners can also create a basic listing for free. We offer paid upgrades for enhanced visibility and premium features."
   },
   {
-    question: "What does Notify Me do?",
-    answer: "We'll email followers just before and on the opening/event day."
+    question: "How do I know when a business actually opens?",
+    answer: "Business owners update their opening dates as they get closer to launch. You'll receive notifications through our weekly digest, and businesses often share grand opening specials and events through their listings."
+  },
+  {
+    question: "Can I list my business if I'm not opening soon?",
+    answer: "We focus on businesses opening within the next 6 months, but you can list earlier to start building your community. The earlier you list, the more followers you can gather before opening day."
+  },
+  {
+    question: "What types of businesses can be listed?",
+    answer: "We welcome all types of local businesses: restaurants, retail shops, services, fitness centers, entertainment venues, and more. We also feature events like grand openings, pop-ups, and community celebrations."
+  },
+  {
+    question: "How often do you send the weekly digest?",
+    answer: "Our weekly digest is sent every Friday and includes the latest business openings, upcoming events, and entrepreneur spotlights in your selected city. You can unsubscribe anytime."
+  },
+  {
+    question: "Can I follow businesses in multiple cities?",
+    answer: "Currently, you can subscribe to weekly updates for one city, but you can browse and discover businesses in any city on our platform. We're working on multi-city subscriptions for frequent travelers."
+  },
+  {
+    question: "What's the difference between the listing tiers?",
+    answer: "Basic listings are free and include essential information. Enhanced listings ($9.99) add photos and detailed descriptions. Featured listings ($29.99) get homepage placement, newsletter inclusion, and social media promotion."
   }
 ];
 
 export default function FAQ() {
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [openItems, setOpenItems] = useState<number[]>([]);
 
-  const toggleFaq = (index: number) => {
-    setOpenFaq(openFaq === index ? null : index);
+  const toggleItem = (index: number) => {
+    setOpenItems(prev => 
+      prev.includes(index) 
+        ? prev.filter(i => i !== index)
+        : [...prev, index]
+    );
   };
 
   return (
-    <section className="py-16 bg-white" data-testid="faq-section">
+    <section className="py-16 bg-gray-50" data-testid="faq-section">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-dark-navy mb-4" data-testid="faq-title">
-            Frequently asked questions
+          <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="faq-title">
+            Frequently Asked Questions
           </h2>
-          <p className="text-xl text-slate-custom" data-testid="faq-description">
-            Everything you need to know about listing on NextUpNearMe
+          <p className="text-xl text-slate-custom" data-testid="faq-subtitle">
+            Everything you need to know about NextUpNearMe
           </p>
         </div>
-        
-        <div className="space-y-4" data-testid="faq-list">
-          {faqs.map((faq, index) => (
+
+        <div className="space-y-4">
+          {FAQ_ITEMS.map((item, index) => (
             <div 
               key={index}
-              className="border border-gray-200 rounded-xl p-6 hover:shadow-md transition-shadow"
+              className="bg-white rounded-xl border border-gray-200 shadow-sm"
               data-testid={`faq-item-${index}`}
             >
-              <button 
-                className="w-full flex justify-between items-center text-left"
-                onClick={() => toggleFaq(index)}
-                data-testid={`faq-button-${index}`}
+              <button
+                onClick={() => toggleItem(index)}
+                className="w-full px-6 py-4 text-left flex items-center justify-between hover:bg-gray-50 transition-colors"
+                data-testid={`faq-question-${index}`}
               >
-                <h3 className="text-lg font-semibold text-dark-navy" data-testid={`faq-question-${index}`}>
-                  {faq.question}
+                <h3 className="text-lg font-semibold text-dark-navy pr-4">
+                  {item.question}
                 </h3>
-                {openFaq === index ? (
-                  <ChevronUp className="text-slate-400" />
+                {openItems.includes(index) ? (
+                  <ChevronUp className="text-primary flex-shrink-0" size={24} />
                 ) : (
-                  <ChevronDown className="text-slate-400" />
+                  <ChevronDown className="text-primary flex-shrink-0" size={24} />
                 )}
               </button>
-              {openFaq === index && (
-                <p className="text-slate-custom mt-3" data-testid={`faq-answer-${index}`}>
-                  {faq.answer}
-                </p>
+              
+              {openItems.includes(index) && (
+                <div className="px-6 pb-4">
+                  <p className="text-slate-custom leading-relaxed" data-testid={`faq-answer-${index}`}>
+                    {item.answer}
+                  </p>
+                </div>
               )}
             </div>
           ))}
         </div>
-        
-        <div className="text-center mt-8">
+
+        <div className="text-center mt-12">
+          <p className="text-slate-custom mb-4">
+            Still have questions? We're here to help!
+          </p>
           <a 
-            href="#" 
-            className="text-primary-blue hover:text-blue-600 font-semibold transition-colors inline-flex items-center"
-            data-testid="link-all-faqs"
+            href="/contact"
+            className="inline-flex items-center text-primary hover:text-primary/80 font-semibold"
+            data-testid="link-contact-us"
           >
-            View all FAQs <ArrowRight className="ml-1 w-4 h-4" />
+            Contact Us →
           </a>
         </div>
       </div>

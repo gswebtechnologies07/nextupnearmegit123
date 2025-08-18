@@ -12,6 +12,7 @@ import Contact from "@/pages/contact";
 import Privacy from "@/pages/privacy";
 import Terms from "@/pages/terms";
 import ListBusiness from "@/pages/list-business";
+import CitySearch from "@/pages/city-search";
 
 function Router() {
   return (
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />
       <Route path="/list-business" component={ListBusiness} />
+      <Route path="/search" component={CitySearch} />
       <Route component={NotFound} />
     </Switch>
   );

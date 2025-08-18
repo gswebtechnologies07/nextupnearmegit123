@@ -25,11 +25,13 @@ export interface IStorage {
   createNotification(notification: InsertNotification): Promise<Notification>;
   getNotificationsByBusiness(businessId: string): Promise<Notification[]>;
   getNotificationsByEmail(email: string): Promise<Notification[]>;
+  deleteNotification(id: string): Promise<boolean>;
   
   // Weekly Digests
   createWeeklyDigest(digest: InsertWeeklyDigest): Promise<WeeklyDigest>;
   getWeeklyDigestsByCity(city: string): Promise<WeeklyDigest[]>;
   getWeeklyDigestByEmail(email: string, city: string): Promise<WeeklyDigest | undefined>;
+  getWeeklyDigestByEmailAndCity(email: string, city: string): Promise<WeeklyDigest | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -334,6 +336,14 @@ export class MemStorage implements IStorage {
     return Array.from(this.weeklyDigests.values()).find(
       d => d.email === email && d.city.toLowerCase() === city.toLowerCase() && d.isActive
     );
+  }
+
+  async getWeeklyDigestByEmailAndCity(email: string, city: string): Promise<WeeklyDigest | undefined> {
+    return this.getWeeklyDigestByEmail(email, city);
+  }
+
+  async deleteNotification(id: string): Promise<boolean> {
+    return this.notifications.delete(id);
   }
 }
 

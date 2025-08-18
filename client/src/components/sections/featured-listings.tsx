@@ -1,63 +1,179 @@
-import { useQuery } from "@tanstack/react-query";
-import BusinessCard from "@/components/ui/business-card";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import type { Business } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
+import { MapPin, Calendar, Star, Heart } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+
+const FEATURED_BUSINESSES = [
+  {
+    id: 1,
+    name: "Artisan Coffee Roasters",
+    category: "Coffee Shop",
+    location: "Downtown Austin, TX",
+    opening: "March 2025",
+    image: "☕",
+    description: "Locally sourced, small-batch coffee roasting with a focus on sustainability and community.",
+    tags: ["Coffee", "Local", "Sustainable"],
+    tier: "featured",
+    followers: 1247
+  },
+  {
+    id: 2,
+    name: "Verde Fitness Studio",
+    category: "Fitness & Wellness",
+    location: "Mission District, San Francisco, CA",
+    opening: "February 2025",
+    image: "🧘",
+    description: "Eco-friendly yoga and fitness studio with outdoor classes and sustainable equipment.",
+    tags: ["Yoga", "Fitness", "Eco-Friendly"],
+    tier: "enhanced",
+    followers: 892
+  },
+  {
+    id: 3,
+    name: "The Noodle House",
+    category: "Restaurant",
+    location: "Capitol Hill, Seattle, WA",
+    opening: "April 2025",
+    image: "🍜",
+    description: "Authentic ramen and Asian noodles with house-made broths and fresh ingredients.",
+    tags: ["Ramen", "Asian", "Authentic"],
+    tier: "featured",
+    followers: 2104
+  },
+  {
+    id: 4,
+    name: "Bloom & Thread",
+    category: "Retail",
+    location: "Pearl District, Portland, OR",
+    opening: "March 2025",
+    image: "🌸",
+    description: "Curated vintage clothing and handmade accessories from local artisans.",
+    tags: ["Vintage", "Local", "Fashion"],
+    tier: "basic",
+    followers: 567
+  }
+];
 
 export default function FeaturedListings() {
-  const { data: featuredBusinesses, isLoading } = useQuery<Business[]>({
-    queryKey: ["/api/businesses", { isFeatured: true, limit: 3 }],
+  const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery({
+    queryKey: ['/api/businesses/featured'],
+    enabled: false // Using static data for now
   });
 
   if (isLoading) {
     return (
-      <section className="py-16 bg-gray-50" data-testid="featured-listings-loading">
+      <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <Skeleton className="h-10 w-96 mx-auto mb-4" />
-            <Skeleton className="h-6 w-64 mx-auto" />
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[...Array(3)].map((_, i) => (
-              <Skeleton key={i} className="h-96 w-full rounded-xl" />
-            ))}
-          </div>
+          <div className="text-center">Loading featured businesses...</div>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="py-16 bg-gray-50" data-testid="featured-listings-section">
+    <section className="py-16 bg-white" data-testid="featured-listings-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl lg:text-4xl font-bold text-dark-navy mb-4" data-testid="featured-title">
-            Featured in Atlanta: Top openings and events this month
+          <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="featured-title">
+            Featured Upcoming Businesses
           </h2>
-          <p className="text-xl text-slate-custom" data-testid="featured-description">
-            Premium visibility for businesses ready to make an impact
+          <p className="text-xl text-slate-custom max-w-3xl mx-auto" data-testid="featured-subtitle">
+            Don't miss these exciting new businesses opening in cities across the country
           </p>
         </div>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8" data-testid="featured-grid">
-          {featuredBusinesses && featuredBusinesses.length > 0 ? (
-            featuredBusinesses.map((business) => (
-              <BusinessCard key={business.id} business={business} isFeatured />
-            ))
-          ) : (
-            <div className="col-span-full text-center py-12" data-testid="no-featured-message">
-              <p className="text-slate-custom text-lg">No featured businesses available at the moment.</p>
-              <p className="text-slate-400">Check back soon for exciting new openings!</p>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+          {businesses.slice(0, 4).map((business) => (
+            <div 
+              key={business.id}
+              className="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow relative"
+              data-testid={`featured-business-${business.id}`}
+            >
+              {/* Header */}
+              <div className="flex items-center justify-between mb-4">
+                <div className="text-5xl">{business.image}</div>
+                <div className="flex items-center space-x-2">
+                  {business.tier === 'featured' && (
+                    <Badge className="bg-primary/10 text-primary hover:bg-primary/20" data-testid="featured-badge">
+                      <Star size={14} className="mr-1" />
+                      Featured
+                    </Badge>
+                  )}
+                  {business.tier === 'enhanced' && (
+                    <Badge className="bg-accent/10 text-accent hover:bg-accent/20" data-testid="enhanced-badge">
+                      Enhanced
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              {/* Content */}
+              <div className="mb-4">
+                <h3 className="text-xl font-bold text-dark-navy mb-2" data-testid="business-name">
+                  {business.name}
+                </h3>
+                <p className="text-slate-custom mb-3">{business.description}</p>
+                
+                <div className="flex items-center text-sm text-slate-custom mb-2">
+                  <MapPin size={16} className="mr-1" />
+                  <span>{business.location}</span>
+                </div>
+                
+                <div className="flex items-center text-sm text-slate-custom mb-4">
+                  <Calendar size={16} className="mr-1" />
+                  <span>Opening {business.opening}</span>
+                </div>
+              </div>
+
+              {/* Tags */}
+              <div className="flex flex-wrap gap-2 mb-4">
+                {business.tags.map((tag, index) => (
+                  <Badge 
+                    key={index}
+                    variant="outline" 
+                    className="text-xs"
+                    data-testid={`tag-${tag.toLowerCase().replace(/\s+/g, '-')}`}
+                  >
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+
+              {/* Actions and Stats */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center text-sm text-slate-custom">
+                  <Heart size={16} className="mr-1" />
+                  <span>{business.followers.toLocaleString()} following</span>
+                </div>
+                <div className="flex gap-2">
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    data-testid="button-follow"
+                  >
+                    Follow
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    className="bg-primary hover:bg-primary/90"
+                    data-testid="button-learn-more"
+                  >
+                    Learn More
+                  </Button>
+                </div>
+              </div>
             </div>
-          )}
+          ))}
         </div>
-        
-        <div className="text-center mt-8">
+
+        {/* View All Button */}
+        <div className="text-center mt-12">
           <Button 
-            className="bg-primary-blue hover:bg-blue-600 text-white px-8 py-3 rounded-xl font-semibold transition-colors"
-            data-testid="button-feature-business"
+            variant="outline" 
+            className="px-8 py-3 text-lg font-semibold border-2"
+            data-testid="button-view-all-featured"
           >
-            Feature Your Business or Event
+            View All Featured Businesses
           </Button>
         </div>
       </div>

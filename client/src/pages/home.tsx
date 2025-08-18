@@ -3,11 +3,10 @@ import Footer from "@/components/layout/footer";
 import Hero from "@/components/sections/hero";
 import FeaturedListings from "@/components/sections/featured-listings";
 import Categories from "@/components/sections/categories";
-import RecentOpenings from "@/components/sections/recent-openings";
-import Spotlight from "@/components/sections/spotlight";
-import Testimonials from "@/components/sections/testimonials";
-import Benefits from "@/components/sections/benefits";
+import JustOpened from "@/components/sections/just-opened";
+import FeaturedSpotlight from "@/components/sections/featured-spotlight";
 import HowItWorks from "@/components/sections/how-it-works";
+import WeeklyDigest from "@/components/sections/weekly-digest";
 import FAQ from "@/components/sections/faq";
 import FloatingCTA from "@/components/ui/floating-cta";
 
@@ -32,11 +31,10 @@ export default function Home() {
 
       <FeaturedListings />
       <Categories />
-      <RecentOpenings />
-      <Spotlight />
+      <JustOpened />
+      <FeaturedSpotlight />
       <HowItWorks />
-      <Testimonials />
-      <Benefits />
+      <WeeklyDigest />
       <FAQ />
       <Footer />
       <FloatingCTA />

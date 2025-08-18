@@ -1,11 +1,58 @@
+import { useState } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Building, Calendar, Star } from "lucide-react";
+import { ArrowLeft, Plus, Calendar, Star, Users, Building } from "lucide-react";
 import { useLocation } from "wouter";
+import BusinessListingForm from "@/components/forms/business-listing-form";
 
 export default function ListBusiness() {
   const [, setLocation] = useLocation();
+  const [showForm, setShowForm] = useState(false);
+
+  if (showForm) {
+    return (
+      <div className="min-h-screen bg-white text-slate-custom">
+        <Header />
+        
+        {/* Back Button */}
+        <div className="bg-gray-50 py-4">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Button
+              variant="ghost"
+              onClick={() => setShowForm(false)}
+              className="flex items-center space-x-2 text-slate-custom hover:text-primary"
+              data-testid="button-back-overview"
+            >
+              <ArrowLeft size={20} />
+              <span>Back to Overview</span>
+            </Button>
+          </div>
+        </div>
+
+        {/* Form Header */}
+        <section className="py-8 bg-gradient-to-br from-primary/10 to-accent/10">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="text-3xl font-bold text-dark-navy mb-2" data-testid="form-title">
+              Submit Your Business Listing
+            </h1>
+            <p className="text-slate-custom">
+              Fill out the form below to get your business discovered
+            </p>
+          </div>
+        </section>
+
+        {/* Form Content */}
+        <section className="py-12">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <BusinessListingForm />
+          </div>
+        </section>
+
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-white text-slate-custom">
@@ -36,9 +83,11 @@ export default function ListBusiness() {
             Get discovered before you open. Build excitement and gather followers for your upcoming business or event.
           </p>
           <Button 
+            onClick={() => setShowForm(true)}
             className="bg-primary hover:bg-primary/90 text-white px-8 py-4 text-lg font-semibold rounded-xl"
             data-testid="button-start-listing"
           >
+            <Plus className="mr-2" size={20} />
             Start Your Free Listing
           </Button>
         </div>
@@ -67,6 +116,7 @@ export default function ListBusiness() {
                   <li>• Franchise locations</li>
                 </ul>
                 <Button 
+                  onClick={() => setShowForm(true)}
                   className="w-full bg-primary hover:bg-primary/90"
                   data-testid="button-list-business"
                 >
@@ -90,6 +140,7 @@ export default function ListBusiness() {
                   <li>• Pop-up experiences</li>
                 </ul>
                 <Button 
+                  onClick={() => setShowForm(true)}
                   className="w-full bg-primary hover:bg-primary/90"
                   data-testid="button-list-event"
                 >
@@ -122,6 +173,7 @@ export default function ListBusiness() {
                   <li>✓ Search visibility</li>
                 </ul>
                 <Button 
+                  onClick={() => setShowForm(true)}
                   variant="outline"
                   className="w-full"
                   data-testid="button-free-listing"
@@ -145,6 +197,7 @@ export default function ListBusiness() {
                   <li>✓ Higher search ranking</li>
                 </ul>
                 <Button 
+                  onClick={() => setShowForm(true)}
                   className="w-full bg-primary hover:bg-primary/90"
                   data-testid="button-enhanced-listing"
                 >
@@ -174,6 +227,7 @@ export default function ListBusiness() {
                   <li>✓ Priority customer support</li>
                 </ul>
                 <Button 
+                  onClick={() => setShowForm(true)}
                   className="w-full bg-primary hover:bg-primary/90"
                   data-testid="button-featured-listing"
                 >
@@ -195,7 +249,7 @@ export default function ListBusiness() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="text-center">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">👥</span>
+                <Users className="text-primary" size={32} />
               </div>
               <h3 className="text-lg font-bold text-dark-navy mb-2">Build Community</h3>
               <p className="text-slate-custom">Connect with locals before you open</p>
@@ -220,6 +274,59 @@ export default function ListBusiness() {
               </div>
               <h3 className="text-lg font-bold text-dark-navy mb-2">Launch Strong</h3>
               <p className="text-slate-custom">Start with a built-in customer base</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Success Stories */}
+      <section className="py-16 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold text-dark-navy text-center mb-12">
+            Success Stories
+          </h2>
+          
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="bg-white rounded-xl p-6">
+              <div className="flex items-center mb-4">
+                <div className="text-3xl mr-3">☕</div>
+                <div>
+                  <h4 className="font-bold text-dark-navy">Sunrise Café</h4>
+                  <p className="text-sm text-slate-custom">Austin, TX</p>
+                </div>
+              </div>
+              <p className="text-slate-custom mb-4">
+                "We gathered 500+ followers before opening day. The grand opening was packed!"
+              </p>
+              <div className="text-primary font-semibold">📈 500+ followers gained</div>
+            </div>
+            
+            <div className="bg-white rounded-xl p-6">
+              <div className="flex items-center mb-4">
+                <div className="text-3xl mr-3">🧘</div>
+                <div>
+                  <h4 className="font-bold text-dark-navy">Zen Yoga Studio</h4>
+                  <p className="text-sm text-slate-custom">Portland, OR</p>
+                </div>
+              </div>
+              <p className="text-slate-custom mb-4">
+                "Featured listing brought amazing exposure. Membership pre-sales exceeded expectations!"
+              </p>
+              <div className="text-primary font-semibold">💰 150% pre-sale goal achieved</div>
+            </div>
+            
+            <div className="bg-white rounded-xl p-6">
+              <div className="flex items-center mb-4">
+                <div className="text-3xl mr-3">🍕</div>
+                <div>
+                  <h4 className="font-bold text-dark-navy">Tony's Pizza</h4>
+                  <p className="text-sm text-slate-custom">Chicago, IL</p>
+                </div>
+              </div>
+              <p className="text-slate-custom mb-4">
+                "The weekly digest drove consistent traffic. We had lines out the door on opening day!"
+              </p>
+              <div className="text-primary font-semibold">🎯 1000+ customers first week</div>
             </div>
           </div>
         </div>
