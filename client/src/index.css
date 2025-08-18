@@ -21,8 +21,8 @@
   --accent-foreground: hsl(0 0% 100%); /* White #FFFFFF */
   --destructive: hsl(0 84% 60%);
   --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(0 0% 90%); /* Light border */
-  --input: hsl(0 0% 96%); /* Light Gray #F5F5F5 */
+  --border: hsl(0 0% 75%); /* Medium border for better visibility */
+  --input: hsl(0 0% 75%); /* Medium border for form inputs */
   --ring: hsl(171 100% 37.5%); /* Teal focus ring */
   --chart-1: hsl(171 100% 37.5%); /* Teal */
   --chart-2: hsl(168 100% 26%); /* Dark Teal */
@@ -35,7 +35,7 @@
   --sidebar-primary-foreground: hsl(0 0% 100%); /* White */
   --sidebar-accent: hsl(0 0% 96%); /* Light Gray */
   --sidebar-accent-foreground: hsl(171 100% 37.5%); /* Teal */
-  --sidebar-border: hsl(0 0% 90%); /* Light border */
+  --sidebar-border: hsl(0 0% 75%); /* Medium border for better visibility */
   --sidebar-ring: hsl(171 100% 37.5%); /* Teal */
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-serif: Georgia, serif;
