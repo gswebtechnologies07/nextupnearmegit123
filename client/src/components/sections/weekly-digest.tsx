@@ -7,6 +7,7 @@ import { Mail, MapPin, Sparkles, Clock } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { checkSpam, getHoneypotProps } from "@/lib/anti-spam";
 
 
 
@@ -29,12 +30,16 @@ const SAMPLE_DIGEST_ITEMS = [
 ];
 
 export default function WeeklyDigest() {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [city, setCity] = useState("");
+  const [submitTime, setSubmitTime] = useState<number | null>(null);
+  const [honeypot, setHoneypot] = useState(""); // Anti-spam honeypot field
+  const [formStartTime] = useState(Date.now());
   const { toast } = useToast();
 
   const subscribeToDigest = useMutation({
-    mutationFn: async (data: { email: string; city: string }) => {
+    mutationFn: async (data: { name: string; email: string; city: string }) => {
       const response = await apiRequest("POST", "/api/weekly-digest", data);
       return response.json();
     },
@@ -43,6 +48,7 @@ export default function WeeklyDigest() {
         title: "Successfully subscribed!",
         description: "You'll receive your first digest this Friday.",
       });
+      setName("");
       setEmail("");
       setCity("");
     },
@@ -65,8 +71,38 @@ export default function WeeklyDigest() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email && city) {
-      subscribeToDigest.mutate({ email, city });
+    
+    // Anti-spam checks
+    const spamCheck = checkSpam({
+      honeypot,
+      submitTime,
+      formStartTime
+    });
+    
+    if (spamCheck.isSpam) {
+      if (spamCheck.reason === 'honeypot') {
+        // Silent fail for bots
+        return;
+      } else if (spamCheck.reason === 'rate_limit') {
+        toast({
+          title: "Please slow down",
+          description: "Please wait a moment before submitting again.",
+          variant: "destructive"
+        });
+        return;
+      } else if (spamCheck.reason === 'too_fast') {
+        toast({
+          title: "Please take your time",
+          description: "Please fill out the form more carefully.",
+          variant: "destructive"
+        });
+        return;
+      }
+    }
+    
+    if (name && email && city) {
+      setSubmitTime(Date.now());
+      subscribeToDigest.mutate({ name, email, city });
     }
   };
 
@@ -124,6 +160,27 @@ export default function WeeklyDigest() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Honeypot field - hidden from users but visible to bots */}
+              <input
+                {...getHoneypotProps({ honeypot, submitTime, formStartTime }, setHoneypot)}
+              />
+              
+              <div>
+                <label htmlFor="digest-name" className="block text-sm font-medium text-num-black mb-2">
+                  Your Name
+                </label>
+                <Input
+                  id="digest-name"
+                  type="text"
+                  placeholder="Enter your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  className="w-full"
+                  data-testid="input-digest-name"
+                />
+              </div>
+
               <div>
                 <label htmlFor="digest-email" className="block text-sm font-medium text-num-black mb-2">
                   Email Address
@@ -158,7 +215,7 @@ export default function WeeklyDigest() {
               <Button
                 type="submit"
                 className="w-full bg-num-teal hover:bg-num-teal/90 text-white py-3 text-lg font-semibold"
-                disabled={subscribeToDigest.isPending || !email || !city}
+                disabled={subscribeToDigest.isPending || !name || !email || !city}
                 data-testid="button-subscribe-digest"
               >
                 {subscribeToDigest.isPending ? "Subscribing..." : "Get Weekly Updates"}

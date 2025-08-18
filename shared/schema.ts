@@ -69,6 +69,7 @@ export const notifications = pgTable("notifications", {
 
 export const weeklyDigests = pgTable("weekly_digests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
   email: text("email").notNull(),
   city: text("city").notNull(),
   isActive: boolean("is_active").notNull().default(true),
