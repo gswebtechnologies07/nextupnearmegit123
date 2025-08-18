@@ -1,8 +1,58 @@
+import { useState } from "react";
 import { Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { Link } from "wouter";
 
 export default function Footer() {
+  const [email, setEmail] = useState("");
+  const { toast } = useToast();
+
+  const subscribeToNewsletter = useMutation({
+    mutationFn: async (email: string) => {
+      return await apiRequest("/api/newsletter/subscribe", {
+        method: "POST",
+        body: { email, city: "General" }
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Successfully subscribed!",
+        description: "You'll receive your first digest this Friday.",
+      });
+      setEmail("");
+    },
+    onError: (error: any) => {
+      if (error.message && error.message.includes('409')) {
+        toast({
+          title: "Already subscribed",
+          description: "You're already receiving weekly updates.",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Subscription failed",
+          description: "Please try again later.",
+          variant: "destructive"
+        });
+      }
+    }
+  });
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) {
+      subscribeToNewsletter.mutate(email);
+    }
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <footer className="bg-gray-100 text-slate-custom py-16" data-testid="footer-main">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -11,12 +61,12 @@ export default function Footer() {
           <div data-testid="footer-navigation">
             <h3 className="text-lg font-semibold mb-4 text-dark-navy">Navigation</h3>
             <ul className="space-y-2">
-              <li><a href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-homepage">Homepage</a></li>
-              <li><a href="/city" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-browse-city">Browse by City</a></li>
-              <li><a href="/categories" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-browse-category">Browse by Category</a></li>
-              <li><a href="/events" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-events-promotions">Events & Promotions</a></li>
-              <li><a href="/just-opened" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-just-opened">Just Opened</a></li>
-              <li><a href="/faq" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-faq">FAQ</a></li>
+              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-homepage">Homepage</Link></li>
+              <li><Link href="/city/austin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-browse-city">Browse by City</Link></li>
+              <li><Link href="/city/austin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-browse-category">Browse by Category</Link></li>
+              <li><Link href="/city/austin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-events-promotions">Events & Promotions</Link></li>
+              <li><Link href="/city/austin?filter=recently_opened" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-just-opened">Just Opened</Link></li>
+              <li><Link href="/admin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-faq">Admin Console</Link></li>
             </ul>
           </div>
           
@@ -24,10 +74,10 @@ export default function Footer() {
           <div data-testid="footer-businesses">
             <h3 className="text-lg font-semibold mb-4 text-dark-navy">Businesses</h3>
             <ul className="space-y-2">
-              <li><a href="/list" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-list-business">List Your Business or Event</a></li>
-              <li><a href="/why-list" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-why-list">Why List With Us</a></li>
-              <li><a href="/featured-info" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-featured-listings-info">Featured Listings Info</a></li>
-              <li><a href="/contact" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-contact-us">Contact Us</a></li>
+              <li><Link href="/list-business" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-list-business">List Your Business or Event</Link></li>
+              <li><Link href="/list-business" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-why-list">Why List With Us</Link></li>
+              <li><Link href="/list-business" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-featured-listings-info">Featured Listings Info</Link></li>
+              <li><Link href="/admin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-contact-us">Contact Admin</Link></li>
             </ul>
           </div>
           
@@ -35,10 +85,10 @@ export default function Footer() {
           <div data-testid="footer-resources">
             <h3 className="text-lg font-semibold mb-4 text-dark-navy">Resources</h3>
             <ul className="space-y-2">
-              <li><a href="/advertising" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-advertising">Advertising / Sponsorships</a></li>
-              <li><a href="/about" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-about">About Us</a></li>
-              <li><a href="/privacy" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-privacy-policy">Privacy Policy</a></li>
-              <li><a href="/terms" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-terms-conditions">Terms & Conditions</a></li>
+              <li><Link href="/admin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-advertising">Advertising / Sponsorships</Link></li>
+              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-about">About Us</Link></li>
+              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-privacy-policy">Privacy Policy</Link></li>
+              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-terms-conditions">Terms & Conditions</Link></li>
             </ul>
           </div>
           
@@ -46,10 +96,10 @@ export default function Footer() {
           <div data-testid="footer-popular-categories">
             <h3 className="text-lg font-semibold mb-4 text-dark-navy">Popular Categories</h3>
             <ul className="space-y-2">
-              <li><a href="/category/food-drink" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-food-drink">Food & Drink</a></li>
-              <li><a href="/category/retail" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-retail-shopping">Retail & Shopping</a></li>
-              <li><a href="/category/health" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-health-wellness">Health & Wellness</a></li>
-              <li><a href="/category/beauty" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-beauty-grooming">Beauty & Grooming</a></li>
+              <li><Link href="/city/austin?category=Food & Dining" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-food-drink">Food & Drink</Link></li>
+              <li><Link href="/city/austin?category=Retail" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-retail-shopping">Retail & Shopping</Link></li>
+              <li><Link href="/city/austin?category=Health & Wellness" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-health-wellness">Health & Wellness</Link></li>
+              <li><Link href="/city/austin?category=Beauty" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-beauty-grooming">Beauty & Grooming</Link></li>
             </ul>
           </div>
         </div>
@@ -95,28 +145,33 @@ export default function Footer() {
               <p className="text-dark-navy font-semibold mb-2" data-testid="newsletter-title">
                 Sign up to receive our weekly digest
               </p>
-              <div className="flex space-x-2">
+              <form onSubmit={handleSubscribe} className="flex space-x-2">
                 <Input
                   type="email"
                   placeholder="Enter your email address"
                   className="flex-1"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
                   data-testid="input-newsletter-email"
                 />
                 <Button 
+                  type="submit"
                   className="bg-dark-navy hover:bg-gray-700 text-white px-6"
+                  disabled={subscribeToNewsletter.isPending}
                   data-testid="button-newsletter-subscribe"
                 >
-                  Subscribe
+                  {subscribeToNewsletter.isPending ? "..." : "Subscribe"}
                 </Button>
-              </div>
+              </form>
               <div className="mt-4 text-right">
-                <a 
-                  href="#" 
-                  className="text-xs text-slate-400 hover:text-slate-600 transition-colors" 
+                <button 
+                  onClick={scrollToTop}
+                  className="text-xs text-slate-400 hover:text-slate-600 transition-colors cursor-pointer" 
                   data-testid="link-back-to-top"
                 >
                   ↑ Back to Top
-                </a>
+                </button>
               </div>
             </div>
           </div>
