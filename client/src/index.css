@@ -93,13 +93,8 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
     margin: 0;
-    padding-top: 0 !important;
+    padding-top: 64px !important; /* Height of header */
     position: relative;
-  }
-  
-  /* Special handling for pages with normal fixed headers */
-  body.page-with-fixed-header {
-    padding-top: 64px !important;
   }
   
   /* Fixed header that stays visible during all scrolling */

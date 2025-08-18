@@ -347,16 +347,8 @@ export default function BrowseCategories() {
     setTimeout(() => handleSearchSubmit(), 100);
   };
 
-  // Remove body padding for this page
-  useEffect(() => {
-    document.body.classList.remove("page-with-fixed-header");
-    return () => {
-      document.body.classList.add("page-with-fixed-header");
-    };
-  }, []);
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white" style={{ paddingTop: 0 }}>
       <SEOHead seoData={seoData} />
       {/* Hide header on mobile for subpages to maximize screen space */}
       <div className="hidden md:block">
@@ -525,7 +517,7 @@ export default function BrowseCategories() {
       </section>
 
       {/* Main content with proper top spacing for fixed search section */}
-      <div className="pt-52 md:pt-60 min-h-screen">
+      <div className="pt-44 md:pt-52 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
