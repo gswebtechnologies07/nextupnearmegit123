@@ -195,7 +195,7 @@ export default function CitySearch({
         /* Unified search bar with button - single rounded container */
         <div className="flex border-2 border-gray-300 rounded-xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+            <Search className="absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={18} />
             <Input
               type="text"
               placeholder={placeholder}
@@ -216,7 +216,7 @@ export default function CitySearch({
                   setSuggestions([]);
                 }, 200);
               }}
-              className="pl-12 pr-12 py-3 text-base border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
+              className="pl-10 sm:pl-12 pr-10 sm:pr-12 py-2.5 sm:py-3 text-sm sm:text-base border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
               data-testid="input-city-search"
             />
             {query && (
@@ -227,16 +227,16 @@ export default function CitySearch({
                   setShowSuggestions(false);
                   setSuggestions([]);
                 }}
-                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+                className="absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                 data-testid="button-clear-search"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             )}
           </div>
           <Button 
             onClick={handleSearch}
-            className="px-8 py-3 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-xl"
+            className="px-4 sm:px-8 py-2.5 sm:py-3 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-xl text-sm sm:text-base"
             data-testid="button-city-search"
           >
             {buttonText}

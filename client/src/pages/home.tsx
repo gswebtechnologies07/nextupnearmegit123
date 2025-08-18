@@ -23,13 +23,17 @@ export default function Home() {
       <Hero />
       
       {/* Stats Band */}
-      <section className="bg-num-light-gray py-8 border-b border-gray-100">
+      <section className="bg-num-light-gray py-6 sm:py-8 border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <p className="text-num-medium-gray text-lg">
-              <span className="font-semibold text-num-black">2,847</span> new businesses & events listed • 
-              <span className="font-semibold text-num-black ml-2">156</span> cities • 
-              <span className="font-semibold text-num-black ml-2">43,291</span> people getting weekly updates
+            <p className="text-num-medium-gray text-sm sm:text-base lg:text-lg">
+              <span className="font-semibold text-num-black">2,847</span> new businesses & events listed
+              <span className="hidden sm:inline"> • </span>
+              <br className="sm:hidden" />
+              <span className="font-semibold text-num-black sm:ml-2">156</span> cities
+              <span className="hidden sm:inline"> • </span>
+              <br className="sm:hidden" />
+              <span className="font-semibold text-num-black sm:ml-2">43,291</span> people getting weekly updates
             </p>
           </div>
         </div>

@@ -7,61 +7,61 @@ export default function HowItWorks() {
   const [, setLocation] = useLocation();
 
   return (
-    <section id="how-it-works" className="py-16" data-testid="how-it-works-section">
+    <section id="how-it-works" className="py-12 sm:py-16" data-testid="how-it-works-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="how-it-works-title">
+        <div className="text-center mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-num-black mb-3 sm:mb-4 px-2" data-testid="how-it-works-title">
             How NextUpNearMe Works
           </h2>
-          <p className="text-xl text-slate-custom max-w-3xl mx-auto" data-testid="how-it-works-subtitle">
+          <p className="text-base sm:text-lg lg:text-xl text-num-medium-gray max-w-3xl mx-auto px-2" data-testid="how-it-works-subtitle">
             Discover and connect with new businesses before they open their doors
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-12 items-center mb-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 items-start mb-12 sm:mb-16">
           {/* For Locals */}
           <div>
-            <h3 className="text-2xl font-bold text-dark-navy mb-6" data-testid="locals-title">
+            <h3 className="text-xl sm:text-2xl font-bold text-num-black mb-4 sm:mb-6" data-testid="locals-title">
               For Locals & Community Members
             </h3>
-            <div className="space-y-6">
-              <div className="flex items-start space-x-4" data-testid="step-search">
-                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Search className="text-primary" size={24} />
+            <div className="space-y-4 sm:space-y-6">
+              <div className="flex items-start space-x-3 sm:space-x-4" data-testid="step-search">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-num-teal/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Search className="text-num-teal" size={18} />
                 </div>
                 <div>
-                  <h4 className="text-lg font-semibold text-dark-navy mb-2">1. Search Your City</h4>
-                  <p className="text-slate-custom">Enter your ZIP code or city name to discover what's coming to your neighborhood.</p>
+                  <h4 className="text-base sm:text-lg font-semibold text-num-black mb-1 sm:mb-2">1. Search Your City</h4>
+                  <p className="text-num-medium-gray text-sm sm:text-base">Enter your ZIP code or city name to discover what's coming to your neighborhood.</p>
                 </div>
               </div>
               
-              <div className="flex items-start space-x-4" data-testid="step-discover">
-                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
-                  <MapPin className="text-primary" size={24} />
+              <div className="flex items-start space-x-3 sm:space-x-4" data-testid="step-discover">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-num-teal/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <MapPin className="text-num-teal" size={18} />
                 </div>
                 <div>
-                  <h4 className="text-lg font-semibold text-dark-navy mb-2">2. Discover New Places</h4>
-                  <p className="text-slate-custom">Browse upcoming restaurants, shops, services, and events opening near you.</p>
+                  <h4 className="text-base sm:text-lg font-semibold text-num-black mb-1 sm:mb-2">2. Discover New Places</h4>
+                  <p className="text-num-medium-gray text-sm sm:text-base">Browse upcoming restaurants, shops, services, and events opening near you.</p>
                 </div>
               </div>
               
-              <div className="flex items-start space-x-4" data-testid="step-follow">
-                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Bell className="text-primary" size={24} />
+              <div className="flex items-start space-x-3 sm:space-x-4" data-testid="step-follow">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-num-teal/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Bell className="text-num-teal" size={18} />
                 </div>
                 <div>
-                  <h4 className="text-lg font-semibold text-dark-navy mb-2">3. Get Notified</h4>
-                  <p className="text-slate-custom">Subscribe to weekly updates and be the first to know when they open.</p>
+                  <h4 className="text-base sm:text-lg font-semibold text-num-black mb-1 sm:mb-2">3. Get Notified</h4>
+                  <p className="text-num-medium-gray text-sm sm:text-base">Subscribe to weekly updates and be the first to know when they open.</p>
                 </div>
               </div>
               
-              <div className="flex items-start space-x-4" data-testid="step-experience">
-                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Star className="text-primary" size={24} />
+              <div className="flex items-start space-x-3 sm:space-x-4" data-testid="step-experience">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-num-teal/10 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Star className="text-num-teal" size={18} />
                 </div>
                 <div>
-                  <h4 className="text-lg font-semibold text-dark-navy mb-2">4. Be First to Experience</h4>
-                  <p className="text-slate-custom">Enjoy grand opening specials and become part of the early community.</p>
+                  <h4 className="text-base sm:text-lg font-semibold text-num-black mb-1 sm:mb-2">4. Be First to Experience</h4>
+                  <p className="text-num-medium-gray text-sm sm:text-base">Enjoy grand opening specials and become part of the early community.</p>
                 </div>
               </div>
             </div>
@@ -69,10 +69,10 @@ export default function HowItWorks() {
 
           {/* For Business Owners */}
           <div>
-            <h3 className="text-2xl font-bold text-dark-navy mb-6" data-testid="business-owners-title">
+            <h3 className="text-xl sm:text-2xl font-bold text-num-black mb-4 sm:mb-6" data-testid="business-owners-title">
               For Business Owners & Entrepreneurs
             </h3>
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               <div className="flex items-start space-x-4" data-testid="step-list">
                 <div className="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="text-accent font-bold text-lg">1</span>

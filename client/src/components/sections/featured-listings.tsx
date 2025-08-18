@@ -95,22 +95,22 @@ export default function FeaturedListings() {
   }
 
   return (
-    <section className="py-16" data-testid="featured-listings-section">
+    <section className="py-12 sm:py-16" data-testid="featured-listings-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="featured-title">
+        <div className="text-center mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-num-black mb-3 sm:mb-4 leading-tight px-2" data-testid="featured-title">
             Featured Upcoming Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label || 'Your Area'}
           </h2>
-          <p className="text-xl text-num-medium-gray max-w-3xl mx-auto mb-8" data-testid="featured-subtitle">
+          <p className="text-base sm:text-lg lg:text-xl text-num-medium-gray max-w-3xl mx-auto mb-6 sm:mb-8 px-2" data-testid="featured-subtitle">
             Don't miss these exciting new businesses opening in cities across the country
           </p>
           
           {/* City Selector */}
-          <div className="flex justify-center mb-8">
-            <div className="flex items-center gap-3 bg-gray-50 rounded-xl p-2">
-              <span className="text-sm font-medium text-gray-600 pl-2">Show in:</span>
+          <div className="flex justify-center mb-6 sm:mb-8">
+            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 bg-gray-50 rounded-xl p-2 w-full max-w-xs sm:max-w-none sm:w-auto">
+              <span className="text-sm font-medium text-gray-600 px-2">Show in:</span>
               <Select value={selectedCity} onValueChange={setSelectedCity}>
-                <SelectTrigger className="w-48 border-0 bg-white shadow-sm" data-testid="select-city-featured">
+                <SelectTrigger className="w-full sm:w-48 border-0 bg-white shadow-sm" data-testid="select-city-featured">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -125,17 +125,17 @@ export default function FeaturedListings() {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl mx-auto">
           {(businesses as typeof FEATURED_BUSINESSES).slice(0, 4).map((business) => (
             <div 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow relative"
+              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow relative"
               data-testid={`featured-business-${business.id}`}
             >
               {/* Header */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="text-5xl">{business.image}</div>
-                <div className="flex items-center space-x-2">
+              <div className="flex items-center justify-between mb-3 sm:mb-4">
+                <div className="text-3xl sm:text-4xl lg:text-5xl">{business.image}</div>
+                <div className="flex items-center space-x-1 sm:space-x-2">
                   {business.tier === 'featured' && (
                     <Badge className="bg-primary/10 text-primary hover:bg-primary/20" data-testid="featured-badge">
                       <Star size={14} className="mr-1" />
@@ -151,19 +151,19 @@ export default function FeaturedListings() {
               </div>
 
               {/* Content */}
-              <div className="mb-4">
-                <h3 className="text-xl font-bold text-dark-navy mb-2" data-testid="business-name">
+              <div className="mb-3 sm:mb-4">
+                <h3 className="text-lg sm:text-xl font-bold text-num-black mb-2" data-testid="business-name">
                   {business.name}
                 </h3>
-                <p className="text-slate-custom mb-3">{business.description}</p>
+                <p className="text-num-medium-gray text-sm sm:text-base mb-3">{business.description}</p>
                 
-                <div className="flex items-center text-sm text-slate-custom mb-2">
-                  <MapPin size={16} className="mr-1" />
-                  <span>{business.location}</span>
+                <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-2">
+                  <MapPin size={14} className="mr-1 flex-shrink-0" />
+                  <span className="truncate">{business.location}</span>
                 </div>
                 
-                <div className="flex items-center text-sm text-slate-custom mb-4">
-                  <Calendar size={16} className="mr-1" />
+                <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-3 sm:mb-4">
+                  <Calendar size={14} className="mr-1 flex-shrink-0" />
                   <span>Opening {business.opening}</span>
                 </div>
               </div>
@@ -183,22 +183,23 @@ export default function FeaturedListings() {
               </div>
 
               {/* Actions and Stats */}
-              <div className="flex items-center justify-between">
-                <div className="flex items-center text-sm text-slate-custom">
-                  <Heart size={16} className="mr-1" />
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
+                <div className="flex items-center text-xs sm:text-sm text-num-medium-gray">
+                  <Heart size={14} className="mr-1" />
                   <span>{business.followers.toLocaleString()} following</span>
                 </div>
                 <div className="flex gap-2">
                   <Button 
                     size="sm" 
                     variant="outline"
+                    className="flex-1 sm:flex-none text-xs sm:text-sm"
                     data-testid="button-follow"
                   >
                     Follow
                   </Button>
                   <Button 
                     size="sm" 
-                    className="bg-primary hover:bg-primary/90"
+                    className="bg-num-teal hover:bg-num-dark-teal text-white flex-1 sm:flex-none text-xs sm:text-sm"
                     data-testid="button-learn-more"
                   >
                     Learn More

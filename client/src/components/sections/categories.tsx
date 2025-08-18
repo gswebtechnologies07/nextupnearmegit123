@@ -21,35 +21,35 @@ export default function Categories() {
   };
 
   return (
-    <section className="py-16" data-testid="categories-section">
+    <section className="py-12 sm:py-16" data-testid="categories-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="categories-title">
+        <div className="text-center mb-8 sm:mb-12">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-num-black mb-3 sm:mb-4 px-2" data-testid="categories-title">
             Explore by Category
           </h2>
-          <p className="text-xl text-num-medium-gray max-w-3xl mx-auto" data-testid="categories-subtitle">
+          <p className="text-base sm:text-lg lg:text-xl text-num-medium-gray max-w-3xl mx-auto px-2" data-testid="categories-subtitle">
             Find exactly what you're looking for in your city
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {CATEGORIES.map((category) => (
             <button
               key={category.id}
               onClick={() => handleCategoryClick(category.id)}
-              className={`${category.color} rounded-2xl p-6 text-center hover:shadow-md transition-all group border border-gray-100`}
+              className={`${category.color} rounded-2xl p-4 sm:p-6 text-center hover:shadow-md transition-all group border border-gray-100`}
               data-testid={`category-${category.id}`}
             >
-              <div className="text-4xl mb-4">{category.icon}</div>
-              <h3 className="text-lg font-bold text-dark-navy mb-2 group-hover:text-primary transition-colors">
+              <div className="text-2xl sm:text-3xl lg:text-4xl mb-2 sm:mb-4">{category.icon}</div>
+              <h3 className="text-sm sm:text-base lg:text-lg font-bold text-num-black mb-1 sm:mb-2 group-hover:text-num-teal transition-colors leading-tight">
                 {category.name}
               </h3>
-              <p className="text-slate-custom text-sm mb-3">
+              <p className="text-num-medium-gray text-xs sm:text-sm mb-2 sm:mb-3">
                 {category.count} upcoming
               </p>
-              <div className="flex items-center justify-center text-primary text-sm font-medium">
+              <div className="flex items-center justify-center text-num-teal text-xs sm:text-sm font-medium">
                 <span>Explore</span>
-                <ArrowRight size={16} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
               </div>
             </button>
           ))}

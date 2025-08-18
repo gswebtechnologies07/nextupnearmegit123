@@ -13,10 +13,7 @@ export default function Footer() {
 
   const subscribeToNewsletter = useMutation({
     mutationFn: async (email: string) => {
-      return await apiRequest("/api/newsletter/subscribe", {
-        method: "POST",
-        body: { email, city: "General" }
-      });
+      return await apiRequest("/api/newsletter/subscribe", "POST", { email, city: "General" });
     },
     onSuccess: () => {
       toast({
@@ -54,19 +51,19 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-gray-100 text-slate-custom py-16" data-testid="footer-main">
+    <footer className="bg-gray-100 text-num-medium-gray py-12 sm:py-16" data-testid="footer-main">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid md:grid-cols-4 gap-8 mb-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-8 sm:mb-12">
           {/* Navigation */}
           <div data-testid="footer-navigation">
-            <h3 className="text-lg font-semibold mb-4 text-dark-navy">Navigation</h3>
+            <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 text-num-black">Navigation</h3>
             <ul className="space-y-2">
-              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-homepage">Homepage</Link></li>
-              <li><Link href="/city/austin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-browse-city">Browse by City</Link></li>
-              <li><Link href="/city/austin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-browse-category">Browse by Category</Link></li>
-              <li><Link href="/city/austin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-events-promotions">Events & Promotions</Link></li>
-              <li><Link href="/city/austin?filter=recently_opened" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-just-opened">Just Opened</Link></li>
-              <li><Link href="/faq" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-faq">FAQ</Link></li>
+              <li><Link href="/" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-homepage">Homepage</Link></li>
+              <li><Link href="/city/austin" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-browse-city">Browse by City</Link></li>
+              <li><Link href="/city/austin" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-browse-category">Browse by Category</Link></li>
+              <li><Link href="/city/austin" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-events-promotions">Events & Promotions</Link></li>
+              <li><Link href="/city/austin?filter=recently_opened" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-just-opened">Just Opened</Link></li>
+              <li><Link href="/faq" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-faq">FAQ</Link></li>
             </ul>
           </div>
           
