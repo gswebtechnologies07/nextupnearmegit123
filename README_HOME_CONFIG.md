@@ -126,4 +126,26 @@ hero: {
 }
 ```
 
+## Managing Social Media Links
+
+### Location: `shared/home-config.ts` - `SOCIAL_MEDIA_LINKS` object
+
+You can update the social media URLs for the platform footer.
+
+### Available Platforms:
+- `facebook` - Facebook page URL
+- `instagram` - Instagram profile URL  
+- `youtube` - YouTube channel URL
+- `twitter` - Twitter profile URL
+
+### Example Social Media Update:
+```typescript
+export const SOCIAL_MEDIA_LINKS = {
+  facebook: "https://www.facebook.com/yourcustompage",
+  instagram: "https://www.instagram.com/yourcustomhandle", 
+  youtube: "https://www.youtube.com/@yourcustomchannel",
+  twitter: "https://www.twitter.com/yourcustomhandle"
+};
+```
+
 All changes take effect immediately without needing to touch any component files!

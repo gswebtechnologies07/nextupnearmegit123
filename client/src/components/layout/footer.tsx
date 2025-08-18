@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
+import { SOCIAL_MEDIA_LINKS } from "@shared/home-config";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -129,14 +130,45 @@ export default function Footer() {
               
               {/* Social Links */}
               <div className="flex space-x-4 mt-4" data-testid="social-links">
-                <a href="#" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="social-facebook">
+                <a 
+                  href={SOCIAL_MEDIA_LINKS.facebook} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-num-medium-gray hover:text-num-teal transition-colors" 
+                  data-testid="social-facebook"
+                  aria-label="Follow us on Facebook"
+                >
                   <Facebook className="w-5 h-5" />
                 </a>
-                <a href="#" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="social-instagram">
+                <a 
+                  href={SOCIAL_MEDIA_LINKS.instagram} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-num-medium-gray hover:text-num-teal transition-colors" 
+                  data-testid="social-instagram"
+                  aria-label="Follow us on Instagram"
+                >
                   <Instagram className="w-5 h-5" />
                 </a>
-                <a href="#" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="social-youtube">
+                <a 
+                  href={SOCIAL_MEDIA_LINKS.youtube} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-num-medium-gray hover:text-num-teal transition-colors" 
+                  data-testid="social-youtube"
+                  aria-label="Subscribe to our YouTube channel"
+                >
                   <Youtube className="w-5 h-5" />
+                </a>
+                <a 
+                  href={SOCIAL_MEDIA_LINKS.twitter} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-num-medium-gray hover:text-num-teal transition-colors" 
+                  data-testid="social-twitter"
+                  aria-label="Follow us on Twitter"
+                >
+                  <Twitter className="w-5 h-5" />
                 </a>
               </div>
             </div>

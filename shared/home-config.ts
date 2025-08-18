@@ -80,6 +80,15 @@ export const ALL_CATEGORIES: Category[] = [
   { id: 'professional', name: 'Professional Services', icon: '💼', count: 112, color: 'bg-indigo-50 hover:bg-indigo-100' },
 ];
 
+// SOCIAL MEDIA CONFIGURATION
+// Update social media URLs for the platform
+export const SOCIAL_MEDIA_LINKS = {
+  facebook: "https://www.facebook.com/nextupnearme",
+  instagram: "https://www.instagram.com/nextupnearme", 
+  youtube: "https://www.youtube.com/@nextupnearme",
+  twitter: "https://www.twitter.com/nextupnearme"
+};
+
 // Helper function to validate configuration
 export function validateHomeConfig() {
   if (POPULAR_CITIES.length < 3 || POPULAR_CITIES.length > 6) {
