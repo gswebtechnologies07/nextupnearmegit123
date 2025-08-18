@@ -32,6 +32,8 @@ import {
   Shield
 } from "lucide-react";
 import SecurityDashboard from "@/components/admin/security-dashboard";
+import StatsManagement from "@/components/admin/stats-management";
+import ManualBusinessForm from "@/components/admin/manual-business-form";
 import { type Business } from "@shared/schema";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { useToast } from "@/hooks/use-toast";
@@ -544,8 +546,9 @@ export default function AdminConsole() {
 
         {/* Admin Tabs */}
         <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-9">
+          <TabsList className="grid w-full grid-cols-10">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="stats">Stats</TabsTrigger>
             <TabsTrigger value="moderation">Moderation</TabsTrigger>
             <TabsTrigger value="featured">Featured</TabsTrigger>
             <TabsTrigger value="lifecycle">Lifecycle</TabsTrigger>
@@ -592,6 +595,11 @@ export default function AdminConsole() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="stats" className="space-y-6">
+            <StatsManagement />
+            <ManualBusinessForm />
           </TabsContent>
 
           <TabsContent value="moderation" className="space-y-6">

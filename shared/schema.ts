@@ -98,6 +98,20 @@ export const statusTransitions = pgTable("status_transitions", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+export const platformStats = pgTable("platform_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  totalListings: integer("total_listings").notNull().default(0),
+  totalCities: integer("total_cities").notNull().default(0),
+  weeklySubscribers: integer("weekly_subscribers").notNull().default(0),
+  featuredBusinesses: integer("featured_businesses").notNull().default(0),
+  recentlyOpened: integer("recently_opened").notNull().default(0),
+  pendingApprovals: integer("pending_approvals").notNull().default(0),
+  activeBusinessUsers: integer("active_business_users").notNull().default(0),
+  isManualMode: boolean("is_manual_mode").notNull().default(true), // Switch between manual/automated stats
+  lastUpdated: timestamp("last_updated").notNull().defaultNow(),
+  updatedBy: text("updated_by").default("admin"), // Track who updated the stats
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -131,6 +145,11 @@ export const insertStatusTransitionSchema = createInsertSchema(statusTransitions
   createdAt: true,
 });
 
+export const insertPlatformStatsSchema = createInsertSchema(platformStats).omit({
+  id: true,
+  lastUpdated: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertBusiness = z.infer<typeof insertBusinessSchema>;
@@ -143,3 +162,5 @@ export type InsertFeaturedAlert = z.infer<typeof insertFeaturedAlertSchema>;
 export type FeaturedAlert = typeof featuredAlerts.$inferSelect;
 export type InsertStatusTransition = z.infer<typeof insertStatusTransitionSchema>;
 export type StatusTransition = typeof statusTransitions.$inferSelect;
+export type InsertPlatformStats = z.infer<typeof insertPlatformStatsSchema>;
+export type PlatformStats = typeof platformStats.$inferSelect;

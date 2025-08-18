@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
-import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema } from "@shared/schema";
+import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema } from "@shared/schema";
 import { z } from "zod";
 import { Business } from "@shared/schema";
 import { 
@@ -1031,6 +1031,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(dashboardData);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch dashboard data" });
+    }
+  });
+
+  // Platform Statistics Management Routes
+  app.get('/api/admin/platform-stats', async (req, res) => {
+    try {
+      const stats = await storage.getPlatformStats();
+      if (!stats) {
+        return res.status(404).json({ message: 'Platform stats not found' });
+      }
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch platform statistics' });
+    }
+  });
+
+  app.put('/api/admin/platform-stats', async (req, res) => {
+    try {
+      const validatedData = insertPlatformStatsSchema.parse(req.body);
+      const updatedStats = await storage.updatePlatformStats(validatedData);
+      res.json(updatedStats);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: 'Invalid data', errors: error.errors });
+      }
+      res.status(500).json({ error: 'Failed to update platform statistics' });
+    }
+  });
+
+  app.post('/api/admin/platform-stats/generate', async (req, res) => {
+    try {
+      const automatedStats = await storage.generateAutomatedStats();
+      res.json(automatedStats);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to generate automated statistics' });
     }
   });
 

@@ -10,7 +10,9 @@ import {
   type FeaturedAlert,
   type InsertFeaturedAlert,
   type StatusTransition,
-  type InsertStatusTransition
+  type InsertStatusTransition,
+  type PlatformStats,
+  type InsertPlatformStats
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -63,6 +65,11 @@ export interface IStorage {
   // Status Transitions
   createStatusTransition(transition: InsertStatusTransition): Promise<StatusTransition>;
   getStatusTransitionsByBusiness(businessId: string): Promise<StatusTransition[]>;
+  
+  // Platform Statistics
+  getPlatformStats(): Promise<PlatformStats | undefined>;
+  updatePlatformStats(stats: Partial<InsertPlatformStats>): Promise<PlatformStats>;
+  generateAutomatedStats(): Promise<PlatformStats>;
 }
 
 export class MemStorage implements IStorage {
@@ -72,6 +79,7 @@ export class MemStorage implements IStorage {
   private weeklyDigests: Map<string, WeeklyDigest>;
   private featuredAlerts: Map<string, FeaturedAlert>;
   private statusTransitions: Map<string, StatusTransition>;
+  private platformStats: PlatformStats | null;
 
   constructor() {
     this.users = new Map();
@@ -80,6 +88,10 @@ export class MemStorage implements IStorage {
     this.weeklyDigests = new Map();
     this.featuredAlerts = new Map();
     this.statusTransitions = new Map();
+    this.platformStats = null;
+    
+    // Initialize platform stats
+    this.initPlatformStats();
     
     // Add sample data for demo
     this.initSampleData();
@@ -969,6 +981,72 @@ export class MemStorage implements IStorage {
     return Array.from(this.statusTransitions.values()).filter(
       transition => transition.businessId === businessId
     );
+  }
+
+  // Platform Statistics
+  private initPlatformStats(): void {
+    this.platformStats = {
+      id: randomUUID(),
+      totalListings: 2847,
+      totalCities: 156,
+      weeklySubscribers: 43291,
+      featuredBusinesses: 420,
+      recentlyOpened: 180,
+      pendingApprovals: 23,
+      activeBusinessUsers: 156,
+      isManualMode: true,
+      lastUpdated: new Date(),
+      updatedBy: 'system'
+    };
+  }
+
+  async getPlatformStats(): Promise<PlatformStats | undefined> {
+    return this.platformStats || undefined;
+  }
+
+  async updatePlatformStats(stats: Partial<InsertPlatformStats>): Promise<PlatformStats> {
+    if (!this.platformStats) {
+      this.initPlatformStats();
+    }
+    
+    const updatedStats: PlatformStats = {
+      ...this.platformStats!,
+      ...stats,
+      lastUpdated: new Date()
+    };
+    
+    this.platformStats = updatedStats;
+    return updatedStats;
+  }
+
+  async generateAutomatedStats(): Promise<PlatformStats> {
+    const totalListings = this.businesses.size;
+    const cities = new Set(Array.from(this.businesses.values()).map(b => b.city));
+    const totalCities = cities.size;
+    const weeklySubscribers = this.weeklyDigests.size;
+    const featuredBusinesses = Array.from(this.businesses.values()).filter(b => b.isFeatured).length;
+    const recentlyOpened = Array.from(this.businesses.values()).filter(b => b.isJustOpened).length;
+    const pendingApprovals = Array.from(this.businesses.values()).filter(b => b.status === 'pending').length;
+    
+    // For business users, count tier3 businesses (they get dashboard access)
+    const activeBusinessUsers = Array.from(this.businesses.values()).filter(b => b.tier === 'tier3').length;
+
+    const automatedStats: PlatformStats = {
+      id: this.platformStats?.id || randomUUID(),
+      totalListings,
+      totalCities,
+      weeklySubscribers,
+      featuredBusinesses,
+      recentlyOpened,
+      pendingApprovals,
+      activeBusinessUsers,
+      isManualMode: false,
+      lastUpdated: new Date(),
+      updatedBy: 'system'
+    };
+
+    this.platformStats = automatedStats;
+    return automatedStats;
   }
 }
 

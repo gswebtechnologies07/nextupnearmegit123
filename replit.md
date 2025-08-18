@@ -12,6 +12,23 @@ Preferred communication style: Simple, everyday language.
 
 ## Important Platform Features
 
+### Admin Statistics Management System
+- **Manual vs Automated Control**: Toggle between manual number entry and automated calculation from database
+- **Comprehensive Statistics**: Total listings, cities, subscribers, featured businesses, recent openings, pending approvals, active business users
+- **Real-time Updates**: Changes reflect instantly across all website pages (homepage, about, admin dashboard)
+- **Launch-Ready**: Perfect for controlling platform perception before reaching scale
+- **Easy Management**: Single admin interface in "Stats" tab controls all website numbers
+- **Documentation**: Complete guide available in `README_STATS_CONFIG.md`
+
+### Manual Business Addition System  
+- **Admin Business Creation**: Add businesses directly through admin interface during platform buildup
+- **Complete Business Forms**: All tiers, statuses, contact info, opening dates, special offers
+- **Featured Business Control**: Toggle featured status for Tier 3 businesses
+- **Status Management**: Set pending, approved, upcoming, recently opened, flagged, rejected statuses
+- **Owner Dashboard Access**: Tier 3 businesses automatically receive dashboard login credentials
+
+## Important Platform Features
+
 ### Weekly Digest Signup System
 - **Complete form validation**: Name, Email Address, and Preferred City fields with proper validation
 - **Smart city suggestions**: Users type city name and get intelligent autocomplete suggestions (no search icon)

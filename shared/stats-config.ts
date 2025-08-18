@@ -1,24 +1,24 @@
 // NextUpNearMe Platform Statistics Configuration
-// Update these numbers to reflect real platform data
+// These stats can be managed through the admin panel
 
-export const PLATFORM_STATS = {
-  // Total businesses and events listed on platform
+// Default fallback stats (used when database is not available)
+const FALLBACK_STATS = {
   totalListings: 2847,
-  
-  // Number of cities with active listings
   totalCities: 156,
-  
-  // Weekly digest subscribers count
   weeklySubscribers: 43291,
-  
-  // Additional stats for different pages
   featuredBusinesses: 420,
   recentlyOpened: 180,
-  
-  // Admin/dashboard specific stats
   pendingApprovals: 23,
   activeBusinessUsers: 156
 };
+
+// This will be populated by the admin system or fallback to defaults
+export let PLATFORM_STATS = FALLBACK_STATS;
+
+// Function to update stats (called from admin interface)
+export function updatePlatformStats(newStats: Partial<typeof FALLBACK_STATS>) {
+  PLATFORM_STATS = { ...PLATFORM_STATS, ...newStats };
+}
 
 // Formatted versions for display
 export const FORMATTED_STATS = {
