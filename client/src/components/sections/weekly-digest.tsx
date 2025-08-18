@@ -8,6 +8,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { checkSpam, getHoneypotProps } from "@/lib/anti-spam";
+import { FORMATTED_STATS } from "@shared/stats-config";
 
 
 
@@ -244,15 +245,15 @@ export default function WeeklyDigest() {
         {/* Stats */}
         <div className="grid md:grid-cols-3 gap-8 mt-16 text-center">
           <div data-testid="stat-subscribers">
-            <div className="text-3xl font-bold text-num-teal">43,291+</div>
+            <div className="text-3xl font-bold text-num-teal">{FORMATTED_STATS.weeklySubscribers}+</div>
             <div className="text-num-medium-gray">Active Subscribers</div>
           </div>
           <div data-testid="stat-businesses">
-            <div className="text-3xl font-bold text-num-teal">2,847</div>
+            <div className="text-3xl font-bold text-num-teal">{FORMATTED_STATS.totalListings}</div>
             <div className="text-num-medium-gray">Businesses Featured</div>
           </div>
           <div data-testid="stat-cities">
-            <div className="text-3xl font-bold text-num-teal">156</div>
+            <div className="text-3xl font-bold text-num-teal">{FORMATTED_STATS.totalCities}</div>
             <div className="text-num-medium-gray">Cities Covered</div>
           </div>
         </div>

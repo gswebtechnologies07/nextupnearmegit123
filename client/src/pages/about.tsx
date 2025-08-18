@@ -3,6 +3,7 @@ import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Users, MapPin, Building, Calendar } from "lucide-react";
 import { useLocation } from "wouter";
+import { FORMATTED_STATS } from "@shared/stats-config";
 
 export default function About() {
   const [, setLocation] = useLocation();
@@ -64,17 +65,17 @@ export default function About() {
           <div className="grid md:grid-cols-4 gap-8 text-center">
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-businesses">
               <Building className="mx-auto text-primary mb-4" size={48} />
-              <div className="text-3xl font-bold text-dark-navy">2,847</div>
+              <div className="text-3xl font-bold text-dark-navy">{FORMATTED_STATS.totalListings}</div>
               <div className="text-slate-custom">Businesses Listed</div>
             </div>
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-cities">
               <MapPin className="mx-auto text-primary mb-4" size={48} />
-              <div className="text-3xl font-bold text-dark-navy">156</div>
+              <div className="text-3xl font-bold text-dark-navy">{FORMATTED_STATS.totalCities}</div>
               <div className="text-slate-custom">Cities Covered</div>
             </div>
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-subscribers">
               <Users className="mx-auto text-primary mb-4" size={48} />
-              <div className="text-3xl font-bold text-dark-navy">43,291</div>
+              <div className="text-3xl font-bold text-dark-navy">{FORMATTED_STATS.weeklySubscribers}</div>
               <div className="text-slate-custom">Weekly Subscribers</div>
             </div>
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-events">
