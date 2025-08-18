@@ -128,16 +128,16 @@ export default function JustOpened() {
           </div>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl mx-auto">
           {RECENTLY_OPENED.slice(0, 4).map((business) => (
             <div 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-shadow"
+              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
               data-testid={`just-opened-business-${business.id}`}
             >
               {/* Header */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="text-4xl">{business.image}</div>
+              <div className="flex items-center justify-between mb-3 sm:mb-4">
+                <div className="text-3xl sm:text-4xl lg:text-5xl">{business.image}</div>
                 {business.isNew && (
                   <Badge className="bg-primary/10 text-primary hover:bg-primary/20" data-testid="new-badge">
                     New!
@@ -146,30 +146,30 @@ export default function JustOpened() {
               </div>
 
               {/* Content */}
-              <div className="mb-4">
-                <h3 className="text-xl font-bold text-dark-navy mb-2" data-testid="business-name">
+              <div className="mb-3 sm:mb-4">
+                <h3 className="text-lg sm:text-xl font-bold text-num-black mb-2" data-testid="business-name">
                   {business.name}
                 </h3>
-                <p className="text-slate-custom mb-3">{business.description}</p>
+                <p className="text-sm sm:text-base text-num-medium-gray mb-3 leading-relaxed">{business.description}</p>
                 
-                <div className="flex items-center text-sm text-slate-custom mb-2">
-                  <MapPin size={16} className="mr-1" />
+                <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-2">
+                  <MapPin size={14} className="mr-1" />
                   <span>{business.location}</span>
                 </div>
                 
-                <div className="flex items-center text-sm text-slate-custom mb-4">
-                  <Calendar size={16} className="mr-1" />
+                <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-3 sm:mb-4">
+                  <Calendar size={14} className="mr-1" />
                   <span>Opened {business.openedDate}</span>
                 </div>
               </div>
 
               {/* Tags */}
-              <div className="flex flex-wrap gap-2 mb-4">
+              <div className="flex flex-wrap gap-1 sm:gap-2 mb-3 sm:mb-4">
                 {business.tags.map((tag, index) => (
                   <Badge 
                     key={index}
                     variant="outline" 
-                    className="text-xs"
+                    className="text-xs px-2 py-1"
                     data-testid={`tag-${tag.toLowerCase().replace(/\s+/g, '-')}`}
                   >
                     {tag}
@@ -181,7 +181,7 @@ export default function JustOpened() {
               <div className="flex gap-2">
                 <Button 
                   size="sm" 
-                  className="flex-1 bg-primary hover:bg-primary/90"
+                  className="flex-1 bg-num-teal hover:bg-num-dark-teal text-white text-xs sm:text-sm px-3 py-2"
                   data-testid="button-learn-more"
                 >
                   Learn More
@@ -189,10 +189,10 @@ export default function JustOpened() {
                 <Button 
                   size="sm" 
                   variant="outline"
-                  className="flex items-center"
+                  className="flex items-center text-xs sm:text-sm px-3 py-2"
                   data-testid="button-visit-website"
                 >
-                  <ExternalLink size={16} />
+                  <ExternalLink size={14} />
                 </Button>
               </div>
             </div>
