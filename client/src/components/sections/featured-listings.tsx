@@ -93,22 +93,24 @@ export default function FeaturedListings() {
           
           {/* City Selector */}
           <div className="flex justify-center mb-6 sm:mb-8">
-            <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 bg-gray-50 rounded-xl p-3 w-full max-w-md sm:max-w-lg">
-              <span className="text-sm font-medium text-gray-600">Show in:</span>
-              <CitySearch
-                onCitySelect={(city) => {
-                  // Find matching city in POPULAR_CITIES or use the city name
-                  const matchingCity = POPULAR_CITIES.find(p => 
-                    p.label.toLowerCase().includes(city.name.toLowerCase()) ||
-                    p.value.toLowerCase().includes(city.name.toLowerCase())
-                  );
-                  setSelectedCity(matchingCity?.value || `${city.name.toLowerCase()}-${city.state.toLowerCase()}`);
-                }}
-                placeholder="Enter city name"
-                showButton={false}
-                simpleMode={true}
-                className="flex-1 min-w-48"
-              />
+            <div className="text-center max-w-md">
+              <span className="text-sm font-medium text-gray-600 block mb-2">Show in:</span>
+              <div className="bg-gray-50 rounded-xl p-3">
+                <CitySearch
+                  onCitySelect={(city) => {
+                    // Find matching city in POPULAR_CITIES or use the city name
+                    const matchingCity = POPULAR_CITIES.find(p => 
+                      p.label.toLowerCase().includes(city.name.toLowerCase()) ||
+                      p.value.toLowerCase().includes(city.name.toLowerCase())
+                    );
+                    setSelectedCity(matchingCity?.value || `${city.name.toLowerCase()}-${city.state.toLowerCase()}`);
+                  }}
+                  placeholder="Enter city name"
+                  showButton={false}
+                  simpleMode={true}
+                  className="w-48"
+                />
+              </div>
             </div>
           </div>
         </div>
