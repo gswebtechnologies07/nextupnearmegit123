@@ -1,0 +1,196 @@
+Here’s the full fallback city page logic (the “Coming Soon” city flow). This is everything that should be included when someone searches for a city that has not yet launched.
+
+
+---
+
+Fallback City Page Logic (Coming Soon City Page)
+
+1. Page Purpose
+
+Acts as a placeholder when a city has no active listings yet.
+
+Captures interest from both customers (locals who want to know when the city launches) and business owners (who may want to list early).
+
+Optimized for SEO so it can still rank in Google results.
+
+Encourages sharing to help grow awareness and traction.
+
+
+
+---
+
+2. Headline & Messaging
+
+Headline: “Opening Near Me is Coming to [City] Soon!”
+
+Sub-headline: “Get notified when new businesses and events launch in [City].”
+
+Clear positioning that the platform isn’t live there yet but is launching soon.
+
+
+
+---
+
+3. CTAs (Calls-to-Action)
+
+The fallback city page should include four key CTAs, each serving a different funnel:
+
+1. “Get Notified”
+
+Email capture form.
+
+Saves user into “Pre-Launch City Signup” database with city tag.
+
+Admin Console: shows counts by city + ability to send launch announcement when live.
+
+
+
+2. “Tell Local Businesses”
+
+Pre-written message/email template encouraging users to invite local businesses to list.
+
+Optional social share buttons.
+
+Tracks referrals in Admin Console.
+
+
+
+3. “Suggest a Business or Event”
+
+Form where visitors can submit details of a business/event they know is opening soon.
+
+Tagged in Admin Console for outreach or verification.
+
+Can lead to proactive listing creation.
+
+
+
+4. “Share This Page With Friends”
+
+Social sharing buttons (Facebook, Instagram, WhatsApp, X, LinkedIn).
+
+Tracks shares in Admin Console.
+
+Optional referral tagging.
+
+
+
+
+
+---
+
+4. Content Blocks
+
+1. Intro Section
+
+Dynamic text inserting the city name (e.g., “We’re getting ready to launch in Atlanta!”).
+
+Subtext: “Help us bring Opening Near Me to your city faster.”
+
+
+
+2. Why Join Early?
+
+Bulleted list explaining benefits:
+
+Be the first to know about new openings.
+
+Support local entrepreneurs and events.
+
+Access launch-exclusive features.
+
+
+
+
+3. Business Outreach Section
+
+Copy encouraging business owners to list now (even pre-launch).
+
+CTA: “List Your Business or Event for Free.”
+
+Listings submitted in fallback cities go to a holding queue in Admin Console.
+
+
+
+4. Community Momentum / Social Proof (Phase 2)
+
+Counter: “124 locals have already signed up to be notified in [City].”
+
+Helps build FOMO and credibility.
+
+
+
+5. SEO Optimized Text Block
+
+About [City] + new businesses/events.
+
+Includes keywords like “coming soon businesses in [City]” and “new openings in [City].”
+
+
+
+
+
+---
+
+5. SEO Structure
+
+Title tag: “Coming Soon to [City] – Opening Near Me”
+
+Meta description: “Opening Near Me is launching soon in [City]. Discover new businesses and events before they open. Get notified and suggest businesses today.”
+
+URL: /[city]/coming-soon
+
+Schema markup:
+
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Opening Near Me in [City]",
+  "description": "Coming soon businesses and events in [City]. Sign up to get notified when Opening Near Me launches.",
+  "url": "https://openingnearme.com/[city]/coming-soon",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Opening Near Me",
+    "url": "https://openingnearme.com"
+  }
+}
+
+
+
+---
+
+6. Admin Console Integration
+
+Dashboard view: “Pre-Launch Cities.”
+
+Columns: City, Signups, Suggested Businesses, Shared Count, Tell-a-Business Referrals.
+
+Filters: by signup volume, by date.
+
+Actions: Mark city as “Launched,” trigger email campaign.
+
+
+
+---
+
+7. Technical Logic
+
+When a city is not found in the “Active Cities” database, redirect to /[city]/coming-soon.
+
+Signups are tagged with city_name.
+
+Suggested businesses are stored in pending listings with a Pre-Launch flag.
+
+When the city status changes to “Active,” the page redirects to the city’s main listings page.
+
+
+
+---
+
+✅ This setup ensures the fallback city page isn’t a dead end. Instead, it builds demand, captures leads, drives business listings early, and spreads awareness while staying SEO-friendly.
+
+
+---
+
+Do you want me to also draft the exact fallback city page copy (like the hero, body text, and CTAs) so you can plug it straight into the site and Figma files?
+

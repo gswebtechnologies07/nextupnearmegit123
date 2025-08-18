@@ -102,7 +102,12 @@ const POPULAR_CITIES = [
   { name: "Richmond", state: "VA", country: "USA" },
   { name: "Boise", state: "ID", country: "USA" },
   { name: "Spokane", state: "WA", country: "USA" },
-  { name: "Baton Rouge", state: "LA", country: "USA" }
+  { name: "Baton Rouge", state: "LA", country: "USA" },
+  { name: "Brooklyn", state: "NY", country: "USA" },
+  { name: "Bronx", state: "NY", country: "USA" },
+  { name: "Queens", state: "NY", country: "USA" },
+  { name: "Staten Island", state: "NY", country: "USA" },
+  { name: "Manhattan", state: "NY", country: "USA" }
 ];
 
 interface CitySearchProps {

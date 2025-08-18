@@ -185,12 +185,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       "Vallejo, CA", "Vancouver, WA", "Ventura, CA", "Virginia Beach, VA", "Visalia, CA",
       "Waco, TX", "Warren, MI", "Washington, DC", "Waterbury, CT", "West Covina, CA",
       "West Jordan, UT", "West Palm Beach, FL", "West Valley City, UT", "Westminster, CO", "Wichita, KS",
-      "Wilmington, NC", "Winston-Salem, NC", "Worcester, MA", "Yonkers, NY"
+      "Wilmington, NC", "Winston-Salem, NC", "Worcester, MA", "Yonkers, NY",
+      "Brooklyn, NY", "Bronx, NY", "Queens, NY", "Staten Island, NY", "Manhattan, NY"
     ];
 
     const matches = cities.filter(city => 
       city.toLowerCase().includes(q.toLowerCase())
-    ).slice(0, 5);
+    ).slice(0, 8);
 
     res.json(matches);
   });
