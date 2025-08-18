@@ -307,7 +307,10 @@ export default function CityListings() {
             {/* Menu/Close Button - toggles search and filters panel */}
             <Button
               variant="ghost" 
-              onClick={() => setFiltersExpanded(!filtersExpanded)}
+              onClick={() => {
+                console.log('Menu button clicked, current state:', filtersExpanded);
+                setFiltersExpanded(!filtersExpanded);
+              }}
               className="p-2 text-gray-600 hover:text-num-teal"
               data-testid="button-toggle-menu"
             >
