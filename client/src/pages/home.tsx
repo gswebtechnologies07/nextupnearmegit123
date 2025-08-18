@@ -1,0 +1,43 @@
+import Header from "@/components/layout/header";
+import Footer from "@/components/layout/footer";
+import Hero from "@/components/sections/hero";
+import FeaturedListings from "@/components/sections/featured-listings";
+import Categories from "@/components/sections/categories";
+import RecentOpenings from "@/components/sections/recent-openings";
+import Testimonials from "@/components/sections/testimonials";
+import Benefits from "@/components/sections/benefits";
+import HowItWorks from "@/components/sections/how-it-works";
+import FAQ from "@/components/sections/faq";
+import FloatingCTA from "@/components/ui/floating-cta";
+
+export default function Home() {
+  return (
+    <div className="min-h-screen bg-white text-slate-custom">
+      <Header />
+      <Hero />
+      
+      {/* Stats Band */}
+      <section className="bg-white py-8 border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <p className="text-slate-500 text-lg">
+              <span className="font-semibold text-primary-blue">2,847</span> new businesses & events listed • 
+              <span className="font-semibold text-primary-blue ml-2">156</span> cities • 
+              <span className="font-semibold text-primary-blue ml-2">43,291</span> people getting weekly updates
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <FeaturedListings />
+      <Categories />
+      <RecentOpenings />
+      <Testimonials />
+      <Benefits />
+      <HowItWorks />
+      <FAQ />
+      <Footer />
+      <FloatingCTA />
+    </div>
+  );
+}

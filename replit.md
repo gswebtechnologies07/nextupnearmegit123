@@ -1,0 +1,64 @@
+# NextUpNearMe
+
+## Overview
+
+NextUpNearMe is a local discovery platform that helps people find upcoming businesses and events in their city. The platform highlights places that are about to open, recently opened, relocating, or expanding, serving both locals looking for new experiences and business owners seeking visibility before their launch.
+
+The application is built as a full-stack web application with a React frontend, Express.js backend, and PostgreSQL database. It features a modern, mobile-first design with comprehensive business listing capabilities, notification systems, and city-specific landing pages optimized for SEO.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+The frontend uses React with TypeScript, built with Vite for fast development and optimized production builds. The UI is constructed using shadcn/ui components with Radix UI primitives, providing accessible and customizable interface elements. Styling is handled through Tailwind CSS with a custom design system featuring specific color schemes and typography. State management is handled through React Query (TanStack Query) for server state and React's built-in state management for local UI state.
+
+### Backend Architecture
+The backend follows a REST API architecture built with Express.js and TypeScript. It implements a modular route structure with centralized error handling middleware. The server includes request logging and response time tracking for monitoring. The architecture supports both development and production environments with different configurations for static file serving and hot module replacement.
+
+### Database Layer
+The application uses PostgreSQL as the primary database with Drizzle ORM for type-safe database operations. The database schema includes tables for users, businesses, notifications, and weekly digest subscriptions. Drizzle Kit is used for schema migrations and database management. The current implementation includes an in-memory storage adapter for development, with the production setup configured for PostgreSQL via Neon Database.
+
+### Component Architecture
+The UI follows a component-based architecture with reusable components organized into sections, layout, and utility categories. Components are built using TypeScript interfaces for type safety and include proper accessibility attributes and testing data attributes. The component library includes cards, forms, navigation elements, and specialized business listing components.
+
+### Routing and Navigation
+Client-side routing is implemented using Wouter, a lightweight React router. The application currently supports a single-page home view with plans for additional city-specific and category pages. The routing structure is designed to support SEO-friendly URLs for different cities and business categories.
+
+### Styling and Theming
+The design system uses CSS custom properties for theming with support for light and dark modes. The color palette includes primary blue, accent lime, and various neutral tones. Typography uses the Inter font family with different weights and sizes. The responsive design prioritizes mobile-first development with breakpoints for larger screens.
+
+## External Dependencies
+
+### UI and Styling
+- **Radix UI**: Provides headless, accessible UI primitives for components like dialogs, dropdowns, and form controls
+- **Tailwind CSS**: Utility-first CSS framework for responsive design and rapid UI development
+- **shadcn/ui**: Pre-built component library built on Radix UI and Tailwind CSS
+- **Lucide React**: Icon library providing consistent, customizable icons throughout the application
+
+### State Management and API
+- **TanStack React Query**: Server state management for data fetching, caching, and synchronization
+- **React Hook Form**: Form state management and validation with TypeScript support
+- **Hookform Resolvers**: Integration layer for form validation schemas
+
+### Database and ORM
+- **Neon Database**: PostgreSQL-compatible serverless database platform
+- **Drizzle ORM**: Type-safe ORM with excellent TypeScript integration
+- **Drizzle Kit**: Migration and schema management tool for Drizzle ORM
+
+### Development and Build Tools
+- **Vite**: Fast build tool and development server with hot module replacement
+- **TypeScript**: Static type checking for enhanced developer experience and code reliability
+- **ESBuild**: Fast JavaScript bundler for production builds
+
+### Form Validation and Utilities
+- **Zod**: Schema validation library for runtime type checking and form validation
+- **date-fns**: Lightweight date utility library for date formatting and manipulation
+- **clsx**: Utility for conditional CSS class names
+- **class-variance-authority**: Utility for creating variant-based component APIs
+
+### Session Management
+- **connect-pg-simple**: PostgreSQL session store for Express.js session management
+- **Express Session**: Session middleware for user authentication and state persistence
