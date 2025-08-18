@@ -7,7 +7,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingUp, Bell, Share2, Clock, ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import CitySearch from "@/components/ui/city-search";
 import { useToast } from "@/hooks/use-toast";
 import { 
   Select, 
@@ -163,7 +162,6 @@ const MOCK_LISTINGS: Listing[] = [
 export default function BrowseCategories() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCity, setSelectedCity] = useState("Austin");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [sortBy, setSortBy] = useState("soonest");
   const { toast } = useToast();
@@ -187,14 +185,7 @@ export default function BrowseCategories() {
     }
   };
 
-  const handleCitySearch = (cityData: string | { name: string; state: string; country: string }) => {
-    if (typeof cityData === 'string') {
-      setSelectedCity(cityData);
-    } else {
-      setSelectedCity(cityData.name.toLowerCase());
-      setLocation(`/city/${cityData.name.toLowerCase()}`);
-    }
-  };
+
 
   const handleNotifyMe = (listingId: number) => {
     toast({
@@ -211,15 +202,13 @@ export default function BrowseCategories() {
     });
   };
 
-  // Mock query for listings
+  // Mock query for listings - show all listings across cities when category is selected
   const { data: listings = [], isLoading } = useQuery({
-    queryKey: ['/api/listings', selectedCity, selectedCategory, sortBy],
+    queryKey: ['/api/listings', selectedCategory, sortBy],
     queryFn: () => {
       return new Promise<Listing[]>((resolve) => {
         setTimeout(() => {
-          let filtered = MOCK_LISTINGS.filter(listing => 
-            listing.city.toLowerCase() === selectedCity.toLowerCase()
-          );
+          let filtered = MOCK_LISTINGS;
           
           if (selectedCategory !== "All Categories") {
             filtered = filtered.filter(listing => listing.category === selectedCategory);
@@ -234,6 +223,11 @@ export default function BrowseCategories() {
             } else if (sortBy === "featured") {
               const tierOrder = { tier3: 0, tier2: 1, free: 2 };
               return tierOrder[a.tier] - tierOrder[b.tier];
+            } else if (sortBy === "just-opened") {
+              filtered = filtered.filter(listing => listing.status === "recently-opened");
+              const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2020-01-01");
+              const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2020-01-01");
+              return dateB.getTime() - dateA.getTime();
             }
             return 0;
           });
@@ -242,7 +236,6 @@ export default function BrowseCategories() {
         }, 300);
       });
     },
-    enabled: !!selectedCity,
   });
 
   const filteredCategories = CATEGORIES.filter(category =>
@@ -283,10 +276,12 @@ export default function BrowseCategories() {
             <div className="max-w-2xl mx-auto">
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                <CitySearch 
-                  onCitySelect={handleCitySearch}
-                  placeholder="Enter city or ZIP to discover upcoming businesses & events"
+                <Input
+                  placeholder="Search categories or business types..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
+                  data-testid="input-category-search"
                 />
               </div>
             </div>
@@ -342,7 +337,7 @@ export default function BrowseCategories() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      All Categories in {selectedCity === 'austin' ? 'Austin, TX' : selectedCity}
+                      All Categories
                     </h2>
                     <p className="text-gray-600 text-sm">Find exactly what you're looking for</p>
                   </div>
@@ -380,7 +375,7 @@ export default function BrowseCategories() {
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-dark-navy mb-1">
-                    {selectedCategory === "All Categories" ? "Featured Listings" : selectedCategory} in {selectedCity === 'austin' ? 'Austin, TX' : selectedCity}
+                    {selectedCategory === "All Categories" ? "Featured Listings" : selectedCategory}
                   </h2>
                   <p className="text-gray-600 text-sm">
                     {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
@@ -435,7 +430,7 @@ export default function BrowseCategories() {
                     No listings found in this category
                   </h3>
                   <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
-                    Be the first to know when businesses in {selectedCategory} launch in {selectedCity}. 
+                    Be the first to know when businesses in {selectedCategory} launch near you. 
                   </p>
                   <div className="flex flex-col sm:flex-row justify-center gap-4">
                     <Button 
@@ -495,7 +490,7 @@ export default function BrowseCategories() {
                           <div className="space-y-2 mb-4">
                             <div className="flex items-center gap-2 text-sm text-gray-600">
                               <MapPin size={14} className="text-gray-400" />
-                              <span className="font-medium">{listing.neighborhood || listing.city}</span>
+                              <span className="font-medium">{listing.city}, {listing.neighborhood ? listing.neighborhood + ' • ' : ''}</span>
                             </div>
                             
                             <div className="flex items-center gap-2 text-sm text-gray-600">
