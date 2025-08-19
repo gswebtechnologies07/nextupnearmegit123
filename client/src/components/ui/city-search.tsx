@@ -243,7 +243,11 @@ export default function CitySearch({
             )}
           </div>
           <Button 
-            onClick={handleSearch}
+            onClick={(e) => {
+              e.preventDefault();
+              console.log("Search button clicked");
+              handleSearch();
+            }}
             className="px-4 sm:px-8 py-2.5 sm:py-3 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-xl text-sm sm:text-base"
             data-testid="button-city-search"
           >
