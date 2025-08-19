@@ -898,9 +898,10 @@ export default function CityListings() {
                         </Button>
                         <Button
                           type="submit"
-                          className="flex-1 bg-[#00BFA6] hover:bg-[#008577] text-white"
+                          variant="outline"
+                          className="flex-1"
                         >
-                          <Bell className="mr-2" size={16} />
+                          <Bell className="mr-2 text-gray-600" size={16} />
                           Get Notified
                         </Button>
                       </div>
@@ -1089,10 +1090,12 @@ export default function CityListings() {
                   <div className="flex flex-col sm:flex-row justify-center gap-4">
                     <Button 
                       onClick={() => setShowNotificationDialog(true)}
-                      className="bg-gradient-to-r from-num-teal to-num-teal/90 hover:from-num-teal/90 hover:to-num-teal/80 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300"
+                      variant="outline"
+                      size="sm"
+                      className="px-3 py-2 rounded-xl"
                       data-testid="button-get-notified"
                     >
-                      <Bell size={18} />
+                      <Bell size={16} className="text-gray-600" />
                     </Button>
                     <Button 
                       variant="outline"
@@ -1210,14 +1213,15 @@ export default function CityListings() {
                             )}
                             <Button
                               size="sm"
+                              variant="outline"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleNotifyMe(listing.id);
                               }}
-                              className="flex-1 bg-[#00BFA6] hover:bg-[#008577] text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                              className="px-2 rounded-xl"
                               data-testid={`button-notify-${listing.id}`}
                             >
-                              <Bell size={14} />
+                              <Bell size={14} className="text-gray-600" />
                             </Button>
                             <Button
                               size="sm"

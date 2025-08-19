@@ -780,7 +780,7 @@ export default function BrowseCategories() {
                               size="sm"
                               variant="outline"
                               onClick={() => handleNotifyMe(listing.id)}
-                              className="flex-1 rounded-xl"
+                              className="px-2 rounded-xl"
                               data-testid={`button-notify-${listing.id}`}
                             >
                               <Bell size={14} className="text-gray-600" />
@@ -890,8 +890,7 @@ export default function BrowseCategories() {
           business={{
             id: selectedListing.id.toString(),
             name: selectedListing.name,
-            city: selectedListing.city,
-            openingDate: selectedListing.openingDate || "Coming Soon"
+            city: selectedListing.city
           }}
         />
       )}
