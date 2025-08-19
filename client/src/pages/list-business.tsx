@@ -1085,6 +1085,18 @@ export default function ListBusiness() {
 
         <Footer />
         <ScrollToTop />
+
+        {/* Duplicate Alert Dialog - Available during form step */}
+        {duplicateData && (
+          <DuplicateAlertDialog
+            isOpen={showDuplicateDialog}
+            onClose={() => setShowDuplicateDialog(false)}
+            matches={duplicateData.matches}
+            confidence={duplicateData.confidence}
+            onAction={handleDuplicateAction}
+            onContinueAnyway={handleContinueAnyway}
+          />
+        )}
       </div>
     );
   }
