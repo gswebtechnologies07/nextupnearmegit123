@@ -12,7 +12,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates, H1Templates } from "@/lib/seo";
-import CitySearch from "@/components/ui/city-search";
+// import CitySearch from "@/components/ui/city-search"; // Removed - using simple search instead
 
 export default function CityComingSoonPage() {
   const [, setLocation] = useLocation();
