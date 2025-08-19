@@ -146,6 +146,13 @@ export default function JustOpened() {
     selectedCity === 'all' || business.city.toLowerCase() === selectedCity.toLowerCase()
   );
 
+  // Debug logging
+  console.log('Just Opened Debug:');
+  console.log('Selected city:', selectedCity);
+  console.log('Available businesses:', RECENTLY_OPENED.map(b => ({ name: b.name, city: b.city })));
+  console.log('Filtered businesses:', filteredBusinesses.map(b => ({ name: b.name, city: b.city })));
+  console.log('Filtered count:', filteredBusinesses.length);
+
 
 
   const handleViewAll = () => {
@@ -188,6 +195,14 @@ export default function JustOpened() {
             </div>
           </div>
         </div>
+
+        {/* Debug Info */}
+        {filteredBusinesses.length === 0 && (
+          <div className="text-center py-8">
+            <p className="text-gray-500">No recently opened businesses found in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}.</p>
+            <p className="text-sm text-gray-400 mt-2">Selected: {selectedCity} | Available cities: {RECENTLY_OPENED.map(b => b.city).join(', ')}</p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl mx-auto">
           {filteredBusinesses.slice(0, 4).map((business) => (
