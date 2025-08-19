@@ -745,9 +745,7 @@ export default function CityListings() {
                 className="w-full"
                 data-testid="city-search-listings"
               />
-              <p className="text-sm text-gray-600 mt-2 text-center">
-                Try: Austin, New York, Chicago, San Francisco (these cities have active listings)
-              </p>
+
             </div>
           </div>
           
