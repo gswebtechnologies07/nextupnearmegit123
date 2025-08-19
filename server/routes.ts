@@ -182,6 +182,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       // Debug: Check if this route sees businesses
       console.log("GET /api/businesses - checking database...");
+      console.log("Query params:", req.query);
       
       const { city, category, status, isFeatured, isJustOpened, limit } = req.query;
       
@@ -194,7 +195,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         limit: limit ? parseInt(limit as string) : undefined,
       };
 
+      console.log("Applied filters:", filters);
       const businesses = await storage.getBusinesses(filters);
+      console.log(`Found ${businesses.length} businesses after filtering`);
       res.json(businesses);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch businesses" });
