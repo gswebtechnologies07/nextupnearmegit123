@@ -138,8 +138,7 @@ const LISTING_TIERS = [
       "Homepage spotlight",
       "Newsletter inclusion",
       "Available based on subcategory availability",
-      "Advanced dashboard",
-      "All business/event information unblocked"
+      "Advanced dashboard"
     ],
     color: "border-yellow-400",
     popular: false
