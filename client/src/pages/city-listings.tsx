@@ -38,6 +38,30 @@ import CitySearch from "@/components/ui/city-search";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
 
+const CATEGORIES = [
+  "Food & Drink",
+  "Retail & Stores", 
+  "Fitness & Wellness",
+  "Entertainment",
+  "Services",
+  "Healthcare",
+  "Automotive",
+  "Professional Services"
+];
+
+const SORT_OPTIONS = [
+  { value: "soonest", label: "Opening Soonest" },
+  { value: "featured", label: "Featured First" },
+  { value: "just-opened", label: "Just Opened" },
+  { value: "recent", label: "Recently Added" }
+];
+
+const LISTING_TYPE_OPTIONS = [
+  { value: "All", label: "All" },
+  { value: "Businesses", label: "Businesses" },
+  { value: "Events/Promotions", label: "Events/Promotions" }
+];
+
 interface Listing {
   id: string;
   name: string;
@@ -54,34 +78,7 @@ interface Listing {
   type: "business" | "event";
 }
 
-const CATEGORIES = [
-  "All Categories",
-  "Food & Drink",
-  "Retail & Shopping", 
-  "Health & Wellness",
-  "Entertainment",
-  "Services",
-  "Events",
-  "Arts & Culture",
-  "Fitness",
-  "Beauty",
-  "Professional Services",
-  "Technology",
-  "Other"
-];
 
-const SORT_OPTIONS = [
-  { value: "soonest", label: "Soonest Opening" },
-  { value: "featured", label: "Featured First" },
-  { value: "recent", label: "Recently Added" },
-  { value: "just-opened", label: "Just Opened" }
-];
-
-const LISTING_TYPE_OPTIONS = [
-  { value: "All", label: "All" },
-  { value: "Businesses", label: "Businesses" },
-  { value: "Events/Promotions", label: "Events/Promotions" }
-];
 
 const MOCK_LISTINGS: Listing[] = [
   {
@@ -149,6 +146,7 @@ export default function CityListings() {
   const [sortBy, setSortBy] = useState("soonest");
   const [listingType, setListingType] = useState("All");
   const [statusFilter, setStatusFilter] = useState<"all" | "recently-opened" | "featured">("all");
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
 
   const [showNotificationDialog, setShowNotificationDialog] = useState(false);
   const [selectedBusinessForNotification, setSelectedBusinessForNotification] = useState<Listing | null>(null);
@@ -359,30 +357,60 @@ export default function CityListings() {
         <Header />
       </div>
       
-      {/* Compact Fixed Header - Only back arrow and city title */}
-      <section className="fixed top-0 md:top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          {/* Compact Header - Only back arrow, title, and search icon */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+      {/* Hero Section with Fixed Search - always stays at top */}
+      <section className="fixed top-0 md:top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md" data-testid="search-filter-section">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          {/* Header with Back Arrow */}
+          <div className="text-center mb-4">
+            <div className="relative mb-4">
               <Button
                 variant="ghost"
                 onClick={() => setLocation('/')}
-                className="p-2 text-gray-600 hover:text-gray-800"
+                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-gray-600 hover:text-gray-800"
                 data-testid="button-back-home"
               >
                 <ArrowLeft size={20} />
               </Button>
-              <h1 className="text-lg sm:text-xl font-bold text-dark-navy">
+              <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
                 {displayCityName}
               </h1>
             </div>
+            <p className="text-gray-600 text-sm sm:text-base mb-4">
+              Discover upcoming businesses and events in your area
+            </p>
+          </div>
+          
+          {/* Collapsible Filters */}
+          <div>
+            <button
+              onClick={() => setFiltersExpanded(!filtersExpanded)}
+              className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-4 hover:text-gray-800 transition-colors mx-auto"
+              data-testid="button-toggle-filters"
+            >
+              <Filter size={16} />
+              <span>Filter by</span>
+              {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+            </button>
             
-            {/* Filter by dropdown - centered like browse categories page */}
-            <div className="flex justify-center">
+            {filtersExpanded && (
+              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center animate-in slide-in-from-top-2 duration-200">
+                <div className="flex gap-3 flex-wrap justify-center">
+              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="All Categories">All Categories</SelectItem>
+                  {CATEGORIES.map((category) => (
+                    <SelectItem key={category.name} value={category.name}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-40 rounded-lg border-gray-300" data-testid="select-filter-by">
-                  <Filter size={16} className="mr-2" />
+                <SelectTrigger className="w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -393,15 +421,30 @@ export default function CityListings() {
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+              
+              <Select value={listingType} onValueChange={setListingType}>
+                <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-listing-type">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LISTING_TYPE_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Main content with consistent top spacing */}
-      <div className="pt-20 md:pt-24 min-h-screen bg-gray-50" style={{ paddingTop: '6rem' }}>
+      {/* Main content with proper top spacing for fixed search section */}
+      <div className="pt-44 md:pt-52 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid lg:grid-cols-4 gap-8">
+          <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
             {/* Recently Opened Section - Only show if not filtering */}
