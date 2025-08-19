@@ -186,7 +186,12 @@ export default function BusinessProfile() {
         email: "hello@manhattantechhub.com",
         website: "https://manhattantechhub.com",
         isFeatured: true,
-        isJustOpened: true
+        isJustOpened: true,
+        socialMedia: {
+          linkedin: "https://linkedin.com/company/manhattantechhub",
+          twitter: "https://x.com/manhattantech",
+          instagram: "https://instagram.com/manhattantechhub"
+        }
       },
       // Chicago listings
       {
@@ -230,7 +235,12 @@ export default function BusinessProfile() {
         email: "info@goldengatefitness.com",
         website: "https://goldengatefitness.com",
         isFeatured: true,
-        isJustOpened: true
+        isJustOpened: true,
+        socialMedia: {
+          instagram: "https://instagram.com/goldengatefitness",
+          facebook: "https://facebook.com/goldengatefitness",
+          twitter: "https://x.com/goldengatefitness"
+        }
       },
       // Denver listings
       {
@@ -421,7 +431,11 @@ export default function BusinessProfile() {
         email: "leasing@austinbusinesscenter.com",
         website: "https://austinbusinesscenter.com",
         isFeatured: false,
-        isJustOpened: false
+        isJustOpened: false,
+        socialMedia: {
+          linkedin: "https://linkedin.com/company/austinbusinesscenter",
+          facebook: "https://facebook.com/austinbusinesscenter"
+        }
       },
       {
         id: "18",
@@ -442,7 +456,12 @@ export default function BusinessProfile() {
         email: "membership@elitecountryclub.com",
         website: "https://elitecountryclub.com",
         isFeatured: true,
-        isJustOpened: false
+        isJustOpened: false,
+        socialMedia: {
+          instagram: "https://instagram.com/elitecountryclub",
+          linkedin: "https://linkedin.com/company/elitecountryclub",
+          facebook: "https://facebook.com/elitecountryclub"
+        }
       },
       // Events and Promotions Examples
       {

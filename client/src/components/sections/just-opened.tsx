@@ -24,7 +24,11 @@ const RECENTLY_OPENED = [
     description: "Eco-friendly fitness studio with sustainable equipment and outdoor classes. Our mission is to provide a healthy space for both your body and the environment.",
     tags: ["Yoga", "HIIT", "Sustainable"],
     isJustOpened: true,
-    tier: "tier2"
+    tier: "tier2",
+    socialMedia: {
+      instagram: "https://instagram.com/verdefitnessstudio",
+      facebook: "https://facebook.com/verdefitnessstudio"
+    }
   },
   {
     id: "5",
@@ -74,7 +78,12 @@ const RECENTLY_OPENED = [
     description: "Modern coworking space designed for tech startups and freelancers. Features high-speed internet, meeting rooms, and networking events.",
     tags: ["Coworking", "Tech", "Networking"],
     isJustOpened: true,
-    tier: "tier2"
+    tier: "tier2",
+    socialMedia: {
+      linkedin: "https://linkedin.com/company/techhubcoworking",
+      twitter: "https://x.com/techhubsf",
+      instagram: "https://instagram.com/techhubsf"
+    }
   },
   {
     id: "9",
