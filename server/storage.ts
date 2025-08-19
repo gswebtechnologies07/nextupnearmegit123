@@ -140,6 +140,14 @@ export class MemStorage implements IStorage {
   private platformStats: PlatformStats | null;
   private cities: Map<string, City>;
   private cityWaitlist: Map<string, CityWaitlist>;
+  private businessLogins: Map<string, {
+    businessId: string;
+    email: string;
+    password: string;
+    token: string;
+    createdAt: Date;
+    lastLogin: Date | null;
+  }>;
 
   constructor() {
     this.users = new Map();
@@ -151,6 +159,7 @@ export class MemStorage implements IStorage {
     this.platformStats = null;
     this.cities = new Map();
     this.cityWaitlist = new Map();
+    this.businessLogins = new Map();
     
     // Initialize platform stats and sample cities
     this.initPlatformStats();
@@ -158,6 +167,7 @@ export class MemStorage implements IStorage {
     
     // Add sample data for demo
     this.initSampleData();
+    this.initSampleLoginData();
   }
 
   private initSampleData() {
@@ -1536,7 +1546,7 @@ export class MemStorage implements IStorage {
         } : undefined,
         phone: business.phone || undefined,
         website: business.website || undefined,
-        flagCount: business.flagCount,
+        flagCount: business.flagCount || 0,
         views: business.analytics?.views || 0,
         clicks: business.analytics?.clicks || 0,
       });
@@ -1579,6 +1589,148 @@ export class MemStorage implements IStorage {
     this.businesses.set(businessId, business);
     
     return business;
+  }
+
+  // Lifecycle Management
+  async processLifecycleUpdates(): Promise<number> {
+    let updatedCount = 0;
+    
+    for (const [id, business] of this.businesses.entries()) {
+      const now = new Date();
+      let statusChanged = false;
+      
+      // Check if business should become "Recently Opened"
+      if (business.status === "approved" && business.openingDate && 
+          business.openingDate <= now && 
+          (now.getTime() - business.openingDate.getTime()) < (7 * 24 * 60 * 60 * 1000)) {
+        business.status = "recently-opened";
+        statusChanged = true;
+      }
+      
+      // Check if business should become "Open Today"  
+      if (business.openingDate && 
+          business.openingDate.toDateString() === now.toDateString()) {
+        business.status = "open-today";
+        statusChanged = true;
+      }
+      
+      // Check if business should expire
+      if (business.openingDate && business.status !== "expired") {
+        const daysSinceOpening = (now.getTime() - business.openingDate.getTime()) / (24 * 60 * 60 * 1000);
+        if (daysSinceOpening > 30) {
+          business.status = "expired";
+          statusChanged = true;
+        }
+      }
+      
+      if (statusChanged) {
+        business.lastStatusChange = now;
+        this.businesses.set(id, business);
+        updatedCount++;
+      }
+    }
+    
+    return updatedCount;
+  }
+
+  async checkOpeningDates(): Promise<Business[]> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    return Array.from(this.businesses.values()).filter(business => {
+      if (!business.openingDate) return false;
+      const openingDate = new Date(business.openingDate);
+      openingDate.setHours(0, 0, 0, 0);
+      return openingDate.getTime() === today.getTime();
+    });
+  }
+
+  async checkExpirationDates(): Promise<Business[]> {
+    const now = new Date();
+    const expiring = [];
+    
+    for (const business of this.businesses.values()) {
+      if (business.openingDate && business.status !== "expired") {
+        const daysSinceOpening = (now.getTime() - business.openingDate.getTime()) / (24 * 60 * 60 * 1000);
+        if (daysSinceOpening > 30) {
+          expiring.push(business);
+        }
+      }
+    }
+    
+    return expiring;
+  }
+
+  async extendVisibility(id: string, additionalDays: number): Promise<Business | undefined> {
+    const business = this.businesses.get(id);
+    if (!business || business.tier !== 'tier3') {
+      return undefined;
+    }
+    
+    // Extend visibility for Featured tier businesses
+    if (business.openingDate) {
+      const extendedDate = new Date(business.openingDate.getTime() + (additionalDays * 24 * 60 * 60 * 1000));
+      business.openingDate = extendedDate;
+    }
+    
+    this.businesses.set(id, business);
+    return business;
+  }
+
+  // Platform Statistics
+  async getPlatformStats(): Promise<PlatformStats | undefined> {
+    if (this.platformStats.size === 0) {
+      // Initialize default stats
+      const defaultStats: PlatformStats = {
+        id: "main",
+        totalListings: 0,
+        activeCities: 0,
+        weeklyDigestSubscribers: 0,
+        totalBusinessesOpened: 0,
+        averageRating: 4.8,
+        totalReviews: 0,
+        isManual: false,
+        lastUpdated: new Date()
+      };
+      this.platformStats.set("main", defaultStats);
+    }
+    
+    return this.platformStats.get("main");
+  }
+
+  async updatePlatformStats(stats: Partial<PlatformStats>): Promise<PlatformStats | undefined> {
+    const currentStats = await this.getPlatformStats();
+    if (!currentStats) return undefined;
+    
+    const updatedStats = {
+      ...currentStats,
+      ...stats,
+      lastUpdated: new Date()
+    };
+    
+    this.platformStats.set("main", updatedStats);
+    return updatedStats;
+  }
+
+  async getCalculatedStats(): Promise<PlatformStats> {
+    const totalListings = this.businesses.size;
+    const activeCities = new Set(Array.from(this.businesses.values()).map(b => b.city)).size;
+    const weeklyDigestSubscribers = this.weeklyDigests.size;
+    const totalBusinessesOpened = Array.from(this.businesses.values()).filter(
+      b => b.status === "approved" || b.status === "recently-opened" || b.status === "open-today"
+    ).length;
+    
+    return {
+      id: "main",
+      totalListings,
+      activeCities,
+      weeklyDigestSubscribers,
+      totalBusinessesOpened,
+      averageRating: 4.8,
+      totalReviews: totalListings * 3, // Approximate
+      isManual: false,
+      lastUpdated: new Date()
+    };
   }
 }
 

@@ -291,11 +291,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all business accounts for admin management
   app.get("/api/admin/business-accounts", async (req, res) => {
     try {
+      console.log('Fetching business accounts for admin...');
       const accounts = await storage.getAllBusinessAccounts();
+      console.log(`Found ${accounts.length} business accounts`);
       res.json(accounts);
     } catch (error) {
       console.error('Admin business accounts fetch error:', error);
-      res.status(500).json({ message: "Failed to fetch business accounts" });
+      console.error('Error stack:', (error as Error).stack);
+      res.status(500).json({ message: "Failed to fetch business accounts", error: (error as Error).message });
     }
   });
 
