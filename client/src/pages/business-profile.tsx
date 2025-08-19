@@ -20,6 +20,8 @@ import {
   Bell, 
   Star,
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   DollarSign,
   Users,
@@ -40,8 +42,7 @@ export default function BusinessProfile() {
   const [flagReason, setFlagReason] = useState("");
 
   // Mock business data lookup for city listings
-  const getMockBusiness = (businessId: string) => {
-    const MOCK_LISTINGS = [
+  const MOCK_LISTINGS = [
       // Austin listings
       {
         id: "1",
@@ -211,8 +212,26 @@ export default function BusinessProfile() {
         isJustOpened: false
       }
     ];
-    
+
+  const getMockBusiness = (businessId: string) => {
     return MOCK_LISTINGS.find(listing => listing.id === businessId);
+  };
+
+  // Get navigation helpers
+  const getBusinessNavigation = (currentBusinessId: string, currentCity?: string) => {
+    // Filter businesses by city if specified
+    const cityBusinesses = currentCity 
+      ? MOCK_LISTINGS.filter(business => business.city?.toLowerCase() === currentCity.toLowerCase())
+      : MOCK_LISTINGS;
+    
+    const currentIndex = cityBusinesses.findIndex(business => business.id === currentBusinessId);
+    
+    return {
+      previousBusiness: currentIndex > 0 ? cityBusinesses[currentIndex - 1] : null,
+      nextBusiness: currentIndex < cityBusinesses.length - 1 ? cityBusinesses[currentIndex + 1] : null,
+      currentPosition: currentIndex + 1,
+      totalBusinesses: cityBusinesses.length
+    };
   };
 
   const { data: business, isLoading } = useQuery({
@@ -228,6 +247,9 @@ export default function BusinessProfile() {
     },
     enabled: !!id,
   }) as { data: any, isLoading: boolean };
+
+  // Get navigation data
+  const navigation = business ? getBusinessNavigation(id!, business.city) : null;
 
   // Generate SEO data for business profile
   const seoData = business ? 
@@ -402,13 +424,54 @@ export default function BusinessProfile() {
       </div>
       
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Back Navigation - Arrow Only */}
-        <div className="mb-4">
+        {/* Navigation Bar */}
+        <div className="flex items-center justify-between mb-6">
+          {/* Back to city listings */}
           <Link href={business?.city ? `/city/${business.city.toLowerCase()}` : "/"}>
             <Button variant="outline" size="sm" className="p-2">
               <ArrowLeft className="w-4 h-4" />
             </Button>
           </Link>
+
+          {/* Previous/Next Navigation */}
+          {navigation && (
+            <div className="flex items-center space-x-3">
+              {/* Previous Button */}
+              {navigation.previousBusiness ? (
+                <Link href={`/business/${navigation.previousBusiness.id}`}>
+                  <Button variant="outline" size="sm" className="flex items-center space-x-2">
+                    <ChevronLeft className="w-4 h-4" />
+                    <span className="hidden sm:inline">Previous</span>
+                  </Button>
+                </Link>
+              ) : (
+                <Button variant="outline" size="sm" disabled className="flex items-center space-x-2">
+                  <ChevronLeft className="w-4 h-4" />
+                  <span className="hidden sm:inline">Previous</span>
+                </Button>
+              )}
+
+              {/* Position Counter */}
+              <span className="text-sm text-gray-600 px-2">
+                {navigation.currentPosition} of {navigation.totalBusinesses}
+              </span>
+
+              {/* Next Button */}
+              {navigation.nextBusiness ? (
+                <Link href={`/business/${navigation.nextBusiness.id}`}>
+                  <Button variant="outline" size="sm" className="flex items-center space-x-2">
+                    <span className="hidden sm:inline">Next</span>
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </Link>
+              ) : (
+                <Button variant="outline" size="sm" disabled className="flex items-center space-x-2">
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Business Header */}
