@@ -37,6 +37,7 @@ export default function CityComingSoonPage() {
   const [showSuggestForm, setShowSuggestForm] = useState(false);
   const [showShareOptions, setShowShareOptions] = useState(false);
   const [showBusinessOwnerShare, setShowBusinessOwnerShare] = useState(false);
+  const [searchCityQuery, setSearchCityQuery] = useState("");
 
   // Get city signup count
   const { data: cityStats } = useQuery({
@@ -191,27 +192,43 @@ export default function CityComingSoonPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <CitySearch 
-                showButton={true}
-                buttonText="Search"
-                onCitySelect={(city) => {
-                  console.log("onCitySelect called with:", city);
-                  const citySlug = city.name.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
-                  const liveCities = ['austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'];
-                  
-                  console.log("Generated citySlug:", citySlug);
-                  console.log("Live cities:", liveCities);
-                  console.log("Is live city?", liveCities.includes(citySlug));
-                  
-                  if (liveCities.includes(citySlug)) {
-                    console.log("Navigating to:", `/city/${citySlug}`);
-                    setLocation(`/city/${citySlug}`);
-                  } else {
-                    console.log("Navigating to coming soon:", `/city/${citySlug}/coming-soon`);
-                    setLocation(`/city/${citySlug}/coming-soon`);
-                  }
-                }} 
-              />
+              <div className="flex gap-2">
+                <Input
+                  type="text"
+                  placeholder="Enter city name (e.g., Austin, New York)"
+                  value={searchCityQuery}
+                  onChange={(e) => setSearchCityQuery(e.target.value)}
+                  className="flex-1"
+                  data-testid="input-simple-city-search"
+                />
+                <Button 
+                  onClick={() => {
+                    if (searchCityQuery.trim()) {
+                      console.log("Searching for city:", searchCityQuery);
+                      const citySlug = searchCityQuery.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+                      const liveCities = ['austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'];
+                      
+                      console.log("Generated citySlug:", citySlug);
+                      console.log("Is live city?", liveCities.includes(citySlug));
+                      
+                      if (liveCities.includes(citySlug)) {
+                        console.log("Navigating to:", `/city/${citySlug}`);
+                        setLocation(`/city/${citySlug}`);
+                      } else {
+                        console.log("Navigating to coming soon:", `/city/${citySlug}/coming-soon`);
+                        setLocation(`/city/${citySlug}/coming-soon`);
+                      }
+                    }
+                  }}
+                  className="bg-accent hover:bg-accent/90"
+                  data-testid="button-simple-city-search"
+                >
+                  Search
+                </Button>
+              </div>
+              <p className="text-sm text-gray-600 mt-2">
+                Try: Austin, New York, Chicago, San Francisco (these cities have active listings)
+              </p>
             </CardContent>
           </Card>
         </div>
