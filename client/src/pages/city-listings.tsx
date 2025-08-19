@@ -87,6 +87,7 @@ interface Listing {
 
 
 const MOCK_LISTINGS: Listing[] = [
+  // Austin listings
   {
     id: "1",
     name: "The Coffee Lab",
@@ -141,6 +142,65 @@ const MOCK_LISTINGS: Listing[] = [
     tier: "tier2",
     status: "upcoming",
     type: "event"
+  },
+  // New York listings
+  {
+    id: "5",
+    name: "Brooklyn Artisan Bakery",
+    category: "Food & Drink",
+    subcategory: "Bakery",
+    city: "New York",
+    neighborhood: "Brooklyn",
+    openingDate: "2025-03-10",
+    image: "🥖",
+    description: "Fresh artisan breads and pastries daily",
+    tier: "tier2",
+    status: "upcoming",
+    type: "business"
+  },
+  {
+    id: "6",
+    name: "Manhattan Tech Hub",
+    category: "Professional Services",
+    subcategory: "Coworking Space",
+    city: "New York",
+    neighborhood: "Manhattan",
+    openingDate: "2025-04-15",
+    image: "💻",
+    description: "Modern coworking space for tech startups",
+    tier: "tier3",
+    status: "upcoming",
+    type: "business"
+  },
+  // Chicago listings
+  {
+    id: "7",
+    name: "Deep Dish Deluxe",
+    category: "Food & Drink",
+    subcategory: "Restaurant",
+    city: "Chicago",
+    neighborhood: "Downtown",
+    openingDate: "2025-03-20",
+    image: "🍕",
+    description: "Authentic Chicago deep dish pizza",
+    tier: "tier2",
+    status: "upcoming",
+    type: "business"
+  },
+  // San Francisco listings  
+  {
+    id: "8",
+    name: "Golden Gate Fitness",
+    category: "Fitness",
+    subcategory: "Gym",
+    city: "San Francisco",
+    neighborhood: "Mission District",
+    openingDate: "2025-04-05",
+    image: "🏃‍♂️",
+    description: "State-of-the-art fitness facility",
+    tier: "tier3",
+    status: "upcoming",
+    type: "business"
   }
 ];
 
@@ -272,9 +332,10 @@ export default function CityListings() {
         setTimeout(() => {
           let filtered = cityName === 'all' ? 
             MOCK_LISTINGS : 
-            MOCK_LISTINGS.filter(listing => 
-              listing.city.toLowerCase() === cityName.toLowerCase()
-            );
+            MOCK_LISTINGS.filter(listing => {
+              const citySlug = listing.city.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+              return citySlug === cityName.toLowerCase() || listing.city.toLowerCase() === cityName.toLowerCase();
+            });
           
           if (selectedCategory !== "All Categories") {
             filtered = filtered.filter(listing => listing.category === selectedCategory);
@@ -397,9 +458,11 @@ export default function CityListings() {
     }
   };
 
-  const recentlyOpened = MOCK_LISTINGS.filter(listing => 
-    listing.status === "recently-opened" && listing.city.toLowerCase() === cityName.toLowerCase()
-  );
+  const recentlyOpened = MOCK_LISTINGS.filter(listing => {
+    if (listing.status !== "recently-opened") return false;
+    const citySlug = listing.city.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+    return citySlug === cityName.toLowerCase() || listing.city.toLowerCase() === cityName.toLowerCase();
+  });
 
   const upcomingEvents = listings.filter(listing => listing.type === "event");
 
