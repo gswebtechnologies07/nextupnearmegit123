@@ -525,13 +525,83 @@ export default function CityListings() {
                 <span className="text-gray-600 ml-1">have already signed up to be notified</span>
               </div>
 
-              {/* Get Notified Button */}
-              <Button
-                onClick={() => setShowComingSoonDialog(true)}
-                className="bg-[#00BFA6] hover:bg-[#008577] text-white py-4 px-8 text-lg font-semibold mb-8"
-              >
-                Get Notified When We Launch
-              </Button>
+              {/* Get Notified Form */}
+              {!showComingSoonDialog ? (
+                <Button
+                  onClick={() => setShowComingSoonDialog(true)}
+                  className="bg-[#00BFA6] hover:bg-[#008577] text-white py-4 px-8 text-lg font-semibold mb-8"
+                >
+                  Get Notified When We Launch
+                </Button>
+              ) : (
+                <div className="max-w-md mx-auto mb-8 bg-white rounded-lg shadow-lg p-6 border">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">Join the Waitlist</h3>
+                  <Form {...notificationForm}>
+                    <form onSubmit={notificationForm.handleSubmit((data) => {
+                      toast({
+                        title: "Thanks for signing up!",
+                        description: `We'll email you when NextUpNearMe launches in ${comingSoonCity}.`,
+                      });
+                      setShowComingSoonDialog(false);
+                      setShowComingSoon(false);
+                      notificationForm.reset();
+                    })} className="space-y-4">
+                      <FormField
+                        control={notificationForm.control}
+                        name="name"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input placeholder="Enter your name" {...field} className="text-center" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={notificationForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input placeholder="Enter your email" type="email" {...field} className="text-center" />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={notificationForm.control}
+                        name="city"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Input {...field} value={comingSoonCity} readOnly className="text-center bg-gray-50" />
+                            </FormControl>
+                          </FormItem>
+                        )}
+                      />
+                      <div className="flex gap-3 pt-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setShowComingSoonDialog(false)}
+                          className="flex-1"
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          type="submit"
+                          className="flex-1 bg-[#00BFA6] hover:bg-[#008577] text-white"
+                        >
+                          <Bell className="mr-2" size={16} />
+                          Get Notified
+                        </Button>
+                      </div>
+                    </form>
+                  </Form>
+                </div>
+              )}
 
               {/* Back Button */}
               <div>
@@ -977,88 +1047,6 @@ export default function CityListings() {
                 >
                   <Bell className="mr-2" size={16} />
                   {selectedBusinessForNotification ? 'Notify Me' : 'Get Notified'}
-                </Button>
-              </div>
-            </form>
-          </Form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Coming Soon City Notification Dialog */}
-      <Dialog open={showComingSoonDialog} onOpenChange={setShowComingSoonDialog}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-dark-navy">
-              Get Notified When We Launch
-            </DialogTitle>
-            <DialogDescription className="text-gray-600">
-              We'll email you when NextUpNearMe goes live in {comingSoonCity}.
-            </DialogDescription>
-          </DialogHeader>
-          <Form {...notificationForm}>
-            <form onSubmit={notificationForm.handleSubmit((data) => {
-              toast({
-                title: "Thanks for signing up!",
-                description: `We'll email you when NextUpNearMe launches in ${comingSoonCity}.`,
-              });
-              setShowComingSoonDialog(false);
-              setShowComingSoon(false);
-              notificationForm.reset();
-            })} className="space-y-4">
-              <FormField
-                control={notificationForm.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Your name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={notificationForm.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input placeholder="your@email.com" type="email" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={notificationForm.control}
-                name="city"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>City</FormLabel>
-                    <FormControl>
-                      <Input {...field} value={comingSoonCity} readOnly className="bg-gray-50" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="flex gap-3 pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowComingSoonDialog(false)}
-                  className="flex-1"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  className="flex-1 bg-[#00BFA6] hover:bg-[#008577] text-white"
-                >
-                  <Bell className="mr-2" size={16} />
-                  Get Notified
                 </Button>
               </div>
             </form>
