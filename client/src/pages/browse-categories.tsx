@@ -194,7 +194,7 @@ export default function BrowseCategories() {
 
   // Get all subcategories for autocomplete
   const allSubcategories = CATEGORIES.flatMap(category => category.subcategories);
-  const uniqueSubcategories = [...new Set(allSubcategories)];
+  const uniqueSubcategories = Array.from(new Set(allSubcategories));
 
   // Update suggestions based on search term
   useEffect(() => {
@@ -398,139 +398,144 @@ export default function BrowseCategories() {
             <p className="text-gray-600 text-sm sm:text-base mb-4">
               Discover upcoming businesses organized by what matters to you
             </p>
-            
-            <div className="max-w-2xl mx-auto relative">
-              {/* Unified search bar with same design as CitySearch component */}
-              <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm">
-                <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                  <Input
-                    placeholder="Search categories or business types..."
-                    value={searchTerm}
-                    onChange={(e) => {
-                      setSearchTerm(e.target.value);
-                      setShowSuggestions(e.target.value.length > 0);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        handleSearchSubmit();
-                      }
-                      if (e.key === 'Escape') {
-                        setShowSuggestions(false);
-                      }
-                    }}
-                    onFocus={() => searchTerm.length > 0 && setShowSuggestions(true)}
-                    onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-                    className="pl-12 pr-4 py-4 text-lg border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
-                    data-testid="input-category-search"
-                  />
-                </div>
-                <Button
-                  onClick={handleSearchSubmit}
-                  className="px-6 py-4 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-2xl"
-                  data-testid="button-search"
-                >
-                  Search
-                </Button>
-              </div>
-                
-              {/* Search Suggestions */}
-              {showSuggestions && suggestions.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto">
-                  {suggestions.map((suggestion, index) => (
-                    <button
-                      key={index}
-                      onClick={() => handleSuggestionClick(suggestion)}
-                      className="w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0 flex items-center gap-3"
-                      data-testid={`suggestion-${index}`}
-                    >
-                      <Search size={16} className="text-gray-400" />
-                      <span className="text-gray-700">
-                        {suggestion}
-                        {CATEGORIES.find(cat => cat.name === suggestion) ? (
-                          <span className="text-xs text-gray-500 ml-2">Category</span>
-                        ) : (
-                          <span className="text-xs text-gray-500 ml-2">Subcategory</span>
-                        )}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              )}
+
+            {/* Show More / Show Less Toggle */}
+            <div className="text-center mb-4">
+              <button
+                onClick={() => setFiltersExpanded(!filtersExpanded)}
+                className="inline-flex items-center gap-2 text-sm text-gray-700 font-medium hover:text-gray-800 transition-colors"
+                data-testid="button-show-more"
+              >
+                <span>{filtersExpanded ? 'Show Less' : 'Show More'}</span>
+                {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              </button>
             </div>
-          </div>
-          
-          {/* Collapsible Filters */}
-          <div>
-            <button
-              onClick={() => setFiltersExpanded(!filtersExpanded)}
-              className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-4 hover:text-gray-800 transition-colors mx-auto"
-              data-testid="button-toggle-filters"
-            >
-              <Filter size={16} />
-              <span>Filter by</span>
-              {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </button>
             
+            {/* Everything below Show More button is collapsible */}
             {filtersExpanded && (
-              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center animate-in slide-in-from-top-2 duration-200">
-                <div className="flex gap-3 flex-wrap justify-center">
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="All Categories">All Categories</SelectItem>
-                  {CATEGORIES.map((category) => (
-                    <SelectItem key={category.id} value={category.name}>
-                      {category.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              
-              {/* Subcategory Dropdown - Show when a specific category is selected */}
-              {selectedCategory !== "All Categories" && (
-                <Select value={selectedSubcategory} onValueChange={setSelectedSubcategory}>
-                  <SelectTrigger className="w-52 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-subcategory-filter">
-                    <SelectValue placeholder="Select subcategory..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="All Subcategories">All Subcategories</SelectItem>
-                    {CATEGORIES.find(cat => cat.name === selectedCategory)?.subcategories?.map((subcategory) => (
-                      <SelectItem key={subcategory} value={subcategory}>
-                        {subcategory}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-              
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SORT_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              
-              <Select value={listingType} onValueChange={setListingType}>
-                <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-listing-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {LISTING_TYPE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="animate-in slide-in-from-top-2 duration-200">
+                <div className="max-w-2xl mx-auto relative mb-6">
+                  {/* Unified search bar with same design as CitySearch component */}
+                  <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm">
+                    <div className="relative flex-1">
+                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                      <Input
+                        placeholder="Search categories or business types..."
+                        value={searchTerm}
+                        onChange={(e) => {
+                          setSearchTerm(e.target.value);
+                          setShowSuggestions(e.target.value.length > 0);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            handleSearchSubmit();
+                          }
+                          if (e.key === 'Escape') {
+                            setShowSuggestions(false);
+                          }
+                        }}
+                        onFocus={() => searchTerm.length > 0 && setShowSuggestions(true)}
+                        onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                        className="pl-12 pr-4 py-4 text-lg border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
+                        data-testid="input-category-search"
+                      />
+                    </div>
+                    <Button
+                      onClick={handleSearchSubmit}
+                      className="px-6 py-4 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-2xl"
+                      data-testid="button-search"
+                    >
+                      Search
+                    </Button>
+                  </div>
+                    
+                  {/* Search Suggestions */}
+                  {showSuggestions && suggestions.length > 0 && (
+                    <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto">
+                      {suggestions.map((suggestion, index) => (
+                        <button
+                          key={index}
+                          onClick={() => handleSuggestionClick(suggestion)}
+                          className="w-full text-left px-4 py-3 hover:bg-gray-50 transition-colors border-b border-gray-100 last:border-b-0 flex items-center gap-3"
+                          data-testid={`suggestion-${index}`}
+                        >
+                          <Search size={16} className="text-gray-400" />
+                          <span className="text-gray-700">
+                            {suggestion}
+                            {CATEGORIES.find(cat => cat.name === suggestion) ? (
+                              <span className="text-xs text-gray-500 ml-2">Category</span>
+                            ) : (
+                              <span className="text-xs text-gray-500 ml-2">Subcategory</span>
+                            )}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                
+                {/* Filters */}
+                <div className="mb-6">
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                    <div className="flex gap-3 flex-wrap justify-center">
+                      <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                        <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="All Categories">All Categories</SelectItem>
+                          {CATEGORIES.map((category) => (
+                            <SelectItem key={category.id} value={category.name}>
+                              {category.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      
+                      {/* Subcategory Dropdown - Show when a specific category is selected */}
+                      {selectedCategory !== "All Categories" && (
+                        <Select value={selectedSubcategory} onValueChange={setSelectedSubcategory}>
+                          <SelectTrigger className="w-52 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-subcategory-filter">
+                            <SelectValue placeholder="Select subcategory..." />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="All Subcategories">All Subcategories</SelectItem>
+                            {CATEGORIES.find(cat => cat.name === selectedCategory)?.subcategories?.map((subcategory) => (
+                              <SelectItem key={subcategory} value={subcategory}>
+                                {subcategory}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      )}
+                      
+                      <Select value={sortBy} onValueChange={setSortBy}>
+                        <SelectTrigger className="w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SORT_OPTIONS.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      
+                      <Select value={listingType} onValueChange={setListingType}>
+                        <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-listing-type">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {LISTING_TYPE_OPTIONS.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
