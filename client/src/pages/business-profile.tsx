@@ -1202,7 +1202,7 @@ export default function BusinessProfile() {
                   className="bg-white text-blue-600 hover:bg-gray-100 font-bold px-8 py-3"
                   data-testid="button-claim-listing"
                 >
-                  Claim & Upgrade This Listing - $9.99
+                  Unlock this Listing Now
                 </Button>
                 <p className="text-xs mt-3 opacity-75">
                   Most successful businesses upgrade within their first week
@@ -1210,15 +1210,7 @@ export default function BusinessProfile() {
               </div>
             </div>
 
-            {/* Current Location Tag */}
-            <div className="bg-gray-50 rounded-lg p-4">
-              <h3 className="font-medium text-gray-900 mb-2">Current Visibility</h3>
-              <div className="flex items-center text-gray-600">
-                <MapPin className="w-4 h-4 mr-2" />
-                <span>{business.city}, {business.state} {business.zipCode}</span>
-              </div>
-              <p className="text-sm text-gray-500 mt-2">Only city and ZIP code visible to customers</p>
-            </div>
+
           </div>
         )}
 
