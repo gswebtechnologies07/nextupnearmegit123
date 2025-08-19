@@ -372,7 +372,7 @@ export default function CityListings() {
                 <ArrowLeft size={20} />
               </Button>
               <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
-                {displayCityName.toUpperCase()}
+                {displayCityName}
               </h1>
             </div>
             <p className="text-gray-600 text-sm sm:text-base mb-4">
@@ -486,7 +486,7 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Just Opened in {displayCityName.toUpperCase()}
+                      Just Opened in {displayCityName}
                     </h2>
                     <p className="text-gray-600 text-sm">Fresh arrivals in your area</p>
                   </div>
@@ -569,7 +569,7 @@ export default function CityListings() {
                       (cityName === 'all' ? "Featured Listings" : "Featured Listings in ") :
                      selectedCategory === "All Categories" ? 
                       (cityName === 'all' ? "All Listings" : "All Listings in ") : 
-                      (cityName === 'all' ? selectedCategory : selectedCategory + " in ")}{cityName === 'all' ? '' : cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
+                      (cityName === 'all' ? selectedCategory : selectedCategory + " in ")}{cityName === 'all' ? '' : displayCityName}
                   </h2>
                   <p className="text-gray-600 text-sm">
                     {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
