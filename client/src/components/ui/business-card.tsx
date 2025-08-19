@@ -7,6 +7,7 @@ import { type Business } from "@shared/schema";
 import { Link } from "wouter";
 import { useState } from "react";
 import ShareModal from "@/components/ui/share-modal";
+import GoogleMap, { MapFallback } from "@/components/GoogleMap";
 
 interface BusinessCardProps {
   business: Business;
@@ -150,6 +151,31 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
                 <p className="text-amber-800 text-sm font-medium">
                   🎉 {business.specialOffers}
                 </p>
+              </div>
+            )}
+
+            {/* Small Map Preview - Only for Tier 2+ */}
+            {(business.tier === 'tier2' || business.tier === 'tier3') && business.address && (
+              <div className="rounded-lg overflow-hidden border">
+                {import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+                  <div className="h-32">
+                    <GoogleMap
+                      address={business.address}
+                      city={business.city}
+                      state={business.state}
+                      zipCode={business.zipCode}
+                      businessName={business.name}
+                      className="h-full"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-32 bg-gray-100 flex items-center justify-center">
+                    <div className="text-center">
+                      <MapPin className="w-6 h-6 mx-auto text-gray-400 mb-1" />
+                      <p className="text-xs text-gray-500">Map Preview</p>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 

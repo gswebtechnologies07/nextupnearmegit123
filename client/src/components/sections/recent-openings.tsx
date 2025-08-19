@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import GoogleMap, { MapFallback } from "@/components/GoogleMap";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,13 +65,26 @@ export default function RecentOpenings() {
           {recentBusinesses && recentBusinesses.length > 0 ? (
             recentBusinesses.map((business) => (
               <div key={business.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow" data-testid={`recent-business-card-${business.id}`}>
-                {/* Image placeholder */}
-                <div className="h-48 bg-gray-100 flex items-center justify-center relative">
-                  <div className="w-12 h-12 bg-gray-300 rounded flex items-center justify-center">
-                    <span className="text-gray-500 text-sm">📷</span>
-                  </div>
+                {/* Map Preview for Recently Opened Businesses */}
+                <div className="h-48 relative">
+                  {business.address && import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+                    <GoogleMap
+                      address={business.address}
+                      city={business.city}
+                      state={business.state}
+                      zipCode={business.zipCode}
+                      businessName={business.name}
+                      className="h-full"
+                    />
+                  ) : (
+                    <div className="h-full bg-gray-100 flex items-center justify-center">
+                      <div className="w-12 h-12 bg-gray-300 rounded flex items-center justify-center">
+                        <span className="text-gray-500 text-sm">📷</span>
+                      </div>
+                    </div>
+                  )}
                   <Badge 
-                    className="absolute top-3 left-3 bg-primary-blue text-white px-3 py-1 text-sm font-semibold" 
+                    className="absolute top-3 left-3 bg-primary-blue text-white px-3 py-1 text-sm font-semibold z-10" 
                     data-testid={`recent-badge-${business.id}`}
                   >
                     Recently Opened
