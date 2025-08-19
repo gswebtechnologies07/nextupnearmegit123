@@ -196,9 +196,7 @@ export default function ComingSoonPage() {
                 className="w-full"
                 data-testid="city-search-coming-soon"
               />
-              <p className="text-sm text-gray-600 mt-2 text-center">
-                Available now: Austin, New York, Chicago, San Francisco, Miami, Denver
-              </p>
+
             </CardContent>
           </Card>
         </div>
