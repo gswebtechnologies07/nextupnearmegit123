@@ -344,6 +344,91 @@ const MOCK_LISTINGS: Listing[] = [
     tier: "tier3",
     status: "upcoming",
     type: "business"
+  },
+  // Events and Promotions Examples
+  {
+    id: "19",
+    name: "Community Yard Sale",
+    category: "Events & Experiences", 
+    subcategory: "Community Event",
+    city: "Austin",
+    neighborhood: "East Austin",
+    openingDate: "2025-03-30",
+    image: "🏠",
+    description: "Neighborhood yard sale with local vendors",
+    tier: "free",
+    status: "upcoming",
+    type: "event"
+  },
+  {
+    id: "20",
+    name: "Food & Wine Festival",
+    category: "Events & Experiences",
+    subcategory: "Festival", 
+    city: "Denver",
+    neighborhood: "RiNo",
+    openingDate: "2025-04-15",
+    image: "🍷",
+    description: "Premium food and wine tasting experience",
+    tier: "tier2",
+    status: "upcoming",
+    type: "event"
+  },
+  {
+    id: "21",
+    name: "International Music Summit",
+    category: "Events & Experiences",
+    subcategory: "Concert",
+    city: "Miami",
+    neighborhood: "South Beach",
+    openingDate: "2025-05-10",
+    image: "🎵",
+    description: "World-class music festival with top artists",
+    tier: "tier3",
+    status: "upcoming",
+    type: "event"
+  },
+  {
+    id: "22",
+    name: "Local Business Happy Hour",
+    category: "Deals & Launch Offers",
+    subcategory: "Happy Hour",
+    city: "Austin",
+    neighborhood: "Downtown",
+    openingDate: "2025-03-25",
+    image: "🍻",
+    description: "Weekly happy hour promotion for local workers",
+    tier: "free",
+    status: "upcoming",
+    type: "event"
+  },
+  {
+    id: "23",
+    name: "Grand Opening Sale",
+    category: "Deals & Launch Offers", 
+    subcategory: "Grand Opening",
+    city: "Denver",
+    neighborhood: "Capitol Hill",
+    openingDate: "2025-04-05",
+    image: "🎉",
+    description: "50% off all items during grand opening week",
+    tier: "tier2",
+    status: "upcoming",
+    type: "event"
+  },
+  {
+    id: "24",
+    name: "VIP Launch Experience",
+    category: "Deals & Launch Offers",
+    subcategory: "VIP Event",
+    city: "New York",
+    neighborhood: "Manhattan",
+    openingDate: "2025-04-20",
+    image: "✨",
+    description: "Exclusive VIP launch with celebrity appearances",
+    tier: "tier3",
+    status: "upcoming",
+    type: "event"
   }
 ];
 

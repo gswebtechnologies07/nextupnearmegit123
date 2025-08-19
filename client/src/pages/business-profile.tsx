@@ -424,6 +424,130 @@ export default function BusinessProfile() {
         website: "https://elitecountryclub.com",
         isFeatured: true,
         isJustOpened: false
+      },
+      // Events and Promotions Examples
+      {
+        id: "19",
+        name: "Community Yard Sale",
+        category: "Events & Experiences", 
+        subcategory: "Community Event",
+        city: "Austin",
+        state: "TX",
+        neighborhood: "East Austin",
+        openingDate: "2025-03-30",
+        image: "🏠",
+        description: "Neighborhood yard sale with local vendors. Join your neighbors for a fun community event featuring local artisans, food vendors, and great deals on household items.",
+        tier: "free",
+        status: "upcoming",
+        type: "event",
+        address: "2200 E Cesar Chavez St, Austin, TX 78702",
+        email: "info@communityyard.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "20",
+        name: "Food & Wine Festival",
+        category: "Events & Experiences",
+        subcategory: "Festival", 
+        city: "Denver",
+        state: "CO",
+        neighborhood: "RiNo",
+        openingDate: "2025-04-15",
+        image: "🍷",
+        description: "Premium food and wine tasting experience. Sample exquisite wines from local vineyards paired with gourmet cuisine from Denver's top chefs in this sophisticated outdoor festival.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "event",
+        address: "3500 Walnut St, Denver, CO 80205",
+        phone: "(303) 555-3500",
+        email: "tickets@foodwinefest.com",
+        website: "https://denverfoodwinefest.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "21",
+        name: "International Music Summit",
+        category: "Events & Experiences",
+        subcategory: "Concert",
+        city: "Miami",
+        state: "FL",
+        neighborhood: "South Beach",
+        openingDate: "2025-05-10",
+        image: "🎵",
+        description: "World-class music festival with top artists. Three days of incredible performances from international headliners, emerging artists, and exclusive DJ sets on the beautiful South Beach waterfront.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "event",
+        address: "1001 Ocean Drive, Miami Beach, FL 33139",
+        phone: "(305) 555-1001",
+        email: "info@musicsummit.com",
+        website: "https://internationalmusicsummit.com",
+        isFeatured: true,
+        isJustOpened: false
+      },
+      {
+        id: "22",
+        name: "Local Business Happy Hour",
+        category: "Deals & Launch Offers",
+        subcategory: "Happy Hour",
+        city: "Austin",
+        state: "TX",
+        neighborhood: "Downtown",
+        openingDate: "2025-03-25",
+        image: "🍻",
+        description: "Weekly happy hour promotion for local workers. Join us every Friday for discounted drinks and appetizers, perfect for networking with other local business professionals.",
+        tier: "free",
+        status: "upcoming",
+        type: "event",
+        address: "600 Congress Ave, Austin, TX 78701",
+        phone: "(512) 555-0600",
+        email: "events@localhappyhour.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "23",
+        name: "Grand Opening Sale",
+        category: "Deals & Launch Offers", 
+        subcategory: "Grand Opening",
+        city: "Denver",
+        state: "CO",
+        neighborhood: "Capitol Hill",
+        openingDate: "2025-04-05",
+        image: "🎉",
+        description: "50% off all items during grand opening week. Celebrate our new location with incredible savings on our entire inventory, plus free refreshments and live music throughout the week.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "event",
+        address: "1400 E Colfax Ave, Denver, CO 80218",
+        phone: "(303) 555-1400",
+        email: "sales@grandopening.com",
+        website: "https://grandopeningsale.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "24",
+        name: "VIP Launch Experience",
+        category: "Deals & Launch Offers",
+        subcategory: "VIP Event",
+        city: "New York",
+        state: "NY",
+        neighborhood: "Manhattan",
+        openingDate: "2025-04-20",
+        image: "✨",
+        description: "Exclusive VIP launch with celebrity appearances. An invitation-only evening featuring red carpet arrivals, premium cocktails, gourmet catering, and special performances by A-list celebrities.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "event",
+        address: "555 5th Ave, New York, NY 10017",
+        phone: "(212) 555-0555",
+        email: "vip@launchexperience.com",
+        website: "https://viplaunchexperience.com",
+        isFeatured: true,
+        isJustOpened: false
       }
     ];
 
@@ -884,9 +1008,19 @@ export default function BusinessProfile() {
         {business.tier && (
           <div className="bg-gradient-to-r from-gray-50 to-white rounded-xl p-6 mb-8 border border-gray-200">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">
-              {business.tier === "tier3" && "⭐ Featured Business Benefits"}
-              {business.tier === "tier2" && "💼 Premium Business Benefits"}
-              {business.tier === "free" && "📋 Free Listing Benefits"}
+              {business.type === "event" ? (
+                <>
+                  {business.tier === "tier3" && "⭐ Featured Event Benefits"}
+                  {business.tier === "tier2" && "🎫 Premium Event Benefits"}
+                  {business.tier === "free" && "📅 Free Event Listing Benefits"}
+                </>
+              ) : (
+                <>
+                  {business.tier === "tier3" && "⭐ Featured Business Benefits"}
+                  {business.tier === "tier2" && "💼 Premium Business Benefits"}
+                  {business.tier === "free" && "📋 Free Listing Benefits"}
+                </>
+              )}
             </h3>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
               {business.tier === "tier3" && (
@@ -897,7 +1031,7 @@ export default function BusinessProfile() {
                   </div>
                   <div className="flex items-center space-x-2 text-sm text-gray-700">
                     <Globe className="w-4 h-4 text-accent" />
-                    <span>Enhanced business profile</span>
+                    <span>{business.type === "event" ? "Enhanced event profile" : "Enhanced business profile"}</span>
                   </div>
                   <div className="flex items-center space-x-2 text-sm text-gray-700">
                     <Users className="w-4 h-4 text-accent" />
@@ -905,23 +1039,29 @@ export default function BusinessProfile() {
                   </div>
                   <div className="flex items-center space-x-2 text-sm text-gray-700">
                     <Bell className="w-4 h-4 text-accent" />
-                    <span>Advanced notification options</span>
+                    <span>{business.type === "event" ? "Advanced event notifications" : "Advanced notification options"}</span>
                   </div>
                   <div className="flex items-center space-x-2 text-sm text-gray-700">
                     <DollarSign className="w-4 h-4 text-accent" />
-                    <span>Business dashboard access</span>
+                    <span>{business.type === "event" ? "Event analytics dashboard" : "Business dashboard access"}</span>
                   </div>
+                  {business.type === "event" && (
+                    <div className="flex items-center space-x-2 text-sm text-gray-700">
+                      <Calendar className="w-4 h-4 text-accent" />
+                      <span>Premium event promotion</span>
+                    </div>
+                  )}
                 </>
               )}
               {business.tier === "tier2" && (
                 <>
                   <div className="flex items-center space-x-2 text-sm text-gray-700">
                     <Globe className="w-4 h-4 text-blue-500" />
-                    <span>Enhanced business profile</span>
+                    <span>{business.type === "event" ? "Enhanced event profile" : "Enhanced business profile"}</span>
                   </div>
                   <div className="flex items-center space-x-2 text-sm text-gray-700">
                     <Bell className="w-4 h-4 text-blue-500" />
-                    <span>Email notifications</span>
+                    <span>{business.type === "event" ? "Event notifications" : "Email notifications"}</span>
                   </div>
                   <div className="flex items-center space-x-2 text-sm text-gray-700">
                     <Users className="w-4 h-4 text-blue-500" />
@@ -929,15 +1069,21 @@ export default function BusinessProfile() {
                   </div>
                   <div className="flex items-center space-x-2 text-sm text-gray-700">
                     <Calendar className="w-4 h-4 text-blue-500" />
-                    <span>Event promotion options</span>
+                    <span>{business.type === "event" ? "Social media promotion" : "Event promotion options"}</span>
                   </div>
+                  {business.type === "event" && (
+                    <div className="flex items-center space-x-2 text-sm text-gray-700">
+                      <Star className="w-4 h-4 text-blue-500" />
+                      <span>Attendee management tools</span>
+                    </div>
+                  )}
                 </>
               )}
               {business.tier === "free" && (
                 <>
                   <div className="flex items-center space-x-2 text-sm text-gray-600">
                     <Globe className="w-4 h-4 text-gray-400" />
-                    <span>Basic business listing</span>
+                    <span>{business.type === "event" ? "Basic event listing" : "Basic business listing"}</span>
                   </div>
                   <div className="flex items-center space-x-2 text-sm text-gray-600">
                     <MapPin className="w-4 h-4 text-gray-400" />
@@ -945,8 +1091,14 @@ export default function BusinessProfile() {
                   </div>
                   <div className="flex items-center space-x-2 text-sm text-gray-600">
                     <Calendar className="w-4 h-4 text-gray-400" />
-                    <span>Opening date display</span>
+                    <span>{business.type === "event" ? "Event date display" : "Opening date display"}</span>
                   </div>
+                  {business.type === "event" && (
+                    <div className="flex items-center space-x-2 text-sm text-gray-600">
+                      <Users className="w-4 h-4 text-gray-400" />
+                      <span>Basic attendee info</span>
+                    </div>
+                  )}
                 </>
               )}
             </div>
