@@ -152,6 +152,7 @@ export default function JustOpened() {
   console.log('Available businesses:', RECENTLY_OPENED.map(b => ({ name: b.name, city: b.city })));
   console.log('Filtered businesses:', filteredBusinesses.map(b => ({ name: b.name, city: b.city })));
   console.log('Filtered count:', filteredBusinesses.length);
+  console.log('First filtered business:', filteredBusinesses[0]);
 
 
 
@@ -205,7 +206,7 @@ export default function JustOpened() {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl mx-auto">
-          {filteredBusinesses.slice(0, 4).map((business) => (
+          {filteredBusinesses.length > 0 && filteredBusinesses.slice(0, 4).map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
