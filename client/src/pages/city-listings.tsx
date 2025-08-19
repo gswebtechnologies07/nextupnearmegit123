@@ -359,47 +359,91 @@ export default function CityListings() {
         <Header />
       </div>
       
-      {/* Compact Fixed Header - Only back arrow and city title */}
-      <section className="fixed top-0 md:top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          {/* Compact Header - Only back arrow, title, and search icon */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Button
-                variant="ghost"
-                onClick={() => setLocation('/')}
-                className="p-2 text-gray-600 hover:text-gray-800"
-                data-testid="button-back-home"
-              >
-                <ArrowLeft size={20} />
-              </Button>
-              <h1 className="text-lg sm:text-xl font-bold text-dark-navy">
-                {displayCityName}
-              </h1>
+      {/* City Header with Search and Filters */}
+      <section className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          {/* Back Arrow and City Title */}
+          <div className="flex items-center gap-3 mb-6">
+            <Button
+              variant="ghost"
+              onClick={() => setLocation('/')}
+              className="p-2 text-gray-600 hover:text-gray-800"
+              data-testid="button-back-home"
+            >
+              <ArrowLeft size={20} />
+            </Button>
+            <h1 className="text-2xl font-bold text-dark-navy">
+              {displayCityName}
+            </h1>
+          </div>
+
+          {/* Search Bar */}
+          <div className="mb-6">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+              <Input
+                type="text"
+                placeholder="Search businesses and events..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10 pr-4 py-3 w-full border-gray-300 rounded-xl focus:ring-2 focus:ring-num-teal focus:border-transparent"
+                data-testid="input-search-businesses"
+              />
             </div>
-            
-            {/* Filter by dropdown - centered like browse categories page */}
-            <div className="flex justify-center">
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-40 rounded-lg border-gray-300" data-testid="select-filter-by">
-                  <Filter size={16} className="mr-2" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SORT_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          </div>
+
+          {/* Filter Controls */}
+          <div className="flex flex-wrap items-center gap-4">
+            {/* Category Filter */}
+            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+              <SelectTrigger className="w-48 rounded-lg border-gray-300" data-testid="select-category">
+                <SelectValue placeholder="All Categories" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All Categories">All Categories</SelectItem>
+                <SelectItem value="Food & Drink">Food & Drink</SelectItem>
+                <SelectItem value="Retail & Stores">Retail & Stores</SelectItem>
+                <SelectItem value="Fitness & Wellness">Fitness & Wellness</SelectItem>
+                <SelectItem value="Entertainment">Entertainment</SelectItem>
+                <SelectItem value="Services">Services</SelectItem>
+                <SelectItem value="Healthcare">Healthcare</SelectItem>
+                <SelectItem value="Automotive">Automotive</SelectItem>
+                <SelectItem value="Professional Services">Professional Services</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {/* Type Filter */}
+            <Select value={listingType} onValueChange={setListingType}>
+              <SelectTrigger className="w-40 rounded-lg border-gray-300" data-testid="select-type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="All">All</SelectItem>
+                <SelectItem value="Businesses">Businesses</SelectItem>
+                <SelectItem value="Events/Promotions">Events</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {/* Sort Filter */}
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-40 rounded-lg border-gray-300" data-testid="select-sort">
+                <Filter size={16} className="mr-2" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {SORT_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
       </section>
 
-      {/* Main content with consistent top spacing */}
-      <div className="pt-20 md:pt-24 min-h-screen bg-gray-50" style={{ paddingTop: '6rem' }}>
+      {/* Main content */}
+      <div className="pt-4 md:pt-8 min-h-screen bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
