@@ -186,9 +186,8 @@ export default function JustOpened() {
           {filteredBusinesses.slice(0, 4).map((business) => (
             <div 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer"
+              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
               data-testid={`just-opened-business-${business.id}`}
-              onClick={() => setLocation(`/business/${business.id}?context=just-opened`)}
             >
               {/* Header */}
               <div className="flex items-center justify-between mb-3 sm:mb-4">
@@ -200,8 +199,11 @@ export default function JustOpened() {
                 )}
               </div>
 
-              {/* Content */}
-              <div className="mb-3 sm:mb-4">
+              {/* Content - Clickable Area */}
+              <div 
+                className="mb-3 sm:mb-4 cursor-pointer"
+                onClick={() => setLocation(`/business/${business.id}?context=just-opened`)}
+              >
                 <h3 className="text-lg sm:text-xl font-bold text-num-black mb-2" data-testid="business-name">
                   {business.name}
                 </h3>
@@ -255,10 +257,7 @@ export default function JustOpened() {
                     variant="outline"
                     className="flex items-center text-xs sm:text-sm px-3 py-2"
                     data-testid="button-notify"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleNotify(business);
-                    }}
+                    onClick={() => handleNotify(business)}
                   >
                     <Bell size={14} />
                   </Button>
@@ -267,10 +266,7 @@ export default function JustOpened() {
                     variant="outline"
                     className="flex items-center text-xs sm:text-sm px-3 py-2"
                     data-testid="button-share"
-                    onClick={(e) => {
-                      e.stopPropagation(); // Prevent card click when sharing
-                      handleShare(business);
-                    }}
+                    onClick={() => handleShare(business)}
                   >
                     <Share2 size={14} />
                   </Button>

@@ -163,14 +163,11 @@ export default function FeaturedListings() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl mx-auto">
           {filteredBusinesses.slice(0, 4).map((business) => (
-            <Link 
+            <div 
               key={business.id}
-              href={`/business/${business.id}`}
+              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02]"
+              data-testid={`featured-business-${business.id}`}
             >
-              <div 
-                className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02] cursor-pointer"
-                data-testid={`featured-business-${business.id}`}
-              >
               {/* Header */}
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <div className="text-3xl sm:text-4xl lg:text-5xl">{business.image}</div>
@@ -189,23 +186,25 @@ export default function FeaturedListings() {
                 </div>
               </div>
 
-              {/* Content */}
-              <div className="mb-3 sm:mb-4">
-                <h3 className="text-lg sm:text-xl font-bold text-num-black mb-2" data-testid="business-name">
-                  {business.name}
-                </h3>
-                <p className="text-num-medium-gray text-sm sm:text-base mb-3">{business.description}</p>
-                
-                <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-2">
-                  <MapPin size={14} className="mr-1 flex-shrink-0" />
-                  <span className="truncate">{business.location}</span>
+              {/* Content - Clickable Area */}
+              <Link href={`/business/${business.id}`}>
+                <div className="mb-3 sm:mb-4 cursor-pointer">
+                  <h3 className="text-lg sm:text-xl font-bold text-num-black mb-2" data-testid="business-name">
+                    {business.name}
+                  </h3>
+                  <p className="text-num-medium-gray text-sm sm:text-base mb-3">{business.description}</p>
+                  
+                  <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-2">
+                    <MapPin size={14} className="mr-1 flex-shrink-0" />
+                    <span className="truncate">{business.location}</span>
+                  </div>
+                  
+                  <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-3 sm:mb-4">
+                    <Calendar size={14} className="mr-1 flex-shrink-0" />
+                    <span>Opening {business.opening}</span>
+                  </div>
                 </div>
-                
-                <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-3 sm:mb-4">
-                  <Calendar size={14} className="mr-1 flex-shrink-0" />
-                  <span>Opening {business.opening}</span>
-                </div>
-              </div>
+              </Link>
 
               {/* Tags */}
               <div className="flex flex-wrap gap-2 mb-4">
@@ -244,11 +243,7 @@ export default function FeaturedListings() {
                     variant="outline"
                     className="flex items-center text-xs sm:text-sm px-3 py-2"
                     data-testid="button-notify"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleNotify(business);
-                    }}
+                    onClick={() => handleNotify(business)}
                   >
                     <Bell size={14} />
                   </Button>
@@ -257,18 +252,13 @@ export default function FeaturedListings() {
                     variant="outline"
                     className="flex items-center text-xs sm:text-sm px-3 py-2"
                     data-testid="button-share"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleShare(business);
-                    }}
+                    onClick={() => handleShare(business)}
                   >
                     <Share2 size={14} />
                   </Button>
                 </div>
               </div>
             </div>
-            </Link>
           ))}
         </div>
 
