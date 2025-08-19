@@ -609,10 +609,10 @@ export default function BusinessProfile() {
     const referrer = document.referrer;
     
     // If coming from Just Opened section (recently opened businesses)
-    if (currentBusiness?.status === "recently-opened" || 
+    if (currentBusiness?.isJustOpened || 
         urlParams.get('context') === 'just-opened') {
       const recentlyOpenedBusinesses = MOCK_LISTINGS.filter(business => 
-        business.status === "recently-opened"
+        business.isJustOpened
       );
       
       const currentIndex = recentlyOpenedBusinesses.findIndex(business => business.id === currentBusinessId);
