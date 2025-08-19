@@ -77,6 +77,9 @@ const eventFormSchema = z.object({
   endDate: z.string().optional(),
   isMultiDay: z.boolean().default(false),
   isRecurring: z.boolean().default(false),
+  // Recurring event fields (conditional)
+  recurrenceFrequency: z.string().optional(),
+  recurrenceEndDate: z.string().optional(),
   // Tier 2 fields (optional)
   description: z.string().optional().refine((val) => !val || val.length <= 500, {
     message: "Description must be 500 characters or less"
@@ -92,6 +95,14 @@ const eventFormSchema = z.object({
   
   // Image uploads - highly recommended, up to 3 photos
   images: z.array(z.instanceof(File)).max(3, "Maximum 3 photos allowed").optional(),
+}).refine((data) => {
+  if (data.isRecurring && !data.recurrenceFrequency) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Please select how often this event repeats",
+  path: ["recurrenceFrequency"],
 });
 
 type ChooserData = z.infer<typeof chooserSchema>;
@@ -172,6 +183,8 @@ export default function ListBusiness() {
       endDate: "",
       isMultiDay: false,
       isRecurring: false,
+      recurrenceFrequency: "",
+      recurrenceEndDate: "",
       description: "",
       ticketLink: "",
       contactEmail: "",
@@ -1357,6 +1370,63 @@ export default function ListBusiness() {
                       </FormItem>
                     )}
                   />
+
+                  {/* Recurring Event Details - Show when recurring is enabled */}
+                  {eventForm.watch("isRecurring") && (
+                    <div className="space-y-4 bg-blue-50 border border-blue-200 p-4 rounded-lg">
+                      <h4 className="font-medium text-dark-navy">Recurring Event Details</h4>
+                      
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <FormField
+                          control={eventForm.control}
+                          name="recurrenceFrequency"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>How often does this repeat? *</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value} data-testid="select-recurrence-frequency">
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select frequency" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="daily">Daily</SelectItem>
+                                  <SelectItem value="weekly">Weekly</SelectItem>
+                                  <SelectItem value="bi-weekly">Every 2 weeks</SelectItem>
+                                  <SelectItem value="monthly">Monthly</SelectItem>
+                                  <SelectItem value="quarterly">Every 3 months</SelectItem>
+                                  <SelectItem value="bi-annually">Every 6 months</SelectItem>
+                                  <SelectItem value="annually">Annually</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={eventForm.control}
+                          name="recurrenceEndDate"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>When does it stop recurring?</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="date"
+                                  {...field}
+                                  data-testid="input-recurrence-end-date"
+                                />
+                              </FormControl>
+                              <FormDescription>
+                                Leave blank if it continues indefinitely
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+                  )}
 
                   <div className="text-center">
                     <Button 

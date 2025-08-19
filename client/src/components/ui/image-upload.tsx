@@ -136,7 +136,7 @@ export function ImageUpload({
           </div>
           <div>
             <p className="font-medium text-gray-900">
-              {value.length >= maxFiles ? "Maximum photos reached" : value.length === 0 ? "Upload Photos (Required)" : "Upload More Photos"}
+              {value.length >= maxFiles ? "Maximum photos reached" : value.length === 0 ? "Upload Photos (Highly Recommended)" : "Upload More Photos"}
             </p>
             <p className="text-sm text-gray-500">
               Drag & drop or click to select files

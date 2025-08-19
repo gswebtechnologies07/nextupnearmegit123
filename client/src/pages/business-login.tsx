@@ -307,11 +307,16 @@ export default function BusinessLogin() {
             <p className="text-sm text-slate-custom mb-2">
               Need help accessing your account?
             </p>
-            <Link href="/admin">
-              <Button variant="ghost" className="text-primary-blue hover:text-blue-600" data-testid="button-contact-support">
-                Contact Support
-              </Button>
-            </Link>
+            <Button 
+              variant="ghost" 
+              className="text-primary-blue hover:text-blue-600" 
+              data-testid="button-contact-support"
+              onClick={() => {
+                window.location.href = "mailto:support@nextupnearme.com?subject=Business Login Support Request";
+              }}
+            >
+              Contact Support
+            </Button>
           </div>
         </div>
       </section>
