@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Star, Quote } from "lucide-react";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 
 const FEATURED_STORIES = [
   {
@@ -76,12 +76,14 @@ export default function FeaturedSpotlight() {
         </div>
 
         <div className="space-y-12">
-          {FEATURED_STORIES.map((story, index) => (
-            <div 
-              key={story.id}
-              className={`grid lg:grid-cols-2 gap-8 items-center ${index % 2 === 1 ? 'lg:grid-flow-col-dense' : ''}`}
-              data-testid={`spotlight-story-${story.id}`}
-            >
+          {FEATURED_STORIES.map((story, index) => {
+            const businessSlug = story.businessName.toLowerCase().replace(/\s+/g, '-');
+            return (
+              <Link key={story.id} href={`/business/${businessSlug}`}>
+                <div 
+                  className={`grid lg:grid-cols-2 gap-8 items-center hover:scale-[1.02] transition-all duration-200 cursor-pointer ${index % 2 === 1 ? 'lg:grid-flow-col-dense' : ''}`}
+                  data-testid={`spotlight-story-${story.id}`}
+                >
               {/* Image/Visual Side */}
               <div className={`${index % 2 === 1 ? 'lg:col-start-2' : ''}`}>
                 <div className="bg-white rounded-2xl p-8 text-center shadow-sm">
@@ -144,24 +146,24 @@ export default function FeaturedSpotlight() {
 
                   <div className="flex flex-col sm:flex-row gap-3">
                     <Button 
-                      onClick={() => handleFollowJourney(story.businessName)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleFollowJourney(story.businessName);
+                      }}
                       className="bg-num-teal hover:bg-num-dark-teal text-white"
                       data-testid="button-follow-journey"
                     >
                       Follow Their Journey
                     </Button>
-                    <Button 
-                      onClick={() => handleLearnMore(story.businessName)}
-                      variant="outline"
-                      data-testid="button-learn-more-story"
-                    >
-                      Learn More
-                    </Button>
+
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+                </div>
+              </Link>
+            );
+          })}
         </div>
 
         {/* Call to Action */}

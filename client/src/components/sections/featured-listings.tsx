@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Star, Heart, Share2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
@@ -156,11 +156,14 @@ export default function FeaturedListings() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl mx-auto">
           {filteredBusinesses.slice(0, 4).map((business) => (
-            <div 
+            <Link 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow relative"
-              data-testid={`featured-business-${business.id}`}
+              href={`/business/${business.id}`}
             >
+              <div 
+                className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02] cursor-pointer"
+                data-testid={`featured-business-${business.id}`}
+              >
               {/* Header */}
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <div className="text-3xl sm:text-4xl lg:text-5xl">{business.image}</div>
@@ -231,22 +234,19 @@ export default function FeaturedListings() {
                     variant="outline"
                     className="flex items-center text-xs sm:text-sm px-3 py-2"
                     data-testid="button-share"
-                    onClick={() => handleShare(business)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleShare(business);
+                    }}
                   >
                     <Share2 size={14} />
                   </Button>
-                  <Button 
-                    size="sm" 
-                    className="bg-num-teal hover:bg-num-dark-teal text-white flex-1 sm:flex-none text-xs sm:text-sm"
-                    data-testid="button-learn-more"
-                    onClick={() => setLocation(`/business/${business.id}`)}
-                  >
-                    <span className="sm:hidden">View</span>
-                    <span className="hidden sm:inline">Learn More</span>
-                  </Button>
+
                 </div>
               </div>
             </div>
+            </Link>
           ))}
         </div>
 
