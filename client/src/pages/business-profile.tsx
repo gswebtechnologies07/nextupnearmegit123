@@ -1172,24 +1172,109 @@ export default function BusinessProfile() {
           </div>
         )}
 
-        {/* Tier 1 - Location Tag Only (City + ZIP, no street address) */}
+        {/* Tier 1 - Show what's missing with upgrade prompts */}
         {business.tier === "free" && (
-          <div className="bg-gray-50 rounded-lg p-6 mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-gray-900 mb-2">Location</h3>
-                <div className="flex items-center text-gray-600">
-                  <MapPin className="w-4 h-4 mr-2" />
-                  <span>{business.city}, {business.state} {business.zipCode}</span>
+          <div className="space-y-6">
+            {/* Hidden Contact Information Section */}
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-50/90 to-blue-100/90 backdrop-blur-sm rounded-lg z-10 flex items-center justify-center">
+                <div className="text-center p-6">
+                  <Globe className="w-8 h-8 mx-auto text-blue-600 mb-3" />
+                  <h3 className="font-semibold text-blue-900 mb-2">Contact Information Hidden</h3>
+                  <p className="text-sm text-blue-700 mb-4">Unlock phone, email, website, and full address</p>
+                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
+                    Upgrade to Basic Listing
+                  </Button>
                 </div>
-                <p className="text-sm text-gray-500 mt-2">Street address available with Basic Listing upgrade</p>
               </div>
-              <div className="text-center">
-                <div className="w-24 h-16 bg-gray-200 rounded-lg flex items-center justify-center mb-2">
-                  <MapPin className="w-8 h-8 text-gray-400" />
+              <Card className="opacity-30">
+                <CardHeader>
+                  <CardTitle>Contact Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="flex items-center">
+                    <MapPin className="w-5 h-5 text-gray-500 mr-3" />
+                    <span>••• Main Street, {business.city}, {business.state}</span>
+                  </div>
+                  <div className="flex items-center">
+                    <Phone className="w-5 h-5 text-gray-500 mr-3" />
+                    <span>(•••) •••-••••</span>
+                  </div>
+                  <div className="flex items-center">
+                    <Mail className="w-5 h-5 text-gray-500 mr-3" />
+                    <span>••••@••••••.com</span>
+                  </div>
+                  <div className="flex items-center">
+                    <Globe className="w-5 h-5 text-gray-500 mr-3" />
+                    <span>www.••••••••.com</span>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Hidden Social Media Section */}
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-50/90 to-blue-100/90 backdrop-blur-sm rounded-lg z-10 flex items-center justify-center">
+                <div className="text-center p-4">
+                  <Users className="w-6 h-6 mx-auto text-blue-600 mb-2" />
+                  <p className="text-sm text-blue-700 font-medium">Social Media Links</p>
+                  <p className="text-xs text-blue-600">Available with upgrade</p>
                 </div>
-                <p className="text-xs text-gray-500">Map available with upgrade</p>
               </div>
+              <Card className="opacity-30">
+                <CardHeader>
+                  <CardTitle>Follow Us</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Button variant="outline" size="sm" className="w-full" disabled>
+                      <span className="text-gray-400">Facebook</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="w-full" disabled>
+                      <span className="text-gray-400">Instagram</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="w-full" disabled>
+                      <span className="text-gray-400">TikTok</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="w-full" disabled>
+                      <span className="text-gray-400">LinkedIn</span>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Hidden Map Section */}
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-50/90 to-blue-100/90 backdrop-blur-sm rounded-lg z-10 flex items-center justify-center">
+                <div className="text-center p-4">
+                  <MapPin className="w-6 h-6 mx-auto text-blue-600 mb-2" />
+                  <p className="text-sm text-blue-700 font-medium">Interactive Map</p>
+                  <p className="text-xs text-blue-600">Get directions & save location</p>
+                </div>
+              </div>
+              <Card className="opacity-30">
+                <CardHeader>
+                  <CardTitle>Location</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="bg-gray-100 rounded-lg p-8 text-center">
+                    <MapPin className="w-12 h-12 mx-auto text-gray-300 mb-4" />
+                    <p className="text-gray-400 font-medium">Map Preview</p>
+                    <p className="text-sm text-gray-400 mt-2">Full address & directions</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Current Location Tag */}
+            <div className="bg-gray-50 rounded-lg p-4">
+              <h3 className="font-medium text-gray-900 mb-2">Current Visibility</h3>
+              <div className="flex items-center text-gray-600">
+                <MapPin className="w-4 h-4 mr-2" />
+                <span>{business.city}, {business.state} {business.zipCode}</span>
+              </div>
+              <p className="text-sm text-gray-500 mt-2">Only city and ZIP code visible to customers</p>
             </div>
           </div>
         )}
@@ -1428,39 +1513,51 @@ export default function BusinessProfile() {
               </Card>
             )}
             
-            {/* Basic Upgrade CTA - Tier 1 only */}
+            {/* Upgrade CTA - Tier 1 only */}
             {business.tier === "free" && (
-              <Card className="border-blue-200 bg-blue-50">
+              <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100">
                 <CardHeader>
                   <CardTitle className="text-blue-800 flex items-center">
-                    <Globe className="w-5 h-5 mr-2" />
-                    Unlock Full Details
+                    <Star className="w-5 h-5 mr-2" />
+                    Unlock Your Business Profile
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-blue-700 text-sm mb-4">
-                    Get the complete business profile with contact info, description, and social links.
-                  </p>
-                  <div className="space-y-2 text-sm text-blue-700">
-                    <div className="flex items-center">
-                      <Phone className="w-4 h-4 mr-2" />
-                      <span>Contact information</span>
-                    </div>
-                    <div className="flex items-center">
-                      <Globe className="w-4 h-4 mr-2" />
-                      <span>Website & social links</span>
-                    </div>
-                    <div className="flex items-center">
-                      <MapPin className="w-4 h-4 mr-2" />
-                      <span>Full address & map</span>
+                  <div className="bg-white rounded-lg p-4 mb-4">
+                    <h4 className="font-semibold text-gray-900 mb-3">What you're missing:</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center text-gray-700">
+                        <Phone className="w-4 h-4 mr-2 text-blue-600" />
+                        <span>Phone & email contact</span>
+                      </div>
+                      <div className="flex items-center text-gray-700">
+                        <Globe className="w-4 h-4 mr-2 text-blue-600" />
+                        <span>Website & social media links</span>
+                      </div>
+                      <div className="flex items-center text-gray-700">
+                        <MapPin className="w-4 h-4 mr-2 text-blue-600" />
+                        <span>Full address & interactive map</span>
+                      </div>
+                      <div className="flex items-center text-gray-700">
+                        <Users className="w-4 h-4 mr-2 text-blue-600" />
+                        <span>Customer engagement tools</span>
+                      </div>
+                      <div className="flex items-center text-gray-700">
+                        <DollarSign className="w-4 h-4 mr-2 text-blue-600" />
+                        <span>Launch promotions & offers</span>
+                      </div>
                     </div>
                   </div>
-                  <Button 
-                    className="w-full mt-4 bg-blue-600 hover:bg-blue-700"
-                    size="sm"
-                  >
-                    Upgrade to Basic Listing
-                  </Button>
+                  <div className="text-center">
+                    <p className="text-blue-700 text-sm mb-3 font-medium">
+                      Get 3x more customer engagement
+                    </p>
+                    <Button 
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                    >
+                      Upgrade to Basic Listing - $9.99
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             )}
