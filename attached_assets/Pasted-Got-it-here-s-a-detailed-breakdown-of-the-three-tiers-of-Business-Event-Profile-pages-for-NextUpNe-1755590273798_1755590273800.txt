@@ -1,0 +1,189 @@
+Got it — here’s a detailed breakdown of the three tiers of Business/Event Profile pages for NextUpNearMe, including exactly what appears on each tier, what users/businesses get, and how account management and email flows tie in.
+
+
+---
+
+Tiered Profile Page Breakdown
+
+Tier 1 – Free Listing
+
+Purpose: Basic visibility, no control or extra perks.
+What Appears on Page:
+
+Business/Event Name
+
+Opening Date (or “Estimated Opening: [Season/Year]” if date not confirmed)
+
+City + Subcategory Tag
+
+Generic fallback image (if no upload, defaults to category image)
+
+“Notify Me When It Opens” button (visitor feature)
+
+“Share This Listing” button
+
+
+Backend / Admin:
+
+Admin approval required before publishing.
+
+Shows in search results and city/category pages.
+
+Auto-archived after lifecycle rules (30 days post-opening for businesses, 1 day post-event).
+
+
+Communication:
+
+No account for the business owner.
+
+No ongoing emails to the business.
+
+Visitors who click “Notify Me” will get launch reminders.
+
+
+
+---
+
+Tier 2 – Basic Paid Upgrade (Unlock Info)
+
+Purpose: Low-cost upgrade for businesses that don’t need to be featured but want control and visibility of basic details.
+
+What Appears on Page:
+
+All Tier 1 elements, plus:
+
+Full Business/Event Description
+
+Address (Street, City, ZIP)
+
+Contact Information (phone, email, website, socials)
+
+Business Hours (if provided)
+
+Map Preview (static Google Maps tag, not interactive)
+
+Optional Logo Upload
+
+
+
+Backend / Admin:
+
+Auto-published after payment (tagged “Under Review” until verified).
+
+Listed in results like free, but with no “Featured” placement.
+
+
+Extra Perks:
+
+Weekly Email Digest to the business (summary of listing views, clicks, Notify-Me signups).
+
+Business does not get an account/dashboard.
+
+Admin can modify listing if flagged.
+
+
+
+---
+
+Tier 3 – Featured Listing
+
+Purpose: Maximum exposure, full control, and premium visibility.
+
+What Appears on Page:
+
+All Tier 2 elements, plus:
+
+Featured Badge / Tag (e.g., “Featured – This Business Opens Soon”)
+
+Priority Placement at the top of search results in subcategory/city
+
+Interactive Map Module (zoom, directions, save)
+
+CTA Highlight Block (e.g., “Opening Day Blast – Featured in City Today”)
+
+Spotlight module on homepage (within Featured slots grid)
+
+
+
+Backend / Admin:
+
+Auto-published after payment, marked “Under Review” until verified.
+
+Appears in Featured slots (one per subcategory per city, waitlist system in place).
+
+Performance tracking (impressions, clicks, Notify-Me signups, shares).
+
+
+Extra Perks:
+
+Business Owner Account (Dashboard access)
+
+Edit/manage listing in real-time.
+
+View analytics (clicks, views, Notify-Me, shares).
+
+Upgrade/extend featured slot if still available.
+
+
+Ongoing Reminder Emails (performance reports, expiration notices, upsell opportunities).
+
+Launch Day Spotlight Email (“Today’s Openings in [City]” feature).
+
+
+
+---
+
+Email + Lifecycle Flow
+
+1. Tier 1 (Free):
+
+Confirmation email (listing under review).
+
+Approval email (goes live).
+
+Archival reminder email (30-day mark for businesses).
+
+
+
+2. Tier 2 (Basic Paid):
+
+Payment confirmation email.
+
+Weekly Digest email with metrics.
+
+No dashboard access.
+
+
+
+3. Tier 3 (Featured):
+
+Payment + Featured Slot Confirmation email.
+
+Approval + Dashboard Access email.
+
+Weekly Performance Report email.
+
+Expiration reminder at 30 days.
+
+Post-expiration upsell email (“Recently Opened” boost, Sponsored Listings).
+
+
+
+
+
+---
+
+✅ This creates a clear progression:
+
+Tier 1: Visibility only.
+
+Tier 2: Visibility + details + weekly metrics.
+
+Tier 3: Premium placement + full control + analytics.
+
+
+
+---
+
+Do you want me to also map this into a step-by-step AI Workflow (A–Z) for the List a Business/Event form → upsell flow → tier assignment → email sequence → status changes? That would give you the “from start to finish” automation logic.
+

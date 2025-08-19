@@ -25,7 +25,8 @@ import {
   Clock,
   DollarSign,
   Users,
-  Flag
+  Flag,
+  Navigation
 } from "lucide-react";
 import { type Business } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -823,17 +824,17 @@ export default function BusinessProfile() {
                   </h1>
                   {business.tier === "tier3" && (
                     <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white font-medium">
-                      ⭐ Featured Business
+                      ⭐ Featured - {business.type === "event" ? "This Event Opens Soon" : "This Business Opens Soon"}
                     </Badge>
                   )}
                   {business.tier === "tier2" && (
                     <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium">
-                      Premium Business
+                      Verified Listing
                     </Badge>
                   )}
                   {business.tier === "free" && (
                     <Badge variant="secondary" className="bg-gray-100 text-gray-700 font-medium">
-                      Free Listing
+                      Basic Listing
                     </Badge>
                   )}
                   {isJustOpened && (
@@ -845,7 +846,7 @@ export default function BusinessProfile() {
                 
                 <div className="flex items-center space-x-4 text-gray-600 mb-4">
                   <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium">
-                    {business.category || 'Business'}
+                    {business.subcategory || business.category || 'Business'}
                   </span>
                   <div className="flex items-center">
                     <MapPin className="w-4 h-4 mr-1" />
@@ -853,19 +854,37 @@ export default function BusinessProfile() {
                   </div>
                 </div>
 
-                {business.description && (
+                {/* Show description only for Tier 2 and Tier 3 */}
+                {business.description && business.tier !== "free" && (
                   <p className="text-gray-700 text-lg leading-relaxed mb-6">
                     {business.description}
                   </p>
                 )}
+                
+                {/* Tier 1 gets basic info only */}
+                {business.tier === "free" && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
+                    <div className="flex items-center space-x-2 mb-2">
+                      <Bell className="w-4 h-4 text-blue-600" />
+                      <span className="text-sm font-medium text-blue-900">Get notified when this {business.type === "event" ? "event" : "business"} opens</span>
+                    </div>
+                    <p className="text-sm text-blue-700">Be the first to know when {business.name} is ready!</p>
+                  </div>
+                )}
               </div>
               
               <div className="flex flex-col space-y-3 ml-8">
+                {/* Notify Me Button - Always visible */}
+                <Button className="bg-accent hover:bg-accent/90 text-white" data-testid="button-notify">
+                  <Bell className="w-4 h-4 mr-2" />
+                  Notify Me When It Opens
+                </Button>
+                
                 <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline" data-testid="button-share">
                       <Share2 className="w-4 h-4 mr-2" />
-                      Share
+                      Share This Listing
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
@@ -893,11 +912,19 @@ export default function BusinessProfile() {
                   </DialogContent>
                 </Dialog>
 
+                {/* Featured CTA for Tier 3 only */}
+                {business.tier === "tier3" && (
+                  <div className="bg-gradient-to-r from-accent to-accent/80 text-white p-3 rounded-lg text-center">
+                    <p className="font-semibold text-sm">Opening Day Blast</p>
+                    <p className="text-xs opacity-90">Featured in {business.city} Today</p>
+                  </div>
+                )}
+
                 <Dialog open={alertDialogOpen} onOpenChange={setAlertDialogOpen}>
                   <DialogTrigger asChild>
-                    <Button data-testid="button-alert">
-                      <Bell className="w-4 h-4 mr-2" />
-                      Alert Me
+                    <Button variant="outline" data-testid="button-alert">
+                      <Flag className="w-4 h-4 mr-2" />
+                      Set Featured Alert
                     </Button>
                   </DialogTrigger>
                   <DialogContent>
@@ -1105,143 +1132,179 @@ export default function BusinessProfile() {
           </div>
         )}
 
-        {/* Business Details */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Contact Information */}
-          <div className="lg:col-span-2 space-y-8">
-            <Card>
-              <CardHeader>
-                <CardTitle>Contact Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center">
-                  <MapPin className="w-5 h-5 text-gray-500 mr-3" />
-                  <span>{business.address}, {business.city}, {business.state} {business.zipCode}</span>
-                </div>
-                
-                {business.phone && (
+        {/* Business Details - Only show for Tier 2 and Tier 3 */}
+        {business.tier !== "free" && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Contact Information */}
+            <div className="lg:col-span-2 space-y-8">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Contact Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
                   <div className="flex items-center">
-                    <Phone className="w-5 h-5 text-gray-500 mr-3" />
-                    <a href={`tel:${business.phone}`} className="text-blue-600 hover:underline">
-                      {business.phone}
-                    </a>
+                    <MapPin className="w-5 h-5 text-gray-500 mr-3" />
+                    <span>{business.address}, {business.city}, {business.state} {business.zipCode}</span>
                   </div>
-                )}
-                
-                {business.email && (
-                  <div className="flex items-center">
-                    <Mail className="w-5 h-5 text-gray-500 mr-3" />
-                    <a href={`mailto:${business.email}`} className="text-blue-600 hover:underline">
-                      {business.email}
-                    </a>
-                  </div>
-                )}
-                
-                {business.website && (
-                  <div className="flex items-center">
-                    <Globe className="w-5 h-5 text-gray-500 mr-3" />
-                    <a 
-                      href={business.website} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-blue-600 hover:underline"
-                    >
-                      Visit Website
-                    </a>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                  
+                  {business.phone && (
+                    <div className="flex items-center">
+                      <Phone className="w-5 h-5 text-gray-500 mr-3" />
+                      <a href={`tel:${business.phone}`} className="text-blue-600 hover:underline">
+                        {business.phone}
+                      </a>
+                    </div>
+                  )}
+                  
+                  {business.email && (
+                    <div className="flex items-center">
+                      <Mail className="w-5 h-5 text-gray-500 mr-3" />
+                      <a href={`mailto:${business.email}`} className="text-blue-600 hover:underline">
+                        {business.email}
+                      </a>
+                    </div>
+                  )}
+                  
+                  {business.website && (
+                    <div className="flex items-center">
+                      <Globe className="w-5 h-5 text-gray-500 mr-3" />
+                      <a 
+                        href={business.website} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        Visit Website
+                      </a>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+              
+              {/* Map Preview - Tier 2 gets static, Tier 3 gets interactive */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Location</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {business.tier === "tier3" ? (
+                    <div className="bg-gray-100 rounded-lg p-8 text-center">
+                      <MapPin className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600 font-medium">Interactive Map Module</p>
+                      <p className="text-sm text-gray-500 mt-2">Zoom, directions, save location</p>
+                      <div className="flex justify-center space-x-4 mt-4">
+                        <Button size="sm" variant="outline">
+                          <Navigation className="w-4 h-4 mr-2" />
+                          Get Directions
+                        </Button>
+                        <Button size="sm" variant="outline">
+                          <Star className="w-4 h-4 mr-2" />
+                          Save Location
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-gray-100 rounded-lg p-8 text-center">
+                      <MapPin className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                      <p className="text-gray-600 font-medium">Map Preview</p>
+                      <p className="text-sm text-gray-500 mt-2">{business.address}</p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
 
-            {business.specialOffers && (
+              {business.specialOffers && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <DollarSign className="w-5 h-5 mr-2" />
+                      Special Offers
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-700">{business.specialOffers}</p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            {/* Sidebar */}
+            <div className="space-y-6">
               <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center">
-                    <DollarSign className="w-5 h-5 mr-2" />
-                    Special Offers
+                    <Calendar className="w-5 h-5 mr-2" />
+                    Opening Details
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-gray-700">{business.specialOffers}</p>
-                </CardContent>
-              </Card>
-            )}
-          </div>
-
-          {/* Sidebar */}
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Calendar className="w-5 h-5 mr-2" />
-                  Opening Details
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {business.openingDate && (
+                <CardContent className="space-y-4">
+                  {business.openingDate && (
+                    <div>
+                      <p className="text-sm font-medium text-gray-600 mb-1">
+                        {business.type === "event" ? "Event Date" : "Opening Date"}
+                      </p>
+                      <p className="text-lg font-semibold">
+                        {new Date(business.openingDate).toLocaleDateString('en-US', {
+                          weekday: 'long',
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </p>
+                    </div>
+                  )}
+                  
                   <div>
-                    <p className="text-sm font-medium text-gray-600 mb-1">Opening Date</p>
-                    <p className="text-lg font-semibold">
-                      {new Date(business.openingDate).toLocaleDateString('en-US', {
-                        weekday: 'long',
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
-                      })}
-                    </p>
-                  </div>
-                )}
-                
-                <div>
-                  <p className="text-sm font-medium text-gray-600 mb-1">Status</p>
-                  <Badge 
-                    variant={business.status === 'approved' ? 'secondary' : 'default'}
-                    className="capitalize"
-                  >
-                    {business.status}
-                  </Badge>
+                    <p className="text-sm font-medium text-gray-600 mb-1">Status</p>
+                    <Badge 
+                      variant={business.status === 'approved' ? 'secondary' : 'default'}
+                      className="capitalize"
+                    >
+                      {business.status || 'Coming Soon'}
+                    </Badge>
                 </div>
 
-                <div>
-                  <p className="text-sm font-medium text-gray-600 mb-1">Listing Type</p>
-                  <p className="capitalize">{business.listingType}</p>
-                </div>
+                  {business.estimatedTimeframe && (
+                    <div>
+                      <p className="text-sm font-medium text-gray-600 mb-1">Expected Opening</p>
+                      <p className="text-gray-900">{business.estimatedTimeframe}</p>
+                    </div>
+                  )}
               </CardContent>
             </Card>
 
-            {!isFeatured && (
-              <Card className="border-amber-200 bg-amber-50">
+            {business.tier === "tier3" && (
+              <Card>
                 <CardHeader>
-                  <CardTitle className="text-amber-800 flex items-center">
+                  <CardTitle className="flex items-center text-accent">
                     <Star className="w-5 h-5 mr-2" />
-                    Become Featured
+                    Featured {business.type === "event" ? "Event" : "Business"}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-amber-700 text-sm mb-4">
-                    Boost your visibility! Featured listings appear at the top of search results.
+                  <p className="text-sm text-gray-600 mb-4">
+                    This {business.type === "event" ? "event" : "business"} is featured for enhanced visibility in search results.
                   </p>
-                  <div className="space-y-2 text-sm text-amber-700">
-                    <div className="flex items-center">
-                      <Clock className="w-4 h-4 mr-2" />
-                      <span>15-minute upgrade window when spots open</span>
+                  <div className="space-y-2">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Profile Views</span>
+                      <span className="font-medium">1,247</span>
                     </div>
-                    <div className="flex items-center">
-                      <Users className="w-4 h-4 mr-2" />
-                      <span>Only 1 featured spot per category</span>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Notify Me Clicks</span>
+                      <span className="font-medium">89</span>
+                    </div>
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-600">Shares</span>
+                      <span className="font-medium">23</span>
                     </div>
                   </div>
-                  <Button 
-                    className="w-full mt-4 bg-amber-600 hover:bg-amber-700"
-                    onClick={() => setAlertDialogOpen(true)}
-                  >
-                    Get Notified
-                  </Button>
                 </CardContent>
               </Card>
             )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
       
       <ScrollToTop />

@@ -1,0 +1,147 @@
+Got it — here’s a detailed breakdown of what information should appear on each tier of business/event profile pages for NextUpNearMe. I’ll structure it by Tier 1 (Free), Tier 2 (Basic Unlock), and Tier 3 (Featured).
+
+
+---
+
+🟢 Tier 1: Free Listing (Default for all submissions)
+
+This is the baseline profile page. It’s designed to be visible to customers but with minimal details so businesses are motivated to upgrade.
+
+Contents:
+
+Business/Event Name (required)
+
+Category + Subcategory Tag (system-assigned)
+
+Opening Date (exact date or estimated season)
+
+Location Tag (City + ZIP, street address hidden unless upgraded)
+
+Generic Fallback Image (subcategory-based placeholder if none uploaded)
+
+Tag Banner (e.g., Coming Soon, Estimated Opening: Fall 2025)
+
+CTA Buttons
+
+“Get Notified” (launch reminder for customers)
+
+“Share This Listing” (social/email share)
+
+
+Status Badges (e.g., Pending, Verified, Recently Opened, Archived)
+
+
+Restricted/Missing:
+
+No description, contact info, or logo.
+
+No social links or website.
+
+No map.
+
+Very limited SEO value (basic meta only).
+
+
+
+---
+
+🟡 Tier 2: Basic Unlock (Paid Upgrade – Flat Fee)
+
+This tier allows businesses/events to unlock more details without becoming Featured. It’s the “middle ground” product.
+
+Contents:
+
+Everything from Tier 1
+
+Business Logo or Uploaded Image (instead of fallback)
+
+Full Description (500–750 characters, editable in form/dashboard)
+
+Street Address + Google Map Pin
+
+Contact Information (phone, email, website)
+
+Social Media Links (Facebook, Instagram, TikTok, LinkedIn, etc.)
+
+Optional Promotions (launch discounts, coupons, early sign-up offers)
+
+Extended CTA:
+
+“Visit Website”
+
+“Call Now”
+
+“Follow on Social”
+
+
+
+Benefits vs Tier 1:
+
+Businesses look more legitimate/professional.
+
+Customers get direct engagement options.
+
+More discoverable in SEO because of unique description content.
+
+
+Restricted/Missing:
+
+Not boosted in search results.
+
+No spotlight or featured placement.
+
+
+
+---
+
+🔵 Tier 3: Featured Listing (Premium)
+
+This is the top-tier upsell — it maximizes visibility, adds engagement tracking, and includes extra perks.
+
+Contents:
+
+Everything from Tier 2
+
+Priority Placement: Featured slot at top of subcategory results.
+
+Opening Day Spotlight (automatic city-wide blast + special banner).
+
+“Featured” Badge (visual tag on listing).
+
+Performance Analytics Dashboard (views, clicks, shares, notify-me counts).
+
+Promotional Modules (image carousel, upload up to 3 photos).
+
+Custom CTA Highlight (e.g., “Book Your Opening Day Table”).
+
+Optional Upsell: Sponsorships (email, category, or city sponsorship slots).
+
+
+Additional Benefits:
+
+First in subcategory search results.
+
+Included in Featured Listings page (/city/featured).
+
+Eligible for “Recently Opened” tag extension (extra 30–90 days).
+
+Can renew continuously.
+
+
+
+---
+
+🔑 Summary of Progression
+
+Tier 1 (Free) → Name, date, location tag, notify/share CTAs, no real engagement tools.
+
+Tier 2 (Basic Unlock) → Full details, contact, social, description, promotions, more professional presence.
+
+Tier 3 (Featured) → Visibility + analytics + spotlight + city-wide promotion + premium design.
+
+
+
+---
+
+Would you like me to also map these tiers into a side-by-side comparison table (so it’s easy for your design/UI team to implement the differences visually)?
+
