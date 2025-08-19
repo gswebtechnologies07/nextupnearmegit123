@@ -177,7 +177,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/businesses", async (req, res) => {
     try {
       const validatedData = insertBusinessSchema.parse(req.body);
-      const business = await storage.createBusiness(validatedData);
+      
+      // Check if category needs admin approval
+      const { validateAndFlagCategory } = await import("./category-validation");
+      const categoryValidation = validateAndFlagCategory(validatedData.category);
+      
+      // Add category flagging to business data if needed
+      const businessData = {
+        ...validatedData,
+        categoryFlagged: !categoryValidation.isApproved,
+        adminNotes: categoryValidation.flagReason || null
+      };
+      
+      const business = await storage.createBusiness(businessData);
       
       // Send appropriate confirmation email based on tier and type
       try {

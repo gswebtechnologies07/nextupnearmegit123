@@ -1,0 +1,305 @@
+Got it — here’s the full structured breakdown of the 12 categories and ~110 subcategories for NextUpNearMe.
+This structure balances breadth (so most common business/event types are covered) with clean organization (so customers can browse easily).
+
+
+---
+
+1. Food & Drink
+
+Restaurants
+
+Cafés & Coffee Shops
+
+Juice Bars & Smoothies
+
+Bakeries & Dessert Shops
+
+Fast Food & Takeout
+
+Fine Dining
+
+Bars & Pubs
+
+Breweries
+
+Wineries
+
+Food Trucks
+
+Supermarkets & Specialty Grocers
+
+
+
+---
+
+2. Health & Wellness
+
+Gyms & Fitness Centers
+
+Yoga & Pilates Studios
+
+Martial Arts & Boxing Gyms
+
+Physical Therapy Clinics
+
+Chiropractors
+
+Nutritionists & Diet Centers
+
+Spas & Wellness Centers
+
+Meditation Centers
+
+Holistic Health Clinics
+
+
+
+---
+
+3. Beauty & Grooming
+
+Hair Salons
+
+Barber Shops
+
+Nail Salons
+
+Day Spas
+
+Massage Therapy
+
+Skin Care Clinics
+
+Cosmetic Clinics (Botox, fillers, etc.)
+
+Makeup Studios
+
+Tanning Salons
+
+
+
+---
+
+4. Retail & Shopping
+
+Clothing Boutiques
+
+Shoe Stores
+
+Jewelry Stores
+
+Bookstores
+
+Electronics Stores
+
+Furniture Stores
+
+Home Goods & Decor
+
+Toy Stores
+
+Sporting Goods Stores
+
+Thrift & Vintage Shops
+
+Shopping Malls / Plazas
+
+Pet Supply Stores
+
+Gas Stations
+
+
+
+---
+
+5. Events & Experiences
+
+Concerts & Live Music
+
+Festivals & Fairs
+
+Farmers Markets
+
+Art Galleries & Exhibitions
+
+Theater & Performing Arts
+
+Sports Games & Tournaments
+
+Pop-Up Shops
+
+Conferences & Conventions
+
+Networking Events
+
+Comedy Shows
+
+Nightclubs & Dance Venues
+
+
+
+---
+
+6. Home & Local Services
+
+Cleaning Companies
+
+Plumbers
+
+Electricians
+
+General Contractors
+
+Moving Companies
+
+Real Estate Offices
+
+Storage Facilities
+
+Landscaping & Lawn Care
+
+Pest Control
+
+Car Washes & Auto Detailers
+
+Auto Repair Shops
+
+Handyman Services
+
+
+
+---
+
+7. Professional Services
+
+Law Firms
+
+Accounting & Tax Services
+
+Financial Advisors
+
+Marketing Agencies
+
+Business Consultants
+
+IT & Tech Services
+
+Printing & Copy Shops
+
+Coworking Spaces
+
+Staffing Agencies
+
+
+
+---
+
+8. Kids & Education
+
+Preschools & Daycares
+
+Tutoring Centers
+
+Music Schools
+
+Art Schools
+
+Dance Schools
+
+Martial Arts for Kids
+
+Toy & Hobby Shops
+
+After-School Programs
+
+Summer Camps
+
+
+
+---
+
+9. Pets
+
+Veterinary Clinics
+
+Pet Groomers
+
+Dog Daycare & Boarding
+
+Pet Training Centers
+
+Pet Stores & Boutiques
+
+Animal Shelters & Adoption Centers
+
+
+
+---
+
+10. Entertainment & Leisure
+
+Movie Theaters
+
+Bowling Alleys
+
+Escape Rooms
+
+Arcades
+
+Golf Courses & Mini Golf
+
+Amusement Parks
+
+Water Parks
+
+Museums
+
+Zoos & Aquariums
+
+Clubs (Social or Private)
+
+
+
+---
+
+11. Deals & Launch Offers
+
+Grand Opening Discounts
+
+Buy-One-Get-One Offers
+
+Membership & Subscription Deals
+
+Free Trials & Samples
+
+Limited-Time Promotions
+
+
+
+---
+
+12. Coming Soon & Pre-Launch
+
+Relocating Businesses (Moving to New Address)
+
+Expanding Businesses (Opening New Locations)
+
+Seasonal Pop-Ups (e.g., Halloween, Holiday Markets)
+
+“Opening Soon” Announcements
+
+Pre-Launch Signups & Waitlists
+
+
+
+---
+
+✅ Total Subcategories: ~112 (with flexibility to expand as new popular business/event types emerge).
+✅ This structure also supports your Tier 2 (Basic Unlock) and Tier 3 (Featured Listing) upsell flows since every listing has a clear slot.
+✅ SEO-friendly: each City + Category + Subcategory can have a unique landing page (e.g., /atlanta/restaurants/bakeries).
+
+
+---
+
+Do you want me to format this into an SEO-ready structure (titles, meta descriptions, and URL format for each category + subcategory) so you can plug it directly into your MasterDoc and site setup?
+

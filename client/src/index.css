@@ -206,4 +206,18 @@
   .bg-slate-custom {
     background-color: hsl(0 0% 63%); /* Medium gray */
   }
+  
+  /* Form field improvements - Dark text for better readability */
+  .form-input-dark {
+    color: hsl(0 0% 0%) !important; /* Force black text */
+  }
+  
+  input, textarea, select {
+    color: hsl(0 0% 0%) !important; /* Force black text in all form fields */
+  }
+  
+  /* Ensure placeholder text remains readable but not too dark */
+  input::placeholder, textarea::placeholder {
+    color: hsl(0 0% 45%) !important; /* Darker gray for placeholders */
+  }
 }

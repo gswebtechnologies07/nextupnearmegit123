@@ -22,6 +22,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import DuplicateAlertDialog from "@/components/ui/duplicate-alert-dialog";
+import { CategoryAutocomplete } from "@/components/ui/category-autocomplete";
 import type { DuplicateCheckResult } from "@/types/duplicate-detection";
 
 // Schemas for each step
@@ -683,14 +684,15 @@ export default function ListBusiness() {
                       <FormItem>
                         <FormLabel>Business Category *</FormLabel>
                         <FormControl>
-                          <Input 
-                            placeholder="e.g., Restaurant, Retail Store, Gym, Salon" 
-                            {...field} 
+                          <CategoryAutocomplete
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="e.g., Restaurant, Hair Salon, Gym, Dental Office"
                             data-testid="input-business-category"
                           />
                         </FormControl>
                         <FormDescription>
-                          We'll map this to the best category for search
+                          Choose from our categories or type a new one for admin review
                         </FormDescription>
                         <FormMessage />
                       </FormItem>

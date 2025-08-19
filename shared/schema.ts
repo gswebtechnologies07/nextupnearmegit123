@@ -57,6 +57,8 @@ export const businesses = pgTable("businesses", {
   lastStatusChange: timestamp("last_status_change").notNull().defaultNow(),
   ownerName: text("owner_name"),
   ownerEmail: text("owner_email").notNull(),
+  categoryFlagged: boolean("category_flagged").notNull().default(false), // New category needs admin approval
+  adminNotes: text("admin_notes"), // Admin notes for category approval or other flags
 });
 
 export const notifications = pgTable("notifications", {
