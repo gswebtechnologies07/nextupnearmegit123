@@ -172,6 +172,7 @@ export default function CitySearch({
   }, [computedSuggestions, query]);
 
   const handleCitySelect = (city: typeof POPULAR_CITIES[0]) => {
+    console.log("Selected city:", city);
     setSelectedCity(city);
     setQuery(`${city.name}, ${city.state}`);
     setShowSuggestions(false);
@@ -180,12 +181,19 @@ export default function CitySearch({
   };
 
   const handleSearch = () => {
+    console.log("handleSearch called - selectedCity:", selectedCity, "query:", query);
     if (selectedCity) {
+      console.log("Searching for selected city:", selectedCity);
       onCitySelect(selectedCity);
     } else if (query) {
-      // Handle manual entry or ZIP code
-      const city = { name: query, state: "", country: "USA" };
+      console.log("Searching for manual query:", query);
+      // Handle manual entry or ZIP code - try to extract city name
+      const cityName = query.includes(',') ? query.split(',')[0].trim() : query.trim();
+      const city = { name: cityName, state: "", country: "USA" };
+      console.log("Created city object:", city);
       onCitySelect(city);
+    } else {
+      console.log("No city or query to search for");
     }
   };
 
