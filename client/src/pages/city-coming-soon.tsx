@@ -195,12 +195,19 @@ export default function CityComingSoonPage() {
                 showButton={true}
                 buttonText="Search"
                 onCitySelect={(city) => {
+                  console.log("onCitySelect called with:", city);
                   const citySlug = city.name.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
                   const liveCities = ['austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'];
                   
+                  console.log("Generated citySlug:", citySlug);
+                  console.log("Live cities:", liveCities);
+                  console.log("Is live city?", liveCities.includes(citySlug));
+                  
                   if (liveCities.includes(citySlug)) {
+                    console.log("Navigating to:", `/city/${citySlug}`);
                     setLocation(`/city/${citySlug}`);
                   } else {
+                    console.log("Navigating to coming soon:", `/city/${citySlug}/coming-soon`);
                     setLocation(`/city/${citySlug}/coming-soon`);
                   }
                 }} 
