@@ -137,7 +137,7 @@ const LISTING_TIERS = [
       "Featured badge and placement",
       "Homepage spotlight",
       "Newsletter inclusion",
-      "Priority placement (availability-based)",
+      "Available based on subcategory availability",
       "Advanced dashboard and analytics"
     ],
     color: "border-yellow-400",
