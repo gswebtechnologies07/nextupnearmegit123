@@ -119,9 +119,7 @@ const LISTING_TIERS = [
     duration: "One-time payment",
     features: [
       "Everything in Free",
-      "Display custom business/event description",
       "Your custom business description",
-      "Contact information display",
       "Social media links",
       "Special offers section", 
       "Weekly stats email",
