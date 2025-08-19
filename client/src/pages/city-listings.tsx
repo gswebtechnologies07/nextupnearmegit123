@@ -201,6 +201,63 @@ const MOCK_LISTINGS: Listing[] = [
     tier: "tier3",
     status: "upcoming",
     type: "business"
+  },
+  // Denver listings
+  {
+    id: "9",
+    name: "Mountain Brew Coffee",
+    category: "Food & Drink",
+    subcategory: "Coffee Shop",
+    city: "Denver",
+    neighborhood: "Capitol Hill",
+    openingDate: "2025-03-15",
+    image: "☕",
+    description: "Locally roasted coffee with mountain views",
+    tier: "tier2",
+    status: "upcoming",
+    type: "business"
+  },
+  {
+    id: "10",
+    name: "Rocky Mountain Gear",
+    category: "Retail & Stores",
+    subcategory: "Outdoor Store",
+    city: "Denver",
+    neighborhood: "LoDo",
+    openingDate: "2025-04-01",
+    image: "🏔️",
+    description: "Premium outdoor and hiking equipment",
+    tier: "tier3",
+    status: "upcoming",
+    type: "business"
+  },
+  {
+    id: "11",
+    name: "Denver Food Truck Festival",
+    category: "Events",
+    subcategory: "Festival",
+    city: "Denver",
+    openingDate: "2025-03-28",
+    image: "🚚",
+    description: "Best food trucks from around Colorado",
+    tier: "tier2",
+    status: "upcoming",
+    type: "event"
+  },
+  // Miami listings
+  {
+    id: "12",
+    name: "Ocean Drive Bistro",
+    category: "Food & Drink",
+    subcategory: "Restaurant",
+    city: "Miami",
+    neighborhood: "South Beach",
+    openingDate: "2025-03-25",
+    image: "🌴",
+    description: "Fresh seafood with ocean views",
+    tier: "tier3",
+    status: "upcoming",
+    type: "business"
   }
 ];
 
