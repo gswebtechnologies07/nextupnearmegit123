@@ -208,8 +208,8 @@ export default function BusinessAccountManagement() {
     const matchesSearch = account.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          account.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          account.city.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = !statusFilter || account.status === statusFilter;
-    const matchesTier = !tierFilter || account.tier === tierFilter;
+    const matchesStatus = !statusFilter || statusFilter === "all" || account.status === statusFilter;
+    const matchesTier = !tierFilter || tierFilter === "all" || account.tier === tierFilter;
     return matchesSearch && matchesStatus && matchesTier;
   }) || [];
 
@@ -278,7 +278,7 @@ export default function BusinessAccountManagement() {
                 <SelectValue placeholder="Filter by Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Statuses</SelectItem>
+                <SelectItem value="all">All Statuses</SelectItem>
                 <SelectItem value="approved">Approved</SelectItem>
                 <SelectItem value="pending">Pending</SelectItem>
                 <SelectItem value="featured">Featured</SelectItem>
@@ -292,7 +292,7 @@ export default function BusinessAccountManagement() {
                 <SelectValue placeholder="Filter by Tier" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Tiers</SelectItem>
+                <SelectItem value="all">All Tiers</SelectItem>
                 <SelectItem value="free">Free</SelectItem>
                 <SelectItem value="tier2">Enhanced ($9.99)</SelectItem>
                 <SelectItem value="tier3">Featured ($29.99)</SelectItem>
@@ -301,8 +301,8 @@ export default function BusinessAccountManagement() {
             <Button
               onClick={() => {
                 setSearchTerm("");
-                setStatusFilter("");
-                setTierFilter("");
+                setStatusFilter("all");
+                setTierFilter("all");
               }}
               variant="outline"
               data-testid="button-clear-filters"
