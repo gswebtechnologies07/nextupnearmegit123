@@ -1604,6 +1604,20 @@ export default function ListBusiness() {
     );
   }
 
-  // Default fallback
-  return null;
+  // Default fallback - include dialog here too
+  return (
+    <div>
+      {/* Duplicate Alert Dialog - Always available */}
+      {duplicateData && (
+        <DuplicateAlertDialog
+          isOpen={showDuplicateDialog}
+          onClose={() => setShowDuplicateDialog(false)}
+          matches={duplicateData.matches}
+          confidence={duplicateData.confidence}
+          onAction={handleDuplicateAction}
+          onContinueAnyway={handleContinueAnyway}
+        />
+      )}
+    </div>
+  );
 }
