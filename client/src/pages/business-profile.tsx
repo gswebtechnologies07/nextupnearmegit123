@@ -41,6 +41,7 @@ export default function BusinessProfile() {
   const [flagDialogOpen, setFlagDialogOpen] = useState(false);
   const [alertEmail, setAlertEmail] = useState("");
   const [flagReason, setFlagReason] = useState("");
+  const [isUpgrading, setIsUpgrading] = useState(false);
 
 
 
@@ -589,6 +590,35 @@ export default function BusinessProfile() {
 
   // Get navigation data
   const navigation = business ? getBusinessNavigation(id!, business.city) : null;
+
+  // Handle business upgrade to tier 2 ($9.99)
+  const handleUpgrade = async () => {
+    if (!business) return;
+    
+    setIsUpgrading(true);
+    try {
+      // Create payment intent for $9.99 tier 2 upgrade
+      const response = await apiRequest("POST", "/api/create-payment-intent", {
+        businessId: business.id,
+        tier: "tier2",
+        amount: 9.99
+      });
+      
+      const { clientSecret } = response;
+      
+      // Redirect to payment page with client secret
+      window.location.href = `/payment?client_secret=${clientSecret}&business_id=${business.id}&tier=tier2&amount=9.99`;
+      
+    } catch (error) {
+      console.error("Error creating payment intent:", error);
+      toast({
+        title: "Payment Error",
+        description: "Unable to start upgrade process. Please try again.",
+        variant: "destructive"
+      });
+      setIsUpgrading(false);
+    }
+  };
 
   // Generate SEO data for business profile
   const seoData = business ? 
@@ -1201,8 +1231,10 @@ export default function BusinessProfile() {
                   size="lg" 
                   className="bg-white text-blue-600 hover:bg-gray-100 font-bold px-8 py-3"
                   data-testid="button-claim-listing"
+                  onClick={handleUpgrade}
+                  disabled={isUpgrading}
                 >
-                  Unlock this Listing Now
+                  {isUpgrading ? "Processing..." : "Unlock this Listing Now"}
                 </Button>
                 <p className="text-xs mt-3 opacity-75">
                   Most successful businesses upgrade within their first week
