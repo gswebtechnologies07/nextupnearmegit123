@@ -175,10 +175,40 @@ export class MemStorage implements IStorage {
     this.businessLogins.set("1", {
       businessId: "1",
       email: "joe@joespizza.com",
-      password: "password123",
+      password: "business123",
       token: this.generateToken(),
       createdAt: new Date(),
       lastLogin: new Date(Date.now() - 2 * 60 * 60 * 1000) // 2 hours ago
+    });
+
+    // Add demo login for Sweat Society
+    this.businessLogins.set("2", {
+      businessId: "2",
+      email: "sarah@sweatsociety.com",
+      password: "business123",
+      token: this.generateToken(),
+      createdAt: new Date(),
+      lastLogin: new Date(Date.now() - 4 * 60 * 60 * 1000) // 4 hours ago
+    });
+
+    // Add demo login for Brew & Bites Café
+    this.businessLogins.set("3", {
+      businessId: "3",
+      email: "mike@brewandbites.com",
+      password: "business123",
+      token: this.generateToken(),
+      createdAt: new Date(),
+      lastLogin: new Date(Date.now() - 6 * 60 * 60 * 1000) // 6 hours ago
+    });
+
+    // Add demo login for Premium Spa
+    this.businessLogins.set("4", {
+      businessId: "4",
+      email: "manager@premiumspa.com",
+      password: "business123",
+      token: this.generateToken(),
+      createdAt: new Date(),
+      lastLogin: new Date(Date.now() - 8 * 60 * 60 * 1000) // 8 hours ago
     });
   }
 
@@ -233,7 +263,7 @@ export class MemStorage implements IStorage {
       ownerEmail: "joe@joespizza.com",
       categoryFlagged: false,
       automaticTransitions: true,
-      businessPassword: "hashed_password123",
+      businessPassword: "hashed_business123",
       businessLoginCreated: true,
       lastLoginAt: new Date(now.getTime() - 2 * 60 * 60 * 1000), // 2 hours ago
       analytics: {
@@ -268,7 +298,10 @@ export class MemStorage implements IStorage {
       submittedAt: now,
       expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Sarah Johnson",
-      ownerEmail: "sarah@sweatsociety.com"
+      ownerEmail: "sarah@sweatsociety.com",
+      businessPassword: "hashed_business123",
+      businessLoginCreated: true,
+      lastLoginAt: new Date(now.getTime() - 4 * 60 * 60 * 1000) // 4 hours ago
     });
 
     this.businesses.set("3", {
@@ -294,7 +327,10 @@ export class MemStorage implements IStorage {
       submittedAt: now,
       expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Mike Chen",
-      ownerEmail: "mike@brewandbites.com"
+      ownerEmail: "mike@brewandbites.com",
+      businessPassword: "hashed_business123",
+      businessLoginCreated: true,
+      lastLoginAt: new Date(now.getTime() - 6 * 60 * 60 * 1000) // 6 hours ago
     });
 
     // Recently opened businesses
