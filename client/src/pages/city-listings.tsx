@@ -720,6 +720,18 @@ export default function CityListings() {
             <p className="text-gray-600 text-sm sm:text-base mb-4">
               Discover upcoming businesses and events in your area
             </p>
+
+            {/* Show More / Show Less Toggle */}
+            <div className="text-center mb-4">
+              <button
+                onClick={() => setFiltersExpanded(!filtersExpanded)}
+                className="inline-flex items-center gap-2 text-sm text-gray-700 font-medium hover:text-gray-800 transition-colors"
+                data-testid="button-show-more"
+              >
+                <span>{filtersExpanded ? 'Show Less' : 'Show More'}</span>
+                {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+              </button>
+            </div>
             
             <div className="max-w-2xl mx-auto relative">
               {/* Simple city search */}
@@ -750,63 +762,53 @@ export default function CityListings() {
           </div>
           
           {/* Collapsible Filters */}
-          <div>
-            <button
-              onClick={() => setFiltersExpanded(!filtersExpanded)}
-              className="flex items-center gap-2 text-sm text-gray-700 font-medium mb-4 hover:text-gray-800 transition-colors mx-auto"
-              data-testid="button-toggle-filters"
-            >
-              <Filter size={16} />
-              <span>Filter by</span>
-              {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </button>
-            
-            {filtersExpanded && (
-              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center animate-in slide-in-from-top-2 duration-200">
+          {filtersExpanded && (
+            <div className="animate-in slide-in-from-top-2 duration-200 mb-6">
+              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
                 <div className="flex gap-3 flex-wrap justify-center">
-              <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="All Categories">All Categories</SelectItem>
-                  {CATEGORIES.map((category) => (
-                    <SelectItem key={category} value={category}>
-                      {category}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {SORT_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              
-              <Select value={listingType} onValueChange={setListingType}>
-                <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-listing-type">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {LISTING_TYPE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                    <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="All Categories">All Categories</SelectItem>
+                      {CATEGORIES.map((category) => (
+                        <SelectItem key={category} value={category}>
+                          {category}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger className="w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SORT_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  <Select value={listingType} onValueChange={setListingType}>
+                    <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-listing-type">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {LISTING_TYPE_OPTIONS.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 
