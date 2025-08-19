@@ -65,9 +65,9 @@ export default function RecentOpenings() {
           {recentBusinesses && recentBusinesses.length > 0 ? (
             recentBusinesses.map((business) => (
               <div key={business.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow" data-testid={`recent-business-card-${business.id}`}>
-                {/* Map Preview for Recently Opened Businesses */}
+                {/* Map Preview for Recently Opened Businesses - Only Tier 2+ */}
                 <div className="h-48 relative">
-                  {business.address && import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+                  {(business.tier === 'tier2' || business.tier === 'tier3') && business.address && import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
                     <GoogleMap
                       address={business.address}
                       city={business.city}
