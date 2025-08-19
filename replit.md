@@ -12,6 +12,16 @@ Preferred communication style: Simple, everyday language.
 
 ## Important Platform Features
 
+### Duplicate Detection & Anti-Spam System (COMPLETED - Aug 19, 2025)
+- **Smart Detection Algorithm**: Name similarity (60% threshold), address matching (70% threshold), proximity checks (0.1 mile radius)
+- **Real-time Validation**: Checks for duplicates during business submission form process
+- **4-Option User Flow**: Claim existing business, report relocation, expansion location, or different business
+- **Admin Tracking**: Complete audit trail of all duplicate detections and user actions in admin console
+- **Storage Integration**: Uses MemStorage layer for consistent data access across platform
+- **Form Integration**: Duplicate dialog appears seamlessly during "Continue to Preview" step
+- **Approval Workflow**: All duplicate-flagged submissions require admin review with full context
+- **Test Data Available**: "Joe's Pizza" at "123 Main Street, Atlanta, GA 30301" triggers 100% match detection
+
 ### Admin Statistics Management System
 - **Manual vs Automated Control**: Toggle between manual number entry and automated calculation from database
 - **Comprehensive Statistics**: Total listings, cities, subscribers, featured businesses, recent openings, pending approvals, active business users
