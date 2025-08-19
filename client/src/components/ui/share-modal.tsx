@@ -1,7 +1,7 @@
 import React from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Mail, MessageSquare, Share2, X } from 'lucide-react';
+import { Mail, MessageSquare, Share2 } from 'lucide-react';
 import { FaFacebook, FaTwitter, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
 
 interface ShareModalProps {
@@ -65,16 +65,8 @@ export default function ShareModal({ isOpen, onClose, business }: ShareModalProp
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-between">
-            <span>Share {business.name}</span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="h-6 w-6 p-0"
-            >
-              <X className="h-4 w-4" />
-            </Button>
+          <DialogTitle>
+            Share {business.name}
           </DialogTitle>
         </DialogHeader>
         
@@ -86,62 +78,62 @@ export default function ShareModal({ isOpen, onClose, business }: ShareModalProp
           {/* Email Share */}
           <Button
             onClick={handleEmailShare}
-            className="w-full justify-start"
+            className="w-full justify-start h-12 text-left bg-gray-100 hover:bg-gray-200 border-gray-300"
             variant="outline"
             data-testid="share-email"
           >
-            <Mail className="mr-2 h-4 w-4" />
+            <Mail className="mr-3 h-5 w-5" />
             Share via Email
           </Button>
 
           {/* Text/SMS Share */}
           <Button
             onClick={handleTextShare}
-            className="w-full justify-start"
+            className="w-full justify-start h-12 text-left bg-gray-100 hover:bg-gray-200 border-gray-300"
             variant="outline"
             data-testid="share-text"
           >
-            <MessageSquare className="mr-2 h-4 w-4" />
+            <MessageSquare className="mr-3 h-5 w-5" />
             Share via Text
           </Button>
 
           {/* Social Media Options */}
           <div className="space-y-2">
             <p className="text-sm font-medium text-gray-700">Social Media</p>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
               <Button
                 onClick={() => handleSocialShare('facebook')}
-                className="justify-start bg-blue-600 hover:bg-blue-700 text-white"
+                className="justify-start h-12 bg-blue-600 hover:bg-blue-700 text-white"
                 data-testid="share-facebook"
               >
-                <FaFacebook className="mr-2 h-4 w-4" />
+                <FaFacebook className="mr-3 h-5 w-5" />
                 Facebook
               </Button>
               
               <Button
                 onClick={() => handleSocialShare('twitter')}
-                className="justify-start bg-black hover:bg-gray-800 text-white"
+                className="justify-start h-12 bg-black hover:bg-gray-800 text-white"
                 data-testid="share-twitter"
               >
-                <FaTwitter className="mr-2 h-4 w-4" />
+                <FaTwitter className="mr-3 h-5 w-5" />
                 Twitter
               </Button>
               
               <Button
                 onClick={() => handleSocialShare('linkedin')}
-                className="justify-start bg-blue-700 hover:bg-blue-800 text-white"
+                className="justify-start h-12 bg-blue-700 hover:bg-blue-800 text-white"
                 data-testid="share-linkedin"
               >
-                <FaLinkedin className="mr-2 h-4 w-4" />
+                <FaLinkedin className="mr-3 h-5 w-5" />
                 LinkedIn
               </Button>
               
               <Button
                 onClick={() => handleSocialShare('whatsapp')}
-                className="justify-start bg-green-600 hover:bg-green-700 text-white"
+                className="justify-start h-12 bg-green-600 hover:bg-green-700 text-white"
                 data-testid="share-whatsapp"
               >
-                <FaWhatsapp className="mr-2 h-4 w-4" />
+                <FaWhatsapp className="mr-3 h-5 w-5" />
                 WhatsApp
               </Button>
             </div>
