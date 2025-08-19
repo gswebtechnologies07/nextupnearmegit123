@@ -141,9 +141,16 @@ export default function JustOpened() {
     }
   };
 
-  // Filter businesses by selected city
+  // Filter businesses by selected city - need to map selectedCity value to actual city name
+  const getCityNameFromValue = (value: string) => {
+    if (value === 'all') return 'all';
+    const city = POPULAR_CITIES.find(c => c.value === value);
+    return city ? city.label.split(',')[0].trim() : value; // Extract just the city name from "Austin, TX"
+  };
+
+  const targetCityName = getCityNameFromValue(selectedCity);
   const filteredBusinesses = RECENTLY_OPENED.filter(business => 
-    selectedCity === 'all' || business.city.toLowerCase() === selectedCity.toLowerCase()
+    selectedCity === 'all' || business.city.toLowerCase() === targetCityName.toLowerCase()
   );
 
 
