@@ -604,6 +604,29 @@ export default function BusinessProfile() {
   const getBusinessNavigation = (currentBusinessId: string, currentCity?: string) => {
     const currentBusiness = MOCK_LISTINGS.find(b => b.id === currentBusinessId);
     
+    // Check URL parameters to determine navigation context
+    const urlParams = new URLSearchParams(window.location.search);
+    const referrer = document.referrer;
+    
+    // If coming from Just Opened section (recently opened businesses)
+    if (currentBusiness?.status === "recently-opened" || 
+        referrer.includes("filter=just-opened") ||
+        urlParams.get('filter') === 'just-opened') {
+      const recentlyOpenedBusinesses = MOCK_LISTINGS.filter(business => 
+        business.status === "recently-opened"
+      );
+      
+      const currentIndex = recentlyOpenedBusinesses.findIndex(business => business.id === currentBusinessId);
+      
+      return {
+        previousBusiness: currentIndex > 0 ? recentlyOpenedBusinesses[currentIndex - 1] : null,
+        nextBusiness: currentIndex < recentlyOpenedBusinesses.length - 1 ? recentlyOpenedBusinesses[currentIndex + 1] : null,
+        currentPosition: currentIndex + 1,
+        totalBusinesses: recentlyOpenedBusinesses.length,
+        navigationContext: "just-opened"
+      };
+    }
+    
     // If this is a featured business (tier3), navigate through featured businesses only
     if (currentBusiness?.tier === "tier3" || currentBusiness?.isFeatured) {
       const featuredBusinesses = MOCK_LISTINGS.filter(business => 
@@ -861,11 +884,13 @@ export default function BusinessProfile() {
           <div className="flex items-center justify-between">
             {/* Back button - smart navigation based on business type */}
             <Link href={
-              navigation?.navigationContext === "featured" 
-                ? "/" 
-                : business?.city 
-                  ? `/city/${business.city.toLowerCase()}` 
-                  : "/"
+              navigation?.navigationContext === "just-opened" 
+                ? "/city/all?filter=just-opened"
+                : navigation?.navigationContext === "featured" 
+                  ? "/" 
+                  : business?.city 
+                    ? `/city/${business.city.toLowerCase()}` 
+                    : "/"
             }>
               <Button variant="outline" size="sm" className="p-2" data-testid="button-back">
                 <ArrowLeft className="w-4 h-4" />
