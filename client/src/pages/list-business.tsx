@@ -10,6 +10,7 @@ import { StateSelect } from "@/components/ui/state-select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { ImageUpload } from "@/components/ui/image-upload";
 import { ArrowLeft, Building, Calendar, MapPin, Lock, Crown, Check, AlertCircle, ChevronRight, X } from "lucide-react";
 import TierComparison from "@/components/tier-comparison";
 import { useLocation } from "wouter";
@@ -57,6 +58,9 @@ const businessFormSchema = z.object({
   socialMediaInstagram: z.string().optional(),
   socialMediaTwitter: z.string().optional(),
   socialMediaLinkedin: z.string().optional(),
+  
+  // Image uploads - up to 3 images
+  images: z.array(z.instanceof(File)).max(3, "Maximum 3 images allowed").optional(),
 }).refine((data) => data.openingDate || data.estimatedTimeframe, {
   message: "Either opening date or estimated timeframe is required",
   path: ["openingDate"],
@@ -83,6 +87,9 @@ const eventFormSchema = z.object({
   socialMediaInstagram: z.string().optional(),
   socialMediaTwitter: z.string().optional(),
   socialMediaLinkedin: z.string().optional(),
+  
+  // Image uploads - up to 3 images
+  images: z.array(z.instanceof(File)).max(3, "Maximum 3 images allowed").optional(),
 });
 
 type ChooserData = z.infer<typeof chooserSchema>;
@@ -146,6 +153,7 @@ export default function ListBusiness() {
       socialMediaInstagram: "",
       socialMediaTwitter: "",
       socialMediaLinkedin: "",
+      images: [],
     },
   });
 
@@ -171,6 +179,7 @@ export default function ListBusiness() {
       socialMediaInstagram: "",
       socialMediaTwitter: "",
       socialMediaLinkedin: "",
+      images: [],
     },
   });
 
@@ -896,6 +905,30 @@ export default function ListBusiness() {
                         )}
                       />
                       
+                      {/* Image Upload Section */}
+                      <FormField
+                        control={businessForm.control}
+                        name="images"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Business Images (Optional)</FormLabel>
+                            <FormControl>
+                              <ImageUpload
+                                value={field.value || []}
+                                onChange={field.onChange}
+                                maxFiles={3}
+                                maxSizeMB={5}
+                                data-testid="image-upload-business"
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              Upload up to 3 images to showcase your business. These will help attract customers.
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
                       <div className="grid md:grid-cols-2 gap-4">
                         <FormField
                           control={businessForm.control}
@@ -1240,6 +1273,59 @@ export default function ListBusiness() {
                         </FormItem>
                       )}
                     />
+                  </div>
+
+                  {/* Optional Information Section */}
+                  <div className="bg-blue-50 border border-blue-200 p-6 rounded-lg">
+                    <h3 className="text-lg font-semibold text-dark-navy mb-4">Add More Details (Optional)</h3>
+                    <p className="text-sm text-slate-custom mb-4">
+                      Make your event more appealing with additional information and images.
+                    </p>
+                    
+                    <div className="space-y-4">
+                      <FormField
+                        control={eventForm.control}
+                        name="description"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Event Description</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="Tell us about your event..." 
+                                className="min-h-[100px]"
+                                {...field} 
+                                data-testid="input-event-description"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      {/* Image Upload Section */}
+                      <FormField
+                        control={eventForm.control}
+                        name="images"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Event Images (Optional)</FormLabel>
+                            <FormControl>
+                              <ImageUpload
+                                value={field.value || []}
+                                onChange={field.onChange}
+                                maxFiles={3}
+                                maxSizeMB={5}
+                                data-testid="image-upload-event"
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              Upload up to 3 images to showcase your event and attract attendees.
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
                   </div>
 
                   <FormField
