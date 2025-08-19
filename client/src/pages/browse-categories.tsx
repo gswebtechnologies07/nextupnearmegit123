@@ -725,9 +725,11 @@ export default function BrowseCategories() {
                                 )}
                               </div>
                               
-                              <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
-                                {listing.subcategory}
-                              </Badge>
+                              {listing.subcategory && (
+                                <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
+                                  {listing.subcategory}
+                                </Badge>
+                              )}
                             </div>
                           </div>
 
