@@ -41,8 +41,7 @@ export default function BusinessProfile() {
   const [alertEmail, setAlertEmail] = useState("");
   const [flagReason, setFlagReason] = useState("");
 
-  // Debug logging
-  console.log('BusinessProfile rendered with id:', id);
+
 
   // Mock business data lookup for city listings
   const MOCK_LISTINGS = [
@@ -213,15 +212,97 @@ export default function BusinessProfile() {
         website: "https://goldengatefitness.com",
         isFeatured: true,
         isJustOpened: false
+      },
+      // Denver listings
+      {
+        id: "9",
+        name: "Mountain Brew Coffee",
+        category: "Food & Drink",
+        subcategory: "Coffee Shop",
+        city: "Denver",
+        state: "CO",
+        neighborhood: "Capitol Hill",
+        openingDate: "2025-03-15",
+        image: "☕",
+        description: "Locally roasted coffee with mountain views. Experience the perfect blend of altitude and attitude in every cup. We source our beans from high-altitude farms and roast them fresh daily.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "business",
+        address: "1234 Colfax Ave, Denver, CO 80218",
+        phone: "(303) 555-0123",
+        email: "hello@mountainbrewcoffee.com",
+        website: "https://mountainbrewcoffee.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "10",
+        name: "Rocky Mountain Gear",
+        category: "Retail & Stores",
+        subcategory: "Outdoor Store",
+        city: "Denver",
+        state: "CO",
+        neighborhood: "LoDo",
+        openingDate: "2025-04-01",
+        image: "🏔️",
+        description: "Premium outdoor and hiking equipment. Your one-stop shop for conquering Colorado's peaks. From climbing gear to camping essentials, we have everything for your next adventure.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "business",
+        address: "1650 16th St, Denver, CO 80202",
+        phone: "(303) 555-0456",
+        email: "info@rockymountaingear.com",
+        website: "https://rockymountaingear.com",
+        isFeatured: true,
+        isJustOpened: false
+      },
+      {
+        id: "11",
+        name: "Denver Food Truck Festival",
+        category: "Events",
+        subcategory: "Festival",
+        city: "Denver",
+        state: "CO",
+        neighborhood: "Downtown",
+        openingDate: "2025-03-28",
+        image: "🚚",
+        description: "Best food trucks from around Colorado. A weekend celebration of mobile culinary excellence featuring over 50 food trucks, live music, and family-friendly activities.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "event",
+        address: "Civic Center Park, Denver, CO 80202",
+        phone: "(303) 555-0789",
+        email: "info@denverfoodtruckfest.com",
+        website: "https://denverfoodtruckfest.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      // Miami listings
+      {
+        id: "12",
+        name: "Ocean Drive Bistro",
+        category: "Food & Drink",
+        subcategory: "Restaurant",
+        city: "Miami",
+        state: "FL",
+        neighborhood: "South Beach",
+        openingDate: "2025-03-25",
+        image: "🌴",
+        description: "Fresh seafood with ocean views. Indulge in the finest coastal cuisine while enjoying breathtaking views of the Atlantic Ocean. Our menu features the freshest catches and tropical flavors.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "business",
+        address: "1234 Ocean Drive, Miami Beach, FL 33139",
+        phone: "(305) 555-0123",
+        email: "reservations@oceandrivebistro.com",
+        website: "https://oceandrivebistro.com",
+        isFeatured: true,
+        isJustOpened: false
       }
     ];
 
   const getMockBusiness = (businessId: string) => {
-    console.log('Looking for business with id:', businessId);
-    console.log('Available business IDs:', MOCK_LISTINGS.map(l => l.id));
-    const found = MOCK_LISTINGS.find(listing => listing.id === businessId);
-    console.log('Found business:', found);
-    return found;
+    return MOCK_LISTINGS.find(listing => listing.id === businessId);
   };
 
   // Get navigation helpers
