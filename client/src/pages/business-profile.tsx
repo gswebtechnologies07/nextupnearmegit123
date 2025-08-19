@@ -604,7 +604,7 @@ export default function BusinessProfile() {
         amount: 9.99
       });
       
-      const { clientSecret } = response;
+      const { clientSecret } = await response.json();
       
       // Redirect to payment page with client secret
       window.location.href = `/payment?client_secret=${clientSecret}&business_id=${business.id}&tier=tier2&amount=9.99`;

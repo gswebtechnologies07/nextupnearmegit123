@@ -9,51 +9,75 @@ import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-confi
 
 const FEATURED_BUSINESSES = [
   {
-    id: 1,
-    name: "Artisan Coffee Roasters",
-    category: "Coffee Store",
+    id: "1",
+    name: "The Coffee Lab",
+    category: "Food & Drink",
+    subcategory: "Coffee Store",
+    city: "Austin",
+    state: "TX",
     location: "Downtown Austin, TX",
     opening: "March 2025",
+    openingDate: "2025-03-15",
     image: "☕",
-    description: "Locally sourced, small-batch coffee roasting with a focus on sustainability and community.",
+    description: "Artisanal coffee roasting with locally sourced beans. We source our beans directly from small farms and roast them in-house daily.",
     tags: ["Coffee", "Local", "Sustainable"],
-    tier: "featured",
+    tier: "tier3",
+    isFeatured: true,
+    isJustOpened: false,
     followers: 1247
   },
   {
-    id: 2,
-    name: "Verde Fitness Studio",
-    category: "Fitness & Wellness",
-    location: "Mission District, San Francisco, CA",
-    opening: "February 2025",
-    image: "🧘",
-    description: "Eco-friendly yoga and fitness studio with outdoor classes and sustainable equipment.",
-    tags: ["Yoga", "Fitness", "Eco-Friendly"],
-    tier: "enhanced",
-    followers: 892
-  },
-  {
-    id: 3,
-    name: "The Noodle House",
-    category: "Restaurant",
-    location: "Capitol Hill, Seattle, WA",
-    opening: "April 2025",
-    image: "🍜",
-    description: "Authentic ramen and Asian noodles with house-made broths and fresh ingredients.",
-    tags: ["Ramen", "Asian", "Authentic"],
-    tier: "featured",
+    id: "18",
+    name: "Elite Country Club",
+    category: "Recreation & Entertainment",
+    subcategory: "Golf Course",
+    city: "Austin",
+    state: "TX",
+    location: "West Austin, TX",
+    opening: "June 2025",
+    openingDate: "2025-06-01",
+    image: "⛳",
+    description: "Exclusive golf club and country club experience. Championship 18-hole golf course designed by renowned architects, luxury clubhouse, fine dining, and exclusive member amenities.",
+    tags: ["Golf", "Luxury", "Exclusive"],
+    tier: "tier3",
+    isFeatured: true,
+    isJustOpened: false,
     followers: 2104
   },
   {
-    id: 4,
-    name: "Bloom & Thread",
-    category: "Retail",
-    location: "Pearl District, Portland, OR",
+    id: "12",
+    name: "Ocean Drive Bistro",
+    category: "Food & Drink",
+    subcategory: "Restaurant",
+    city: "Miami",
+    state: "FL",
+    location: "South Beach, Miami, FL",
     opening: "March 2025",
-    image: "🌸",
-    description: "Curated vintage clothing and handmade accessories from local artisans.",
-    tags: ["Vintage", "Local", "Fashion"],
-    tier: "basic",
+    openingDate: "2025-03-25",
+    image: "🌴",
+    description: "Fresh seafood with ocean views. Indulge in the finest coastal cuisine while enjoying breathtaking views of the Atlantic Ocean.",
+    tags: ["Seafood", "Ocean Views", "Fine Dining"],
+    tier: "tier3",
+    isFeatured: true,
+    isJustOpened: false,
+    followers: 892
+  },
+  {
+    id: "15",
+    name: "Mountain Peak Luxury Resort",
+    category: "Hotels & Lodging",
+    subcategory: "Resort",
+    city: "Denver",
+    state: "CO",
+    location: "Downtown Denver, CO",
+    opening: "May 2025",
+    openingDate: "2025-05-01",
+    image: "🏔️",
+    description: "5-star mountain resort with panoramic views. Experience unparalleled luxury with our world-class amenities, Michelin-starred dining, and breathtaking Rocky Mountain vistas.",
+    tags: ["Luxury", "Resort", "Mountain Views"],
+    tier: "tier3",
+    isFeatured: true,
+    isJustOpened: false,
     followers: 567
   }
 ];
@@ -66,8 +90,17 @@ export default function FeaturedListings() {
     enabled: false // Using static data for now
   });
 
+  // Filter businesses by selected city
+  const filteredBusinesses = businesses.filter(business => 
+    selectedCity === 'all' || business.city.toLowerCase() === selectedCity.toLowerCase()
+  );
+
   const handleViewAll = () => {
-    setLocation(`/city/${selectedCity}?filter=featured`);
+    if (selectedCity === 'all') {
+      setLocation('/city/austin?filter=featured');
+    } else {
+      setLocation(`/city/${selectedCity}?filter=featured`);
+    }
   };
 
   if (isLoading) {
@@ -114,7 +147,7 @@ export default function FeaturedListings() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl mx-auto">
-          {(businesses as typeof FEATURED_BUSINESSES).slice(0, 4).map((business) => (
+          {filteredBusinesses.slice(0, 4).map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow relative"
@@ -189,6 +222,7 @@ export default function FeaturedListings() {
                     size="sm" 
                     className="bg-num-teal hover:bg-num-dark-teal text-white flex-1 sm:flex-none text-xs sm:text-sm"
                     data-testid="button-learn-more"
+                    onClick={() => setLocation(`/business/${business.id}`)}
                   >
                     <span className="sm:hidden">View</span>
                     <span className="hidden sm:inline">Learn More</span>

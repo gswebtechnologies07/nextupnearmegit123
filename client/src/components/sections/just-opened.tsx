@@ -6,72 +6,97 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 
+// Mock data - using some recently opened businesses from different cities
 const RECENTLY_OPENED = [
   {
-    id: 1,
-    name: "The Coffee Lab",
-    category: "Coffee Store",
-    location: "Downtown Portland, OR",
-    openedDate: "January 2025",
-    image: "☕",
-    description: "Artisanal coffee roasting with locally sourced beans and cozy workspace.",
-    tags: ["Coffee", "Wi-Fi", "Local Roasting"],
-    isNew: true
-  },
-  {
-    id: 2,
+    id: "2",
     name: "Verde Fitness Studio",
     category: "Fitness",
-    location: "Austin, TX",
+    subcategory: "Yoga Studio",
+    city: "Austin",
+    state: "TX",
+    location: "East Austin, TX",
     openedDate: "December 2024",
     image: "🏋️",
-    description: "Eco-friendly fitness studio with sustainable equipment and outdoor classes.",
+    description: "Eco-friendly fitness studio with sustainable equipment and outdoor classes. Our mission is to provide a healthy space for both your body and the environment.",
     tags: ["Yoga", "HIIT", "Sustainable"],
-    isNew: false
+    isJustOpened: true,
+    tier: "tier2"
   },
   {
-    id: 3,
-    name: "Craft & Co. Brewing",
-    category: "Brewery",
-    location: "Denver, CO", 
-    openedDate: "January 2025",
-    image: "🍺",
-    description: "Community-focused craft brewery with rotating taps and food trucks.",
-    tags: ["Craft Beer", "Food Trucks", "Live Music"],
-    isNew: true
-  },
-  {
-    id: 4,
-    name: "Luna's Bookstore Café",
-    category: "Bookstore & Café",
-    location: "Seattle, WA",
-    openedDate: "December 2024",
-    image: "📚",
-    description: "Independent bookstore with specialty coffee and reading nooks.",
-    tags: ["Books", "Coffee", "Events"],
-    isNew: false
-  },
-  {
-    id: 5,
-    name: "Sakura Ramen Bar",
-    category: "Restaurant",
-    location: "San Francisco, CA",
-    openedDate: "January 2025",
-    image: "🍜",
-    description: "Authentic Japanese ramen with house-made noodles and broths.",
-    tags: ["Ramen", "Japanese", "Authentic"],
-    isNew: true
-  },
-  {
-    id: 6,
-    name: "Threads Vintage Market",
-    category: "Retail",
+    id: "5",
+    name: "Brooklyn Artisan Bakery",
+    category: "Food & Drink",
+    subcategory: "Bakery", 
+    city: "New York",
+    state: "NY",
     location: "Brooklyn, NY",
+    openedDate: "January 2025",
+    image: "🥖",
+    description: "Fresh artisan breads and pastries daily. From sourdough to croissants, everything is made from scratch using traditional techniques.",
+    tags: ["Bakery", "Artisan", "Fresh"],
+    isJustOpened: true,
+    tier: "tier2"
+  },
+  {
+    id: "8",
+    name: "Sunset Yoga Retreat",
+    category: "Fitness",
+    subcategory: "Yoga Studio",
+    city: "Los Angeles", 
+    state: "CA",
+    location: "Venice Beach, Los Angeles, CA",
+    openedDate: "January 2025",
+    image: "🧘‍♀️",
+    description: "Beachside yoga studio offering daily classes with stunning ocean views. Experience mindfulness and wellness in our serene coastal setting.",
+    tags: ["Yoga", "Beach", "Wellness"],
+    isJustOpened: true,
+    tier: "tier2"
+  },
+  {
+    id: "6",
+    name: "Tech Hub Coworking",
+    category: "Professional Services",
+    subcategory: "Coworking Space",
+    city: "San Francisco",
+    state: "CA", 
+    location: "SOMA, San Francisco, CA",
     openedDate: "December 2024",
-    image: "👕",
-    description: "Curated vintage clothing and accessories from local collectors.",
-    tags: ["Vintage", "Sustainable", "Local"],
-    isNew: false
+    image: "💻",
+    description: "Modern coworking space designed for tech startups and freelancers. Features high-speed internet, meeting rooms, and networking events.",
+    tags: ["Coworking", "Tech", "Networking"],
+    isJustOpened: true,
+    tier: "tier2"
+  },
+  {
+    id: "9",
+    name: "Mountain View Café",
+    category: "Food & Drink",
+    subcategory: "Café",
+    city: "Denver",
+    state: "CO",
+    location: "Capitol Hill, Denver, CO", 
+    openedDate: "January 2025",
+    image: "☕",
+    description: "Cozy neighborhood café serving locally roasted coffee, fresh pastries, and light meals with mountain views.",
+    tags: ["Coffee", "Local", "Mountain Views"],
+    isJustOpened: true,
+    tier: "tier2"
+  },
+  {
+    id: "7",
+    name: "Green Market Grocery",
+    category: "Retail",
+    subcategory: "Grocery Store",
+    city: "Chicago",
+    state: "IL",
+    location: "Lincoln Park, Chicago, IL",
+    openedDate: "December 2024",
+    image: "🥬",
+    description: "Organic grocery store specializing in locally sourced produce, sustainable products, and eco-friendly household items.",
+    tags: ["Organic", "Local", "Sustainable"],
+    isJustOpened: true,
+    tier: "tier2"
   }
 ];
 
@@ -79,8 +104,17 @@ export default function JustOpened() {
   const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
   const [, setLocation] = useLocation();
 
+  // Filter businesses by selected city
+  const filteredBusinesses = RECENTLY_OPENED.filter(business => 
+    selectedCity === 'all' || business.city.toLowerCase() === selectedCity.toLowerCase()
+  );
+
   const handleViewAll = () => {
-    setLocation(`/city/${selectedCity}?filter=just-opened`);
+    if (selectedCity === 'all') {
+      setLocation('/city/austin?filter=just-opened');
+    } else {
+      setLocation(`/city/${selectedCity}?filter=just-opened`);
+    }
   };
 
   return (
@@ -117,7 +151,7 @@ export default function JustOpened() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl mx-auto">
-          {RECENTLY_OPENED.slice(0, 4).map((business) => (
+          {filteredBusinesses.slice(0, 4).map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
@@ -126,7 +160,7 @@ export default function JustOpened() {
               {/* Header */}
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <div className="text-3xl sm:text-4xl lg:text-5xl">{business.image}</div>
-                {business.isNew && (
+                {business.isJustOpened && (
                   <Badge className="bg-primary/10 text-primary hover:bg-primary/20" data-testid="new-badge">
                     New!
                   </Badge>
@@ -171,6 +205,7 @@ export default function JustOpened() {
                   size="sm" 
                   className="flex-1 bg-num-teal hover:bg-num-dark-teal text-white text-xs sm:text-sm px-3 py-2"
                   data-testid="button-learn-more"
+                  onClick={() => setLocation(`/business/${business.id}`)}
                 >
                   Learn More
                 </Button>
