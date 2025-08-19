@@ -733,82 +733,84 @@ export default function CityListings() {
               </button>
             </div>
             
-            <div className="max-w-2xl mx-auto relative">
-              {/* Simple city search */}
-              <CitySearch
-                onCitySelect={(city: { name: string; state: string; country: string }) => {
-                  console.log("🚀 City selected from autocomplete:", city);
-                  // Check if city is launched 
-                  const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'chicago', 'san francisco', 'miami', 'denver'];
-                  const isLaunched = launchedCities.includes(city.name.toLowerCase());
-                  
-                  if (isLaunched) {
-                    // Navigate to city listings page
-                    const citySlug = city.name.toLowerCase().replace(/\s+/g, '-');
-                    setLocation(`/city/${citySlug}`);
-                  } else {
-                    // Store the searched city name for the coming soon page
-                    localStorage.setItem('searchedCityName', city.name);
-                    setLocation(`/coming-soon`);
-                  }
-                }}
-                placeholder="Enter City or ZIP code to browse new businesses and events coming soon near you"
-                buttonText="Search"
-                className="w-full"
-                data-testid="city-search-listings"
-              />
-
-            </div>
-          </div>
-          
-          {/* Collapsible Filters */}
-          {filtersExpanded && (
-            <div className="animate-in slide-in-from-top-2 duration-200 mb-6">
-              <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-                <div className="flex gap-3 flex-wrap justify-center">
-                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                    <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="All Categories">All Categories</SelectItem>
-                      {CATEGORIES.map((category) => (
-                        <SelectItem key={category} value={category}>
-                          {category}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  
-                  <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SORT_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  
-                  <Select value={listingType} onValueChange={setListingType}>
-                    <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-listing-type">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {LISTING_TYPE_OPTIONS.map((option) => (
-                        <SelectItem key={option.value} value={option.value}>
-                          {option.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+            {/* Everything below Show More button is collapsible */}
+            {filtersExpanded && (
+              <div className="animate-in slide-in-from-top-2 duration-200">
+                <div className="max-w-2xl mx-auto relative mb-6">
+                  {/* Simple city search */}
+                  <CitySearch
+                    onCitySelect={(city: { name: string; state: string; country: string }) => {
+                      console.log("🚀 City selected from autocomplete:", city);
+                      // Check if city is launched 
+                      const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'chicago', 'san francisco', 'miami', 'denver'];
+                      const isLaunched = launchedCities.includes(city.name.toLowerCase());
+                      
+                      if (isLaunched) {
+                        // Navigate to city listings page
+                        const citySlug = city.name.toLowerCase().replace(/\s+/g, '-');
+                        setLocation(`/city/${citySlug}`);
+                      } else {
+                        // Store the searched city name for the coming soon page
+                        localStorage.setItem('searchedCityName', city.name);
+                        setLocation(`/coming-soon`);
+                      }
+                    }}
+                    placeholder="Enter City or ZIP code to browse new businesses and events coming soon near you"
+                    buttonText="Search"
+                    className="w-full"
+                    data-testid="city-search-listings"
+                  />
+                </div>
+                
+                {/* Filters */}
+                <div className="mb-6">
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                    <div className="flex gap-3 flex-wrap justify-center">
+                      <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                        <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="All Categories">All Categories</SelectItem>
+                          {CATEGORIES.map((category) => (
+                            <SelectItem key={category} value={category}>
+                              {category}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      
+                      <Select value={sortBy} onValueChange={setSortBy}>
+                        <SelectTrigger className="w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SORT_OPTIONS.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      
+                      <Select value={listingType} onValueChange={setListingType}>
+                        <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-listing-type">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {LISTING_TYPE_OPTIONS.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </section>
 
