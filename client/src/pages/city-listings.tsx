@@ -149,7 +149,7 @@ export default function CityListings() {
   const [sortBy, setSortBy] = useState("soonest");
   const [listingType, setListingType] = useState("All");
   const [statusFilter, setStatusFilter] = useState<"all" | "recently-opened" | "featured">("all");
-  const [filtersExpanded, setFiltersExpanded] = useState(false);
+
   const [showNotificationDialog, setShowNotificationDialog] = useState(false);
   const [selectedBusinessForNotification, setSelectedBusinessForNotification] = useState<Listing | null>(null);
   const { toast } = useToast();
@@ -377,92 +377,28 @@ export default function CityListings() {
               </h1>
             </div>
             
-            {/* Menu/Close Button - toggles search and filters panel */}
-            <Button
-              variant="ghost" 
-              onClick={() => setFiltersExpanded(!filtersExpanded)}
-              className={`p-2 transition-colors ${filtersExpanded ? 'text-gray-800 hover:text-gray-900' : 'text-gray-600 hover:text-gray-800'}`}
-              data-testid="button-toggle-menu"
-            >
-              {filtersExpanded ? (
-                <X size={20} className="text-gray-600" data-testid="icon-close" />
-              ) : (
-                <Menu size={20} className="text-gray-600" data-testid="icon-menu" />
-              )}
-              <span className="sr-only">{filtersExpanded ? 'Close' : 'Menu'}</span>
-            </Button>
-          </div>
-          
-          {/* Expandable Search and Filters Section */}
-          {filtersExpanded && (
-            <div className="mt-4 pb-4 space-y-4 animate-in slide-in-from-top-2 duration-200 bg-white border-t border-gray-100">
-              <div className="pt-4">
-                <p className="text-gray-600 text-sm text-center mb-4">
-                  {cityName === 'all' ? 
-                    'Discover what\'s opening soon across all cities' :
-                    'Discover what\'s opening soon — restaurants, stores, events, and more'}
-                </p>
-                
-                <div className="max-w-2xl mx-auto mb-4">
-                  <CitySearch 
-                    onCitySelect={handleCitySearch}
-                    placeholder="Enter city or ZIP to discover upcoming businesses & events"
-                    className="pl-12 py-4 text-lg rounded-2xl shadow-sm border-gray-200"
-                    data-testid="input-city-search"
-                  />
-                </div>
-                
-                {/* Filter Controls */}
-                <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-                  <div className="flex gap-3 flex-wrap justify-center">
-                    <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                      <SelectTrigger className="w-48 rounded-lg" data-testid="select-category">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {CATEGORIES.map((category) => (
-                          <SelectItem key={category} value={category}>
-                            {category}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    
-                    <Select value={sortBy} onValueChange={setSortBy}>
-                      <SelectTrigger className="w-44 rounded-lg" data-testid="select-sort">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {SORT_OPTIONS.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    
-                    <Select value={listingType} onValueChange={setListingType}>
-                      <SelectTrigger className="w-48 rounded-lg" data-testid="select-listing-type">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {LISTING_TYPE_OPTIONS.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-              </div>
+            {/* Filter by dropdown - centered like browse categories page */}
+            <div className="flex justify-center">
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-40 rounded-lg border-gray-300" data-testid="select-filter-by">
+                  <Filter size={16} className="mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SORT_OPTIONS.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
-          )}
+          </div>
         </div>
       </section>
 
-      {/* Main content with dynamic top spacing based on expanded state */}
-      <div className={`${filtersExpanded ? 'pt-80 md:pt-96' : 'pt-20 md:pt-24'} min-h-screen transition-all duration-300 bg-gray-50`} style={{ paddingTop: filtersExpanded ? '20rem' : '5rem' }}>
+      {/* Main content with consistent top spacing */}
+      <div className="pt-20 md:pt-24 min-h-screen bg-gray-50" style={{ paddingTop: '6rem' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
