@@ -192,38 +192,41 @@ export default function CityComingSoonPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex gap-2">
+              <div className="flex gap-2 bg-blue-50 p-4 rounded border-2 border-blue-200">
                 <Input
                   type="text"
-                  placeholder="Enter city name (e.g., Austin, New York)"
+                  placeholder="🔍 Type city name here: Austin, New York, etc."
                   value={searchCityQuery}
                   onChange={(e) => setSearchCityQuery(e.target.value)}
-                  className="flex-1"
-                  data-testid="input-simple-city-search"
+                  className="flex-1 bg-white"
+                  data-testid="input-simple-city-search-NEW"
                 />
                 <Button 
                   onClick={() => {
+                    console.log("🚀 NEW SIMPLE SEARCH clicked for:", searchCityQuery);
                     if (searchCityQuery.trim()) {
-                      console.log("Searching for city:", searchCityQuery);
+                      console.log("🔍 Searching for city:", searchCityQuery);
                       const citySlug = searchCityQuery.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
                       const liveCities = ['austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'];
                       
-                      console.log("Generated citySlug:", citySlug);
-                      console.log("Is live city?", liveCities.includes(citySlug));
+                      console.log("🎯 Generated citySlug:", citySlug);
+                      console.log("📍 Is live city?", liveCities.includes(citySlug));
                       
                       if (liveCities.includes(citySlug)) {
-                        console.log("Navigating to:", `/city/${citySlug}`);
+                        console.log("✅ Navigating to LIVE city:", `/city/${citySlug}`);
                         setLocation(`/city/${citySlug}`);
                       } else {
-                        console.log("Navigating to coming soon:", `/city/${citySlug}/coming-soon`);
+                        console.log("⏳ Navigating to coming soon:", `/city/${citySlug}/coming-soon`);
                         setLocation(`/city/${citySlug}/coming-soon`);
                       }
+                    } else {
+                      console.log("❌ No city entered");
                     }
                   }}
-                  className="bg-accent hover:bg-accent/90"
-                  data-testid="button-simple-city-search"
+                  className="bg-accent hover:bg-accent/90 text-white font-bold"
+                  data-testid="button-simple-city-search-NEW"
                 >
-                  Search
+                  🔍 GO
                 </Button>
               </div>
               <p className="text-sm text-gray-600 mt-2">
