@@ -53,7 +53,10 @@ const businessFormSchema = z.object({
   contactEmail: z.string().email().optional().or(z.literal("")),
   contactPhone: z.string().optional(),
   website: z.string().optional(),
-  socialMedia: z.string().optional(),
+  socialMediaFacebook: z.string().optional(),
+  socialMediaInstagram: z.string().optional(),
+  socialMediaTwitter: z.string().optional(),
+  socialMediaLinkedin: z.string().optional(),
 }).refine((data) => data.openingDate || data.estimatedTimeframe, {
   message: "Either opening date or estimated timeframe is required",
   path: ["openingDate"],
@@ -76,7 +79,10 @@ const eventFormSchema = z.object({
   contactEmail: z.string().email().optional().or(z.literal("")),
   contactPhone: z.string().optional(),
   website: z.string().optional(),
-  socialMedia: z.string().optional(),
+  socialMediaFacebook: z.string().optional(),
+  socialMediaInstagram: z.string().optional(),
+  socialMediaTwitter: z.string().optional(),
+  socialMediaLinkedin: z.string().optional(),
 });
 
 type ChooserData = z.infer<typeof chooserSchema>;
@@ -136,7 +142,10 @@ export default function ListBusiness() {
       contactEmail: "",
       contactPhone: "",
       website: "",
-      socialMedia: "",
+      socialMediaFacebook: "",
+      socialMediaInstagram: "",
+      socialMediaTwitter: "",
+      socialMediaLinkedin: "",
     },
   });
 
@@ -158,7 +167,10 @@ export default function ListBusiness() {
       contactEmail: "",
       contactPhone: "",
       website: "",
-      socialMedia: "",
+      socialMediaFacebook: "",
+      socialMediaInstagram: "",
+      socialMediaTwitter: "",
+      socialMediaLinkedin: "",
     },
   });
 
@@ -351,7 +363,12 @@ export default function ListBusiness() {
       phone: 'contactPhone' in formData ? formData.contactPhone : '',
       email: 'contactEmail' in formData ? formData.contactEmail : '',
       website: 'website' in formData ? formData.website : '',
-      socialMedia: 'socialMedia' in formData ? formData.socialMedia : '',
+      socialMedia: {
+        facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
+        instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
+        twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
+        linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
+      },
       status: "pending" as const,
       tier: "free" as const, // Free tier
       isFeatured: false,
@@ -383,7 +400,12 @@ export default function ListBusiness() {
       phone: 'contactPhone' in formData ? formData.contactPhone : '',
       email: 'contactEmail' in formData ? formData.contactEmail : '',
       website: 'website' in formData ? formData.website : '',
-      socialMedia: 'socialMedia' in formData ? formData.socialMedia : '',
+      socialMedia: {
+        facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
+        instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
+        twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
+        linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
+      },
       status: "approved" as const, // Tier 2 is auto-approved
       tier: "tier2" as const, // Tier 2
       isFeatured: false,
@@ -412,7 +434,12 @@ export default function ListBusiness() {
       phone: 'contactPhone' in formData ? formData.contactPhone : '',
       email: 'contactEmail' in formData ? formData.contactEmail : '',
       website: 'website' in formData ? formData.website : '',
-      socialMedia: 'socialMedia' in formData ? formData.socialMedia : '',
+      socialMedia: {
+        facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
+        instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
+        twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
+        linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
+      },
       status: "approved" as const,
       tier: "tier3" as const, // Tier 3 Featured
       isFeatured: true, // This makes it featured
@@ -841,6 +868,175 @@ export default function ListBusiness() {
                       {businessForm.formState.errors.openingDate.message}
                     </p>
                   )}
+
+                  {/* Tier 2 Optional Fields Section */}
+                  <div className="bg-blue-50 border border-blue-200 p-6 rounded-lg">
+                    <h3 className="text-lg font-semibold text-dark-navy mb-4">Additional Information (Optional)</h3>
+                    <p className="text-sm text-slate-custom mb-4">
+                      Add these details to make your listing more complete. You can always upgrade later for enhanced visibility.
+                    </p>
+                    
+                    <div className="space-y-4">
+                      <FormField
+                        control={businessForm.control}
+                        name="description"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Business Description</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="Tell us about your business..." 
+                                className="min-h-[100px]"
+                                {...field} 
+                                data-testid="input-description"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <div className="grid md:grid-cols-2 gap-4">
+                        <FormField
+                          control={businessForm.control}
+                          name="contactEmail"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Contact Email</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="email"
+                                  placeholder="contact@business.com" 
+                                  {...field} 
+                                  data-testid="input-contact-email"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={businessForm.control}
+                          name="contactPhone"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Contact Phone</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="tel"
+                                  placeholder="(555) 123-4567" 
+                                  {...field} 
+                                  data-testid="input-contact-phone"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={businessForm.control}
+                        name="website"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Website</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="url"
+                                placeholder="https://www.yourbusiness.com" 
+                                {...field} 
+                                data-testid="input-website"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Social Media Fields */}
+                      <div>
+                        <FormLabel className="text-base">Social Media Links (Optional)</FormLabel>
+                        <p className="text-sm text-slate-custom mb-3">
+                          Add your social media profiles to connect with customers
+                        </p>
+                        <div className="grid md:grid-cols-2 gap-4">
+                          <FormField
+                            control={businessForm.control}
+                            name="socialMediaFacebook"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Facebook</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    placeholder="https://facebook.com/yourbusiness" 
+                                    {...field} 
+                                    data-testid="input-social-facebook"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={businessForm.control}
+                            name="socialMediaInstagram"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Instagram</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    placeholder="https://instagram.com/yourbusiness" 
+                                    {...field} 
+                                    data-testid="input-social-instagram"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={businessForm.control}
+                            name="socialMediaTwitter"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Twitter/X</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    placeholder="https://twitter.com/yourbusiness" 
+                                    {...field} 
+                                    data-testid="input-social-twitter"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={businessForm.control}
+                            name="socialMediaLinkedin"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>LinkedIn</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    placeholder="https://linkedin.com/company/yourbusiness" 
+                                    {...field} 
+                                    data-testid="input-social-linkedin"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
 
                   <div className="text-center">
                     <Button 
