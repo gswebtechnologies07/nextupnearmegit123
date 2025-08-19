@@ -35,7 +35,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-// import CitySearch from "@/components/ui/city-search"; // Removed - using simple search instead
+import CitySearch from "@/components/ui/city-search";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
 
@@ -265,7 +265,7 @@ export default function CityListings() {
   const [match, params] = useRoute("/city/:cityName");
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState(params?.cityName || "");
-  const [searchCityQuery, setSearchCityQuery] = useState("");
+
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [sortBy, setSortBy] = useState("soonest");
   const [listingType, setListingType] = useState("All");
@@ -552,45 +552,28 @@ export default function CityListings() {
             
             <div className="max-w-2xl mx-auto relative">
               {/* Simple city search */}
-              <div className="flex gap-2 bg-blue-50 p-4 rounded border-2 border-blue-200">
-                <Input
-                  type="text"
-                  placeholder="🔍 Type city name here: Austin, New York, etc."
-                  value={searchCityQuery}
-                  onChange={(e) => setSearchCityQuery(e.target.value)}
-                  className="flex-1 bg-white"
-                  data-testid="input-simple-city-search-NEW"
-                />
-                <Button 
-                  onClick={() => {
-                    console.log("🚀 NEW SIMPLE SEARCH clicked for:", searchCityQuery);
-                    if (searchCityQuery.trim()) {
-                      console.log("🔍 Searching for city:", searchCityQuery);
-                      const citySlug = searchCityQuery.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
-                      const liveCities = ['austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'];
-                      
-                      console.log("🎯 Generated citySlug:", citySlug);
-                      console.log("📍 Is live city?", liveCities.includes(citySlug));
-                      
-                      if (liveCities.includes(citySlug)) {
-                        console.log("✅ Navigating to LIVE city:", `/city/${citySlug}`);
-                        setLocation(`/city/${citySlug}`);
-                      } else {
-                        console.log("⏳ Navigating to main coming soon page");
-                        // Store the searched city name for the coming soon page
-                        localStorage.setItem('searchedCityName', searchCityQuery);
-                        setLocation(`/coming-soon`);
-                      }
-                    } else {
-                      console.log("❌ No city entered");
-                    }
-                  }}
-                  className="bg-accent hover:bg-accent/90 text-white font-bold"
-                  data-testid="button-simple-city-search-NEW"
-                >
-                  🔍 GO
-                </Button>
-              </div>
+              <CitySearch
+                onCitySelect={(city: { name: string; state: string; country: string }) => {
+                  console.log("🚀 City selected from autocomplete:", city);
+                  // Check if city is launched 
+                  const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'chicago', 'san francisco', 'miami', 'denver'];
+                  const isLaunched = launchedCities.includes(city.name.toLowerCase());
+                  
+                  if (isLaunched) {
+                    // Navigate to city listings page
+                    const citySlug = city.name.toLowerCase().replace(/\s+/g, '-');
+                    setLocation(`/city/${citySlug}`);
+                  } else {
+                    // Store the searched city name for the coming soon page
+                    localStorage.setItem('searchedCityName', city.name);
+                    setLocation(`/coming-soon`);
+                  }
+                }}
+                placeholder="Enter City or ZIP code to browse new businesses and events coming soon near you"
+                buttonText="Search"
+                className="w-full"
+                data-testid="city-search-listings"
+              />
               <p className="text-sm text-gray-600 mt-2 text-center">
                 Try: Austin, New York, Chicago, San Francisco (these cities have active listings)
               </p>

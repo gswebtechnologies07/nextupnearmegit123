@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Bell, Share2, Users, Building, Heart, MapPin, ArrowLeft, CheckCircle, Mail, MessageCircle, Facebook, Twitter } from "lucide-react";
+import CitySearch from "@/components/ui/city-search";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -39,7 +40,7 @@ export default function ComingSoonPage() {
   const [showSuggestForm, setShowSuggestForm] = useState(false);
   const [showShareOptions, setShowShareOptions] = useState(false);
   const [showBusinessOwnerShare, setShowBusinessOwnerShare] = useState(false);
-  const [searchCityQuery, setSearchCityQuery] = useState("");
+
 
   // Generate SEO data
   const seoData = SEOTemplates.comingSoon();
@@ -170,45 +171,31 @@ export default function ComingSoonPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex gap-2 bg-blue-50 p-4 rounded border-2 border-blue-200">
-                <Input
-                  type="text"
-                  placeholder="🔍 Type city name here: Austin, New York, etc."
-                  value={searchCityQuery}
-                  onChange={(e) => setSearchCityQuery(e.target.value)}
-                  className="flex-1 bg-white"
-                  data-testid="input-simple-city-search-NEW"
-                />
-                <Button 
-                  onClick={() => {
-                    console.log("🚀 NEW SIMPLE SEARCH clicked for:", searchCityQuery);
-                    if (searchCityQuery.trim()) {
-                      console.log("🔍 Searching for city:", searchCityQuery);
-                      const citySlug = searchCityQuery.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
-                      const liveCities = ['austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'];
-                      
-                      console.log("🎯 Generated citySlug:", citySlug);
-                      console.log("📍 Is live city?", liveCities.includes(citySlug));
-                      
-                      if (liveCities.includes(citySlug)) {
-                        console.log("✅ Navigating to LIVE city:", `/city/${citySlug}`);
-                        setLocation(`/city/${citySlug}`);
-                      } else {
-                        toast({
-                          title: "Not available yet",
-                          description: `NextUpNearMe isn't available in ${searchCityQuery} yet. Sign up below to be notified!`,
-                        });
-                      }
-                    } else {
-                      console.log("❌ No city entered");
-                    }
-                  }}
-                  className="bg-accent hover:bg-accent/90 text-white font-bold"
-                  data-testid="button-simple-city-search-NEW"
-                >
-                  🔍 GO
-                </Button>
-              </div>
+              <CitySearch
+                onCitySelect={(city: { name: string; state: string; country: string }) => {
+                  console.log("🚀 City selected from autocomplete:", city);
+                  // Check if city is launched 
+                  const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'chicago', 'san francisco', 'miami', 'denver'];
+                  const isLaunched = launchedCities.includes(city.name.toLowerCase());
+                  
+                  if (isLaunched) {
+                    // Navigate to city listings page
+                    const citySlug = city.name.toLowerCase().replace(/\s+/g, '-');
+                    setLocation(`/city/${citySlug}`);
+                  } else {
+                    toast({
+                      title: "Not available yet",
+                      description: `NextUpNearMe isn't available in ${city.name} yet. Sign up below to be notified!`,
+                    });
+                    // Update the displayed city name
+                    setCityName(city.name);
+                  }
+                }}
+                placeholder="Enter City or ZIP code to browse new businesses and events coming soon near you"
+                buttonText="Search"
+                className="w-full"
+                data-testid="city-search-coming-soon"
+              />
               <p className="text-sm text-gray-600 mt-2 text-center">
                 Available now: Austin, New York, Chicago, San Francisco, Miami, Denver
               </p>
