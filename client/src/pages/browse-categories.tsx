@@ -10,6 +10,7 @@ import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingU
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { SEOTemplates } from "@/lib/seo";
+import NotificationModal from "@/components/ui/notification-modal";
 import { 
   Select, 
   SelectContent, 
@@ -211,6 +212,10 @@ export default function BrowseCategories() {
   // Collapse states
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [categoriesExpanded, setCategoriesExpanded] = useState(true);
+  
+  // Notification modal state
+  const [notificationModalOpen, setNotificationModalOpen] = useState(false);
+  const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
 
   // Generate SEO data for browse categories page
   const seoData = selectedCategory !== "All Categories" ? 
@@ -270,10 +275,17 @@ export default function BrowseCategories() {
 
 
   const handleNotifyMe = (listingId: number) => {
-    toast({
-      title: "Notifications enabled!",
-      description: "We'll let you know when this business opens.",
-    });
+    const listing = listings.find(l => l.id === listingId);
+    if (listing) {
+      setSelectedListing(listing);
+      setNotificationModalOpen(true);
+    } else {
+      toast({
+        title: "Error",
+        description: "Could not find listing details.",
+        variant: "destructive"
+      });
+    }
   };
 
   const handleShare = (listing: Listing) => {
@@ -766,11 +778,12 @@ export default function BrowseCategories() {
                           <div className="flex gap-3">
                             <Button
                               size="sm"
+                              variant="outline"
                               onClick={() => handleNotifyMe(listing.id)}
-                              className="flex-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                              className="flex-1 rounded-xl"
                               data-testid={`button-notify-${listing.id}`}
                             >
-                              <Bell size={14} />
+                              <Bell size={14} className="text-gray-600" />
                             </Button>
                             <Button
                               size="sm"
@@ -868,6 +881,20 @@ export default function BrowseCategories() {
           </div>
         </div>
       </div>
+
+      {/* Notification Modal */}
+      {selectedListing && (
+        <NotificationModal
+          isOpen={notificationModalOpen}
+          onClose={() => setNotificationModalOpen(false)}
+          business={{
+            id: selectedListing.id.toString(),
+            name: selectedListing.name,
+            city: selectedListing.city,
+            openingDate: selectedListing.openingDate || "Coming Soon"
+          }}
+        />
+      )}
 
     </div>
   );
