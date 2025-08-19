@@ -109,11 +109,11 @@ const MOCK_LISTINGS: Listing[] = [
     subcategory: "Yoga Studio",
     city: "Austin",
     neighborhood: "East Austin",
-    openingDate: "2025-04-01",
+    openingDate: "2024-12-15",
     image: "🏋️",
-    description: "Eco-friendly fitness studio with sustainable equipment",
+    description: "Eco-friendly fitness studio with sustainable equipment and outdoor classes. Our mission is to provide a healthy space for both your body and the environment.",
     tier: "tier2",
-    status: "upcoming",
+    status: "recently-opened",
     type: "business"
   },
   {
