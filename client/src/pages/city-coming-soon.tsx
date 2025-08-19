@@ -12,6 +12,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates, H1Templates } from "@/lib/seo";
+import CitySearch from "@/components/ui/city-search";
 
 export default function CityComingSoonPage() {
   const [, setLocation] = useLocation();
@@ -175,6 +176,37 @@ export default function CityComingSoonPage() {
             <span className="font-medium text-gray-900">{signupCount} locals</span>
             <span className="text-gray-600 ml-1">have already signed up to be notified</span>
           </div>
+        </div>
+
+        {/* City Search Section */}
+        <div className="mb-12">
+          <Card className="border-2 border-accent/20">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-center">
+                <MapPin className="text-accent" size={24} />
+                Search Other Cities
+              </CardTitle>
+              <CardDescription className="text-center">
+                Looking for a different city? Search to explore available listings
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <CitySearch 
+                showButton={true}
+                buttonText="Search"
+                onCitySelect={(city) => {
+                  const citySlug = city.name.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+                  const liveCities = ['austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'];
+                  
+                  if (liveCities.includes(citySlug)) {
+                    setLocation(`/city/${citySlug}`);
+                  } else {
+                    setLocation(`/city/${citySlug}/coming-soon`);
+                  }
+                }} 
+              />
+            </CardContent>
+          </Card>
         </div>
 
         {/* Available Cities Section */}
