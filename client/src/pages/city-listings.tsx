@@ -372,12 +372,42 @@ export default function CityListings() {
                 <ArrowLeft size={20} />
               </Button>
               <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
-                {displayCityName}
+                {displayCityName.toUpperCase()}
               </h1>
             </div>
             <p className="text-gray-600 text-sm sm:text-base mb-4">
               Discover upcoming businesses and events in your area
             </p>
+            
+            <div className="max-w-2xl mx-auto relative">
+              {/* Unified search bar with same design as CitySearch component */}
+              <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm">
+                <div className="relative flex-1">
+                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+                  <Input
+                    placeholder="Search businesses and events..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        // Handle search submit
+                      }
+                    }}
+                    className="pl-12 pr-4 py-4 text-lg border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
+                    data-testid="input-business-search"
+                  />
+                </div>
+                <Button
+                  onClick={() => {
+                    // Handle search submit
+                  }}
+                  className="px-8 py-4 bg-num-teal hover:bg-num-teal/90 text-white rounded-none border-0 text-lg font-semibold"
+                  data-testid="button-search"
+                >
+                  Search
+                </Button>
+              </div>
+            </div>
           </div>
           
           {/* Collapsible Filters */}
@@ -456,7 +486,7 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Just Opened in {displayCityName}
+                      Just Opened in {displayCityName.toUpperCase()}
                     </h2>
                     <p className="text-gray-600 text-sm">Fresh arrivals in your area</p>
                   </div>
@@ -685,7 +715,7 @@ export default function CityListings() {
                             <Button
                               size="sm"
                               onClick={() => handleNotifyMe(listing.id)}
-                              className="flex-1 bg-gradient-to-r from-num-teal to-num-teal/90 hover:from-num-teal/90 hover:to-num-teal/80 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                              className="flex-1 bg-[#00BFA6] hover:bg-[#008577] text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                               data-testid={`button-notify-${listing.id}`}
                             >
                               <Bell size={14} className="mr-1" />
@@ -861,7 +891,7 @@ export default function CityListings() {
                 </Button>
                 <Button
                   type="submit"
-                  className="flex-1 bg-num-teal hover:bg-num-teal/90 text-white"
+                  className="flex-1 bg-[#00BFA6] hover:bg-[#008577] text-white"
                   data-testid="button-submit-notification"
                 >
                   <Bell className="mr-2" size={16} />
