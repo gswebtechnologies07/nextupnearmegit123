@@ -182,6 +182,25 @@ export default function CityListings() {
     setLocation(`/city/${citySlug}`);
   };
 
+  // Handle city selection from autocomplete
+  const handleCitySelect = (city: { name: string; state: string; country: string }) => {
+    console.log("Selected city:", city);
+    
+    // Convert city name to slug format
+    const citySlug = city.name.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+    
+    // Check if the city is live
+    if (!LIVE_CITIES.includes(citySlug)) {
+      setComingSoonCity(`${city.name}, ${city.state}`);
+      setShowComingSoon(true);
+      setShowComingSoonDialog(true);
+      return;
+    }
+
+    // Navigate to the city page
+    setLocation(`/city/${citySlug}`);
+  };
+
   // Notification form schema
   const notificationFormSchema = z.object({
     name: z.string().min(2, "Name must be at least 2 characters"),
@@ -415,31 +434,13 @@ export default function CityListings() {
             </p>
             
             <div className="max-w-2xl mx-auto relative">
-              {/* Unified search bar with same design as CitySearch component */}
-              <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm">
-                <div className="relative flex-1">
-                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                  <Input
-                    placeholder="Enter a City or ZIP to search..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        handleSearch();
-                      }
-                    }}
-                    className="pl-12 pr-4 py-4 text-lg border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
-                    data-testid="input-business-search"
-                  />
-                </div>
-                <Button
-                  onClick={handleSearch}
-                  className="px-8 py-4 bg-[#00BFA6] hover:bg-[#008577] text-white rounded-none border-0 text-lg font-semibold"
-                  data-testid="button-search"
-                >
-                  Search
-                </Button>
-              </div>
+              {/* City search with autocomplete */}
+              <CitySearch
+                onCitySelect={handleCitySelect}
+                placeholder="Enter a City or ZIP to search..."
+                buttonText="Search"
+                className="w-full"
+              />
             </div>
           </div>
           

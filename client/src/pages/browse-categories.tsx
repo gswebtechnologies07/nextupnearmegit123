@@ -189,7 +189,24 @@ export default function BrowseCategories() {
   const [sortBy, setSortBy] = useState("soonest");
   const [listingType, setListingType] = useState("All");
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const { toast } = useToast();
+
+  // Get all subcategories for autocomplete
+  const allSubcategories = CATEGORIES.flatMap(category => category.subcategories);
+  const uniqueSubcategories = [...new Set(allSubcategories)];
+
+  // Update suggestions based on search term
+  useEffect(() => {
+    if (searchTerm.length > 0) {
+      const filtered = uniqueSubcategories.filter(subcategory =>
+        subcategory.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+      setSuggestions(filtered.slice(0, 8)); // Limit to 8 suggestions
+    } else {
+      setSuggestions([]);
+    }
+  }, [searchTerm]);
   
   // Collapse states
   const [filtersExpanded, setFiltersExpanded] = useState(false);
@@ -225,6 +242,30 @@ export default function BrowseCategories() {
       setSelectedSubcategory("All Subcategories"); // Reset subcategory when category changes
     }
   };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    // Check if it's a category or subcategory
+    const isCategory = CATEGORIES.find(cat => cat.name === suggestion);
+    
+    if (isCategory) {
+      setSelectedCategory(suggestion);
+      setSelectedSubcategory("All Subcategories");
+    } else {
+      // It's a subcategory - find which category it belongs to
+      const parentCategory = CATEGORIES.find(cat => 
+        cat.subcategories.includes(suggestion)
+      );
+      if (parentCategory) {
+        setSelectedCategory(parentCategory.name);
+        setSelectedSubcategory(suggestion);
+      }
+    }
+    
+    setSearchTerm(suggestion);
+    setShowSuggestions(false);
+  };
+
+
 
 
 
@@ -294,20 +335,6 @@ export default function BrowseCategories() {
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  // Get all subcategories for search suggestions
-  const allSubcategories = CATEGORIES.flatMap(cat => cat.subcategories);
-  
-  // Filter suggestions based on search term
-  const searchSuggestions = searchTerm.length > 0 ? 
-    Array.from(new Set([
-      ...CATEGORIES.filter(cat => 
-        cat.name.toLowerCase().includes(searchTerm.toLowerCase())
-      ).map(cat => cat.name),
-      ...allSubcategories.filter(sub => 
-        sub.toLowerCase().includes(searchTerm.toLowerCase())
-      )
-    ])).slice(0, 6) : [];
-
   const handleSearchSubmit = () => {
     if (searchTerm.trim()) {
       // Check if search term matches a category
@@ -323,7 +350,7 @@ export default function BrowseCategories() {
       }
       
       // Check if search term matches a subcategory
-      const matchedSubcategory = allSubcategories.find(sub => 
+      const matchedSubcategory = uniqueSubcategories.find(sub => 
         sub.toLowerCase() === searchTerm.toLowerCase()
       );
       if (matchedSubcategory) {
@@ -340,12 +367,7 @@ export default function BrowseCategories() {
     }
   };
 
-  const handleSuggestionClick = (suggestion: string) => {
-    setSearchTerm(suggestion);
-    setShowSuggestions(false);
-    // Auto-search when suggestion is clicked
-    setTimeout(() => handleSearchSubmit(), 100);
-  };
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white" style={{ paddingTop: 0 }}>
@@ -413,9 +435,9 @@ export default function BrowseCategories() {
               </div>
                 
               {/* Search Suggestions */}
-              {showSuggestions && searchSuggestions.length > 0 && (
+              {showSuggestions && suggestions.length > 0 && (
                 <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto">
-                  {searchSuggestions.map((suggestion, index) => (
+                  {suggestions.map((suggestion, index) => (
                     <button
                       key={index}
                       onClick={() => handleSuggestionClick(suggestion)}
