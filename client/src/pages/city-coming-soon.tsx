@@ -27,6 +27,7 @@ export default function CityComingSoonPage() {
   const seoData = SEOTemplates.cityComingSoon(displayCityName);
 
   // Form states
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [businessName, setBusinesName] = useState("");
   const [businessDescription, setBusinessDescription] = useState("");
@@ -46,13 +47,14 @@ export default function CityComingSoonPage() {
 
   // Email signup mutation
   const notifyMutation = useMutation({
-    mutationFn: (data: { email: string; city: string }) =>
+    mutationFn: (data: { name: string; email: string; city: string }) =>
       apiRequest('/api/city-notify', 'POST', data),
     onSuccess: () => {
       toast({
         title: "Success!",
         description: `We'll notify you when NextUpNearMe launches in ${cityName}`,
       });
+      setName("");
       setEmail("");
       setShowNotifyForm(false);
     },
@@ -90,8 +92,8 @@ export default function CityComingSoonPage() {
 
   const handleNotifySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    notifyMutation.mutate({ email: email.trim(), city: cityName });
+    if (!name.trim() || !email.trim()) return;
+    notifyMutation.mutate({ name: name.trim(), email: email.trim(), city: cityName });
   };
 
   const handleSuggestSubmit = (e: React.FormEvent) => {
@@ -199,6 +201,14 @@ export default function CityComingSoonPage() {
                 </Button>
               ) : (
                 <form onSubmit={handleNotifySubmit} className="space-y-4">
+                  <Input
+                    type="text"
+                    placeholder="Enter your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    data-testid="input-notify-name"
+                  />
                   <Input
                     type="email"
                     placeholder="Enter your email"
