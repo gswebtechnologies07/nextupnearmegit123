@@ -170,6 +170,22 @@ export class MemStorage implements IStorage {
     this.initSampleLoginData();
   }
 
+  private initSampleLoginData() {
+    // Add demo login for Joe's Pizza
+    this.businessLogins.set("1", {
+      businessId: "1",
+      email: "joe@joespizza.com",
+      password: "password123",
+      token: this.generateToken(),
+      createdAt: new Date(),
+      lastLogin: new Date(Date.now() - 2 * 60 * 60 * 1000) // 2 hours ago
+    });
+  }
+
+  private generateToken(): string {
+    return `token_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  }
+
   private initSampleData() {
     const now = new Date();
     const futureDate = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 7 days from now

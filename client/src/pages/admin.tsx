@@ -6,6 +6,7 @@ import StatusManagement from "@/components/admin/status-management";
 import SocialMediaManagement from "@/components/admin/social-media-management";
 import CategoryManagement from "@/components/admin/category-management";
 import BusinessAccountManagement from "@/components/admin/business-account-management";
+import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import { 
   BarChart3, 
   Users, 
@@ -108,10 +109,14 @@ export default function AdminDashboard() {
 
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 w-full">
+          <TabsList className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 w-full">
             <TabsTrigger value="overview" className="flex items-center space-x-2" data-testid="tab-overview">
               <BarChart3 size={16} />
               <span>Overview</span>
+            </TabsTrigger>
+            <TabsTrigger value="create" className="flex items-center space-x-2" data-testid="tab-create">
+              <Database size={16} />
+              <span>Create</span>
             </TabsTrigger>
             <TabsTrigger value="accounts" className="flex items-center space-x-2" data-testid="tab-accounts">
               <Users size={16} />
@@ -259,6 +264,11 @@ export default function AdminDashboard() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Manual Business Creation Tab */}
+          <TabsContent value="create">
+            <ManualBusinessCreation />
           </TabsContent>
 
           {/* Business Accounts Tab */}

@@ -36,6 +36,7 @@ import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
 import ShareModal from "@/components/ui/share-modal";
 import NotificationModal from "@/components/ui/notification-modal";
+import GoogleMap, { MapFallback } from "@/components/GoogleMap";
 
 export default function BusinessProfile() {
   const { id } = useParams<{ id: string }>();

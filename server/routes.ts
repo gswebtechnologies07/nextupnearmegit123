@@ -429,6 +429,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin manual business creation (bypasses anti-spam for trusted admin input)
+  app.post("/api/admin/businesses", async (req, res) => {
+    try {
+      console.log('Creating business via admin panel:', req.body.name);
+      
+      // Create business object with admin-provided data
+      const businessData = {
+        ...req.body,
+        submittedAt: new Date(),
+        lastStatusChange: new Date(),
+        status: "approved", // Admin-created businesses are auto-approved
+        automaticTransitions: true,
+        categoryFlagged: false, // Admin selections don't need approval
+        flagCount: 0,
+        flagReasons: [],
+        isVerified: true, // Admin-created listings are verified
+        analytics: {
+          views: 0,
+          clicks: 0,
+          follows: 0,
+          weeklyGrowth: 0
+        }
+      };
+
+      // Parse opening date if provided
+      if (req.body.openingDate) {
+        businessData.openingDate = new Date(req.body.openingDate);
+      }
+
+      const business = await storage.createBusiness(businessData);
+      
+      console.log('Admin business created successfully:', business.id);
+      res.status(201).json({
+        success: true,
+        business: business,
+        message: "Business listing created successfully"
+      });
+    } catch (error) {
+      console.error('Admin business creation error:', error);
+      res.status(500).json({ 
+        message: "Failed to create business listing",
+        error: (error as Error).message 
+      });
+    }
+  });
+
   // Create business with comprehensive anti-spam protection
   app.post("/api/businesses", 
     businessListingAntiSpam,
