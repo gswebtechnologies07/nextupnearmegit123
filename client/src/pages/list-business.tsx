@@ -48,10 +48,10 @@ const businessFormSchema = z.object({
   openingDate: z.string().optional(),
   estimatedTimeframe: z.string().optional(),
 
-  // Tier 2 fields (optional)
-  description: z.string().optional(),
+  // Required customer information fields
+  description: z.string().min(1, "Business description is required"),
   contactEmail: z.string().email().optional().or(z.literal("")),
-  contactPhone: z.string().optional(),
+  contactPhone: z.string().min(1, "Phone number is required"),
   website: z.string().optional(),
   socialMediaFacebook: z.string().optional(),
   socialMediaInstagram: z.string().optional(),
@@ -869,11 +869,11 @@ export default function ListBusiness() {
                     </p>
                   )}
 
-                  {/* Tier 2 Optional Fields Section */}
+                  {/* Customer Information Section */}
                   <div className="bg-blue-50 border border-blue-200 p-6 rounded-lg">
-                    <h3 className="text-lg font-semibold text-dark-navy mb-4">Additional Information (Optional)</h3>
+                    <h3 className="text-lg font-semibold text-dark-navy mb-4">Tell Your Customers More</h3>
                     <p className="text-sm text-slate-custom mb-4">
-                      Add these details to make your listing more complete. You can always upgrade later for enhanced visibility.
+                      Help potential customers learn about your business and how to reach you.
                     </p>
                     
                     <div className="space-y-4">
@@ -882,7 +882,7 @@ export default function ListBusiness() {
                         name="description"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Business Description</FormLabel>
+                            <FormLabel>Business Description *</FormLabel>
                             <FormControl>
                               <Textarea 
                                 placeholder="Tell us about your business..." 
@@ -921,7 +921,7 @@ export default function ListBusiness() {
                           name="contactPhone"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Contact Phone</FormLabel>
+                              <FormLabel>Contact Phone *</FormLabel>
                               <FormControl>
                                 <Input 
                                   type="tel"
