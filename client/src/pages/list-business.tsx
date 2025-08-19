@@ -23,6 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import DuplicateAlertDialog from "@/components/ui/duplicate-alert-dialog";
 import { CategoryAutocomplete } from "@/components/ui/category-autocomplete";
+import { EventTypeAutocomplete } from "@/components/ui/event-type-autocomplete";
 import type { DuplicateCheckResult } from "@/types/duplicate-detection";
 
 // Schemas for each step
@@ -901,14 +902,14 @@ export default function ListBusiness() {
                       <FormItem>
                         <FormLabel>Type *</FormLabel>
                         <FormControl>
-                          <Input 
-                            placeholder="e.g., Food Festival, Concert, Workshop, Grand Opening" 
-                            {...field} 
+                          <EventTypeAutocomplete
+                            value={field.value}
+                            onChange={field.onChange}
                             data-testid="input-event-type"
                           />
                         </FormControl>
                         <FormDescription>
-                          We'll map this to the best category for search
+                          Choose from event types, deals & offers, or coming soon categories
                         </FormDescription>
                         <FormMessage />
                       </FormItem>
