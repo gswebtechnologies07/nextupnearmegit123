@@ -688,8 +688,7 @@ export default function BrowseCategories() {
                       className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300"
                       data-testid="button-get-notified"
                     >
-                      <Bell className="mr-2" size={18} />
-                      Get Notified
+                      <Bell size={18} />
                     </Button>
                     <Button 
                       variant="outline"
@@ -771,8 +770,7 @@ export default function BrowseCategories() {
                               className="flex-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                               data-testid={`button-notify-${listing.id}`}
                             >
-                              <Bell size={14} className="mr-1" />
-                              Notify Me
+                              <Bell size={14} />
                             </Button>
                             <Button
                               size="sm"

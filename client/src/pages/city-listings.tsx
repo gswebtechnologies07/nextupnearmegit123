@@ -1092,8 +1092,7 @@ export default function CityListings() {
                       className="bg-gradient-to-r from-num-teal to-num-teal/90 hover:from-num-teal/90 hover:to-num-teal/80 text-white px-6 py-3 rounded-xl font-medium shadow-lg hover:shadow-xl transition-all duration-300"
                       data-testid="button-get-notified"
                     >
-                      <Bell className="mr-2" size={18} />
-                      Get Notified
+                      <Bell size={18} />
                     </Button>
                     <Button 
                       variant="outline"
@@ -1218,8 +1217,7 @@ export default function CityListings() {
                               className="flex-1 bg-[#00BFA6] hover:bg-[#008577] text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                               data-testid={`button-notify-${listing.id}`}
                             >
-                              <Bell size={14} className="mr-1" />
-                              Notify Me
+                              <Bell size={14} />
                             </Button>
                             <Button
                               size="sm"

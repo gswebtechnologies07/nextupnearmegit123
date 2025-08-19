@@ -1032,8 +1032,7 @@ export default function BusinessProfile() {
                       data-testid="button-notify"
                       onClick={() => setNotificationModalOpen(true)}
                     >
-                      <Bell className="w-4 h-4 mr-2" />
-                      Get Notified
+                      <Bell className="w-4 h-4" />
                     </Button>
                     <Button variant="outline" data-testid="button-share" onClick={() => setShareModalOpen(true)}>
                       <Share2 className="w-4 h-4 mr-2" />
@@ -1050,8 +1049,7 @@ export default function BusinessProfile() {
                       data-testid="button-notify"
                       onClick={() => setNotificationModalOpen(true)}
                     >
-                      <Bell className="w-4 h-4 mr-2" />
-                      Notify Me When It Opens
+                      <Bell className="w-4 h-4" />
                     </Button>
                     {business.website && (
                       <Button variant="outline" asChild>
