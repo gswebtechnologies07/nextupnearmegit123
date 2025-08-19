@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useRoute, useLocation } from "wouter";
+import { useRoute, useLocation, Link } from "wouter";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import SEOHead from "@/components/layout/seo-head";
@@ -940,7 +940,12 @@ export default function CityListings() {
               ) : (
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {listings.map((listing) => (
-                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-lg">
+                    <Card 
+                      key={listing.id} 
+                      className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-lg cursor-pointer"
+                      onClick={() => setLocation(`/business/${listing.id}`)}
+                      data-testid={`card-business-${listing.id}`}
+                    >
                       <CardContent className="p-0">
                         {/* Card Header */}
                         <div className="p-6 pb-4">
@@ -1000,7 +1005,10 @@ export default function CityListings() {
                           <div className="flex gap-3">
                             <Button
                               size="sm"
-                              onClick={() => handleNotifyMe(listing.id)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleNotifyMe(listing.id);
+                              }}
                               className="flex-1 bg-[#00BFA6] hover:bg-[#008577] text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                               data-testid={`button-notify-${listing.id}`}
                             >
@@ -1010,7 +1018,10 @@ export default function CityListings() {
                             <Button
                               size="sm"
                               variant="outline"
-                              onClick={() => handleShare(listing)}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShare(listing);
+                              }}
                               className="px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300"
                               data-testid={`button-share-${listing.id}`}
                             >
