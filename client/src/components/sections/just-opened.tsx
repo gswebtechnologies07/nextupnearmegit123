@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 import ShareModal from "@/components/ui/share-modal";
+import NotificationModal from "@/components/ui/notification-modal";
 
 // Mock data - using some recently opened businesses from different cities
 const RECENTLY_OPENED = [
@@ -105,11 +106,17 @@ export default function JustOpened() {
   const [selectedCity, setSelectedCity] = useState('all'); // Start with 'all' to show all businesses
   const [, setLocation] = useLocation();
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [notificationModalOpen, setNotificationModalOpen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<typeof RECENTLY_OPENED[0] | null>(null);
 
   const handleShare = (business: typeof RECENTLY_OPENED[0]) => {
     setSelectedBusiness(business);
     setShareModalOpen(true);
+  };
+
+  const handleNotify = (business: typeof RECENTLY_OPENED[0]) => {
+    setSelectedBusiness(business);
+    setNotificationModalOpen(true);
   };
 
   // Filter businesses by selected city - need to map selectedCity value to actual city name
@@ -248,6 +255,10 @@ export default function JustOpened() {
                     variant="outline"
                     className="flex items-center text-xs sm:text-sm px-3 py-2"
                     data-testid="button-notify"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleNotify(business);
+                    }}
                   >
                     <Bell size={14} />
                   </Button>
@@ -286,6 +297,15 @@ export default function JustOpened() {
           <ShareModal
             isOpen={shareModalOpen}
             onClose={() => setShareModalOpen(false)}
+            business={selectedBusiness}
+          />
+        )}
+
+        {/* Notification Modal */}
+        {selectedBusiness && (
+          <NotificationModal
+            isOpen={notificationModalOpen}
+            onClose={() => setNotificationModalOpen(false)}
             business={selectedBusiness}
           />
         )}

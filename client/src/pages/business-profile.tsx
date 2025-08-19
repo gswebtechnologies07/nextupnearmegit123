@@ -35,12 +35,14 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
 import ShareModal from "@/components/ui/share-modal";
+import NotificationModal from "@/components/ui/notification-modal";
 
 export default function BusinessProfile() {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [notificationModalOpen, setNotificationModalOpen] = useState(false);
   const [flagDialogOpen, setFlagDialogOpen] = useState(false);
   const [alertEmail, setAlertEmail] = useState("");
   const [flagReason, setFlagReason] = useState("");
@@ -1006,7 +1008,11 @@ export default function BusinessProfile() {
                 {/* Tier 1 - Basic CTAs only */}
                 {business.tier === "free" && (
                   <>
-                    <Button className="bg-accent hover:bg-accent/90 text-white" data-testid="button-notify">
+                    <Button 
+                      className="bg-accent hover:bg-accent/90 text-white" 
+                      data-testid="button-notify"
+                      onClick={() => setNotificationModalOpen(true)}
+                    >
                       <Bell className="w-4 h-4 mr-2" />
                       Get Notified
                     </Button>
@@ -1020,7 +1026,11 @@ export default function BusinessProfile() {
                 {/* Tier 2 & 3 - Enhanced CTAs plus share */}
                 {business.tier !== "free" && (
                   <>
-                    <Button className="bg-accent hover:bg-accent/90 text-white" data-testid="button-notify">
+                    <Button 
+                      className="bg-accent hover:bg-accent/90 text-white" 
+                      data-testid="button-notify"
+                      onClick={() => setNotificationModalOpen(true)}
+                    >
                       <Bell className="w-4 h-4 mr-2" />
                       Notify Me When It Opens
                     </Button>
@@ -1053,6 +1063,13 @@ export default function BusinessProfile() {
                 <ShareModal
                   isOpen={shareModalOpen}
                   onClose={() => setShareModalOpen(false)}
+                  business={business}
+                />
+
+                {/* Notification Modal */}
+                <NotificationModal
+                  isOpen={notificationModalOpen}
+                  onClose={() => setNotificationModalOpen(false)}
                   business={business}
                 />
 

@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useState } from "react";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 import ShareModal from "@/components/ui/share-modal";
+import NotificationModal from "@/components/ui/notification-modal";
 
 const FEATURED_BUSINESSES = [
   {
@@ -87,11 +88,17 @@ export default function FeaturedListings() {
   const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
   const [, setLocation] = useLocation();
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [notificationModalOpen, setNotificationModalOpen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<typeof FEATURED_BUSINESSES[0] | null>(null);
 
   const handleShare = (business: typeof FEATURED_BUSINESSES[0]) => {
     setSelectedBusiness(business);
     setShareModalOpen(true);
+  };
+
+  const handleNotify = (business: typeof FEATURED_BUSINESSES[0]) => {
+    setSelectedBusiness(business);
+    setNotificationModalOpen(true);
   };
   const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery<typeof FEATURED_BUSINESSES>({
     queryKey: ['/api/businesses/featured'],
@@ -237,6 +244,11 @@ export default function FeaturedListings() {
                     variant="outline"
                     className="flex items-center text-xs sm:text-sm px-3 py-2"
                     data-testid="button-notify"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleNotify(business);
+                    }}
                   >
                     <Bell size={14} />
                   </Button>
@@ -278,6 +290,15 @@ export default function FeaturedListings() {
           <ShareModal
             isOpen={shareModalOpen}
             onClose={() => setShareModalOpen(false)}
+            business={selectedBusiness}
+          />
+        )}
+
+        {/* Notification Modal */}
+        {selectedBusiness && (
+          <NotificationModal
+            isOpen={notificationModalOpen}
+            onClose={() => setNotificationModalOpen(false)}
             business={selectedBusiness}
           />
         )}
