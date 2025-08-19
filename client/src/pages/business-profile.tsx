@@ -550,6 +550,49 @@ export default function BusinessProfile() {
         website: "https://viplaunchexperience.com",
         isFeatured: true,
         isJustOpened: false
+      },
+      // Additional featured businesses from featured listings component
+      {
+        id: "18",
+        name: "Elite Country Club",
+        category: "Recreation & Entertainment",
+        subcategory: "Golf Course",
+        city: "Austin",
+        state: "TX",
+        neighborhood: "West Austin",
+        openingDate: "2025-06-01",
+        image: "⛳",
+        description: "Exclusive golf club and country club experience. Championship 18-hole golf course designed by renowned architects, luxury clubhouse, fine dining, and exclusive member amenities.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "business",
+        address: "1000 Country Club Dr, Austin, TX 78746",
+        phone: "(512) 555-1000",
+        email: "info@elitecc.com",
+        website: "https://elitecc.com",
+        isFeatured: true,
+        isJustOpened: false
+      },
+      {
+        id: "15",
+        name: "Mountain Peak Luxury Resort",
+        category: "Hotels & Lodging",
+        subcategory: "Resort",
+        city: "Denver",
+        state: "CO",
+        neighborhood: "Downtown",
+        openingDate: "2025-05-01",
+        image: "🏔️",
+        description: "5-star mountain resort with panoramic views. Experience unparalleled luxury with our world-class amenities, Michelin-starred dining, and breathtaking Rocky Mountain vistas.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "business",
+        address: "200 Mountain View Dr, Denver, CO 80202",
+        phone: "(303) 555-0200",
+        email: "reservations@mountainpeak.com",
+        website: "https://mountainpeak.com",
+        isFeatured: true,
+        isJustOpened: false
       }
     ];
 
@@ -559,7 +602,26 @@ export default function BusinessProfile() {
 
   // Get navigation helpers
   const getBusinessNavigation = (currentBusinessId: string, currentCity?: string) => {
-    // Filter businesses by city if specified
+    const currentBusiness = MOCK_LISTINGS.find(b => b.id === currentBusinessId);
+    
+    // If this is a featured business (tier3), navigate through featured businesses only
+    if (currentBusiness?.tier === "tier3" || currentBusiness?.isFeatured) {
+      const featuredBusinesses = MOCK_LISTINGS.filter(business => 
+        business.tier === "tier3" || business.isFeatured
+      );
+      
+      const currentIndex = featuredBusinesses.findIndex(business => business.id === currentBusinessId);
+      
+      return {
+        previousBusiness: currentIndex > 0 ? featuredBusinesses[currentIndex - 1] : null,
+        nextBusiness: currentIndex < featuredBusinesses.length - 1 ? featuredBusinesses[currentIndex + 1] : null,
+        currentPosition: currentIndex + 1,
+        totalBusinesses: featuredBusinesses.length,
+        navigationContext: "featured"
+      };
+    }
+    
+    // Otherwise, filter businesses by city if specified
     const cityBusinesses = currentCity 
       ? MOCK_LISTINGS.filter(business => business.city?.toLowerCase() === currentCity.toLowerCase())
       : MOCK_LISTINGS;
@@ -570,7 +632,8 @@ export default function BusinessProfile() {
       previousBusiness: currentIndex > 0 ? cityBusinesses[currentIndex - 1] : null,
       nextBusiness: currentIndex < cityBusinesses.length - 1 ? cityBusinesses[currentIndex + 1] : null,
       currentPosition: currentIndex + 1,
-      totalBusinesses: cityBusinesses.length
+      totalBusinesses: cityBusinesses.length,
+      navigationContext: "city"
     };
   };
 
@@ -796,9 +859,15 @@ export default function BusinessProfile() {
         {/* Sticky Navigation Bar */}
         <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-4 mb-6">
           <div className="flex items-center justify-between">
-            {/* Back to city listings */}
-            <Link href={business?.city ? `/city/${business.city.toLowerCase()}` : "/"}>
-              <Button variant="outline" size="sm" className="p-2">
+            {/* Back button - smart navigation based on business type */}
+            <Link href={
+              navigation?.navigationContext === "featured" 
+                ? "/" 
+                : business?.city 
+                  ? `/city/${business.city.toLowerCase()}` 
+                  : "/"
+            }>
+              <Button variant="outline" size="sm" className="p-2" data-testid="button-back">
                 <ArrowLeft className="w-4 h-4" />
               </Button>
             </Link>
