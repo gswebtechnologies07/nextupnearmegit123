@@ -22,12 +22,19 @@ import {
   Settings,
   LogOut,
   AlertCircle,
-  CheckCircle
+  CheckCircle,
+  Camera,
+  Upload,
+  Trash2
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { type Business } from "@shared/schema";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+import { ImageUpload } from "@/components/ui/image-upload";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 interface BusinessDashboardData {
   business: Business;
@@ -48,6 +55,9 @@ interface BusinessDashboardData {
 export default function BusinessDashboard() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("overview");
+  const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   // Check if user is authenticated
   useEffect(() => {
@@ -99,19 +109,27 @@ export default function BusinessDashboard() {
       isSponsored: false,
       isVerified: true,
       flagCount: 0,
-      flagReasons: [],
+      flagReasons: null,
       lastStatusChange: new Date("2025-01-16"),
       openingDate: new Date("2025-02-01"),
+      eventDate: null,
+      eventEndDate: null,
+      extendedVisibilityDays: 30,
       email: "hello@austincoffeeroasters.com",
       phone: "(512) 555-0123",
       address: "123 Coffee Street",
       description: "Artisanal coffee roastery bringing premium, locally-sourced beans to downtown Austin",
       website: "https://austincoffeeroasters.com",
-      socialMediaLinks: null,
+      socialMedia: null,
       ownerName: "Sarah Johnson",
       ownerEmail: "sarah@austincoffeeroasters.com",
       specialOffers: "20% off grand opening week + free coffee tastings",
-      images: []
+      images: [],
+      statusHistory: null,
+      categoryFlagged: false,
+      adminNotes: null,
+      duplicateReportId: null,
+      automaticTransitions: true
     },
     analytics: {
       views: 2847,
@@ -140,6 +158,62 @@ export default function BusinessDashboard() {
   const handleLogout = () => {
     localStorage.removeItem("business_token");
     setLocation("/business/login");
+  };
+
+  // Photo upload mutation for Featured tier businesses
+  const uploadPhotosMutation = useMutation({
+    mutationFn: async (images: File[]) => {
+      const token = localStorage.getItem("business_token");
+      if (!token) {
+        throw new Error("No auth token found");
+      }
+
+      const formData = new FormData();
+      images.forEach((image, index) => {
+        formData.append(`image${index}`, image);
+      });
+
+      const response = await fetch("/api/business/upload-photos", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+        },
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to upload photos");
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Success",
+        description: "Photos uploaded successfully!",
+      });
+      setUploadedImages([]);
+      queryClient.invalidateQueries({ queryKey: ['/api/business/dashboard'] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Upload Failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePhotoUpload = () => {
+    if (uploadedImages.length === 0) {
+      toast({
+        title: "No Images Selected",
+        description: "Please select at least one image to upload.",
+        variant: "destructive",
+      });
+      return;
+    }
+    uploadPhotosMutation.mutate(uploadedImages);
   };
 
   if (isLoading) {
@@ -337,6 +411,126 @@ export default function BusinessDashboard() {
                   )}
                 </CardContent>
               </Card>
+
+              {/* Photo Management Section - Featured Tier Only */}
+              {currentData.business.tier === "tier3" && (
+                <Card>
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <Camera className="w-5 h-5 text-primary" />
+                        <div>
+                          <CardTitle>Photo Gallery Management</CardTitle>
+                          <CardDescription>Add up to 2 additional photos to showcase your business</CardDescription>
+                        </div>
+                      </div>
+                      <Badge className="bg-yellow-100 text-yellow-800 border-yellow-300">
+                        <Crown className="w-3 h-3 mr-1" />
+                        Featured Tier
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    {/* Current Images Display */}
+                    <div>
+                      <h3 className="font-semibold text-dark-navy mb-3">Current Photos</h3>
+                      {currentData.business.images && currentData.business.images.length > 0 ? (
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
+                          {currentData.business.images.map((image, index) => (
+                            <div key={index} className="relative group">
+                              <img 
+                                src={image} 
+                                alt={`${currentData.business.name} photo ${index + 1}`}
+                                className="w-full h-32 object-cover rounded-lg border border-gray-200"
+                              />
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity p-1 h-8 w-8"
+                                onClick={() => {
+                                  toast({
+                                    title: "Contact Support",
+                                    description: "Please contact support to remove photos from your listing.",
+                                  });
+                                }}
+                                data-testid={`button-remove-photo-${index}`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <div className="text-center py-8 border-2 border-dashed border-gray-200 rounded-lg">
+                          <Camera className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                          <p className="text-slate-custom">No photos uploaded yet</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Photo Upload Section */}
+                    <div>
+                      <h3 className="font-semibold text-dark-navy mb-3">Add New Photos</h3>
+                      <div className="space-y-4">
+                        <ImageUpload
+                          value={uploadedImages}
+                          onChange={setUploadedImages}
+                          maxFiles={2}
+                          maxSizeMB={5}
+                          className="border-2 border-dashed border-gray-200 rounded-lg p-6"
+                        />
+                        
+                        {uploadedImages.length > 0 && (
+                          <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+                            <div className="flex items-center gap-2">
+                              <Upload className="w-4 h-4 text-blue-600" />
+                              <span className="text-sm text-blue-800">
+                                {uploadedImages.length} photo{uploadedImages.length > 1 ? 's' : ''} ready to upload
+                              </span>
+                            </div>
+                            <div className="flex gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setUploadedImages([])}
+                                disabled={uploadPhotosMutation.isPending}
+                                data-testid="button-clear-photos"
+                              >
+                                Clear
+                              </Button>
+                              <Button
+                                onClick={handlePhotoUpload}
+                                disabled={uploadPhotosMutation.isPending}
+                                size="sm"
+                                className="bg-primary hover:bg-primary/90"
+                                data-testid="button-upload-photos"
+                              >
+                                {uploadPhotosMutation.isPending ? (
+                                  <>
+                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                                    Uploading...
+                                  </>
+                                ) : (
+                                  <>
+                                    <Upload className="w-4 h-4 mr-2" />
+                                    Upload Photos
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="mt-4 text-xs text-slate-400 space-y-1">
+                        <p>• Upload up to 2 additional high-quality photos (JPEG, PNG, WebP)</p>
+                        <p>• Maximum file size: 5MB per photo</p>
+                        <p>• Photos will be displayed in your business listing</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
             </TabsContent>
 
             <TabsContent value="analytics" className="space-y-6">

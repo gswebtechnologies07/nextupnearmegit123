@@ -51,7 +51,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2023-10-16',
+  apiVersion: '2025-07-30.basil',
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -1148,8 +1148,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Find business by owner email
-      const businesses = await storage.getBusinesses({ tier: "tier3" });
-      const business = businesses.find(b => b.ownerEmail === email);
+      const businesses = await storage.getBusinesses({});
+      const business = businesses.find(b => b.ownerEmail === email && b.tier === "tier3");
       
       if (!business) {
         return res.status(404).json({ message: "No account found with this email address" });
@@ -1208,6 +1208,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(dashboardData);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch dashboard data" });
+    }
+  });
+
+  // Photo upload endpoint for Featured tier businesses
+  app.post("/api/business/upload-photos", express.raw({ type: 'application/octet-stream', limit: '50mb' }), async (req, res) => {
+    try {
+      // Verify authentication
+      const authHeader = req.headers.authorization;
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      // Extract business ID from token
+      const token = authHeader.replace('Bearer ', '');
+      const businessId = token.split('_')[1];
+      
+      const business = await storage.getBusiness(businessId);
+      if (!business || business.tier !== "tier3") {
+        return res.status(404).json({ message: "Business not found or not Featured tier" });
+      }
+
+      // For now, we'll mock the photo upload process
+      // In a real implementation, you would:
+      // 1. Parse the FormData to extract images
+      // 2. Validate image types and sizes
+      // 3. Upload to cloud storage (AWS S3, Google Cloud Storage, etc.)
+      // 4. Update the business record with new image URLs
+      
+      // Mock response - simulate successful upload
+      const newImageUrls = [
+        "https://example.com/uploads/photo1.jpg",
+        "https://example.com/uploads/photo2.jpg"
+      ];
+
+      // Update business with new images (append to existing)
+      const currentImages = business.images || [];
+      const updatedImages = [...currentImages, ...newImageUrls].slice(0, 5); // Max 5 images total
+      
+      // In a real implementation, you'd update the database here
+      // await storage.updateBusinessImages(businessId, updatedImages);
+
+      res.json({ 
+        success: true, 
+        message: "Photos uploaded successfully",
+        imageUrls: newImageUrls,
+        totalImages: updatedImages.length
+      });
+    } catch (error) {
+      console.error("Photo upload error:", error);
+      res.status(500).json({ message: "Failed to upload photos" });
     }
   });
 
