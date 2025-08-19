@@ -1194,18 +1194,21 @@ export default function CityListings() {
                           </div>
                           {/* Action Buttons */}
                           <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Handle follow action
-                              }}
-                              className="px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300"
-                              data-testid={`button-follow-${listing.id}`}
-                            >
-                              <Heart size={14} />
-                            </Button>
+                            {/* Follow button - Only for Tier 2+ */}
+                            {(listing.tier === 'tier2' || listing.tier === 'tier3') && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  // Handle follow action
+                                }}
+                                className="px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300"
+                                data-testid={`button-follow-${listing.id}`}
+                              >
+                                <Heart size={14} />
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               onClick={(e) => {

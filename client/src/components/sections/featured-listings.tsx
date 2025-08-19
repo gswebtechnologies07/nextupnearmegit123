@@ -221,14 +221,17 @@ export default function FeaturedListings() {
                   <span>{business.followers.toLocaleString()} following</span>
                 </div>
                 <div className="flex gap-2">
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    className="flex items-center text-xs sm:text-sm px-3 py-2"
-                    data-testid="button-follow"
-                  >
-                    <Heart size={14} />
-                  </Button>
+                  {/* Follow button - Only for Tier 2+ */}
+                  {(business.tier === 'tier2' || business.tier === 'tier3' || business.tier === 'enhanced' || business.tier === 'featured') && (
+                    <Button 
+                      size="sm" 
+                      variant="outline"
+                      className="flex items-center text-xs sm:text-sm px-3 py-2"
+                      data-testid="button-follow"
+                    >
+                      <Heart size={14} />
+                    </Button>
+                  )}
                   <Button 
                     size="sm" 
                     variant="outline"

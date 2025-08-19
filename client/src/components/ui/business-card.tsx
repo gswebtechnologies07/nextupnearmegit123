@@ -160,14 +160,17 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
                 <span>{Math.floor(Math.random() * 2000) + 500} following</span>
               </div>
               <div className="flex gap-2">
-                <Button 
-                  size="sm" 
-                  variant="outline"
-                  className="flex items-center text-xs sm:text-sm px-3 py-2"
-                  data-testid={`button-follow-${business.id}`}
-                >
-                  <Heart size={14} />
-                </Button>
+                {/* Follow button - Only for Tier 2+ */}
+                {(business.tier === 'tier2' || business.tier === 'tier3') && (
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    className="flex items-center text-xs sm:text-sm px-3 py-2"
+                    data-testid={`button-follow-${business.id}`}
+                  >
+                    <Heart size={14} />
+                  </Button>
+                )}
                 <Button 
                   size="sm" 
                   variant="outline"
