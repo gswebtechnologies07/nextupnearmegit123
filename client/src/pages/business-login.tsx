@@ -32,9 +32,10 @@ export default function BusinessLogin() {
   const { toast } = useToast();
 
   const loginMutation = useMutation({
-    mutationFn: async (credentials: { email: string; password: string }) => {
+    mutationFn: async (credentials: { email: string; password: string }): Promise<LoginResponse> => {
       const response = await apiRequest("POST", "/api/business/login", credentials);
-      return response as LoginResponse;
+      const data = await response.json();
+      return data;
     },
     onSuccess: (data) => {
       // Store token for authentication
