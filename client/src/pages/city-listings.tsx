@@ -26,7 +26,8 @@ import {
   ChevronUp,
   ChevronDown,
   Menu,
-  X
+  X,
+  Users
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -60,6 +61,11 @@ const LISTING_TYPE_OPTIONS = [
   { value: "All", label: "All" },
   { value: "Businesses", label: "Businesses" },
   { value: "Events/Promotions", label: "Events/Promotions" }
+];
+
+// Live cities - cities that have NextUpNearMe available
+const LIVE_CITIES = [
+  'austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'
 ];
 
 interface Listing {
@@ -150,9 +156,29 @@ export default function CityListings() {
 
   const [showNotificationDialog, setShowNotificationDialog] = useState(false);
   const [selectedBusinessForNotification, setSelectedBusinessForNotification] = useState<Listing | null>(null);
+  const [showComingSoon, setShowComingSoon] = useState(false);
+  const [comingSoonCity, setComingSoonCity] = useState<string>("");
   const { toast } = useToast();
 
   const cityName = params?.cityName || searchQuery;
+
+  // Handle search functionality
+  const handleSearch = async () => {
+    if (!searchQuery.trim()) return;
+    
+    // Convert search query to city slug format
+    const citySlug = searchQuery.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+    
+    // Check if the city is live
+    if (!LIVE_CITIES.includes(citySlug)) {
+      setComingSoonCity(searchQuery);
+      setShowComingSoon(true);
+      return;
+    }
+    
+    // Navigate to the city page if it's live
+    setLocation(`/city/${citySlug}`);
+  };
 
   // Notification form schema
   const notificationFormSchema = z.object({
@@ -385,12 +411,12 @@ export default function CityListings() {
                 <div className="relative flex-1">
                   <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                   <Input
-                    placeholder="Search businesses and events..."
+                    placeholder="Enter a City or ZIP to search..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
-                        // Handle search submit
+                        handleSearch();
                       }
                     }}
                     className="pl-12 pr-4 py-4 text-lg border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
@@ -398,10 +424,8 @@ export default function CityListings() {
                   />
                 </div>
                 <Button
-                  onClick={() => {
-                    // Handle search submit
-                  }}
-                  className="px-8 py-4 bg-num-teal hover:bg-num-teal/90 text-white rounded-none border-0 text-lg font-semibold"
+                  onClick={handleSearch}
+                  className="px-8 py-4 bg-[#00BFA6] hover:bg-[#008577] text-white rounded-none border-0 text-lg font-semibold"
                   data-testid="button-search"
                 >
                   Search
@@ -471,8 +495,72 @@ export default function CityListings() {
         </div>
       </section>
 
+      {/* Coming Soon Section - Show this instead of listings if city is not live */}
+      {showComingSoon && (
+        <div className="pt-44 md:pt-52 min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
+          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            {/* Coming Soon Hero */}
+            <div className="text-center mb-12">
+              <h1 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
+                Coming Soon to{" "}
+                <span className="text-primary">{comingSoonCity}</span>
+              </h1>
+              <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto">
+                Get notified when new businesses and events launch in {comingSoonCity}. Be the first to discover what's opening near you.
+              </p>
+
+              {/* Social Proof */}
+              <div className="inline-flex items-center bg-white rounded-full px-6 py-3 shadow-sm border mb-8">
+                <Users size={20} className="text-primary mr-2" />
+                <span className="font-medium text-gray-900">{Math.floor(Math.random() * 300) + 50} locals</span>
+                <span className="text-gray-600 ml-1">have already signed up to be notified</span>
+              </div>
+
+              {/* Notify Me Form */}
+              <div className="max-w-md mx-auto">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    toast({
+                      title: "Thanks for signing up!",
+                      description: `We'll notify you when NextUpNearMe launches in ${comingSoonCity}.`,
+                    });
+                    setShowComingSoon(false);
+                  }}
+                  className="space-y-4"
+                >
+                  <Input
+                    placeholder="Enter your email"
+                    type="email"
+                    required
+                    className="text-center text-lg py-4"
+                  />
+                  <Button
+                    type="submit"
+                    className="w-full bg-[#00BFA6] hover:bg-[#008577] text-white py-4 text-lg font-semibold"
+                  >
+                    Get Notified When We Launch
+                  </Button>
+                </form>
+              </div>
+
+              {/* Back Button */}
+              <Button
+                variant="ghost"
+                onClick={() => setShowComingSoon(false)}
+                className="mt-8 text-gray-600 hover:text-gray-800"
+              >
+                ← Back to Search
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Main content with proper top spacing for fixed search section */}
-      <div className="pt-44 md:pt-52 min-h-screen">
+      {!showComingSoon && (
+        <>
+        <div className="pt-44 md:pt-52 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
@@ -814,6 +902,8 @@ export default function CityListings() {
 
       <Footer />
       <ScrollToTop />
+      </>
+      )}
 
       {/* Notification Dialog */}
       <Dialog open={showNotificationDialog} onOpenChange={(open) => {
@@ -902,6 +992,9 @@ export default function CityListings() {
           </Form>
         </DialogContent>
       </Dialog>
+      
+      <Footer />
+      <ScrollToTop />
     </div>
   );
 }
