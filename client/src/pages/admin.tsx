@@ -120,8 +120,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Main Tabs */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
+          <TabsList className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 w-full mb-8 bg-white shadow-sm border">
             <TabsTrigger value="overview" className="flex items-center space-x-2" data-testid="tab-overview">
               <BarChart3 size={16} />
               <span>Overview</span>
@@ -146,14 +146,6 @@ export default function AdminDashboard() {
               <AlertTriangle size={16} />
               <span>Categories</span>
             </TabsTrigger>
-            <TabsTrigger value="cities" className="flex items-center space-x-2" data-testid="tab-cities">
-              <MapPin size={16} />
-              <span>Cities</span>
-            </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center space-x-2" data-testid="tab-analytics">
-              <TrendingUp size={16} />
-              <span>Analytics</span>
-            </TabsTrigger>
             <TabsTrigger value="security" className="flex items-center space-x-2" data-testid="tab-security">
               <Shield size={16} />
               <span>Security</span>
@@ -161,7 +153,7 @@ export default function AdminDashboard() {
           </TabsList>
 
           {/* Overview Tab */}
-          <TabsContent value="overview" className="space-y-6">
+          <TabsContent value="overview" className="space-y-6 mt-8">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <Card>
                 <CardHeader>
@@ -279,27 +271,27 @@ export default function AdminDashboard() {
           </TabsContent>
 
           {/* Manual Business Creation Tab */}
-          <TabsContent value="create">
+          <TabsContent value="create" className="mt-8">
             <ManualBusinessCreation />
           </TabsContent>
 
           {/* Business Accounts Tab */}
-          <TabsContent value="accounts">
+          <TabsContent value="accounts" className="mt-8">
             <BusinessAccountManagement />
           </TabsContent>
 
           {/* Status Management Tab */}
-          <TabsContent value="status">
+          <TabsContent value="status" className="mt-8">
             <StatusManagement />
           </TabsContent>
 
           {/* Social Media Management Tab */}
-          <TabsContent value="social">
+          <TabsContent value="social" className="mt-8">
             <SocialMediaManagement />
           </TabsContent>
 
           {/* Category Management Tab */}
-          <TabsContent value="categories">
+          <TabsContent value="categories" className="mt-8">
             <CategoryManagement />
           </TabsContent>
 
