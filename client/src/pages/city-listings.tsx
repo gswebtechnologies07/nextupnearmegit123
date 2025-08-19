@@ -402,8 +402,8 @@ export default function CityListings() {
                 <SelectContent>
                   <SelectItem value="All Categories">All Categories</SelectItem>
                   {CATEGORIES.map((category) => (
-                    <SelectItem key={category.name} value={category.name}>
-                      {category.name}
+                    <SelectItem key={category} value={category}>
+                      {category}
                     </SelectItem>
                   ))}
                 </SelectContent>
