@@ -51,10 +51,10 @@ const CATEGORIES = [
 ];
 
 const SORT_OPTIONS = [
-  { value: "soonest", label: "Opening Soonest" },
+  { value: "recent", label: "Most Recent" },
   { value: "featured", label: "Featured First" },
   { value: "just-opened", label: "Just Opened" },
-  { value: "recent", label: "Recently Added" }
+  { value: "soonest", label: "Opening Soonest" }
 ];
 
 const LISTING_TYPE_OPTIONS = [
@@ -438,7 +438,7 @@ export default function CityListings() {
   const [searchQuery, setSearchQuery] = useState(params?.cityName || "");
 
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
-  const [sortBy, setSortBy] = useState("soonest");
+  const [sortBy, setSortBy] = useState("recent");
   const [listingType, setListingType] = useState("All");
   const [statusFilter, setStatusFilter] = useState<"all" | "recently-opened" | "featured">("all");
   const [filtersExpanded, setFiltersExpanded] = useState(false);
@@ -584,13 +584,29 @@ export default function CityListings() {
             filtered = filtered.filter(listing => listing.tier === "tier3");
           }
           
-          // Sort listings
+          // Sort listings with featured businesses always at the top
           filtered.sort((a, b) => {
-            if (sortBy === "soonest") {
+            // Featured businesses (tier3) always come first regardless of sort option
+            const aTier = a.tier === "tier3" ? 0 : 1;
+            const bTier = b.tier === "tier3" ? 0 : 1;
+            
+            if (aTier !== bTier) {
+              return aTier - bTier;
+            }
+            
+            // If both have same tier, apply the selected sort
+            if (sortBy === "recent") {
+              // Show most recently opened businesses first
+              const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2020-01-01");
+              const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2020-01-01");
+              return dateB.getTime() - dateA.getTime();
+            } else if (sortBy === "soonest") {
+              // Show soonest opening businesses first
               const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2025-12-31");
               const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2025-12-31");
               return dateA.getTime() - dateB.getTime();
             } else if (sortBy === "featured") {
+              // Secondary sort by tier level
               const tierOrder = { tier3: 0, tier2: 1, free: 2 };
               return tierOrder[a.tier] - tierOrder[b.tier];
             } else if (sortBy === "just-opened") {

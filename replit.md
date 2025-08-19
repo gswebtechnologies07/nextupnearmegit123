@@ -37,6 +37,8 @@ The design system uses CSS custom properties for theming, supporting light and d
 - **Business Login System**: Dashboard access provided only to Tier 3 businesses, with automatic account creation and login access points across the site.
 - **Tier System Benefits**: Defines distinct feature sets for Free (Tier 1), Basic Paid (Tier 2), and Featured (Tier 3) listings, offering progressive levels of visibility and functionality.
 - **Tier 1 Upselling Strategy**: Free listings show restricted contact information with prominent upgrade prompts. Business profiles display hidden contact details with clear "Claim & Upgrade" CTAs. Email notifications include strong upgrade incentives highlighting customer contact limitations and benefits of Basic ($9.99) and Featured ($29.99) tiers.
+- **Featured Business Priority**: Tier 3 (Featured) businesses always appear at the top of all searches and listings, regardless of the selected sort option, ensuring maximum visibility for premium subscribers.
+- **Smart Sorting System**: Default sorting shows "Most Recent" opened businesses first, with "Soonest Opening" and "Featured First" as additional options. The system prioritizes recently opened businesses to highlight new opportunities.
 - **SEO Implementation**: Comprehensive URL structure, dynamic meta tags, extensive structured data (LocalBusiness, ItemList, FAQPage, Event, BreadcrumbList), SEO templates for all page types, friendly URLs, internal linking, canonical URLs, Open Graph, and technical SEO optimizations.
 
 ## External Dependencies
