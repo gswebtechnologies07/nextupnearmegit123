@@ -321,11 +321,10 @@ export default function BusinessListingForm({ onSuccess, className = "" }: Busin
             )}
           />
 
-          {/* Social Media Fields - Only for Tier 2+ */}
-          {(form.watch("tier") === "tier2" || form.watch("tier") === "tier3") && (
-            <div className="space-y-4 p-4 bg-blue-50 rounded-lg border">
-              <h3 className="text-lg font-semibold text-gray-900">Social Media Links</h3>
-              <p className="text-sm text-gray-600">Add your social media profiles to help customers connect with you (Available for Enhanced and Featured listings)</p>
+          {/* Social Media Fields - Captured for all businesses */}
+          <div className="space-y-4 p-4 bg-blue-50 rounded-lg border">
+            <h3 className="text-lg font-semibold text-gray-900">Social Media Links</h3>
+            <p className="text-sm text-gray-600">Add your social media profiles. Note: These will only be displayed publicly on Enhanced ($9.99) and Featured ($29.99) listings.</p>
               
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
@@ -405,7 +404,6 @@ export default function BusinessListingForm({ onSuccess, className = "" }: Busin
                 />
               </div>
             </div>
-          )}
 
           <FormField
             control={form.control}

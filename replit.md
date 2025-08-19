@@ -35,6 +35,7 @@ The design system uses CSS custom properties for theming, supporting light and d
 - **Weekly Digest Signup**: Form validation with smart city suggestions and API integration for subscriptions.
 - **Home Page Configuration**: Centralized content management for popular cities and category selection, with automatic validation and hot reload support.
 - **Business Login System**: Dashboard access provided only to Tier 3 businesses, with automatic account creation and login access points across the site.
+- **Social Media Capture & Display**: Social media links (Facebook, Instagram, Twitter/X, LinkedIn) are captured during submission for all businesses but only displayed publicly for Tier 2+ listings. Free tier businesses can add social media data during submission but it remains hidden until they upgrade.
 - **Tier System Benefits**: Defines distinct feature sets for Free (Tier 1), Basic Paid (Tier 2), and Featured (Tier 3) listings, offering progressive levels of visibility and functionality.
 - **Tier 1 Upselling Strategy**: Free listings show restricted contact information with prominent upgrade prompts. Business profiles display hidden contact details with clear "Claim & Upgrade" CTAs. Email notifications include strong upgrade incentives highlighting customer contact limitations and benefits of Basic ($9.99) and Featured ($29.99) tiers.
 - **Featured Business Priority**: Tier 3 (Featured) businesses always appear at the top of all searches and listings, regardless of the selected sort option, ensuring maximum visibility for premium subscribers.
