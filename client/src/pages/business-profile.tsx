@@ -793,54 +793,56 @@ export default function BusinessProfile() {
       </div>
       
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Navigation Bar */}
-        <div className="flex items-center justify-between mb-6">
-          {/* Back to city listings */}
-          <Link href={business?.city ? `/city/${business.city.toLowerCase()}` : "/"}>
-            <Button variant="outline" size="sm" className="p-2">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
+        {/* Sticky Navigation Bar */}
+        <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-4 mb-6">
+          <div className="flex items-center justify-between">
+            {/* Back to city listings */}
+            <Link href={business?.city ? `/city/${business.city.toLowerCase()}` : "/"}>
+              <Button variant="outline" size="sm" className="p-2">
+                <ArrowLeft className="w-4 h-4" />
+              </Button>
+            </Link>
 
-          {/* Previous/Next Navigation */}
-          {navigation && (
-            <div className="flex items-center space-x-3">
-              {/* Previous Button */}
-              {navigation.previousBusiness ? (
-                <Link href={`/business/${navigation.previousBusiness.id}`}>
-                  <Button variant="outline" size="sm" className="flex items-center space-x-2">
+            {/* Previous/Next Navigation */}
+            {navigation && (
+              <div className="flex items-center space-x-3">
+                {/* Previous Button */}
+                {navigation.previousBusiness ? (
+                  <Link href={`/business/${navigation.previousBusiness.id}`}>
+                    <Button variant="outline" size="sm" className="flex items-center space-x-2">
+                      <ChevronLeft className="w-4 h-4" />
+                      <span className="hidden sm:inline">Previous</span>
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button variant="outline" size="sm" disabled className="flex items-center space-x-2">
                     <ChevronLeft className="w-4 h-4" />
                     <span className="hidden sm:inline">Previous</span>
                   </Button>
-                </Link>
-              ) : (
-                <Button variant="outline" size="sm" disabled className="flex items-center space-x-2">
-                  <ChevronLeft className="w-4 h-4" />
-                  <span className="hidden sm:inline">Previous</span>
-                </Button>
-              )}
+                )}
 
-              {/* Position Counter */}
-              <span className="text-sm text-gray-600 px-2">
-                {navigation.currentPosition} of {navigation.totalBusinesses}
-              </span>
+                {/* Position Counter */}
+                <span className="text-sm text-gray-600 px-2">
+                  {navigation.currentPosition} of {navigation.totalBusinesses}
+                </span>
 
-              {/* Next Button */}
-              {navigation.nextBusiness ? (
-                <Link href={`/business/${navigation.nextBusiness.id}`}>
-                  <Button variant="outline" size="sm" className="flex items-center space-x-2">
+                {/* Next Button */}
+                {navigation.nextBusiness ? (
+                  <Link href={`/business/${navigation.nextBusiness.id}`}>
+                    <Button variant="outline" size="sm" className="flex items-center space-x-2">
+                      <span className="hidden sm:inline">Next</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button variant="outline" size="sm" disabled className="flex items-center space-x-2">
                     <span className="hidden sm:inline">Next</span>
                     <ChevronRight className="w-4 h-4" />
                   </Button>
-                </Link>
-              ) : (
-                <Button variant="outline" size="sm" disabled className="flex items-center space-x-2">
-                  <span className="hidden sm:inline">Next</span>
-                  <ChevronRight className="w-4 h-4" />
-                </Button>
-              )}
-            </div>
-          )}
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Business Header */}
