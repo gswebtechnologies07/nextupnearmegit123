@@ -67,7 +67,7 @@ const LISTING_TYPE_OPTIONS = [
 
 // Live cities - cities that have NextUpNearMe available
 const LIVE_CITIES = [
-  'austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'
+  'austin', 'brooklyn', 'chicago', 'manhattan', 'new-york', 'san-francisco', 'miami', 'denver'
 ];
 
 interface Listing {
