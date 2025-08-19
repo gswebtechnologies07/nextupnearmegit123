@@ -59,8 +59,8 @@ const businessFormSchema = z.object({
   socialMediaTwitter: z.string().optional(),
   socialMediaLinkedin: z.string().optional(),
   
-  // Image uploads - up to 3 images
-  images: z.array(z.instanceof(File)).max(3, "Maximum 3 images allowed").optional(),
+  // Image uploads - required, up to 3 photos
+  images: z.array(z.instanceof(File)).min(1, "At least 1 photo is required").max(3, "Maximum 3 photos allowed"),
 }).refine((data) => data.openingDate || data.estimatedTimeframe, {
   message: "Either opening date or estimated timeframe is required",
   path: ["openingDate"],
@@ -88,8 +88,8 @@ const eventFormSchema = z.object({
   socialMediaTwitter: z.string().optional(),
   socialMediaLinkedin: z.string().optional(),
   
-  // Image uploads - up to 3 images
-  images: z.array(z.instanceof(File)).max(3, "Maximum 3 images allowed").optional(),
+  // Image uploads - required, up to 3 photos
+  images: z.array(z.instanceof(File)).min(1, "At least 1 photo is required").max(3, "Maximum 3 photos allowed"),
 });
 
 type ChooserData = z.infer<typeof chooserSchema>;
@@ -911,7 +911,7 @@ export default function ListBusiness() {
                         name="images"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Business Images (Optional)</FormLabel>
+                            <FormLabel>Business Photos *</FormLabel>
                             <FormControl>
                               <ImageUpload
                                 value={field.value || []}
@@ -922,7 +922,7 @@ export default function ListBusiness() {
                               />
                             </FormControl>
                             <FormDescription>
-                              Upload up to 3 images to showcase your business. These will help attract customers.
+                              Upload up to 3 high-quality photos of your business (required for all listings). Only Basic ($9.99) and Featured ($29.99) tier photos will be visible to customers. Free tier photos are stored but not displayed publicly.
                             </FormDescription>
                             <FormMessage />
                           </FormItem>
@@ -1308,7 +1308,7 @@ export default function ListBusiness() {
                         name="images"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Event Images (Optional)</FormLabel>
+                            <FormLabel>Event Photos *</FormLabel>
                             <FormControl>
                               <ImageUpload
                                 value={field.value || []}
@@ -1319,7 +1319,7 @@ export default function ListBusiness() {
                               />
                             </FormControl>
                             <FormDescription>
-                              Upload up to 3 images to showcase your event and attract attendees.
+                              Upload up to 3 high-quality photos of your event (required for all listings). Only Basic ($9.99) and Featured ($29.99) tier photos will be visible to attendees. Free tier photos are stored but not displayed publicly.
                             </FormDescription>
                             <FormMessage />
                           </FormItem>

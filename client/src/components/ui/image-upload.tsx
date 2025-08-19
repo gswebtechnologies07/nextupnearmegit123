@@ -136,14 +136,19 @@ export function ImageUpload({
           </div>
           <div>
             <p className="font-medium text-gray-900">
-              {value.length >= maxFiles ? "Maximum files reached" : "Upload Images"}
+              {value.length >= maxFiles ? "Maximum photos reached" : value.length === 0 ? "Upload Photos (Required)" : "Upload More Photos"}
             </p>
             <p className="text-sm text-gray-500">
               Drag & drop or click to select files
             </p>
             <p className="text-xs text-gray-400 mt-1">
-              Max {maxFiles} files, {maxSizeMB}MB each • JPEG, PNG, WebP
+              At least 1 photo required • Max {maxFiles} photos, {maxSizeMB}MB each • JPEG, PNG, WebP
             </p>
+            {value.length === 0 && (
+              <p className="text-xs text-amber-600 mt-1 font-medium">
+                Photos are required for all listings (only Tier 2+ photos shown publicly)
+              </p>
+            )}
           </div>
         </div>
       </div>
