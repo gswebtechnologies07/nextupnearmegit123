@@ -921,9 +921,7 @@ export default function ListBusiness() {
                                 data-testid="image-upload-business"
                               />
                             </FormControl>
-                            <FormDescription>
-                              Upload up to 3 high-quality photos of your business (required for all listings). Only Basic ($9.99) and Featured ($29.99) tier photos will be visible to customers. Free tier photos are stored but not displayed publicly.
-                            </FormDescription>
+
                             <FormMessage />
                           </FormItem>
                         )}
@@ -1318,9 +1316,7 @@ export default function ListBusiness() {
                                 data-testid="image-upload-event"
                               />
                             </FormControl>
-                            <FormDescription>
-                              Upload up to 3 high-quality photos of your event (required for all listings). Only Basic ($9.99) and Featured ($29.99) tier photos will be visible to attendees. Free tier photos are stored but not displayed publicly.
-                            </FormDescription>
+
                             <FormMessage />
                           </FormItem>
                         )}
