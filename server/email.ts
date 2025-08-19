@@ -97,21 +97,25 @@ export async function sendFreeListingConfirmationEmail(
             <h4>Preview of your listing:</h4>
             <p><strong>${businessName}</strong></p>
             <p>Category: ${businessType}</p>
-            <p><em>Basic details visible - full description and contact info available with upgrade</em></p>
+            <p><em>⚠️ Limited visibility: Only business name and city shown to customers</em></p>
+            <p><em>📱 Contact details (phone, email, website) are hidden from customers</em></p>
           </div>
           
           <p>Your listing is pending admin approval before going live. We'll notify you once it's approved!</p>
           
-          <p><strong>Want instant visibility?</strong></p>
-          <a href="https://www.nextupnearme.com/list-business?upgrade=featured" class="button">Apply for Featured Spot ($29.99) — Limited availability, priority placement & city-wide exposure</a>
+          <p><strong>💡 Important:</strong> Your free listing has limited customer reach. Most successful businesses upgrade to get found.</p>
           
-          <p>Featured businesses get:</p>
-          <ul>
-            <li>Top spot in your category</li>
-            <li>Instant approval and publishing</li>
-            <li>Opening day city-wide spotlight</li>
-            <li>Business dashboard with analytics</li>
-          </ul>
+          <div class="preview" style="background: #e0f2fe; border-color: #0369a1;">
+            <h4 style="color: #0369a1;">🚀 Unlock Customer Contact for $9.99/month</h4>
+            <p>✅ Show your phone, email & website to customers<br>
+            ✅ Full address with interactive map<br>
+            ✅ Social media links<br>
+            ✅ Launch promotions & special offers</p>
+            <a href="https://www.nextupnearme.com/list-business?upgrade=basic" class="button" style="background: #0369a1;">Upgrade to Basic - $9.99</a>
+          </div>
+          
+          <p><strong>Want to be the ONLY featured business in your category?</strong></p>
+          <a href="https://www.nextupnearme.com/list-business?upgrade=featured" class="button">Get Featured Status ($29.99) — Exclusive placement + Dashboard access</a>
         </div>
         
         <div class="footer">
@@ -163,18 +167,22 @@ export async function sendFreeListingApprovalEmail(
           
           <a href="${profileUrl}" class="button">View Your Live Listing</a>
           
-          <p><strong>Important:</strong> As a free listing, your business has limited exposure. You're listed in search results but won't appear in featured spots or category highlights.</p>
+          <p><strong>⚠️ Current Status:</strong> Your free listing shows limited information to customers. They can see your business name and city, but cannot contact you directly.</p>
           
-          <p><strong>Ready for more visibility?</strong></p>
-          <a href="https://www.nextupnearme.com/list-business?upgrade=featured&id=${profileUrl.split('/').pop()}" class="button upgrade-button">Upgrade anytime to Featured to be seen first in your category</a>
+          <div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 8px;">
+            <h4 style="color: #92400e; margin-top: 0;">📞 Customers Can't Reach You Yet</h4>
+            <p style="color: #92400e; margin-bottom: 0;">Your phone, email, and website are hidden. Upgrade to let customers contact you:</p>
+          </div>
           
-          <p>Featured businesses get:</p>
-          <ul>
-            <li>Exclusive top placement (only one per business type per city)</li>
-            <li>Homepage spotlight during opening week</li>
-            <li>Priority in all search results</li>
-            <li>Dashboard with real-time analytics</li>
-          </ul>
+          <p><strong>🚀 Unlock Customer Contact - Basic Listing ($9.99)</strong></p>
+          <a href="https://www.nextupnearme.com/list-business?upgrade=basic&id=${profileUrl.split('/').pop()}" class="button" style="background: #0369a1;">Show My Contact Info ($9.99/month)</a>
+          
+          <p style="font-size: 0.9em; color: #666;">Basic includes: Phone • Email • Website • Full Address • Interactive Map • Social Links • Promotions</p>
+          
+          <hr style="margin: 30px 0; border: none; border-top: 1px solid #e5e7eb;">
+          
+          <p><strong>Want to be the #1 business in your category?</strong></p>
+          <a href="https://www.nextupnearme.com/list-business?upgrade=featured&id=${profileUrl.split('/').pop()}" class="button upgrade-button">Get Featured Status ($29.99) - Exclusive top placement + Dashboard</a>
         </div>
         
         <div class="footer">
@@ -666,6 +674,101 @@ export async function sendFinalPerformanceEmail(
 // 3. TIER 3 (UNLOCK BASIC INFO) EMAILS
 
 // Upgrade Prompt for limited free listings
+export async function sendTier1UpgradePromptEmail(
+  businessEmail: string,
+  businessName: string,
+  profileUrl: string,
+  daysSinceListing: number
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Customers are looking for ${businessName} - Unlock Contact Info</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f59e0b; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .stats-box { background: #fef3c7; border: 2px solid #f59e0b; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .hidden-info { background: #f3f4f6; border: 2px dashed #9ca3af; padding: 15px; margin: 15px 0; border-radius: 8px; opacity: 0.6; }
+        .upgrade-box { background: #e0f2fe; border: 2px solid #0369a1; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #0369a1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; font-weight: bold; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📞 Customers Can't Contact ${businessName}</h1>
+          <p>Your listing has been live for ${daysSinceListing} days</p>
+        </div>
+        
+        <div class="content">
+          <p>Hi there!</p>
+          
+          <p>Your <strong>${businessName}</strong> listing is getting attention, but customers can't reach you directly.</p>
+          
+          <div class="stats-box">
+            <h3 style="color: #92400e; margin-top: 0;">⚠️ What customers currently see:</h3>
+            <div class="hidden-info">
+              <p><strong>${businessName}</strong></p>
+              <p>📍 Your City, State</p>
+              <p>📱 Phone: <em>Hidden</em></p>
+              <p>✉️ Email: <em>Hidden</em></p>
+              <p>🌐 Website: <em>Hidden</em></p>
+              <p>📍 Full Address: <em>Hidden</em></p>
+            </div>
+            <p style="color: #92400e; font-weight: bold;">Customers can see your business exists, but they can't contact you!</p>
+          </div>
+          
+          <div class="upgrade-box">
+            <h3 style="color: #0369a1; margin-top: 0;">🚀 Unlock Customer Contact - $9.99/month</h3>
+            <p>Show customers how to reach you:</p>
+            <ul>
+              <li>✅ <strong>Phone number</strong> - Let customers call you directly</li>
+              <li>✅ <strong>Email address</strong> - Receive customer inquiries</li>
+              <li>✅ <strong>Website link</strong> - Drive traffic to your site</li>
+              <li>✅ <strong>Full address</strong> - Help customers find your location</li>
+              <li>✅ <strong>Interactive map</strong> - Easy directions and GPS navigation</li>
+              <li>✅ <strong>Social media links</strong> - Grow your online following</li>
+              <li>✅ <strong>Launch promotions</strong> - Announce special offers</li>
+            </ul>
+            
+            <div style="text-align: center; margin: 20px 0;">
+              <a href="https://www.nextupnearme.com/list-business?upgrade=basic&claim=${profileUrl.split('/').pop()}" class="button">Claim & Upgrade My Listing - $9.99</a>
+            </div>
+            
+            <p style="font-size: 0.9em; color: #0369a1; text-align: center;">
+              <strong>Most successful businesses upgrade within their first week</strong>
+            </p>
+          </div>
+          
+          <a href="${profileUrl}" class="button" style="background: #6b7280;">View My Current Listing</a>
+          
+          <p style="font-size: 0.9em; color: #666; margin-top: 30px;">
+            <strong>Questions?</strong> Reply to this email and we'll help you get set up.
+          </p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p>Don't want these emails? <a href="#unsubscribe">Unsubscribe here</a></p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `📞 Customers can't contact ${businessName} - Unlock contact info`,
+    html,
+  });
+}
+
 export async function sendUpgradePromptEmail(
   businessEmail: string,
   businessName: string,
@@ -1337,7 +1440,6 @@ export async function sendContactFormEmail(
   return sendEmail({
     to: 'admin@nextupnearme.com',
     from: 'hello@nextupnearme.com',
-    replyTo: email,
     subject: `Contact Form: ${subject}`,
     html,
   });

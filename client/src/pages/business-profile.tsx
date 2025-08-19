@@ -1180,6 +1180,36 @@ export default function BusinessProfile() {
               </Card>
             </div>
 
+            {/* Business Owner Call-to-Action */}
+            <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg p-6">
+              <div className="text-center">
+                <h3 className="text-xl font-bold mb-2">💡 Is this your business?</h3>
+                <p className="mb-4 opacity-90">
+                  Customers can see your business but can't contact you directly. 
+                  Unlock your contact details to start getting customer calls and emails!
+                </p>
+                <div className="bg-white/10 rounded-lg p-4 mb-4">
+                  <p className="text-sm font-medium mb-2">🔒 Currently Hidden From Customers:</p>
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <span>📱 Phone number</span>
+                    <span>✉️ Email address</span>
+                    <span>🌐 Website link</span>
+                    <span>📍 Full address</span>
+                  </div>
+                </div>
+                <Button 
+                  size="lg" 
+                  className="bg-white text-blue-600 hover:bg-gray-100 font-bold px-8 py-3"
+                  data-testid="button-claim-listing"
+                >
+                  Claim & Upgrade This Listing - $9.99
+                </Button>
+                <p className="text-xs mt-3 opacity-75">
+                  Most successful businesses upgrade within their first week
+                </p>
+              </div>
+            </div>
+
             {/* Current Location Tag */}
             <div className="bg-gray-50 rounded-lg p-4">
               <h3 className="font-medium text-gray-900 mb-2">Current Visibility</h3>
