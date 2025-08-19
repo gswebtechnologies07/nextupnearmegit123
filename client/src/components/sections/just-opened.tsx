@@ -7,6 +7,7 @@ import { useLocation } from "wouter";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 import ShareModal from "@/components/ui/share-modal";
 import NotificationModal from "@/components/ui/notification-modal";
+import { FollowModal } from "@/components/ui/follow-modal";
 
 // Mock data - using some recently opened businesses from different cities
 const RECENTLY_OPENED = [
@@ -38,7 +39,12 @@ const RECENTLY_OPENED = [
     description: "Fresh artisan breads and pastries daily. From sourdough to croissants, everything is made from scratch using traditional techniques.",
     tags: ["Bakery", "Artisan", "Fresh"],
     isJustOpened: true,
-    tier: "tier2"
+    tier: "tier2",
+    socialMedia: {
+      instagram: "https://instagram.com/brooklynartisanbakery",
+      facebook: "https://facebook.com/brooklynartisanbakery",
+      tiktok: "https://tiktok.com/@brooklynbakery"
+    }
   },
   {
     id: "8",
@@ -107,6 +113,7 @@ export default function JustOpened() {
   const [, setLocation] = useLocation();
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [notificationModalOpen, setNotificationModalOpen] = useState(false);
+  const [followModalOpen, setFollowModalOpen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<typeof RECENTLY_OPENED[0] | null>(null);
 
   const handleShare = (business: typeof RECENTLY_OPENED[0]) => {
@@ -117,6 +124,11 @@ export default function JustOpened() {
   const handleNotify = (business: typeof RECENTLY_OPENED[0]) => {
     setSelectedBusiness(business);
     setNotificationModalOpen(true);
+  };
+
+  const handleFollow = (business: typeof RECENTLY_OPENED[0]) => {
+    setSelectedBusiness(business);
+    setFollowModalOpen(true);
   };
 
   // Filter businesses by selected city - need to map selectedCity value to actual city name
@@ -248,6 +260,7 @@ export default function JustOpened() {
                       variant="outline"
                       className="flex items-center text-xs sm:text-sm px-3 py-2"
                       data-testid="button-follow"
+                      onClick={() => handleFollow(business)}
                     >
                       <Heart size={14} />
                     </Button>
@@ -302,6 +315,15 @@ export default function JustOpened() {
           <NotificationModal
             isOpen={notificationModalOpen}
             onClose={() => setNotificationModalOpen(false)}
+            business={selectedBusiness}
+          />
+        )}
+
+        {/* Follow Modal */}
+        {selectedBusiness && (
+          <FollowModal
+            isOpen={followModalOpen}
+            onClose={() => setFollowModalOpen(false)}
             business={selectedBusiness}
           />
         )}

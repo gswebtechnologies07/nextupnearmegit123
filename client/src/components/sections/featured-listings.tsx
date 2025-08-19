@@ -8,6 +8,7 @@ import { useState } from "react";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 import ShareModal from "@/components/ui/share-modal";
 import NotificationModal from "@/components/ui/notification-modal";
+import { FollowModal } from "@/components/ui/follow-modal";
 
 const FEATURED_BUSINESSES = [
   {
@@ -26,7 +27,12 @@ const FEATURED_BUSINESSES = [
     tier: "tier3",
     isFeatured: true,
     isJustOpened: false,
-    followers: 1247
+    followers: 1247,
+    socialMedia: {
+      instagram: "https://instagram.com/thecoffeelab",
+      facebook: "https://facebook.com/thecoffeelab",
+      twitter: "https://x.com/thecoffeelab"
+    }
   },
   {
     id: "18",
@@ -62,7 +68,12 @@ const FEATURED_BUSINESSES = [
     tier: "tier3",
     isFeatured: true,
     isJustOpened: false,
-    followers: 892
+    followers: 892,
+    socialMedia: {
+      instagram: "https://instagram.com/elitecountryclub",
+      linkedin: "https://linkedin.com/company/elitecountryclub",
+      facebook: "https://facebook.com/elitecountryclub"
+    }
   },
   {
     id: "15",
@@ -89,6 +100,7 @@ export default function FeaturedListings() {
   const [, setLocation] = useLocation();
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [notificationModalOpen, setNotificationModalOpen] = useState(false);
+  const [followModalOpen, setFollowModalOpen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<typeof FEATURED_BUSINESSES[0] | null>(null);
 
   const handleShare = (business: typeof FEATURED_BUSINESSES[0]) => {
@@ -99,6 +111,11 @@ export default function FeaturedListings() {
   const handleNotify = (business: typeof FEATURED_BUSINESSES[0]) => {
     setSelectedBusiness(business);
     setNotificationModalOpen(true);
+  };
+
+  const handleFollow = (business: typeof FEATURED_BUSINESSES[0]) => {
+    setSelectedBusiness(business);
+    setFollowModalOpen(true);
   };
   const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery<typeof FEATURED_BUSINESSES>({
     queryKey: ['/api/businesses/featured'],
@@ -234,6 +251,7 @@ export default function FeaturedListings() {
                       variant="outline"
                       className="flex items-center text-xs sm:text-sm px-3 py-2"
                       data-testid="button-follow"
+                      onClick={() => handleFollow(business)}
                     >
                       <Heart size={14} />
                     </Button>
@@ -289,6 +307,15 @@ export default function FeaturedListings() {
           <NotificationModal
             isOpen={notificationModalOpen}
             onClose={() => setNotificationModalOpen(false)}
+            business={selectedBusiness}
+          />
+        )}
+
+        {/* Follow Modal */}
+        {selectedBusiness && (
+          <FollowModal
+            isOpen={followModalOpen}
+            onClose={() => setFollowModalOpen(false)}
             business={selectedBusiness}
           />
         )}
