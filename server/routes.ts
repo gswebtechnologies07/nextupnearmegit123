@@ -64,6 +64,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Admin routes
   app.use("/api/admin", adminRoutes);
 
+  // Business Dashboard Authentication Middleware
+  const authenticateBusiness = async (req: any, res: any, next: any) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({ message: 'No token provided' });
+    }
+    
+    const token = authHeader.substring(7);
+    // Simple token validation (in production, use proper JWT validation)
+    if (!token.startsWith('token_')) {
+      return res.status(401).json({ message: 'Invalid token' });
+    }
+    
+    const businessId = token.split('_')[1];
+    const business = await storage.getBusiness(businessId);
+    
+    if (!business || business.tier !== 'tier3') {
+      return res.status(401).json({ message: 'Unauthorized' });
+    }
+    
+    req.business = business;
+    next();
+  };
+
   // Development endpoint to seed test data
   app.post("/api/dev/seed-businesses", async (req, res) => {
     if (process.env.NODE_ENV !== "development") {
@@ -187,6 +211,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(business);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch business" });
+    }
+  });
+
+  // Business Login Routes
+  app.post("/api/business/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ message: "Email and password are required" });
+      }
+      
+      const authResult = await storage.authenticateBusiness(email, password);
+      
+      if (!authResult) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
+      res.json({
+        token: authResult.token,
+        business: {
+          id: authResult.business.id,
+          name: authResult.business.name,
+          email: authResult.business.ownerEmail,
+          tier: authResult.business.tier
+        }
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  // Get business dashboard data
+  app.get("/api/business/dashboard", authenticateBusiness, async (req: any, res) => {
+    try {
+      const dashboardData = await storage.getBusinessDashboard(req.business.id);
+      
+      if (!dashboardData) {
+        return res.status(404).json({ message: "Dashboard data not found" });
+      }
+      
+      res.json(dashboardData);
+    } catch (error) {
+      console.error('Dashboard error:', error);
+      res.status(500).json({ message: "Failed to fetch dashboard data" });
+    }
+  });
+
+  // Upload business photos
+  app.post("/api/business/upload-photos", authenticateBusiness, async (req: any, res) => {
+    try {
+      // In a real app, this would handle file uploads
+      // For now, we'll simulate with URLs
+      const imageUrls = [
+        `/images/${req.business.name.replace(/\s+/g, '').toLowerCase()}_${Date.now()}_1.jpg`,
+        `/images/${req.business.name.replace(/\s+/g, '').toLowerCase()}_${Date.now()}_2.jpg`
+      ];
+      
+      const updatedBusiness = await storage.uploadBusinessPhotos(req.business.id, imageUrls);
+      
+      if (!updatedBusiness) {
+        return res.status(400).json({ message: "Failed to upload photos" });
+      }
+      
+      res.json({ 
+        message: "Photos uploaded successfully",
+        images: updatedBusiness.images
+      });
+    } catch (error) {
+      console.error('Photo upload error:', error);
+      res.status(500).json({ message: error instanceof Error ? error.message : "Failed to upload photos" });
     }
   });
 

@@ -77,8 +77,8 @@ export default function BusinessDashboard() {
       
       const response = await fetch("/api/business/dashboard", {
         headers: {
-          "Authorization": `Bearer ${token}`,
-        },
+          "Authorization": `Bearer ${token}`
+        }
       });
       
       if (!response.ok) {
@@ -89,71 +89,6 @@ export default function BusinessDashboard() {
     },
     retry: false,
   });
-
-  // Mock data for development
-  const mockData: BusinessDashboardData = {
-    business: {
-      id: "featured-1",
-      name: "Austin Coffee Roasters",
-      category: "Food & Dining",
-      city: "Austin",
-      state: "TX",
-      zipCode: "78701",
-      status: "approved",
-      submittedAt: new Date("2025-01-15"),
-      expiresAt: new Date("2025-03-15"),
-      listingType: "business",
-      tier: "tier3",
-      isFeatured: true,
-      isJustOpened: false,
-      isSponsored: false,
-      isVerified: true,
-      flagCount: 0,
-      flagReasons: null,
-      lastStatusChange: new Date("2025-01-16"),
-      openingDate: new Date("2025-02-01"),
-      eventDate: null,
-      eventEndDate: null,
-      extendedVisibilityDays: 30,
-      email: "hello@austincoffeeroasters.com",
-      phone: "(512) 555-0123",
-      address: "123 Coffee Street",
-      description: "Artisanal coffee roastery bringing premium, locally-sourced beans to downtown Austin",
-      website: "https://austincoffeeroasters.com",
-      socialMedia: null,
-      ownerName: "Sarah Johnson",
-      ownerEmail: "sarah@austincoffeeroasters.com",
-      specialOffers: "20% off grand opening week + free coffee tastings",
-      images: [],
-      statusHistory: null,
-      categoryFlagged: false,
-      adminNotes: null,
-      duplicateReportId: null,
-      automaticTransitions: true
-    },
-    analytics: {
-      views: 2847,
-      clicks: 342,
-      follows: 156,
-      weeklyGrowth: 23
-    },
-    notifications: [
-      {
-        id: "1",
-        type: "success",
-        message: "Your listing has been approved and is now live!",
-        date: "2025-01-16"
-      },
-      {
-        id: "2",
-        type: "info",
-        message: "Your opening date is approaching. Don't forget to update your status.",
-        date: "2025-01-18"
-      }
-    ]
-  };
-
-  const currentData = dashboardData || mockData;
 
   const handleLogout = () => {
     localStorage.removeItem("business_token");
@@ -241,7 +176,7 @@ export default function BusinessDashboard() {
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-dark-navy" data-testid="business-name">
-                  {currentData.business.name}
+                  {dashboardData?.business.name || "Your Business"}
                 </h1>
                 <div className="flex items-center space-x-3 mt-1">
                   <Badge className="bg-yellow-100 text-yellow-800">
@@ -288,7 +223,7 @@ export default function BusinessDashboard() {
                       <Eye className="h-8 w-8 text-blue-600" />
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">Total Views</p>
-                        <p className="text-2xl font-bold text-gray-900">{currentData.analytics.views.toLocaleString()}</p>
+                        <p className="text-2xl font-bold text-gray-900">{dashboardData?.analytics.views.toLocaleString() || "0"}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -300,7 +235,7 @@ export default function BusinessDashboard() {
                       <Users className="h-8 w-8 text-green-600" />
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">Followers</p>
-                        <p className="text-2xl font-bold text-gray-900">{currentData.analytics.follows}</p>
+                        <p className="text-2xl font-bold text-gray-900">{dashboardData?.analytics.follows || "0"}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -312,7 +247,7 @@ export default function BusinessDashboard() {
                       <TrendingUp className="h-8 w-8 text-purple-600" />
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">Weekly Growth</p>
-                        <p className="text-2xl font-bold text-gray-900">+{currentData.analytics.weeklyGrowth}%</p>
+                        <p className="text-2xl font-bold text-gray-900">+{dashboardData?.analytics.weeklyGrowth || "0"}%</p>
                       </div>
                     </div>
                   </CardContent>
@@ -325,8 +260,8 @@ export default function BusinessDashboard() {
                       <div className="ml-4">
                         <p className="text-sm font-medium text-gray-600">Days Until Opening</p>
                         <p className="text-2xl font-bold text-gray-900">
-                          {currentData.business.openingDate 
-                            ? Math.ceil((new Date(currentData.business.openingDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
+                          {dashboardData?.business.openingDate 
+                            ? Math.ceil((new Date(dashboardData.business.openingDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
                             : "TBD"
                           }
                         </p>
@@ -345,7 +280,7 @@ export default function BusinessDashboard() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  {currentData.notifications.map((notification) => (
+                  {dashboardData?.notifications.map((notification) => (
                     <div key={notification.id} className="flex items-start space-x-3 p-3 bg-gray-50 rounded-lg">
                       {notification.type === "success" && <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />}
                       {notification.type === "warning" && <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />}
@@ -376,23 +311,23 @@ export default function BusinessDashboard() {
                     <div>
                       <h3 className="font-semibold text-dark-navy mb-3">Basic Information</h3>
                       <div className="space-y-2 text-sm">
-                        <div><strong>Name:</strong> {currentData.business.name}</div>
-                        <div><strong>Category:</strong> {currentData.business.category}</div>
-                        <div><strong>Opening Date:</strong> {currentData.business.openingDate 
-                          ? new Date(currentData.business.openingDate).toLocaleDateString()
+                        <div><strong>Name:</strong> {dashboardData?.business.name}</div>
+                        <div><strong>Category:</strong> {dashboardData?.business.category}</div>
+                        <div><strong>Opening Date:</strong> {dashboardData?.business.openingDate 
+                          ? new Date(dashboardData.business.openingDate).toLocaleDateString()
                           : "To be determined"
                         }</div>
-                        <div><strong>Status:</strong> <Badge variant="outline">{currentData.business.status}</Badge></div>
+                        <div><strong>Status:</strong> <Badge variant="outline">{dashboardData?.business.status}</Badge></div>
                       </div>
                     </div>
                     <div>
                       <h3 className="font-semibold text-dark-navy mb-3">Contact Details</h3>
                       <div className="space-y-2 text-sm">
-                        <div className="flex items-center"><Mail className="w-4 h-4 mr-2" />{currentData.business.email}</div>
-                        <div className="flex items-center"><Phone className="w-4 h-4 mr-2" />{currentData.business.phone}</div>
-                        <div className="flex items-center"><MapPin className="w-4 h-4 mr-2" />{currentData.business.address}, {currentData.business.city}</div>
-                        {currentData.business.website && (
-                          <div className="flex items-center"><Globe className="w-4 h-4 mr-2" />{currentData.business.website}</div>
+                        <div className="flex items-center"><Mail className="w-4 h-4 mr-2" />{dashboardData?.business.email}</div>
+                        <div className="flex items-center"><Phone className="w-4 h-4 mr-2" />{dashboardData?.business.phone}</div>
+                        <div className="flex items-center"><MapPin className="w-4 h-4 mr-2" />{dashboardData?.business.address}, {dashboardData?.business.city}</div>
+                        {dashboardData?.business.website && (
+                          <div className="flex items-center"><Globe className="w-4 h-4 mr-2" />{dashboardData.business.website}</div>
                         )}
                       </div>
                     </div>
@@ -400,20 +335,20 @@ export default function BusinessDashboard() {
                   
                   <div>
                     <h3 className="font-semibold text-dark-navy mb-3">Description</h3>
-                    <p className="text-slate-custom">{currentData.business.description}</p>
+                    <p className="text-slate-custom">{dashboardData?.business.description}</p>
                   </div>
 
-                  {currentData.business.specialOffers && (
+                  {dashboardData?.business.specialOffers && (
                     <div>
                       <h3 className="font-semibold text-dark-navy mb-3">Special Offers</h3>
-                      <p className="text-slate-custom">{currentData.business.specialOffers}</p>
+                      <p className="text-slate-custom">{dashboardData.business.specialOffers}</p>
                     </div>
                   )}
                 </CardContent>
               </Card>
 
               {/* Photo Management Section - Featured Tier Only */}
-              {currentData.business.tier === "tier3" && (
+              {dashboardData?.business.tier === "tier3" && (
                 <Card>
                   <CardHeader>
                     <div className="flex items-center justify-between">
@@ -434,13 +369,13 @@ export default function BusinessDashboard() {
                     {/* Current Images Display */}
                     <div>
                       <h3 className="font-semibold text-dark-navy mb-3">Current Photos</h3>
-                      {currentData.business.images && currentData.business.images.length > 0 ? (
+                      {dashboardData?.business.images && dashboardData.business.images.length > 0 ? (
                         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
-                          {currentData.business.images.map((image, index) => (
+                          {dashboardData.business.images.map((image, index) => (
                             <div key={index} className="relative group">
                               <img 
                                 src={image} 
-                                alt={`${currentData.business.name} photo ${index + 1}`}
+                                alt={`${dashboardData.business.name} photo ${index + 1}`}
                                 className="w-full h-32 object-cover rounded-lg border border-gray-200"
                               />
                               <Button

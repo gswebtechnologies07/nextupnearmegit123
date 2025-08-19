@@ -85,6 +85,16 @@ export const businesses = pgTable("businesses", {
   adminNotes: text("admin_notes"), // Admin notes for category approval or other flags
   duplicateReportId: varchar("duplicate_report_id"), // Links to duplicate detection system
   automaticTransitions: boolean("automatic_transitions").notNull().default(true), // Allow auto status changes based on dates
+  // Business Login & Dashboard Fields
+  businessPassword: text("business_password"), // Hashed password for tier3 business login
+  businessLoginCreated: boolean("business_login_created").notNull().default(false), // Whether login access was created
+  lastLoginAt: timestamp("last_login_at"), // Track business login activity
+  analytics: json("analytics").$type<{
+    views: number;
+    clicks: number;
+    follows: number;
+    weeklyGrowth: number;
+  }>().default(sql`'{"views": 0, "clicks": 0, "follows": 0, "weeklyGrowth": 0}'`)
 });
 
 export const notifications = pgTable("notifications", {

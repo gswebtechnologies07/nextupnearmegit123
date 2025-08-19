@@ -43,6 +43,17 @@ export interface IStorage {
   updateBusinessTier(id: string, tier: 'free' | 'tier2' | 'tier3'): Promise<Business | undefined>;
   flagBusiness(id: string, reason: string): Promise<Business | undefined>;
   
+  // Business Login & Dashboard
+  createBusinessLogin(businessId: string, password: string): Promise<boolean>;
+  authenticateBusiness(email: string, password: string): Promise<{ business: Business; token: string } | null>;
+  getBusinessDashboard(businessId: string): Promise<{
+    business: Business;
+    analytics: { views: number; clicks: number; follows: number; weeklyGrowth: number };
+    notifications: Array<{ id: string; type: string; message: string; date: string }>;
+  } | undefined>;
+  updateBusinessAnalytics(businessId: string, analytics: { views?: number; clicks?: number; follows?: number }): Promise<Business | undefined>;
+  uploadBusinessPhotos(businessId: string, imageUrls: string[]): Promise<Business | undefined>;
+  
   // Lifecycle Management
   processLifecycleUpdates(): Promise<number>; // Returns number of businesses updated
   checkOpeningDates(): Promise<Business[]>; // Check for businesses opening today
@@ -132,6 +143,7 @@ export class MemStorage implements IStorage {
       id: "1",
       name: "Joe's Pizza",
       description: "Authentic wood-fired pizza with locally sourced ingredients",
+      genericDescription: "Restaurant serving pizza and Italian cuisine",
       category: "Restaurant",
       address: "123 Main Street",
       city: "Atlanta",
@@ -140,18 +152,43 @@ export class MemStorage implements IStorage {
       phone: "(404) 555-0123",
       email: "info@joespizza.com",
       website: "https://joespizza.com",
+      socialMedia: {
+        facebook: "https://facebook.com/joespizza",
+        instagram: "https://instagram.com/joespizza"
+      },
       openingDate: futureDate,
       status: "approved",
       listingType: "business",
       tier: "tier3",
       isFeatured: true,
       isJustOpened: false,
-      images: [],
+      isSponsored: false,
+      isVerified: true,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: now,
+      images: [
+        "/images/joespizza1.jpg",
+        "/images/joespizza2.jpg",
+        "/images/joespizza3.jpg"
+      ],
       specialOffers: "Grand opening special: 20% off all pizzas",
       submittedAt: now,
       expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Joe Smith",
-      ownerEmail: "joe@joespizza.com"
+      ownerEmail: "joe@joespizza.com",
+      categoryFlagged: false,
+      automaticTransitions: true,
+      businessPassword: "hashed_password123",
+      businessLoginCreated: true,
+      lastLoginAt: new Date(now.getTime() - 2 * 60 * 60 * 1000), // 2 hours ago
+      analytics: {
+        views: 1247,
+        clicks: 89,
+        follows: 23,
+        weeklyGrowth: 12.5
+      },
+      extendedVisibilityDays: 30
     });
 
     this.businesses.set("2", {
@@ -1277,6 +1314,131 @@ export class MemStorage implements IStorage {
     }
 
     return unnotified.length;
+  }
+
+  // Business Login & Dashboard
+  async createBusinessLogin(businessId: string, password: string): Promise<boolean> {
+    const business = this.businesses.get(businessId);
+    if (!business || business.tier !== 'tier3') {
+      return false;
+    }
+    
+    // Hash password (in production, use proper bcrypt)
+    const hashedPassword = `hashed_${password}`;
+    business.businessPassword = hashedPassword;
+    business.businessLoginCreated = true;
+    this.businesses.set(businessId, business);
+    
+    return true;
+  }
+
+  async authenticateBusiness(email: string, password: string): Promise<{ business: Business; token: string } | null> {
+    const business = Array.from(this.businesses.values()).find(b => 
+      b.ownerEmail === email && b.tier === 'tier3' && b.businessLoginCreated
+    );
+    
+    if (!business || !business.businessPassword) {
+      return null;
+    }
+    
+    // Check password (in production, use proper bcrypt comparison)
+    const hashedPassword = `hashed_${password}`;
+    if (business.businessPassword !== hashedPassword) {
+      return null;
+    }
+    
+    // Update last login
+    business.lastLoginAt = new Date();
+    this.businesses.set(business.id, business);
+    
+    // Generate token (in production, use proper JWT)
+    const token = `token_${business.id}_${Date.now()}`;
+    
+    return { business, token };
+  }
+
+  async getBusinessDashboard(businessId: string): Promise<{
+    business: Business;
+    analytics: { views: number; clicks: number; follows: number; weeklyGrowth: number };
+    notifications: Array<{ id: string; type: string; message: string; date: string }>;
+  } | undefined> {
+    const business = this.businesses.get(businessId);
+    if (!business || business.tier !== 'tier3') {
+      return undefined;
+    }
+    
+    const analytics = business.analytics || {
+      views: 0,
+      clicks: 0, 
+      follows: 0,
+      weeklyGrowth: 0
+    };
+    
+    const notifications = [
+      {
+        id: "1",
+        type: "success",
+        message: "Your business listing is now live and featured!",
+        date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+      },
+      {
+        id: "2", 
+        type: "info",
+        message: "Your listing has received 47 views this week",
+        date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
+      },
+      {
+        id: "3",
+        type: "warning", 
+        message: "Consider adding more photos to improve engagement",
+        date: new Date().toISOString()
+      }
+    ];
+    
+    return { business, analytics, notifications };
+  }
+
+  async updateBusinessAnalytics(businessId: string, analytics: { views?: number; clicks?: number; follows?: number }): Promise<Business | undefined> {
+    const business = this.businesses.get(businessId);
+    if (!business) {
+      return undefined;
+    }
+    
+    const currentAnalytics = business.analytics || {
+      views: 0,
+      clicks: 0,
+      follows: 0,
+      weeklyGrowth: 0
+    };
+    
+    business.analytics = {
+      ...currentAnalytics,
+      ...analytics,
+      weeklyGrowth: Math.random() * 20 - 10 // Random growth between -10% and +10%
+    };
+    
+    this.businesses.set(businessId, business);
+    return business;
+  }
+
+  async uploadBusinessPhotos(businessId: string, imageUrls: string[]): Promise<Business | undefined> {
+    const business = this.businesses.get(businessId);
+    if (!business || business.tier !== 'tier3') {
+      return undefined;
+    }
+    
+    const existingImages = business.images || [];
+    const totalImages = existingImages.length + imageUrls.length;
+    
+    // Tier 3 can have up to 5 photos total
+    if (totalImages > 5) {
+      throw new Error("Cannot upload more than 5 photos total");
+    }
+    
+    business.images = [...existingImages, ...imageUrls];
+    this.businesses.set(businessId, business);
+    
+    return business;
   }
 }
 
