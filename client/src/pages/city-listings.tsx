@@ -641,7 +641,7 @@ export default function CityListings() {
                             <Button
                               size="sm"
                               onClick={() => handleNotifyMe(listing.id)}
-                              className="flex-1 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
+                              className="flex-1 bg-gradient-to-r from-num-teal to-num-teal/90 hover:from-num-teal/90 hover:to-num-teal/80 text-white font-medium rounded-xl shadow-sm hover:shadow-md transition-all duration-300"
                               data-testid={`button-notify-${listing.id}`}
                             >
                               <Bell size={14} className="mr-1" />
@@ -736,20 +736,6 @@ export default function CityListings() {
           </div>
           </div>
         </div>
-      </div>
-
-      {/* Floating CTA */}
-      <div className="fixed bottom-6 right-6 z-50">
-        <Button
-          onClick={() => setLocation('/list-business')}
-          size="lg"
-          className="bg-gradient-to-r from-accent to-accent/90 hover:from-accent/90 hover:to-accent/80 text-white shadow-xl hover:shadow-2xl rounded-2xl px-6 py-4 font-semibold transition-all duration-300 hover:scale-105"
-          data-testid="button-floating-list"
-        >
-          <Plus className="mr-2" size={20} />
-          <span className="sm:hidden">List Free</span>
-          <span className="hidden sm:inline">List Your Business or Event for Free</span>
-        </Button>
       </div>
 
       <Footer />
