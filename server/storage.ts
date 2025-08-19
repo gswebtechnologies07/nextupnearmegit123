@@ -690,6 +690,35 @@ export class MemStorage implements IStorage {
     return businesses;
   }
 
+  private calculateExpirationDate(openingDate: Date | null, tier: string, listingType: string): Date {
+    const now = new Date();
+    
+    // For events, expire 1 day after event date
+    if (listingType === 'event') {
+      return openingDate ? 
+        new Date(new Date(openingDate).getTime() + 1 * 24 * 60 * 60 * 1000) : 
+        new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000); // 1 week from now if no date
+    }
+    
+    // For businesses, tier determines duration
+    let daysAfterOpening = 30; // Default
+    switch (tier) {
+      case 'free':
+        daysAfterOpening = 60; // Free tier gets longer duration
+        break;
+      case 'tier2':
+        daysAfterOpening = 45;
+        break;
+      case 'tier3':
+        daysAfterOpening = 30;
+        break;
+    }
+    
+    return openingDate ? 
+      new Date(new Date(openingDate).getTime() + daysAfterOpening * 24 * 60 * 60 * 1000) : 
+      new Date(now.getTime() + daysAfterOpening * 24 * 60 * 60 * 1000);
+  }
+
   async createBusiness(insertBusiness: InsertBusiness): Promise<Business> {
     const id = randomUUID();
     const now = new Date();
@@ -705,9 +734,7 @@ export class MemStorage implements IStorage {
       socialMediaLinks: insertBusiness.socialMediaLinks || null,
       specialOffers: insertBusiness.specialOffers || null,
       images: insertBusiness.images || [],
-      expiresAt: insertBusiness.openingDate ? 
-        new Date(new Date(insertBusiness.openingDate).getTime() + 30 * 24 * 60 * 60 * 1000) : // 30 days after opening
-        new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
+      expiresAt: this.calculateExpirationDate(insertBusiness.openingDate, insertBusiness.tier || 'free', insertBusiness.listingType || 'business'),
       isJustOpened: insertBusiness.openingDate ? 
         (now.getTime() - new Date(insertBusiness.openingDate).getTime()) < (30 * 24 * 60 * 60 * 1000) &&
         (now.getTime() - new Date(insertBusiness.openingDate).getTime()) > 0 : false,

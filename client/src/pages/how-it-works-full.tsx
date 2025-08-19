@@ -92,8 +92,8 @@ const STEPS_FOR_BUSINESSES = [
     step: 4,
     icon: TrendingUp,
     title: "Launch Successfully",
-    description: "Open with a built-in audience and ongoing visibility for 30 days after your opening.",
-    details: "All listings stay active for 30 days after opening. Featured listings are based on availability, not subscription. Track your listing performance through your dashboard.",
+    description: "Open with a built-in audience and ongoing visibility throughout your listing period.",
+    details: "All listings stay active according to your tier benefits. Featured listings are based on availability, not subscription. Track your listing performance through your dashboard.",
     color: "bg-orange-100 text-orange-600"
   }
 ];
@@ -105,11 +105,10 @@ const LISTING_TIERS = [
     duration: "One-time payment",
     features: [
       "Basic business listing",
-      "Location and contact info", 
+      "Generic business description", 
       "Opening date display",
       "Category placement",
-      "Mobile-friendly profile",
-      "Listed until 30 days after opening"
+      "Mobile-friendly profile"
     ],
     color: "border-gray-200",
     popular: false
@@ -120,11 +119,11 @@ const LISTING_TIERS = [
     duration: "One-time payment",
     features: [
       "Everything in Free",
-      "Detailed business description",
+      "Your custom business description",
+      "Contact information display",
       "Social media links",
       "Special offers section", 
       "Weekly stats email",
-      "Listed until 30 days after opening",
       "All business/event information unblocked"
     ],
     color: "border-blue-300",
@@ -141,8 +140,7 @@ const LISTING_TIERS = [
       "Newsletter inclusion",
       "Available based on subcategory availability",
       "Weekly stats email",
-      "All business/event information unblocked",
-      "Listed until 30 days after opening"
+      "All business/event information unblocked"
     ],
     color: "border-yellow-400",
     popular: false

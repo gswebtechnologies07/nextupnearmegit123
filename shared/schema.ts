@@ -12,7 +12,8 @@ export const users = pgTable("users", {
 export const businesses = pgTable("businesses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
-  description: text("description"),
+  description: text("description"), // User's custom description (Tier 2+ only)
+  genericDescription: text("generic_description"), // Auto-generated description for Free tier
   category: text("category").notNull(),
   address: text("address").notNull(),
   city: text("city").notNull(),
@@ -51,7 +52,7 @@ export const businesses = pgTable("businesses", {
       "rejected",           // Admin determined invalid (spam, duplicate, non-relevant)
       
       // End-of-Life Statuses
-      "expired",            // Reached natural visibility end (30 days post-opening for business, 1 day after event)
+      "expired",            // Reached natural visibility end (varies by tier)
       "archived",           // Kept for SEO and history, visible but marked as archived
       "deleted"             // Fully removed from system by admin (spam/malicious)
     ] 
@@ -60,7 +61,7 @@ export const businesses = pgTable("businesses", {
   tier: text("tier", { enum: ["free", "tier2", "tier3"] }).notNull().default("free"),
   eventDate: timestamp("event_date"), // For events only
   eventEndDate: timestamp("event_end_date"), // For multi-day events
-  extendedVisibilityDays: integer("extended_visibility_days").default(30), // Days of visibility post-opening/event
+  extendedVisibilityDays: integer("extended_visibility_days"), // Days of visibility post-opening/event (varies by tier)
   isFeatured: boolean("is_featured").notNull().default(false),
   isJustOpened: boolean("is_just_opened").notNull().default(false),
   isSponsored: boolean("is_sponsored").notNull().default(false),
