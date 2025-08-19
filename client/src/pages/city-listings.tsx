@@ -38,6 +38,7 @@ import { z } from "zod";
 import CitySearch from "@/components/ui/city-search";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
+import ShareModal from "@/components/ui/share-modal";
 
 const CATEGORIES = [
   "Food & Drink",
@@ -448,6 +449,8 @@ export default function CityListings() {
   const [showComingSoon, setShowComingSoon] = useState(false);
   const [comingSoonCity, setComingSoonCity] = useState<string>("");
   const [showComingSoonDialog, setShowComingSoonDialog] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [selectedBusinessForShare, setSelectedBusinessForShare] = useState<Listing | null>(null);
   const { toast } = useToast();
 
   const cityName = params?.cityName || searchQuery;
@@ -671,32 +674,8 @@ export default function CityListings() {
   };
 
   const handleShare = (listing: Listing) => {
-    const subject = encodeURIComponent(`Check out ${listing.name} - Opening Soon in ${listing.city}!`);
-    const body = encodeURIComponent(
-      `I thought you'd be interested in this new ${listing.category.toLowerCase()} opening soon in ${listing.city}:\n\n` +
-      `${listing.name}\n` +
-      `${listing.description || 'Coming soon to your area!'}\n\n` +
-      `Opening: ${listing.openingDate ? new Date(listing.openingDate).toLocaleDateString() : listing.estimatedTimeframe || 'Soon'}\n` +
-      `Location: ${listing.neighborhood || listing.city}\n\n` +
-      `See more details: ${window.location.href}\n\n` +
-      `Found this on NextUpNearMe - discover what's opening near you!`
-    );
-    
-    // Try native sharing first
-    if (navigator.share) {
-      navigator.share({
-        title: `${listing.name} - Opening Soon`,
-        text: `Check out ${listing.name} opening soon in ${listing.city}!`,
-        url: window.location.href,
-      }).then(() => {
-        // Share completed successfully
-      }).catch((err) => {
-        console.log('Share cancelled or failed:', err);
-      });
-    } else {
-      // Open email client with pre-filled content
-      window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
-    }
+    setSelectedBusinessForShare(listing);
+    setShareModalOpen(true);
   };
 
   const recentlyOpened = MOCK_LISTINGS.filter(listing => {
@@ -1406,6 +1385,24 @@ export default function CityListings() {
           </Form>
         </DialogContent>
       </Dialog>
+
+      {/* Share Modal */}
+      {selectedBusinessForShare && (
+        <ShareModal
+          isOpen={shareModalOpen}
+          onClose={() => {
+            setShareModalOpen(false);
+            setSelectedBusinessForShare(null);
+          }}
+          business={{
+            id: selectedBusinessForShare.id,
+            name: selectedBusinessForShare.name,
+            description: selectedBusinessForShare.description,
+            city: selectedBusinessForShare.city,
+            location: selectedBusinessForShare.neighborhood || selectedBusinessForShare.city
+          }}
+        />
+      )}
       
       <Footer />
       <ScrollToTop />
