@@ -1345,10 +1345,27 @@ export class MemStorage implements IStorage {
   }
 
   // Business Login & Dashboard
-  async createBusinessLogin(businessId: string, password: string): Promise<boolean> {
+  async createBusinessLogin(businessId: string, password?: string): Promise<{ email: string; password: string } | boolean> {
     const business = this.businesses.get(businessId);
     if (!business || business.tier !== 'tier3') {
       return false;
+    }
+    
+    // Generate secure credentials if called without password (admin function)
+    if (!password) {
+      const email = business.ownerEmail || business.email || `business${businessId}@example.com`;
+      const generatedPassword = Math.random().toString(36).slice(-12) + Math.random().toString(36).slice(-12).toUpperCase() + "123!";
+      
+      this.businessLogins.set(businessId, {
+        businessId,
+        email,
+        password: generatedPassword,
+        token: this.generateToken(),
+        createdAt: new Date(),
+        lastLogin: null
+      });
+      
+      return { email, password: generatedPassword };
     }
     
     // Hash password (in production, use proper bcrypt)
