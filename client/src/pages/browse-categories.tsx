@@ -407,7 +407,7 @@ export default function BrowseCategories() {
               </h1>
             </div>
             <p className="text-gray-600 text-sm sm:text-base mb-4">
-              Discover businesses and events coming near you organized by what matters to you
+              Discover upcoming businesses and events in your area
             </p>
 
             {/* Show More / Show Less Toggle */}
@@ -871,19 +871,6 @@ export default function BrowseCategories() {
         </div>
       </div>
 
-      {/* Floating CTA */}
-      <div className="fixed bottom-6 right-6 z-50">
-        <Button
-          onClick={() => setLocation('/list-business')}
-          size="lg"
-          className="bg-gradient-to-r from-accent to-accent/90 hover:from-accent/90 hover:to-accent/80 text-white shadow-xl hover:shadow-2xl rounded-2xl px-6 py-4 font-semibold transition-all duration-300 hover:scale-105"
-          data-testid="button-floating-list"
-        >
-          <Building className="mr-2" size={20} />
-          <span className="sm:hidden">List Free</span>
-          <span className="hidden sm:inline">List Your Business for Free</span>
-        </Button>
-      </div>
     </div>
   );
 }
