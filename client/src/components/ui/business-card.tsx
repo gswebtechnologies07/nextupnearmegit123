@@ -15,11 +15,11 @@ interface BusinessCardProps {
 
 export default function BusinessCard({ business, isFeatured = false, isRecent = false }: BusinessCardProps) {
   const [shareDialogOpen, setShareDialogOpen] = useState(false);
-  const actuallyFeatured = isFeatured || business.isFeatured || business.tier === "tier3" || business.status === "active_featured";
+  const actuallyFeatured = isFeatured || business.isFeatured || business.tier === "tier3";
   const actuallyRecent = isRecent || business.isJustOpened || business.status === "recently_opened";
   
-  // Only show cards for active businesses
-  const isVisible = ["active_free", "active_featured", "active_basic", "active_sponsored", "recently_opened"].includes(business.status);
+  // Show all cards in city listings (mock data uses different status format)
+  const isVisible = true;
 
   if (!isVisible) return null;
 

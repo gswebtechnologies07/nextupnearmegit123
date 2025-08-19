@@ -39,9 +39,195 @@ export default function BusinessProfile() {
   const [alertEmail, setAlertEmail] = useState("");
   const [flagReason, setFlagReason] = useState("");
 
-  const { data: business, isLoading } = useQuery<Business>({
+  // Mock business data lookup for city listings
+  const getMockBusiness = (businessId: string) => {
+    const MOCK_LISTINGS = [
+      // Austin listings
+      {
+        id: "1",
+        name: "The Coffee Lab",
+        category: "Food & Drink",
+        subcategory: "Coffee Store",
+        city: "Austin",
+        state: "TX",
+        neighborhood: "Downtown",
+        openingDate: "2025-03-15",
+        image: "☕",
+        description: "Artisanal coffee roasting with locally sourced beans. We source our beans directly from small farms and roast them in-house daily. Join us for the perfect cup of coffee in a cozy, welcoming atmosphere.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "business",
+        address: "123 Main St, Austin, TX 78701",
+        phone: "(512) 555-0123",
+        email: "hello@coffeelab.com",
+        website: "https://coffeelab.com",
+        isFeatured: true,
+        isJustOpened: false
+      },
+      {
+        id: "2", 
+        name: "Verde Fitness Studio",
+        category: "Fitness",
+        subcategory: "Yoga Studio",
+        city: "Austin",
+        state: "TX",
+        neighborhood: "East Austin",
+        openingDate: "2025-04-01",
+        image: "🏋️",
+        description: "Eco-friendly fitness studio with sustainable equipment. Our mission is to provide a healthy space for both your body and the environment. We feature solar-powered facilities and equipment made from recycled materials.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "business",
+        address: "456 East Ave, Austin, TX 78702",
+        phone: "(512) 555-0456",
+        email: "info@verdefitness.com",
+        website: "https://verdefitness.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "3",
+        name: "Sakura Ramen Bar",
+        category: "Food & Drink", 
+        subcategory: "Restaurant",
+        city: "Austin",
+        state: "TX",
+        neighborhood: "South Austin",
+        estimatedTimeframe: "Spring 2025",
+        image: "🍜",
+        description: "Authentic Japanese ramen with house-made noodles. Experience traditional Japanese flavors with our carefully crafted broths that simmer for 24 hours and fresh noodles made daily.",
+        tier: "free",
+        status: "upcoming",
+        type: "business",
+        address: "789 South St, Austin, TX 78704",
+        phone: "(512) 555-0789",
+        email: "orders@sakuraramen.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "4",
+        name: "Local Arts Festival",
+        category: "Events",
+        subcategory: "Festival",
+        city: "Austin",
+        state: "TX",
+        openingDate: "2025-03-22",
+        image: "🎨",
+        description: "Celebrating local artists and creativity. Join us for a weekend of art, music, and community celebration featuring over 50 local artists, live performances, and interactive workshops.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "event",
+        address: "Austin City Park, Austin, TX",
+        website: "https://localartsfest.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      // New York listings
+      {
+        id: "5",
+        name: "Brooklyn Artisan Bakery",
+        category: "Food & Drink",
+        subcategory: "Bakery",
+        city: "New York",
+        state: "NY",
+        neighborhood: "Brooklyn",
+        openingDate: "2025-03-10",
+        image: "🥖",
+        description: "Fresh artisan breads and pastries daily. From sourdough to croissants, everything is made from scratch using traditional techniques and the finest ingredients.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "business",
+        address: "321 Brooklyn Ave, Brooklyn, NY 11201",
+        phone: "(718) 555-0321",
+        email: "info@brooklynbakery.com",
+        website: "https://brooklynbakery.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "6",
+        name: "Manhattan Tech Hub",
+        category: "Professional Services",
+        subcategory: "Coworking Space",
+        city: "New York",
+        state: "NY",
+        neighborhood: "Manhattan",
+        openingDate: "2025-04-15",
+        image: "💻",
+        description: "Modern coworking space for tech startups. State-of-the-art facilities, high-speed internet, meeting rooms, and a collaborative environment for innovative minds.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "business",
+        address: "555 Tech St, Manhattan, NY 10001",
+        phone: "(212) 555-0555",
+        email: "hello@manhattantechhub.com",
+        website: "https://manhattantechhub.com",
+        isFeatured: true,
+        isJustOpened: false
+      },
+      // Chicago listings
+      {
+        id: "7",
+        name: "Deep Dish Deluxe",
+        category: "Food & Drink",
+        subcategory: "Restaurant",
+        city: "Chicago",
+        state: "IL",
+        neighborhood: "Downtown",
+        openingDate: "2025-03-20",
+        image: "🍕",
+        description: "Authentic Chicago deep dish pizza. Experience the true taste of Chicago with our legendary deep dish pizza, made with fresh ingredients and our secret family recipe.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "business",
+        address: "444 Chicago Ave, Chicago, IL 60601",
+        phone: "(312) 555-0444",
+        email: "orders@deepdishdeluxe.com",
+        website: "https://deepdishdeluxe.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      // San Francisco listings  
+      {
+        id: "8",
+        name: "Golden Gate Fitness",
+        category: "Fitness",
+        subcategory: "Gym",
+        city: "San Francisco",
+        state: "CA",
+        neighborhood: "Mission District",
+        openingDate: "2025-04-05",
+        image: "🏃‍♂️",
+        description: "State-of-the-art fitness facility. Premium equipment, expert trainers, and stunning views of the city. Your fitness journey starts here.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "business",
+        address: "888 Mission St, San Francisco, CA 94103",
+        phone: "(415) 555-0888",
+        email: "info@goldengatefitness.com",
+        website: "https://goldengatefitness.com",
+        isFeatured: true,
+        isJustOpened: false
+      }
+    ];
+    
+    return MOCK_LISTINGS.find(listing => listing.id === businessId);
+  };
+
+  const { data: business, isLoading } = useQuery({
     queryKey: ['/api/businesses', id],
-  });
+    queryFn: () => {
+      // Simulate API call with mock data
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          const mockBusiness = getMockBusiness(id!);
+          resolve(mockBusiness);
+        }, 300);
+      });
+    },
+    enabled: !!id,
+  }) as { data: any, isLoading: boolean };
 
   // Generate SEO data for business profile
   const seoData = business ? 
@@ -218,7 +404,7 @@ export default function BusinessProfile() {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Back Navigation - Arrow Only */}
         <div className="mb-4">
-          <Link href="/">
+          <Link href={business?.city ? `/city/${business.city.toLowerCase()}` : "/"}>
             <Button variant="outline" size="sm" className="p-2">
               <ArrowLeft className="w-4 h-4" />
             </Button>
