@@ -41,6 +41,9 @@ export default function BusinessProfile() {
   const [alertEmail, setAlertEmail] = useState("");
   const [flagReason, setFlagReason] = useState("");
 
+  // Debug logging
+  console.log('BusinessProfile rendered with id:', id);
+
   // Mock business data lookup for city listings
   const MOCK_LISTINGS = [
       // Austin listings
@@ -214,7 +217,11 @@ export default function BusinessProfile() {
     ];
 
   const getMockBusiness = (businessId: string) => {
-    return MOCK_LISTINGS.find(listing => listing.id === businessId);
+    console.log('Looking for business with id:', businessId);
+    console.log('Available business IDs:', MOCK_LISTINGS.map(l => l.id));
+    const found = MOCK_LISTINGS.find(listing => listing.id === businessId);
+    console.log('Found business:', found);
+    return found;
   };
 
   // Get navigation helpers
