@@ -1,0 +1,171 @@
+Here’s a practical, no-nonsense anti-spam plan for NextUpNearMe you can hand straight to your devs (works great on Bubble or a custom stack).
+
+1) Form & Bot Protection (before submit)
+
+Invisible challenge: Use Cloudflare Turnstile (or reCAPTCHA v3/hCaptcha). Score <0.5 ⇒ add friction (email verify, phone OTP) or block.
+
+Honeypot field: Hidden input that real users won’t fill. If present ⇒ hard-fail server-side.
+
+Rate limiting: Max 3 listing attempts / IP / hour, 10 / day. Burst ⇒ 429 + show challenge.
+
+Velocity checks: Same email/phone creating >2 listings in 10 minutes ⇒ require OTP + admin review.
+
+Input constraints:
+
+Name/desc length caps; block ALL-CAPS spam; deny >3 external links; strip tracking params.
+
+Block disposable emails (use a throwaway-domain list) and require TLDs from an allowlist (.com, .org, .net, .io, .co, national TLDs you support).
+
+
+Phone format & OTP (for paid): E.164 only. Send OTP via SMS; must verify before payment.
+
+
+2) Account & Identity (add friction where it matters)
+
+Free listings: email confirmation link (double-opt-in) before entering the moderation queue.
+
+Tier 2 / Tier 3: require verified email + phone OTP. Optionally require domain-match email (info@businessdomain.com) or proof (menu/site/social link) to reduce impersonation.
+
+Reputation score: per user & per IP (starts at 0). +1 per approved listing, –3 per rejected/flagged. Scores ≤ –3 ⇒ force manual review for all future posts.
+
+
+3) Payments & Fraud (for upgrades)
+
+Stripe Radar rules: block prepaid/anonymous cards for Featured; require CVC + postal code match; high-risk score ⇒ manual review.
+
+One featured slot per subcategory/city per account: prevents slot squatting.
+
+Refund window: 24h only (already approved)—reduces hit-and-run chargeback spam.
+
+
+4) Content Moderation (after submit, before/just after publish)
+
+Moderation queue:
+
+Free (Tier 1): must be approved before public.
+
+Tier 2/3: auto-publish as “Under Review” (visible), still goes through backoffice checks.
+
+
+Automated checks:
+
+Keyword/URL denylist (crypto scams, adult terms, WhatsApp spam patterns).
+
+Excessive link/image count > 3 ⇒ auto-flag.
+
+Duplicate detector: fuzzy match on name + address + type; send to duplicate resolution flow.
+
+
+Image hygiene: limit to 10MB, whitelist formats (JPG/PNG/WebP), strip EXIF, virus scan.
+
+
+5) “Notify Me” & Email Safety
+
+Double opt-in: confirmation click required to receive listing alerts or weekly digest.
+
+Throttle: cap 5 notify-subs / email / hour; burst ⇒ show Turnstile.
+
+Bounce & complaint handling: auto-suppress emails that hard-bounce or complain; do not allow them to re-subscribe without manual review.
+
+
+6) User Reporting & Admin Tools
+
+“Report” button on every listing with reasons (duplicate, wrong info, spam, offensive).
+
+Shadow-ban switch: hide spammer’s content from public while they still “see” it (prevents adaptation).
+
+Audit trail: immutable log of status changes (who approved, when, IP, payment ID).
+
+Bulk actions: approve/deny/merge duplicates quickly; IP & email blocklists; delete w/ reason templates.
+
+
+7) City & Date Logic (abuse edge cases)
+
+City not launched: all submissions tagged Pre-Launch (not public).
+
+Dates in the past: block event dates < today; business opening date must be future or within “recently opened” window; else reject.
+
+Multi-post throttling: same business name + domain trying multiple cities in minutes ⇒ require manual approval.
+
+
+8) Platform/Infra Hardening
+
+WAF & bot rules: Cloudflare WAF (block known bad ASNs, high-risk countries if needed); enable Bot Fight Mode.
+
+CORS & CSRF: strict origins; CSRF tokens on all POSTs.
+
+Server-side validation only trusts the backend: never accept client-only checks.
+
+
+9) Bubble-specific setup (if you’re using Bubble)
+
+Plugins: Cloudflare Turnstile (or reCAPTCHA v3), “IP Geolocation & Rate Limit,” “FingerprintJS” (Pro if possible).
+
+Data privacy rules: Only owners/admins can edit drafts; public can only read approved records.
+
+Backend workflows: all creates/updates run server-side; enforce rate limits with a “Throttle” table (email, IP, deviceID, counters, timestamps).
+
+Moderation view: Repeating group for “Pending/Under Review/Flagged,” quick actions, merge tool.
+
+
+10) Starter Rules You Can Copy
+
+Turnstile score < 0.5 ⇒ force email verify + OTP or block.
+
+> 3 listing submits / IP / hr ⇒ 429 + show challenge.
+
+
+
+> 2 domains in description OR > 3 links total ⇒ flag.
+
+
+
+Name contains ≥ 70% uppercase or overlong (>80 chars) ⇒ flag.
+
+Disposable email domain ⇒ block; offer “use a business email.”
+
+Same name + ZIP + type already Live/Under Review ⇒ show duplicate dialog.
+
+Tier 2/3 must have email + phone verified before payment.
+
+Notify-Me: max 5 subs / email / hr; digest opt-ins require double-opt-in.
+
+
+11) What to Measure (to tune the filters)
+
+% listings flagged/approved/rejected; approval SLA.
+
+% auto-blocked vs challenged (Turnstile scores).
+
+Duplicate rate per week.
+
+Chargeback & refund rates (keep < 0.3%).
+
+Spam reports per 1k pageviews.
+
+Time to first spam after new tactic (so you can tighten rules).
+
+
+
+---
+
+TL;DR setup order
+
+1. Turnstile + honeypot + rate limiting.
+
+
+2. Email/phone verification on paid tiers (and double opt-in for Notify-Me/Digest).
+
+
+3. Duplicate detection + moderation queue.
+
+
+4. Stripe Radar rules + slot locks for Featured.
+
+
+5. Reporting tools, shadow-ban, blocklists.
+
+
+
+If you want, I can turn this into a moderation checklist and a Bubble workflow spec with the exact database fields and “Only When” conditions.
+

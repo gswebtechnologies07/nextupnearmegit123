@@ -98,6 +98,39 @@ export const statusTransitions = pgTable("status_transitions", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
+// Duplicate prevention and flagging system
+export const duplicateFlags = pgTable("duplicate_flags", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  submissionId: varchar("submission_id").notNull(), // The new submission being flagged
+  potentialDuplicateId: varchar("potential_duplicate_id"), // Existing business that might be duplicate
+  flagType: text("flag_type", { 
+    enum: ["duplicate_name", "duplicate_address", "duplicate_combination", "spam_prevention"] 
+  }).notNull(),
+  similarity: integer("similarity").notNull().default(0), // 0-100 similarity score
+  reviewStatus: text("review_status", { 
+    enum: ["pending", "approved_as_new", "merged", "deleted_as_duplicate", "spam"] 
+  }).notNull().default("pending"),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: timestamp("reviewed_at"),
+  submitterAction: text("submitter_action", {
+    enum: ["claim_existing", "relocation", "expansion", "different_business", "no_action"]
+  }),
+  adminNotes: text("admin_notes"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Rate limiting for spam prevention
+export const submissionRateLimit = pgTable("submission_rate_limit", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  identifier: text("identifier").notNull(), // IP address, email, or device fingerprint
+  identifierType: text("identifier_type", { enum: ["ip", "email", "device"] }).notNull(),
+  submissionCount: integer("submission_count").notNull().default(1),
+  lastSubmission: timestamp("last_submission").notNull().defaultNow(),
+  resetAt: timestamp("reset_at").notNull(), // When the counter resets (24 hours from first submission)
+  isBlocked: boolean("is_blocked").notNull().default(false),
+  blockedUntil: timestamp("blocked_until"),
+});
+
 export const platformStats = pgTable("platform_stats", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   totalListings: integer("total_listings").notNull().default(0),
@@ -168,6 +201,17 @@ export const insertFeaturedAlertSchema = createInsertSchema(featuredAlerts).omit
   createdAt: true,
 });
 
+export const insertDuplicateFlagSchema = createInsertSchema(duplicateFlags).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSubmissionRateLimitSchema = createInsertSchema(submissionRateLimit).omit({
+  id: true,
+  lastSubmission: true,
+  resetAt: true,
+});
+
 export const insertStatusTransitionSchema = createInsertSchema(statusTransitions).omit({
   id: true,
   createdAt: true,
@@ -207,3 +251,7 @@ export type InsertCity = z.infer<typeof insertCitySchema>;
 export type City = typeof cities.$inferSelect;
 export type InsertCityWaitlist = z.infer<typeof insertCityWaitlistSchema>;
 export type CityWaitlist = typeof cityWaitlist.$inferSelect;
+export type InsertDuplicateFlag = z.infer<typeof insertDuplicateFlagSchema>;
+export type DuplicateFlag = typeof duplicateFlags.$inferSelect;
+export type InsertSubmissionRateLimit = z.infer<typeof insertSubmissionRateLimitSchema>;
+export type SubmissionRateLimit = typeof submissionRateLimit.$inferSelect;

@@ -21,6 +21,8 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import ScrollToTop from "@/components/ui/scroll-to-top";
+import DuplicateAlertDialog from "@/components/ui/duplicate-alert-dialog";
+import type { DuplicateCheckResult } from "@/types/duplicate-detection";
 
 // Schemas for each step
 const chooserSchema = z.object({
@@ -99,6 +101,9 @@ export default function ListBusiness() {
   const [cityLaunched, setCityLaunched] = useState(true); // Mock - would check against API
   const [featuredSlotAvailable, setFeaturedSlotAvailable] = useState(true); // Mock - would check against API
   const [duplicateFound, setDuplicateFound] = useState(false);
+  const [duplicateData, setDuplicateData] = useState<DuplicateCheckResult | null>(null);
+  const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
+  const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
   const { toast } = useToast();
 
   const chooserForm = useForm<ChooserData>({
@@ -187,33 +192,146 @@ export default function ListBusiness() {
     setCurrentStep("form");
   };
 
-  const handleFormSubmit = (data: any) => {
+  const handleFormSubmit = async (data: any) => {
     // Mock city launch check - would be API call
     const city = 'city' in data ? data.city : '';
     const isLaunched = city.toLowerCase() !== "coming-soon-city";
     setCityLaunched(isLaunched);
     
-    // Mock duplicate check - would be API call
-    const isDuplicate = false; // Mock logic
-    setDuplicateFound(isDuplicate);
-    
-    if (isDuplicate) {
-      toast({
-        title: "Potential duplicate found",
-        description: "We found a similar listing. Please review and confirm.",
-        variant: "destructive",
+    // Real duplicate check
+    if (listingData.listingType === "business") {
+      await checkForDuplicates(data);
+    } else {
+      // For events, proceed directly
+      setListingData({ 
+        ...listingData, 
+        formData: data,
+        city: city,
+        zipCode: 'zipCode' in data ? data.zipCode : '',
+        cityLaunched: isLaunched 
       });
-      return;
+      setCurrentStep("preview");
     }
+  };
 
+  const checkForDuplicates = async (data: any) => {
+    setIsCheckingDuplicates(true);
+    
+    try {
+      const duplicateCheckRequest = {
+        businessName: data.businessName,
+        address: data.address,
+        city: data.city,
+        zipCode: data.zipCode,
+        businessCategory: data.businessCategory
+      };
+
+      const response = await apiRequest("POST", "/api/businesses/check-duplicates", duplicateCheckRequest);
+      const result: DuplicateCheckResult = await response.json();
+
+      if (result.isDuplicate && result.matches.length > 0) {
+        setDuplicateData(result);
+        setShowDuplicateDialog(true);
+        setDuplicateFound(true);
+      } else {
+        // No duplicates found, proceed normally
+        setListingData({ 
+          ...listingData, 
+          formData: data,
+          city: data.city,
+          zipCode: data.zipCode,
+          cityLaunched: true 
+        });
+        setCurrentStep("preview");
+      }
+    } catch (error) {
+      console.error("Duplicate check failed:", error);
+      toast({
+        title: "Warning",
+        description: "Could not check for duplicates. Proceeding with submission.",
+        variant: "default"
+      });
+      
+      // Proceed even if duplicate check fails
+      setListingData({ 
+        ...listingData, 
+        formData: data,
+        city: data.city,
+        zipCode: data.zipCode,
+        cityLaunched: true 
+      });
+      setCurrentStep("preview");
+    } finally {
+      setIsCheckingDuplicates(false);
+    }
+  };
+
+  const handleDuplicateAction = async (action: 'claim_existing' | 'relocation' | 'expansion' | 'different_business') => {
+    try {
+      if (duplicateData?.flagId) {
+        await apiRequest("POST", "/api/businesses/duplicate-action", {
+          flagId: duplicateData.flagId,
+          action
+        });
+      }
+
+      if (action === 'different_business') {
+        // Continue with normal submission
+        const formData = listingData.formData || businessForm.getValues();
+        setListingData({ 
+          ...listingData, 
+          formData,
+          city: 'city' in formData ? formData.city : '',
+          zipCode: 'zipCode' in formData ? formData.zipCode : '',
+          cityLaunched: true 
+        });
+        setCurrentStep("preview");
+      } else {
+        // For other actions, show appropriate message
+        let message = "";
+        switch (action) {
+          case 'claim_existing':
+            message = "We'll help you claim this existing listing. Please contact our support team.";
+            break;
+          case 'relocation':
+            message = "We'll help you update the existing listing with your new location.";
+            break;
+          case 'expansion':
+            message = "We'll create a new listing for your additional location.";
+            break;
+        }
+        
+        toast({
+          title: "Action Recorded",
+          description: message,
+          variant: "default"
+        });
+        
+        // Redirect to homepage or contact
+        setLocation("/");
+      }
+    } catch (error) {
+      console.error("Failed to record duplicate action:", error);
+      toast({
+        title: "Error",
+        description: "Failed to record your action. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleContinueAnyway = () => {
+    // User chose to continue despite potential duplicate
+    const formData = listingData.formData || businessForm.getValues();
     setListingData({ 
       ...listingData, 
-      formData: data,
-      city: city,
-      zipCode: 'zipCode' in data ? data.zipCode : '',
-      cityLaunched: isLaunched 
+      formData,
+      city: 'city' in formData ? formData.city : '',
+      zipCode: 'zipCode' in formData ? formData.zipCode : '',
+      cityLaunched: true 
     });
     setCurrentStep("preview");
+    setShowDuplicateDialog(false);
   };
 
   const handleListFree = () => {
@@ -726,11 +844,22 @@ export default function ListBusiness() {
                       type="submit" 
                       size="lg"
                       className="bg-primary hover:bg-primary/90 px-8"
+                      disabled={isCheckingDuplicates}
                       data-testid="button-continue-form"
                     >
-                      <span className="sm:hidden">Continue</span>
-                      <span className="hidden sm:inline">Continue to Preview</span>
-                      <ChevronRight className="ml-2" size={20} />
+                      {isCheckingDuplicates ? (
+                        <>
+                          <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2" />
+                          <span className="sm:hidden">Checking...</span>
+                          <span className="hidden sm:inline">Checking for duplicates...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="sm:hidden">Continue</span>
+                          <span className="hidden sm:inline">Continue to Preview</span>
+                          <ChevronRight className="ml-2" size={20} />
+                        </>
+                      )}
                     </Button>
                   </div>
                 </form>
@@ -1459,6 +1588,18 @@ export default function ListBusiness() {
 
         <Footer />
         <ScrollToTop />
+
+        {/* Duplicate Alert Dialog */}
+        {duplicateData && (
+          <DuplicateAlertDialog
+            isOpen={showDuplicateDialog}
+            onClose={() => setShowDuplicateDialog(false)}
+            matches={duplicateData.matches}
+            confidence={duplicateData.confidence}
+            onAction={handleDuplicateAction}
+            onContinueAnyway={handleContinueAnyway}
+          />
+        )}
       </div>
     );
   }

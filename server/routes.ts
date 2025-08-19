@@ -4,6 +4,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
 import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema } from "@shared/schema";
+import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
 import { Business } from "@shared/schema";
 import { 
@@ -45,6 +46,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register Places API routes
   app.use("/api/places", placesRouter);
+
+  // Duplicate detection endpoint
+  app.post("/api/businesses/check-duplicates", async (req, res) => {
+    try {
+      const { businessName, address, city, zipCode, businessCategory } = req.body;
+      
+      // Validate required fields
+      if (!businessName || !address || !city || !zipCode) {
+        return res.status(400).json({ 
+          message: "Missing required fields: businessName, address, city, zipCode" 
+        });
+      }
+
+      // Check rate limit based on IP
+      const clientIP = req.ip || req.socket.remoteAddress || 'unknown';
+      const rateLimitResult = await duplicateDetectionService.checkRateLimit(clientIP, 'ip');
+      
+      if (!rateLimitResult.allowed) {
+        return res.status(429).json({ 
+          message: "Too many submissions. Please try again later.",
+          resetTime: rateLimitResult.resetTime 
+        });
+      }
+
+      // Perform duplicate check
+      const duplicateResult = await duplicateDetectionService.checkForDuplicates({
+        businessName,
+        address,
+        city,
+        zipCode,
+        businessCategory
+      });
+
+      res.json(duplicateResult);
+    } catch (error) {
+      console.error("Duplicate check error:", error);
+      res.status(500).json({ message: "Failed to check for duplicates" });
+    }
+  });
+
+  // Handle duplicate flag actions
+  app.post("/api/businesses/duplicate-action", async (req, res) => {
+    try {
+      const { flagId, action } = req.body;
+      
+      if (!flagId || !action) {
+        return res.status(400).json({ message: "Missing flagId or action" });
+      }
+
+      if (!['claim_existing', 'relocation', 'expansion', 'different_business'].includes(action)) {
+        return res.status(400).json({ message: "Invalid action" });
+      }
+
+      await duplicateDetectionService.updateSubmitterAction(flagId, action);
+      
+      res.json({ success: true, message: "Action recorded successfully" });
+    } catch (error) {
+      console.error("Duplicate action error:", error);
+      res.status(500).json({ message: "Failed to record action" });
+    }
+  });
   // Get businesses with filters
   app.get("/api/businesses", async (req, res) => {
     try {

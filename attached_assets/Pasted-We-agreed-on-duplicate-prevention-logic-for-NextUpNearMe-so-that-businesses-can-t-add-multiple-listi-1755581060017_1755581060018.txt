@@ -1,0 +1,142 @@
+We agreed on duplicate prevention logic for NextUpNearMe so that businesses can’t add multiple listings for the same location or misuse the form. Here’s the detailed breakdown we outlined:
+
+
+---
+
+Duplicate Prevention Logic
+
+1. Required Key Fields
+
+When a business or event is submitted, the form requires:
+
+Business/Event Name
+
+Street Address
+
+ZIP Code
+
+Business Type (free text → auto-tagged to category/subcategory)
+
+Opening/Start Date
+
+
+These serve as the unique identifier set to run duplicate checks.
+
+
+---
+
+2. Background Duplicate Check
+
+When the user fills in the above fields and clicks “Next,” the system runs a background match check against existing active and archived listings.
+
+The logic uses fuzzy matching so slight differences in names (e.g., Joe’s Pizza vs Joes Pizza LLC) or addresses (Suite A vs Unit A) are still caught.
+
+
+
+---
+
+3. Potential Duplicate Alert
+
+If the system detects a match:
+
+Show a warning popup before submission:
+
+> “It looks like this business may already be listed. Is this a new location, relocation, or an update?”
+
+
+
+User is given 3 options:
+
+1. Yes, this is me (claim listing) → Starts claim/verification flow.
+
+
+2. I’m moving/relocating this business → Opens relocation listing form (with old + new address).
+
+
+3. I’m opening an additional location → Opens expansion listing form (with parent + new location).
+
+
+4. No, this is different → Continue with submission, flagged for admin review.
+
+
+
+
+
+---
+
+4. Flagging & Admin Console
+
+Listings flagged as potential duplicates go to an Admin Review Queue.
+
+Admin can:
+
+Approve as new
+
+Merge with existing listing
+
+Delete if spam
+
+Archive as duplicate
+
+
+Admin can also mark as “Now Relocating” or “New Location” with display tags.
+
+
+
+---
+
+5. Spam & Abuse Prevention
+
+Limit submissions per IP address/device/email within a timeframe (e.g., max 3 per day).
+
+Optional CAPTCHA step if suspicious activity is detected.
+
+Business account creation required only if upgrading to paid (Featured/Unlock Info), which ties listing to one verified account.
+
+
+
+---
+
+User Experience Flow
+
+1. Business clicks “List for Free” CTA.
+
+
+2. Enters required fields.
+
+
+3. System checks database for duplicates.
+
+
+4. If match → shows duplicate alert options.
+
+
+5. If no match → proceeds to next step (upsell or free listing).
+
+
+6. Submission either:
+
+Goes live pending approval (Free).
+
+Goes live auto-published under review (Featured/Unlock Tier).
+
+
+
+
+
+---
+
+✅ This ensures:
+
+No duplicate spam.
+
+Businesses can still relocate or expand correctly.
+
+Admins have oversight for edge cases.
+
+
+
+---
+
+Would you like me to map this visually as a workflow diagram (boxes + arrows) so you can hand it directly to the AI builder or developers?
+
