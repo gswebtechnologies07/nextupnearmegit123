@@ -172,11 +172,16 @@ export default function CityListings() {
     },
   });
   
-  // Format city name for display
+  // Format city name for display  
   const displayCityName = cityName === 'all' ? 'All Cities' : 
-                         cityName === 'austin' ? 'Austin' : 
-                         cityName === 'new-york' ? 'New York' : 
-                         cityName === 'san-francisco' ? 'San Francisco' : 
+                         cityName === 'austin' ? 'Austin, Texas' : 
+                         cityName === 'new-york' ? 'New York, New York' : 
+                         cityName === 'san-francisco' ? 'San Francisco, California' : 
+                         cityName === 'chicago' ? 'Chicago, Illinois' :
+                         cityName === 'houston' ? 'Houston, Texas' :
+                         cityName === 'philadelphia' ? 'Philadelphia, Pennsylvania' :
+                         cityName === 'phoenix' ? 'Phoenix, Arizona' :
+                         cityName === 'los-angeles' ? 'Los Angeles, California' :
                          cityName ? cityName.replace('-', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'Your City';
 
   // Generate SEO data based on page context
@@ -369,11 +374,7 @@ export default function CityListings() {
                 <ArrowLeft size={20} />
               </Button>
               <h1 className="text-lg sm:text-xl font-bold text-dark-navy">
-                {cityName === 'all' ? 'All Cities' : 
-                 cityName === 'austin' ? 'Austin, TX' : 
-                 cityName === 'new-york' ? 'New York, NY' : 
-                 cityName === 'san-francisco' ? 'San Francisco, CA' : 
-                 cityName.replace('-', ' ')}
+                {displayCityName}
               </h1>
             </div>
             
@@ -412,7 +413,7 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Just Opened in {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
+                      Just Opened in {displayCityName}
                     </h2>
                     <p className="text-gray-600 text-sm">Fresh arrivals in your area</p>
                   </div>
@@ -727,7 +728,7 @@ export default function CityListings() {
                     </div>
                     <div>
                       <p className="text-sm font-semibold text-dark-navy">The Coffee Lab</p>
-                      <p className="text-xs text-gray-600">Downtown {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}</p>
+                      <p className="text-xs text-gray-600">Downtown {displayCityName}</p>
                     </div>
                   </div>
                 </CardContent>
