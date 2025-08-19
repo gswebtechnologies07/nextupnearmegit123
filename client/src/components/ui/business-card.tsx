@@ -2,7 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { MapPin, Calendar, Star, ExternalLink, Lock, Phone, Mail, Globe, Share2 } from "lucide-react";
+import { MapPin, Calendar, Star, ExternalLink, Lock, Phone, Mail, Globe, Share2, Bell, Heart } from "lucide-react";
 import { type Business } from "@shared/schema";
 import { Link } from "wouter";
 import { useState } from "react";
@@ -152,6 +152,32 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
                 </p>
               </div>
             )}
+
+            {/* Actions and Stats */}
+            <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+              <div className="flex items-center text-xs sm:text-sm text-gray-500">
+                <Heart size={14} className="mr-1" />
+                <span>{Math.floor(Math.random() * 2000) + 500} following</span>
+              </div>
+              <div className="flex gap-2">
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  className="flex items-center text-xs sm:text-sm px-3 py-2"
+                  data-testid={`button-follow-${business.id}`}
+                >
+                  <Heart size={14} />
+                </Button>
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  className="flex items-center text-xs sm:text-sm px-3 py-2"
+                  data-testid={`button-notify-${business.id}`}
+                >
+                  <Bell size={14} />
+                </Button>
+              </div>
+            </div>
           </div>
         </CardContent>
       </Card>

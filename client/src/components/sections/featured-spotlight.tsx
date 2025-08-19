@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, Quote } from "lucide-react";
+import { MapPin, Calendar, Star, Quote, Bell, Heart } from "lucide-react";
 import { useLocation, Link } from "wouter";
 
 const FEATURED_STORIES = [
@@ -144,19 +144,30 @@ export default function FeaturedSpotlight() {
                     </p>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Button 
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        handleFollowJourney(story.businessName);
-                      }}
-                      className="bg-num-teal hover:bg-num-dark-teal text-white"
-                      data-testid="button-follow-journey"
-                    >
-                      Follow Their Journey
-                    </Button>
-
+                  {/* Actions and Stats */}
+                  <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                    <div className="flex items-center text-sm text-gray-500">
+                      <Heart size={14} className="mr-1" />
+                      <span>{Math.floor(Math.random() * 1500) + 300} following</span>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        className="flex items-center text-xs sm:text-sm px-3 py-2"
+                        data-testid="button-follow"
+                      >
+                        <Heart size={14} />
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        className="flex items-center text-xs sm:text-sm px-3 py-2"
+                        data-testid="button-notify"
+                      >
+                        <Bell size={14} />
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </div>

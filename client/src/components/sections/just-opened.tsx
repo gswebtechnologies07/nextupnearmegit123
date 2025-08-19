@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Share2, ChevronDown } from "lucide-react";
+import { MapPin, Calendar, Share2, ChevronDown, Bell, Heart } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import { useLocation } from "wouter";
@@ -225,20 +225,42 @@ export default function JustOpened() {
                 ))}
               </div>
 
-              {/* Actions */}
-              <div className="flex justify-end">
-                <Button 
-                  size="sm" 
-                  variant="outline"
-                  className="flex items-center text-xs sm:text-sm px-3 py-2"
-                  data-testid="button-share"
-                  onClick={(e) => {
-                    e.stopPropagation(); // Prevent card click when sharing
-                    handleShare(business);
-                  }}
-                >
-                  <Share2 size={14} />
-                </Button>
+              {/* Actions and Stats */}
+              <div className="flex items-center justify-between">
+                <div className="flex items-center text-xs sm:text-sm text-num-medium-gray">
+                  <Heart size={14} className="mr-1" />
+                  <span>{Math.floor(Math.random() * 2000) + 500} following</span>
+                </div>
+                <div className="flex gap-2">
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    className="flex items-center text-xs sm:text-sm px-3 py-2"
+                    data-testid="button-follow"
+                  >
+                    <Heart size={14} />
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    className="flex items-center text-xs sm:text-sm px-3 py-2"
+                    data-testid="button-notify"
+                  >
+                    <Bell size={14} />
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    className="flex items-center text-xs sm:text-sm px-3 py-2"
+                    data-testid="button-share"
+                    onClick={(e) => {
+                      e.stopPropagation(); // Prevent card click when sharing
+                      handleShare(business);
+                    }}
+                  >
+                    <Share2 size={14} />
+                  </Button>
+                </div>
               </div>
             </div>
           ))}

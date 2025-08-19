@@ -27,7 +27,8 @@ import {
   ChevronDown,
   Menu,
   X,
-  Users
+  Users,
+  Heart
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
@@ -1186,7 +1187,25 @@ export default function CityListings() {
 
                         {/* Card Actions */}
                         <div className="px-6 pb-6 pt-2 border-t border-gray-100 bg-gray-50/50">
-                          <div className="flex gap-3">
+                          {/* Stats */}
+                          <div className="flex items-center text-xs text-gray-500 mb-3">
+                            <Heart size={12} className="mr-1" />
+                            <span>{Math.floor(Math.random() * 2000) + 500} following</span>
+                          </div>
+                          {/* Action Buttons */}
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                // Handle follow action
+                              }}
+                              className="px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300"
+                              data-testid={`button-follow-${listing.id}`}
+                            >
+                              <Heart size={14} />
+                            </Button>
                             <Button
                               size="sm"
                               onClick={(e) => {

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, Heart, Share2 } from "lucide-react";
+import { MapPin, Calendar, Star, Heart, Share2, Bell } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -224,10 +224,18 @@ export default function FeaturedListings() {
                   <Button 
                     size="sm" 
                     variant="outline"
-                    className="text-xs sm:text-sm"
+                    className="flex items-center text-xs sm:text-sm px-3 py-2"
                     data-testid="button-follow"
                   >
-                    Follow
+                    <Heart size={14} />
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    className="flex items-center text-xs sm:text-sm px-3 py-2"
+                    data-testid="button-notify"
+                  >
+                    <Bell size={14} />
                   </Button>
                   <Button 
                     size="sm" 
@@ -242,7 +250,6 @@ export default function FeaturedListings() {
                   >
                     <Share2 size={14} />
                   </Button>
-
                 </div>
               </div>
             </div>
