@@ -473,7 +473,7 @@ export default function HowItWorks() {
             <Button 
               size="lg"
               onClick={handleListBusiness}
-              className="bg-primary hover:bg-primary/90 text-white px-8 py-4 text-lg"
+              className="bg-num-teal hover:bg-num-dark-teal text-white px-8 py-4 text-lg"
               data-testid="button-list-business-section"
             >
               List Your Business
@@ -587,7 +587,7 @@ export default function HowItWorks() {
             <Button 
               size="lg"
               onClick={handleGetStarted}
-              className="bg-primary hover:bg-primary/90 text-white px-8 py-4 text-lg"
+              className="bg-num-teal hover:bg-num-dark-teal text-white px-8 py-4 text-lg"
               data-testid="button-get-started-final"
             >
               Get Started Free
