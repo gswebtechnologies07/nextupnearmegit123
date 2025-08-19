@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation, useRoute } from "wouter";
+import { useLocation, useRoute, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import SEOHead from "@/components/layout/seo-head";
 import { Input } from "@/components/ui/input";
@@ -175,6 +175,45 @@ export default function CityComingSoonPage() {
             <span className="font-medium text-gray-900">{signupCount} locals</span>
             <span className="text-gray-600 ml-1">have already signed up to be notified</span>
           </div>
+        </div>
+
+        {/* Available Cities Section */}
+        <div className="mb-12">
+          <Card className="border-2 border-accent/20">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-center">
+                <MapPin className="text-accent" size={24} />
+                Meanwhile, explore cities with active listings
+              </CardTitle>
+              <CardDescription className="text-center">
+                Check out new businesses and events opening in these cities
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <Link href="/city/austin">
+                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
+                    Austin
+                  </Button>
+                </Link>
+                <Link href="/city/new-york">
+                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
+                    New York
+                  </Button>
+                </Link>
+                <Link href="/city/chicago">
+                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
+                    Chicago
+                  </Button>
+                </Link>
+                <Link href="/city/san-francisco">
+                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
+                    San Francisco
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Main CTAs */}
