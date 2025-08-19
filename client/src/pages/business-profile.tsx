@@ -1403,64 +1403,24 @@ export default function BusinessProfile() {
                   <CardTitle>Location</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {business.tier === "tier3" ? (
-                    /* Interactive Map for Tier 3 */
-                    <div className="space-y-4">
-                      <div className="rounded-lg overflow-hidden">
-                        <img 
-                          src={`https://maps.googleapis.com/maps/api/staticmap?center=${encodeURIComponent(business.address + ', ' + business.city + ', ' + business.state)}&zoom=15&size=400x300&markers=color:red%7C${encodeURIComponent(business.address + ', ' + business.city + ', ' + business.state)}&key=demo`}
-                          alt="Business location map"
-                          className="w-full h-64 object-cover cursor-pointer"
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            target.style.display = 'none';
-                            target.nextElementSibling?.classList.remove('hidden');
-                          }}
-                        />
-                        <div className="hidden bg-gray-100 p-8 text-center h-64 flex items-center justify-center">
-                          <div>
-                            <MapPin className="w-12 h-12 mx-auto text-gray-300 mb-4" />
-                            <p className="text-gray-400 font-medium">Interactive Map</p>
-                            <p className="text-sm text-gray-400 mt-2">
-                              {business.address}, {business.city}, {business.state} {business.zipCode}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <Button variant="outline" size="sm" className="w-full">
-                          <Navigation className="w-4 h-4 mr-2" />
-                          Get Directions
-                        </Button>
-                        <Button variant="outline" size="sm" className="w-full">
-                          <Star className="w-4 h-4 mr-2" />
-                          Save Location
-                        </Button>
-                      </div>
-                    </div>
+                  {import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+                    <GoogleMap
+                      address={business.address || ""}
+                      city={business.city || ""}
+                      state={business.state || ""}
+                      zipCode={business.zipCode}
+                      businessName={business.name || ""}
+                      className="w-full"
+                    />
                   ) : (
-                    /* Static Map for Tier 2 */
-                    <div className="rounded-lg overflow-hidden">
-                      <img 
-                        src={`https://maps.googleapis.com/maps/api/staticmap?center=${encodeURIComponent(business.address + ', ' + business.city + ', ' + business.state)}&zoom=15&size=400x300&markers=color:red%7C${encodeURIComponent(business.address + ', ' + business.city + ', ' + business.state)}&key=demo`}
-                        alt="Business location map"
-                        className="w-full h-64 object-cover"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.style.display = 'none';
-                          target.nextElementSibling?.classList.remove('hidden');
-                        }}
-                      />
-                      <div className="hidden bg-gray-100 p-8 text-center h-64 flex items-center justify-center">
-                        <div>
-                          <MapPin className="w-12 h-12 mx-auto text-gray-300 mb-4" />
-                          <p className="text-gray-400 font-medium">Static Map Preview</p>
-                          <p className="text-sm text-gray-400 mt-2">
-                            {business.address}, {business.city}, {business.state} {business.zipCode}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
+                    <MapFallback
+                      address={business.address || ""}
+                      city={business.city || ""}
+                      state={business.state || ""}
+                      zipCode={business.zipCode}
+                      businessName={business.name || ""}
+                      className="w-full"
+                    />
                   )}
                 </CardContent>
               </Card>
