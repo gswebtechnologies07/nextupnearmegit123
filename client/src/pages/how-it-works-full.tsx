@@ -108,7 +108,8 @@ const LISTING_TIERS = [
       "Generic business description", 
       "Opening date display",
       "Category placement",
-      "Mobile-friendly profile"
+      "Mobile-friendly profile",
+      "Listed from posted date until 30 days after opening (events until event day)"
     ],
     color: "border-gray-200",
     popular: false
@@ -125,7 +126,8 @@ const LISTING_TIERS = [
       "Social media links",
       "Special offers section", 
       "Weekly stats email",
-      "All business/event information unblocked"
+      "All business/event information unblocked",
+      "Listed from posted date until 30 days after opening (events until event day)"
     ],
     color: "border-blue-300",
     popular: true
@@ -141,7 +143,8 @@ const LISTING_TIERS = [
       "Newsletter inclusion",
       "Available based on subcategory availability",
       "Weekly stats email",
-      "All business/event information unblocked"
+      "All business/event information unblocked",
+      "Listed from posted date until 30 days after opening (events until event day)"
     ],
     color: "border-yellow-400",
     popular: false
