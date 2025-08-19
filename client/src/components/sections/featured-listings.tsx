@@ -4,7 +4,7 @@ import { MapPin, Calendar, Star, Heart, Share2, Bell } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 import ShareModal from "@/components/ui/share-modal";
 import NotificationModal from "@/components/ui/notification-modal";
@@ -96,12 +96,13 @@ const FEATURED_BUSINESSES = [
 ];
 
 export default function FeaturedListings() {
-  const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
+  const [selectedCity, setSelectedCity] = useState('all');
   const [, setLocation] = useLocation();
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [notificationModalOpen, setNotificationModalOpen] = useState(false);
   const [followModalOpen, setFollowModalOpen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<typeof FEATURED_BUSINESSES[0] | null>(null);
+  const [displayCount, setDisplayCount] = useState(3);
 
   const handleShare = (business: typeof FEATURED_BUSINESSES[0]) => {
     setSelectedBusiness(business);
@@ -122,10 +123,24 @@ export default function FeaturedListings() {
     enabled: false // Using static data for now
   });
 
-  // Filter businesses by selected city
-  const filteredBusinesses = businesses.filter(business => 
-    selectedCity === 'all' || business.city.toLowerCase() === selectedCity.toLowerCase()
-  );
+  // Rotate businesses from all cities when "all" is selected, or filter by specific city
+  const filteredBusinesses = useMemo(() => {
+    // Reset display count when city changes
+    setDisplayCount(3);
+    
+    if (selectedCity === 'all') {
+      // Rotate/shuffle featured businesses from all cities for variety
+      const shuffled = [...businesses].sort(() => Math.random() - 0.5);
+      return shuffled;
+    } else {
+      // Filter by specific city
+      const city = POPULAR_CITIES.find(c => c.value === selectedCity);
+      const targetCityName = city ? city.label.split(',')[0].trim() : selectedCity;
+      return businesses.filter(business => 
+        business.city.toLowerCase() === targetCityName.toLowerCase()
+      );
+    }
+  }, [selectedCity, businesses]);
 
   const handleViewAll = () => {
     if (selectedCity === 'all') {
@@ -178,8 +193,8 @@ export default function FeaturedListings() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-6xl mx-auto">
-          {filteredBusinesses.slice(0, 4).map((business) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto">
+          {filteredBusinesses.slice(0, displayCount).map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02]"
@@ -280,8 +295,20 @@ export default function FeaturedListings() {
           ))}
         </div>
 
-        {/* View All Button */}
-        <div className="text-center mt-12">
+        {/* Load More / View All Buttons */}
+        <div className="text-center mt-12 space-y-4">
+          {displayCount < filteredBusinesses.length && (
+            <div className="mb-4">
+              <Button 
+                variant="outline" 
+                onClick={() => setDisplayCount(prev => prev + 3)}
+                className="px-6 py-2 text-base font-medium border-2 mr-4"
+                data-testid="button-load-more-featured"
+              >
+                Load More ({filteredBusinesses.length - displayCount} remaining)
+              </Button>
+            </div>
+          )}
           <Button 
             onClick={handleViewAll}
             variant="outline" 

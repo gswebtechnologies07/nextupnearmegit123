@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Share2, ChevronDown, Bell, Heart } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 import ShareModal from "@/components/ui/share-modal";
@@ -124,6 +124,7 @@ export default function JustOpened() {
   const [notificationModalOpen, setNotificationModalOpen] = useState(false);
   const [followModalOpen, setFollowModalOpen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<typeof RECENTLY_OPENED[0] | null>(null);
+  const [displayCount, setDisplayCount] = useState(3);
 
   const handleShare = (business: typeof RECENTLY_OPENED[0]) => {
     setSelectedBusiness(business);
@@ -140,17 +141,24 @@ export default function JustOpened() {
     setFollowModalOpen(true);
   };
 
-  // Filter businesses by selected city - need to map selectedCity value to actual city name
-  const getCityNameFromValue = (value: string) => {
-    if (value === 'all') return 'all';
-    const city = POPULAR_CITIES.find(c => c.value === value);
-    return city ? city.label.split(',')[0].trim() : value; // Extract just the city name from "Austin, TX"
-  };
-
-  const targetCityName = getCityNameFromValue(selectedCity);
-  const filteredBusinesses = RECENTLY_OPENED.filter(business => 
-    selectedCity === 'all' || business.city.toLowerCase() === targetCityName.toLowerCase()
-  );
+  // Rotate businesses from all cities when "all" is selected, or filter by specific city
+  const filteredBusinesses = useMemo(() => {
+    // Reset display count when city changes
+    setDisplayCount(3);
+    
+    if (selectedCity === 'all') {
+      // Rotate/shuffle businesses from all cities for variety
+      const shuffled = [...RECENTLY_OPENED].sort(() => Math.random() - 0.5);
+      return shuffled;
+    } else {
+      // Filter by specific city
+      const city = POPULAR_CITIES.find(c => c.value === selectedCity);
+      const targetCityName = city ? city.label.split(',')[0].trim() : selectedCity;
+      return RECENTLY_OPENED.filter(business => 
+        business.city.toLowerCase() === targetCityName.toLowerCase()
+      );
+    }
+  }, [selectedCity]);
 
 
 
@@ -204,7 +212,7 @@ export default function JustOpened() {
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto">
-          {filteredBusinesses.slice(0, 4).map((business) => (
+          {filteredBusinesses.slice(0, displayCount).map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
@@ -298,15 +306,27 @@ export default function JustOpened() {
           ))}
         </div>
 
-        {/* View All Button */}
-        <div className="text-center mt-12">
+        {/* Load More / View All Buttons */}
+        <div className="text-center mt-12 space-y-4">
+          {displayCount < filteredBusinesses.length && (
+            <div className="mb-4">
+              <Button 
+                variant="outline" 
+                onClick={() => setDisplayCount(prev => prev + 3)}
+                className="px-6 py-2 text-base font-medium border-2 mr-4"
+                data-testid="button-load-more-opened"
+              >
+                Load More ({filteredBusinesses.length - displayCount} remaining)
+              </Button>
+            </div>
+          )}
           <Button 
             variant="outline" 
             onClick={handleViewAll}
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-opened"
           >
-{HOME_PAGE_COPY.justOpened.viewAllButton} in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
+            {HOME_PAGE_COPY.justOpened.viewAllButton} in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
           </Button>
         </div>
 
