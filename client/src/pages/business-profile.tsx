@@ -1028,11 +1028,12 @@ export default function BusinessProfile() {
                 {business.tier === "free" && (
                   <>
                     <Button 
-                      className="bg-accent hover:bg-accent/90 text-white" 
+                      variant="outline" 
+                      size="sm"
                       data-testid="button-notify"
                       onClick={() => setNotificationModalOpen(true)}
                     >
-                      <Bell className="w-4 h-4" />
+                      <Bell className="w-4 h-4 text-gray-600" />
                     </Button>
                     <Button variant="outline" data-testid="button-share" onClick={() => setShareModalOpen(true)}>
                       <Share2 className="w-4 h-4 mr-2" />
@@ -1045,11 +1046,12 @@ export default function BusinessProfile() {
                 {business.tier !== "free" && (
                   <>
                     <Button 
-                      className="bg-accent hover:bg-accent/90 text-white" 
+                      variant="outline" 
+                      size="sm"
                       data-testid="button-notify"
                       onClick={() => setNotificationModalOpen(true)}
                     >
-                      <Bell className="w-4 h-4" />
+                      <Bell className="w-4 h-4 text-gray-600" />
                     </Button>
                     {business.website && (
                       <Button variant="outline" asChild>

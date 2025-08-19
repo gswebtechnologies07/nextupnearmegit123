@@ -81,7 +81,7 @@ export default function NotificationModal({ isOpen, onClose, business }: Notific
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Bell className="w-5 h-5 text-num-teal" />
+            <Bell className="w-4 h-4 text-gray-600" />
             Get Notified When {business.name} Opens
           </DialogTitle>
           <DialogDescription>
@@ -142,7 +142,7 @@ export default function NotificationModal({ isOpen, onClose, business }: Notific
             </Button>
             <Button
               type="submit"
-              className="flex-1 bg-num-teal hover:bg-num-teal/90 text-white"
+              className="flex-1 bg-gray-900 hover:bg-gray-800 text-white"
               disabled={notificationMutation.isPending}
               data-testid="button-submit-notification"
             >

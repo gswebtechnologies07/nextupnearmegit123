@@ -47,7 +47,7 @@ export default function HowItWorks() {
               
               <div className="flex items-start space-x-3 sm:space-x-4" data-testid="step-follow">
                 <div className="w-10 h-10 sm:w-12 sm:h-12 bg-num-teal/10 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Bell className="text-num-teal" size={18} />
+                  <Bell className="text-gray-600" size={16} />
                 </div>
                 <div>
                   <h4 className="text-base sm:text-lg font-semibold text-num-black mb-1 sm:mb-2">3. Get Notified</h4>
