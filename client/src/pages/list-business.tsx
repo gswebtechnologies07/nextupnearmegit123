@@ -682,12 +682,12 @@ export default function ListBusiness() {
                     name="businessCategory"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Business Category *</FormLabel>
+                        <FormLabel>Business Type *</FormLabel>
                         <FormControl>
                           <CategoryAutocomplete
                             value={field.value}
                             onChange={field.onChange}
-                            placeholder="e.g., Restaurant, Hair Salon, Gym, Dental Office"
+                            placeholder="e.g., Hair Salons, Restaurants, Auto Repair"
                             data-testid="input-business-category"
                           />
                         </FormControl>
