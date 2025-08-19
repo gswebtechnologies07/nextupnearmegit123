@@ -30,19 +30,30 @@ export const businesses = pgTable("businesses", {
   openingDate: timestamp("opening_date"),
   status: text("status", { 
     enum: [
-      "draft",              // Started submission but not completed
-      "pending",            // Free submissions awaiting admin approval
-      "under_review",       // Featured/paid auto-published but needs verification
-      "approved",           // Approved and live
-      "upcoming",           // Approved, waiting for opening date
-      "open_today",         // Opening day (1-day flag)
-      "recently_opened",    // 0-30 days after opening
-      "active",             // For events: active until event date
-      "archived",           // Expired but kept for SEO (30+ days post-opening or post-event)
-      "extended_visibility", // Tier 3 upgrade: extended beyond 30 days
-      "sponsored",          // Sponsored placement after 90+ days
-      "flagged",           // Reported by users for review
-      "rejected"           // Failed admin review
+      // Core Lifecycle Statuses
+      "draft",              // Business/event started form but hasn't submitted yet
+      "pending",            // Submitted by user, waiting for admin verification (free listings)
+      "under_review",       // Paid (Tier 3/Featured) listings: auto-published but flagged for review
+      "approved",           // Verified and visible to public in search results
+      "live",               // Alias for approved - actively visible
+      "featured",           // Premium tier, prioritized placement, live immediately after payment
+      "sponsored",          // Sponsored listing beyond Featured logic (category/city sponsor)
+      
+      // Special Visibility Statuses
+      "recently_opened",    // Auto-applied for 30 days after opening date
+      "open_today",         // Event/business opening date is today - special spotlight
+      "coming_soon",        // Displayed before opening date, included in "Upcoming" searches
+      "date_pending",       // Business hasn't confirmed exact date, has estimated timeframe
+      
+      // Problem / Flag Statuses
+      "duplicate_suspected", // Flagged by system for possible duplicate (name + address match)
+      "flagged",            // User-submitted report that listing info is inaccurate
+      "rejected",           // Admin determined invalid (spam, duplicate, non-relevant)
+      
+      // End-of-Life Statuses
+      "expired",            // Reached natural visibility end (30 days post-opening for business, 1 day after event)
+      "archived",           // Kept for SEO and history, visible but marked as archived
+      "deleted"             // Fully removed from system by admin (spam/malicious)
     ] 
   }).notNull().default("pending"),
   listingType: text("listing_type", { enum: ["business", "event"] }).notNull().default("business"),
@@ -61,10 +72,18 @@ export const businesses = pgTable("businesses", {
   submittedAt: timestamp("submitted_at").notNull().defaultNow(),
   expiresAt: timestamp("expires_at"),
   lastStatusChange: timestamp("last_status_change").notNull().defaultNow(),
+  statusHistory: json("status_history").$type<Array<{
+    status: string;
+    timestamp: Date;
+    reason?: string;
+    adminId?: string;
+  }>>(),
   ownerName: text("owner_name"),
   ownerEmail: text("owner_email").notNull(),
   categoryFlagged: boolean("category_flagged").notNull().default(false), // New category needs admin approval
   adminNotes: text("admin_notes"), // Admin notes for category approval or other flags
+  duplicateReportId: varchar("duplicate_report_id"), // Links to duplicate detection system
+  automaticTransitions: boolean("automatic_transitions").notNull().default(true), // Allow auto status changes based on dates
 });
 
 export const notifications = pgTable("notifications", {

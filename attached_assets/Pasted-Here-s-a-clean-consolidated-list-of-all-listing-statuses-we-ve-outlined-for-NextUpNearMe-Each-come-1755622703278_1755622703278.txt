@@ -1,0 +1,90 @@
+Here’s a clean, consolidated list of all listing statuses we’ve outlined for NextUpNearMe. Each comes with a short description so it’s clear how they’re used in the system:
+
+
+---
+
+Core Lifecycle Statuses
+
+1. Draft – Business/event has started the form but hasn’t submitted yet. Not visible publicly.
+
+
+2. Pending Review – Submitted by user but waiting for admin verification (for free listings).
+
+
+3. Under Review – For paid (Tier 3/Featured) listings: auto-published but flagged internally for backend admin review.
+
+
+4. Approved / Live – Verified and visible to the public in search results.
+
+
+5. Featured (Tier 3) – Premium tier, prioritized placement, live immediately after payment.
+
+
+6. Sponsored – Sponsored listing beyond Featured logic (e.g., category sponsor, city sponsor).
+
+
+
+
+---
+
+Special Visibility Statuses
+
+7. Recently Opened – Auto-applied for 30 days after the opening date; highlighted in search and city/category pages.
+
+
+8. Open Today – Event/business opening date is today; used for special spotlight.
+
+
+9. Coming Soon – Displayed before the opening date; included in “Upcoming” searches.
+
+
+10. Date Pending – Business hasn’t confirmed exact date; tagged with estimated time frame (e.g., Fall 2025).
+
+
+
+
+---
+
+Problem / Flag Statuses
+
+11. Duplicate Suspected – Flagged by system for possible duplicate (business name + address match). Needs admin action.
+
+
+12. Flagged / Reported – User-submitted report that listing info is inaccurate. Sent to admin queue for review.
+
+
+13. Rejected – Admin determined it’s invalid (spam, duplicate, non-relevant). Not visible.
+
+
+
+
+---
+
+End-of-Life Statuses
+
+14. Expired – Reached natural visibility end:
+
+
+
+Business: 30 days post-opening date.
+
+Event: 1 day after event date.
+
+
+15. Archived – Kept for SEO and history; visible but marked with “This listing is archived.” Optional noindex.
+
+
+16. Deleted – Fully removed from system by admin (last resort, usually spam or malicious).
+
+
+
+
+---
+
+✅ This covers every stage from creation → live → post-expiration, including special statuses (e.g., “Recently Opened,” “Date Pending”), spam-prevention statuses, and archival for SEO.
+
+
+---
+
+Do you want me to also map each status to allowed actions (e.g., editable by business owner, visible to public, internal-only)? That would make this more of a ready-to-use status matrix for your devs.
+

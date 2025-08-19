@@ -41,6 +41,7 @@ The design system uses CSS custom properties for theming, supporting light and d
 - **Featured Business Priority**: Tier 3 (Featured) businesses always appear at the top of all searches and listings, regardless of the selected sort option, ensuring maximum visibility for premium subscribers.
 - **Smart Sorting System**: Default sorting shows "Most Recent" opened businesses first, with "Soonest Opening" and "Featured First" as additional options. The system prioritizes recently opened businesses to highlight new opportunities.
 - **SEO Implementation**: Comprehensive URL structure, dynamic meta tags, extensive structured data (LocalBusiness, ItemList, FAQPage, Event, BreadcrumbList), SEO templates for all page types, friendly URLs, internal linking, canonical URLs, Open Graph, and technical SEO optimizations.
+- **Comprehensive Status System**: 16 distinct listing statuses covering complete lifecycle from draft to deletion, including core lifecycle (Draft, Pending Review, Under Review, Approved/Live, Featured, Sponsored), special visibility (Recently Opened, Open Today, Coming Soon, Date Pending), problem flags (Duplicate Suspected, Flagged/Reported, Rejected), and end-of-life states (Expired, Archived, Deleted). Automated status transitions based on dates and business rules with manual admin override capabilities.
 
 ## External Dependencies
 
