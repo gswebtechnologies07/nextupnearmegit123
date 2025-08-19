@@ -116,14 +116,14 @@ const LISTING_TIERS = [
   {
     name: "Enhanced",
     price: "$9.99",
-    duration: "30 days + dashboard",
+    duration: "",
     features: [
       "Everything in Free",
-      "Photo gallery (up to 5 images)",
       "Detailed business description",
       "Social media links",
       "Special offers section",
-      "Dashboard to manage listing"
+      "Weekly stats email",
+      "All business/event information unblocked"
     ],
     color: "border-blue-300",
     popular: true
@@ -131,15 +131,15 @@ const LISTING_TIERS = [
   {
     name: "Featured",
     price: "$29.99",
-    duration: "30 days",
+    duration: "",
     features: [
       "Everything in Enhanced",
-      "Photo gallery (up to 5 images)",
       "Featured badge and placement",
       "Homepage spotlight",
       "Newsletter inclusion",
       "Available based on subcategory availability",
-      "Advanced dashboard and analytics"
+      "Weekly stats email",
+      "All business/event information unblocked"
     ],
     color: "border-yellow-400",
     popular: false
