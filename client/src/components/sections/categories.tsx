@@ -28,7 +28,7 @@ export default function Categories() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {HOME_PAGE_CATEGORIES.map((category) => (
+          {HOME_PAGE_CATEGORIES.slice(0, 4).map((category) => (
             <button
               key={category.id}
               onClick={() => handleCategoryClick(category.id)}
