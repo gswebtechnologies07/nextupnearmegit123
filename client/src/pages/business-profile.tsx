@@ -953,101 +953,13 @@ export default function BusinessProfile() {
                   </DialogContent>
                 </Dialog>
 
-                {/* Featured CTA for Tier 3 only */}
+                {/* Featured highlight for Tier 3 - customer focused */}
                 {business.tier === "tier3" && (
                   <div className="bg-gradient-to-r from-accent to-accent/80 text-white p-3 rounded-lg text-center">
-                    <p className="font-semibold text-sm">Opening Day Blast</p>
-                    <p className="text-xs opacity-90">Featured in {business.city} Today</p>
+                    <p className="font-semibold text-sm">Featured Business</p>
+                    <p className="text-xs opacity-90">Opening Soon in {business.city}</p>
                   </div>
                 )}
-
-                <Dialog open={alertDialogOpen} onOpenChange={setAlertDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" data-testid="button-alert">
-                      <Flag className="w-4 h-4 mr-2" />
-                      Set Featured Alert
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Set Featured Spot Alert</DialogTitle>
-                      <DialogDescription>
-                        Get notified when a featured spot becomes available in the {business.category} category.
-                        You'll have 15 minutes to claim the spot.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="alert-email">Your Email Address</Label>
-                        <Input
-                          id="alert-email"
-                          type="email"
-                          placeholder="Enter your email"
-                          value={alertEmail}
-                          onChange={(e) => setAlertEmail(e.target.value)}
-                          className="mt-1"
-                        />
-                      </div>
-                      <Button 
-                        onClick={handleSetAlert} 
-                        className="w-full"
-                        disabled={alertMutation.isPending}
-                      >
-                        {alertMutation.isPending ? (
-                          "Setting Alert..."
-                        ) : (
-                          <>
-                            <Bell className="w-4 h-4 mr-2" />
-                            Set Alert
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-
-                <Dialog open={flagDialogOpen} onOpenChange={setFlagDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" size="sm" data-testid="button-flag">
-                      <Flag className="w-4 h-4 mr-2" />
-                      Report
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Report Business</DialogTitle>
-                      <DialogDescription>
-                        Help us maintain quality by reporting any issues with this listing.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="flag-reason">Reason for reporting</Label>
-                        <Input
-                          id="flag-reason"
-                          placeholder="e.g., Inappropriate content, incorrect information..."
-                          value={flagReason}
-                          onChange={(e) => setFlagReason(e.target.value)}
-                          className="mt-1"
-                        />
-                      </div>
-                      <Button 
-                        onClick={() => flagMutation.mutate(flagReason)} 
-                        className="w-full"
-                        disabled={flagMutation.isPending || !flagReason.trim()}
-                      >
-                        {flagMutation.isPending ? (
-                          "Submitting Report..."
-                        ) : (
-                          <>
-                            <Flag className="w-4 h-4 mr-2" />
-                            Submit Report
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
               </div>
             </div>
 
@@ -1511,127 +1423,19 @@ export default function BusinessProfile() {
               </CardContent>
             </Card>
 
-            {/* Opening Day Spotlight - Tier 3 only */}
+            {/* Featured Business Badge - Tier 3 only */}
             {business.tier === "tier3" && (
               <Card className="border-accent bg-gradient-to-br from-accent/5 to-accent/10">
                 <CardHeader>
                   <CardTitle className="flex items-center text-accent">
                     <Star className="w-5 h-5 mr-2" />
-                    Opening Day Spotlight
+                    Featured {business.type === "event" ? "Event" : "Business"}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="bg-white rounded-lg p-4 mb-4">
-                    <h4 className="font-semibold text-gray-900 mb-2">Featured in {business.city} Today</h4>
-                    <p className="text-sm text-gray-600 mb-3">
-                      This {business.type === "event" ? "event" : "business"} gets city-wide promotion and priority placement.
-                    </p>
-                    <div className="space-y-2">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Profile Views</span>
-                        <span className="font-medium text-accent">1,247</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Notify Me Signups</span>
-                        <span className="font-medium text-accent">89</span>
-                      </div>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-gray-600">Social Shares</span>
-                        <span className="font-medium text-accent">23</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <Button size="sm" className="bg-accent hover:bg-accent/90 text-white">
-                      View Performance Dashboard
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-            
-            {/* Upgrade CTA - Tier 1 only */}
-            {business.tier === "free" && (
-              <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100">
-                <CardHeader>
-                  <CardTitle className="text-blue-800 flex items-center">
-                    <Star className="w-5 h-5 mr-2" />
-                    Unlock Your Business Profile
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="bg-white rounded-lg p-4 mb-4">
-                    <h4 className="font-semibold text-gray-900 mb-3">What you're missing:</h4>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex items-center text-gray-700">
-                        <Phone className="w-4 h-4 mr-2 text-blue-600" />
-                        <span>Phone & email contact</span>
-                      </div>
-                      <div className="flex items-center text-gray-700">
-                        <Globe className="w-4 h-4 mr-2 text-blue-600" />
-                        <span>Website & social media links</span>
-                      </div>
-                      <div className="flex items-center text-gray-700">
-                        <MapPin className="w-4 h-4 mr-2 text-blue-600" />
-                        <span>Full address & interactive map</span>
-                      </div>
-                      <div className="flex items-center text-gray-700">
-                        <Users className="w-4 h-4 mr-2 text-blue-600" />
-                        <span>Customer engagement tools</span>
-                      </div>
-                      <div className="flex items-center text-gray-700">
-                        <DollarSign className="w-4 h-4 mr-2 text-blue-600" />
-                        <span>Launch promotions & offers</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="text-center">
-                    <p className="text-blue-700 text-sm mb-3 font-medium">
-                      Get 3x more customer engagement
-                    </p>
-                    <Button 
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                    >
-                      Upgrade to Basic Listing - $9.99
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-            
-            {/* Featured Upgrade CTA - Tier 2 only */}
-            {business.tier === "tier2" && (
-              <Card className="border-accent bg-accent/5">
-                <CardHeader>
-                  <CardTitle className="text-accent flex items-center">
-                    <Star className="w-5 h-5 mr-2" />
-                    Become Featured
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-700 text-sm mb-4">
-                    Get premium visibility with spotlight placement and performance tracking.
+                  <p className="text-sm text-gray-600">
+                    This {business.type === "event" ? "event" : "business"} is featured for enhanced visibility and is highlighted across {business.city}.
                   </p>
-                  <div className="space-y-2 text-sm text-gray-700">
-                    <div className="flex items-center">
-                      <Star className="w-4 h-4 mr-2 text-accent" />
-                      <span>Priority search placement</span>
-                    </div>
-                    <div className="flex items-center">
-                      <Bell className="w-4 h-4 mr-2 text-accent" />
-                      <span>Opening day city-wide blast</span>
-                    </div>
-                    <div className="flex items-center">
-                      <Users className="w-4 h-4 mr-2 text-accent" />
-                      <span>Performance analytics</span>
-                    </div>
-                  </div>
-                  <Button 
-                    className="w-full mt-4 bg-accent hover:bg-accent/90"
-                    size="sm"
-                  >
-                    Upgrade to Featured
-                  </Button>
                 </CardContent>
               </Card>
             )}
