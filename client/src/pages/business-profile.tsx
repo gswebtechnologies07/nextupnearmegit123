@@ -894,7 +894,7 @@ export default function BusinessProfile() {
                   </>
                 )}
                 
-                {/* Tier 2 & 3 - Enhanced CTAs */}
+                {/* Tier 2 & 3 - Enhanced CTAs plus share */}
                 {business.tier !== "free" && (
                   <>
                     <Button className="bg-accent hover:bg-accent/90 text-white" data-testid="button-notify">
@@ -917,16 +917,17 @@ export default function BusinessProfile() {
                         </a>
                       </Button>
                     )}
-                  </>
-                )}
-                
-                <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button variant="outline" data-testid="button-share">
+                    <Button variant="outline" data-testid="button-share" onClick={() => setShareDialogOpen(true)}>
                       <Share2 className="w-4 h-4 mr-2" />
                       Share This Listing
                     </Button>
-                  </DialogTrigger>
+                  </>
+                )}
+                
+
+                
+                {/* Share dialog - only show once outside of tier-specific CTAs */}
+                <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
                   <DialogContent>
                     <DialogHeader>
                       <DialogTitle>Share {business.name}</DialogTitle>
@@ -1351,33 +1352,69 @@ export default function BusinessProfile() {
                 </CardContent>
               </Card>
               
-              {/* Map Preview - Tier 2 gets static, Tier 3 gets interactive */}
+              {/* Map Preview - Static for Tier 2, Interactive for Tier 3 */}
               <Card>
                 <CardHeader>
                   <CardTitle>Location</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {business.tier === "tier3" ? (
-                    <div className="bg-gray-100 rounded-lg p-8 text-center">
-                      <MapPin className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                      <p className="text-gray-600 font-medium">Interactive Map Module</p>
-                      <p className="text-sm text-gray-500 mt-2">Zoom, directions, save location</p>
-                      <div className="flex justify-center space-x-4 mt-4">
-                        <Button size="sm" variant="outline">
+                    /* Interactive Map for Tier 3 */
+                    <div className="space-y-4">
+                      <div className="rounded-lg overflow-hidden">
+                        <img 
+                          src={`https://maps.googleapis.com/maps/api/staticmap?center=${encodeURIComponent(business.address + ', ' + business.city + ', ' + business.state)}&zoom=15&size=400x300&markers=color:red%7C${encodeURIComponent(business.address + ', ' + business.city + ', ' + business.state)}&key=demo`}
+                          alt="Business location map"
+                          className="w-full h-64 object-cover cursor-pointer"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                            target.nextElementSibling?.classList.remove('hidden');
+                          }}
+                        />
+                        <div className="hidden bg-gray-100 p-8 text-center h-64 flex items-center justify-center">
+                          <div>
+                            <MapPin className="w-12 h-12 mx-auto text-gray-300 mb-4" />
+                            <p className="text-gray-400 font-medium">Interactive Map</p>
+                            <p className="text-sm text-gray-400 mt-2">
+                              {business.address}, {business.city}, {business.state} {business.zipCode}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Button variant="outline" size="sm" className="w-full">
                           <Navigation className="w-4 h-4 mr-2" />
                           Get Directions
                         </Button>
-                        <Button size="sm" variant="outline">
+                        <Button variant="outline" size="sm" className="w-full">
                           <Star className="w-4 h-4 mr-2" />
                           Save Location
                         </Button>
                       </div>
                     </div>
                   ) : (
-                    <div className="bg-gray-100 rounded-lg p-8 text-center">
-                      <MapPin className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                      <p className="text-gray-600 font-medium">Map Preview</p>
-                      <p className="text-sm text-gray-500 mt-2">{business.address}</p>
+                    /* Static Map for Tier 2 */
+                    <div className="rounded-lg overflow-hidden">
+                      <img 
+                        src={`https://maps.googleapis.com/maps/api/staticmap?center=${encodeURIComponent(business.address + ', ' + business.city + ', ' + business.state)}&zoom=15&size=400x300&markers=color:red%7C${encodeURIComponent(business.address + ', ' + business.city + ', ' + business.state)}&key=demo`}
+                        alt="Business location map"
+                        className="w-full h-64 object-cover"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = 'none';
+                          target.nextElementSibling?.classList.remove('hidden');
+                        }}
+                      />
+                      <div className="hidden bg-gray-100 p-8 text-center h-64 flex items-center justify-center">
+                        <div>
+                          <MapPin className="w-12 h-12 mx-auto text-gray-300 mb-4" />
+                          <p className="text-gray-400 font-medium">Static Map Preview</p>
+                          <p className="text-sm text-gray-400 mt-2">
+                            {business.address}, {business.city}, {business.state} {business.zipCode}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </CardContent>
