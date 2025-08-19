@@ -249,7 +249,7 @@ export default function JustOpened() {
                   size="sm" 
                   className="flex-1 bg-num-teal hover:bg-num-dark-teal text-white text-xs sm:text-sm px-3 py-2"
                   data-testid="button-learn-more"
-                  onClick={() => setLocation(`/business/${business.id}`)}
+                  onClick={() => setLocation(`/business/${business.id}?context=just-opened`)}
                 >
                   Learn More
                 </Button>

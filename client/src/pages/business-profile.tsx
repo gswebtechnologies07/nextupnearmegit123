@@ -610,8 +610,7 @@ export default function BusinessProfile() {
     
     // If coming from Just Opened section (recently opened businesses)
     if (currentBusiness?.status === "recently-opened" || 
-        referrer.includes("filter=just-opened") ||
-        urlParams.get('filter') === 'just-opened') {
+        urlParams.get('context') === 'just-opened') {
       const recentlyOpenedBusinesses = MOCK_LISTINGS.filter(business => 
         business.status === "recently-opened"
       );
@@ -885,7 +884,7 @@ export default function BusinessProfile() {
             {/* Back button - smart navigation based on business type */}
             <Link href={
               navigation?.navigationContext === "just-opened" 
-                ? "/city/all?filter=just-opened"
+                ? "/"
                 : navigation?.navigationContext === "featured" 
                   ? "/" 
                   : business?.city 
