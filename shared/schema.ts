@@ -21,6 +21,12 @@ export const businesses = pgTable("businesses", {
   phone: text("phone"),
   email: text("email"),
   website: text("website"),
+  socialMedia: json("social_media").$type<{
+    facebook?: string;
+    twitter?: string;
+    instagram?: string;
+    linkedin?: string;
+  }>(),
   openingDate: timestamp("opening_date"),
   status: text("status", { 
     enum: [

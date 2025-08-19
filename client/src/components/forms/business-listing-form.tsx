@@ -64,6 +64,12 @@ export default function BusinessListingForm({ onSuccess, className = "" }: Busin
       ownerEmail: "",
       phone: "",
       website: "",
+      socialMedia: {
+        facebook: "",
+        twitter: "",
+        instagram: "",
+        linkedin: ""
+      },
       tier: "free",
       listingType: "business",
       captchaVerified: false
@@ -314,6 +320,92 @@ export default function BusinessListingForm({ onSuccess, className = "" }: Busin
               </FormItem>
             )}
           />
+
+          {/* Social Media Fields - Only for Tier 2+ */}
+          {(form.watch("tier") === "tier2" || form.watch("tier") === "tier3") && (
+            <div className="space-y-4 p-4 bg-blue-50 rounded-lg border">
+              <h3 className="text-lg font-semibold text-gray-900">Social Media Links</h3>
+              <p className="text-sm text-gray-600">Add your social media profiles to help customers connect with you (Available for Enhanced and Featured listings)</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="socialMedia.facebook"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Facebook</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="url"
+                          placeholder="https://facebook.com/yourpage" 
+                          {...field} 
+                          data-testid="input-facebook"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="socialMedia.instagram"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Instagram</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="url"
+                          placeholder="https://instagram.com/yourhandle" 
+                          {...field} 
+                          data-testid="input-instagram"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="socialMedia.twitter"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Twitter/X</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="url"
+                          placeholder="https://twitter.com/yourhandle" 
+                          {...field} 
+                          data-testid="input-twitter"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="socialMedia.linkedin"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>LinkedIn</FormLabel>
+                      <FormControl>
+                        <Input 
+                          type="url"
+                          placeholder="https://linkedin.com/company/yourcompany" 
+                          {...field} 
+                          data-testid="input-linkedin"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </div>
+          )}
 
           <FormField
             control={form.control}

@@ -26,8 +26,10 @@ import {
   DollarSign,
   Users,
   Flag,
-  Navigation
+  Navigation,
+  Heart
 } from "lucide-react";
+import { SiFacebook, SiInstagram, SiX, SiLinkedin } from "react-icons/si";
 import { type Business } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
@@ -67,6 +69,12 @@ export default function BusinessProfile() {
         phone: "(512) 555-0123",
         email: "hello@coffeelab.com",
         website: "https://coffeelab.com",
+        socialMedia: {
+          facebook: "https://facebook.com/coffeelab",
+          instagram: "https://instagram.com/coffeelab",
+          twitter: "",
+          linkedin: ""
+        },
         isFeatured: true,
         isJustOpened: false
       },
@@ -88,6 +96,12 @@ export default function BusinessProfile() {
         phone: "(512) 555-0456",
         email: "info@verdefitness.com",
         website: "https://verdefitness.com",
+        socialMedia: {
+          facebook: "",
+          instagram: "https://instagram.com/verdefitness",
+          twitter: "https://twitter.com/verdefitness",
+          linkedin: ""
+        },
         isFeatured: false,
         isJustOpened: true
       },
@@ -1255,27 +1269,96 @@ export default function BusinessProfile() {
               </Card>
               
               {/* Social Media Links - Tier 2 & 3 only */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Follow Us</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Button variant="outline" size="sm" className="w-full">
-                      <span className="text-blue-600">Facebook</span>
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full">
-                      <span className="text-pink-600">Instagram</span>
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full">
-                      <span className="text-black">TikTok</span>
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full">
-                      <span className="text-blue-700">LinkedIn</span>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+              {/* Social Media - Only for Tier 2+ */}
+              {(business.tier === "tier2" || business.tier === "tier3") && business.socialMedia && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Heart className="w-5 h-5" />
+                      Follow Us
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      {business.socialMedia.facebook && (
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="w-full"
+                          asChild
+                        >
+                          <a 
+                            href={business.socialMedia.facebook} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            data-testid="link-facebook"
+                          >
+                            <SiFacebook className="w-4 h-4 mr-2 text-blue-600" />
+                            Facebook
+                          </a>
+                        </Button>
+                      )}
+                      
+                      {business.socialMedia.instagram && (
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="w-full"
+                          asChild
+                        >
+                          <a 
+                            href={business.socialMedia.instagram} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            data-testid="link-instagram"
+                          >
+                            <SiInstagram className="w-4 h-4 mr-2 text-pink-600" />
+                            Instagram
+                          </a>
+                        </Button>
+                      )}
+                      
+                      {business.socialMedia.twitter && (
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="w-full"
+                          asChild
+                        >
+                          <a 
+                            href={business.socialMedia.twitter} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            data-testid="link-twitter"
+                          >
+                            <SiX className="w-4 h-4 mr-2 text-black" />
+                            X (Twitter)
+                          </a>
+                        </Button>
+                      )}
+                      
+                      {business.socialMedia.linkedin && (
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="w-full"
+                          asChild
+                        >
+                          <a 
+                            href={business.socialMedia.linkedin} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            data-testid="link-linkedin"
+                          >
+                            <SiLinkedin className="w-4 h-4 mr-2 text-blue-700" />
+                            LinkedIn
+                          </a>
+                        </Button>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
               
               {/* Map Preview - Static for Tier 2, Interactive for Tier 3 */}
               <Card>
