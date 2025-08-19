@@ -101,7 +101,7 @@ const RECENTLY_OPENED = [
 ];
 
 export default function JustOpened() {
-  const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
+  const [selectedCity, setSelectedCity] = useState('all'); // Start with 'all' to show all businesses
   const [, setLocation] = useLocation();
 
   const handleShare = async (business: typeof RECENTLY_OPENED[0]) => {
