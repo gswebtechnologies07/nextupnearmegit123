@@ -108,8 +108,7 @@ const LISTING_TIERS = [
       "Generic business description", 
       "Opening date display",
       "Category placement",
-      "Mobile-friendly profile",
-      "Listed from posted date until 30 days after opening (events until event day)"
+      "Mobile-friendly profile"
     ],
     color: "border-gray-200",
     popular: false
@@ -126,8 +125,7 @@ const LISTING_TIERS = [
       "Social media links",
       "Special offers section", 
       "Weekly stats email",
-      "All business/event information unblocked",
-      "Listed from posted date until 30 days after opening (events until event day)"
+      "All business/event information unblocked"
     ],
     color: "border-blue-300",
     popular: true
@@ -143,8 +141,7 @@ const LISTING_TIERS = [
       "Newsletter inclusion",
       "Available based on subcategory availability",
       "Weekly stats email",
-      "All business/event information unblocked",
-      "Listed from posted date until 30 days after opening (events until event day)"
+      "All business/event information unblocked"
     ],
     color: "border-yellow-400",
     popular: false
@@ -306,8 +303,11 @@ export default function HowItWorksFull() {
             <h2 className="text-3xl md:text-4xl font-bold text-dark-navy mb-4" data-testid="listing-tiers-title">
               Choose Your Listing Tier
             </h2>
-            <p className="text-xl text-slate-custom max-w-2xl mx-auto">
+            <p className="text-xl text-slate-custom max-w-2xl mx-auto mb-2">
               One-time payment packages that best fit your business needs and budget
+            </p>
+            <p className="text-sm text-slate-400 max-w-2xl mx-auto">
+              All listings active from posted date until 30 days after opening (events until event day)
             </p>
           </div>
 
