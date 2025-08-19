@@ -151,11 +151,11 @@ const MOCK_LISTINGS: Listing[] = [
     subcategory: "Bakery",
     city: "New York",
     neighborhood: "Brooklyn",
-    openingDate: "2025-03-10",
+    openingDate: "2025-01-05",
     image: "🥖",
     description: "Fresh artisan breads and pastries daily",
     tier: "tier2",
-    status: "upcoming",
+    status: "recently-opened",
     type: "business"
   },
   {
@@ -180,11 +180,11 @@ const MOCK_LISTINGS: Listing[] = [
     subcategory: "Restaurant",
     city: "Chicago",
     neighborhood: "Downtown",
-    openingDate: "2025-03-20",
+    openingDate: "2024-12-20",
     image: "🍕",
     description: "Authentic Chicago deep dish pizza",
     tier: "tier2",
-    status: "upcoming",
+    status: "recently-opened",
     type: "business"
   },
   // San Francisco listings  
@@ -195,11 +195,11 @@ const MOCK_LISTINGS: Listing[] = [
     subcategory: "Gym",
     city: "San Francisco",
     neighborhood: "Mission District",
-    openingDate: "2025-04-05",
+    openingDate: "2025-01-15",
     image: "🏃‍♂️",
     description: "State-of-the-art fitness facility",
     tier: "tier3",
-    status: "upcoming",
+    status: "recently-opened",
     type: "business"
   },
   // Denver listings
@@ -210,11 +210,11 @@ const MOCK_LISTINGS: Listing[] = [
     subcategory: "Coffee Shop",
     city: "Denver",
     neighborhood: "Capitol Hill",
-    openingDate: "2025-03-15",
+    openingDate: "2025-01-10",
     image: "☕",
     description: "Locally roasted coffee with mountain views",
     tier: "tier2",
-    status: "upcoming",
+    status: "recently-opened",
     type: "business"
   },
   {
@@ -252,11 +252,11 @@ const MOCK_LISTINGS: Listing[] = [
     subcategory: "Restaurant",
     city: "Miami",
     neighborhood: "South Beach",
-    openingDate: "2025-03-25",
+    openingDate: "2024-12-28",
     image: "🌴",
     description: "Fresh seafood with ocean views",
     tier: "tier3",
-    status: "upcoming",
+    status: "recently-opened",
     type: "business"
   },
   // Additional tier examples for Denver
