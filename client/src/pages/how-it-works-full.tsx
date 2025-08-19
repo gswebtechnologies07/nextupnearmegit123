@@ -67,9 +67,9 @@ const STEPS_FOR_BUSINESSES = [
   {
     step: 1,
     icon: Building,
-    title: "List Your Business",
+    title: "List Your Business or Event",
     description: "Choose from our three listing tiers: Free, Enhanced ($9.99), or Featured ($29.99).",
-    details: "Free listings include basic business information. Enhanced adds photos and detailed descriptions. Featured gets premium placement and extended visibility.",
+    details: "One-time payment for all tiers. Free listings include basic information. Enhanced adds photos and detailed descriptions. Featured gets premium placement and extended visibility.",
     color: "bg-blue-100 text-blue-600"
   },
   {
@@ -102,27 +102,29 @@ const LISTING_TIERS = [
   {
     name: "Free",
     price: "$0",
-    duration: "30 days",
+    duration: "One-time payment",
     features: [
       "Basic business listing",
-      "Location and contact info",
+      "Location and contact info", 
       "Opening date display",
       "Category placement",
-      "Mobile-friendly profile"
+      "Mobile-friendly profile",
+      "Listed until 30 days after opening"
     ],
     color: "border-gray-200",
     popular: false
   },
   {
-    name: "Enhanced",
+    name: "Enhanced", 
     price: "$9.99",
-    duration: "",
+    duration: "One-time payment",
     features: [
       "Everything in Free",
       "Detailed business description",
       "Social media links",
-      "Special offers section",
+      "Special offers section", 
       "Weekly stats email",
+      "Listed until 30 days after opening",
       "All business/event information unblocked"
     ],
     color: "border-blue-300",
@@ -131,7 +133,7 @@ const LISTING_TIERS = [
   {
     name: "Featured",
     price: "$29.99",
-    duration: "",
+    duration: "One-time payment",
     features: [
       "Everything in Enhanced",
       "Featured badge and placement",
@@ -139,7 +141,8 @@ const LISTING_TIERS = [
       "Newsletter inclusion",
       "Available based on subcategory availability",
       "Weekly stats email",
-      "All business/event information unblocked"
+      "All business/event information unblocked",
+      "Listed until 30 days after opening"
     ],
     color: "border-yellow-400",
     popular: false
@@ -302,7 +305,7 @@ export default function HowItWorksFull() {
               Choose Your Listing Tier
             </h2>
             <p className="text-xl text-slate-custom max-w-2xl mx-auto">
-              Select the package that best fits your business needs and budget
+              One-time payment packages that best fit your business needs and budget
             </p>
           </div>
 
@@ -349,6 +352,34 @@ export default function HowItWorksFull() {
                 </CardContent>
               </Card>
             ))}
+          </div>
+
+          {/* Listing Duration Information */}
+          <div className="max-w-4xl mx-auto mt-12 p-6 bg-blue-50 rounded-lg border border-blue-200">
+            <div className="text-center mb-4">
+              <Clock className="w-8 h-8 text-blue-600 mx-auto mb-2" />
+              <h3 className="text-xl font-semibold text-dark-navy">Listing Duration Policy</h3>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6 text-sm">
+              <div className="text-center">
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Building className="w-6 h-6 text-blue-600" />
+                </div>
+                <h4 className="font-medium text-dark-navy mb-2">Businesses</h4>
+                <p className="text-slate-custom">
+                  Listed from submission date until <strong>30 days after your opening date</strong>
+                </p>
+              </div>
+              <div className="text-center">
+                <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Calendar className="w-6 h-6 text-green-600" />
+                </div>
+                <h4 className="font-medium text-dark-navy mb-2">Events</h4>
+                <p className="text-slate-custom">
+                  Listed from submission date until <strong>the day after your event date</strong>
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>
