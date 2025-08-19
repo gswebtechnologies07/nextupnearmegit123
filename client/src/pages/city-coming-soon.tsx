@@ -217,6 +217,8 @@ export default function CityComingSoonPage() {
                         setLocation(`/city/${citySlug}`);
                       } else {
                         console.log("⏳ Navigating to main coming soon page");
+                        // Store the searched city name for the coming soon page
+                        localStorage.setItem('searchedCityName', searchCityQuery);
                         setLocation(`/coming-soon`);
                       }
                     } else {

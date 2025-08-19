@@ -18,17 +18,18 @@ export default function Hero() {
   const handleCitySelect = (city: { name: string; state: string; country: string }) => {
     console.log("Selected city:", city);
     
-    // Check if city is launched (Austin, New York, Brooklyn, Manhattan for now)
-    const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan'];
+    // Check if city is launched 
+    const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'chicago', 'san francisco', 'miami', 'denver'];
     const isLaunched = launchedCities.includes(city.name.toLowerCase());
     
     if (isLaunched) {
       // Navigate to city listings page
-      setLocation(`/city/${city.name.toLowerCase()}`);
-    } else {
-      // Navigate to coming soon page
       const citySlug = city.name.toLowerCase().replace(/\s+/g, '-');
-      setLocation(`/city/${citySlug}/coming-soon`);
+      setLocation(`/city/${citySlug}`);
+    } else {
+      // Store the searched city name for the coming soon page
+      localStorage.setItem('searchedCityName', city.name);
+      setLocation(`/coming-soon`);
     }
   };
 

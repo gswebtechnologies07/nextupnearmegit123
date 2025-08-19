@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import SEOHead from "@/components/layout/seo-head";
@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Bell, Share2, Users, Building, Heart, MapPin, ArrowLeft, CheckCircle } from "lucide-react";
+import { Bell, Share2, Users, Building, Heart, MapPin, ArrowLeft, CheckCircle, Mail, MessageCircle, Facebook, Twitter } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -16,6 +16,18 @@ import { SEOTemplates, H1Templates } from "@/lib/seo";
 export default function ComingSoonPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+
+  // Get city from URL params if it exists
+  const [cityName, setCityName] = useState("");
+  
+  useEffect(() => {
+    // Check if we came from a city search - we can get this from localStorage or URL state
+    const searchedCity = localStorage.getItem('searchedCityName');
+    if (searchedCity) {
+      setCityName(searchedCity);
+      localStorage.removeItem('searchedCityName'); // Clean up
+    }
+  }, []);
 
   // Form states
   const [name, setName] = useState("");
@@ -128,10 +140,13 @@ export default function ComingSoonPage() {
         {/* Hero Section */}
         <div className="text-center mb-16">
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-dark-navy mb-6" data-testid="hero-title">
-            Coming Soon to Your City!
+            {cityName ? `Coming Soon to ${cityName}!` : 'Coming Soon to Your City!'}
           </h1>
           <p className="text-xl text-slate-custom mb-8 max-w-3xl mx-auto" data-testid="hero-description">
-            NextUpNearMe is expanding to cities nationwide. Be the first to discover new businesses and events opening in your area.
+            {cityName 
+              ? `NextUpNearMe isn't available in ${cityName} yet, but we're expanding soon! Be the first to discover new businesses and events when we launch.`
+              : 'NextUpNearMe is expanding to cities nationwide. Be the first to discover new businesses and events opening in your area.'
+            }
           </p>
 
           {/* Social Proof */}
@@ -405,7 +420,7 @@ export default function ComingSoonPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="flex flex-col sm:flex-row gap-4 justify-center mb-6">
                 <Button 
                   onClick={() => setShowShareOptions(!showShareOptions)}
                   variant="outline"
@@ -428,19 +443,121 @@ export default function ComingSoonPage() {
               
               {showShareOptions && (
                 <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                  <p className="text-sm text-gray-600 mb-3">Share this message:</p>
-                  <p className="text-sm bg-white p-3 rounded border italic">
-                    "Check out NextUpNearMe - discover new businesses and events opening in your area before anyone else! Coming soon to more cities."
-                  </p>
+                  <h4 className="font-medium mb-3">Share with Friends</h4>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    <Button
+                      onClick={() => {
+                        const message = "Check out NextUpNearMe - discover new businesses and events opening in your area before anyone else! Coming soon to more cities.";
+                        const url = `mailto:?subject=Check out NextUpNearMe&body=${encodeURIComponent(message + ' https://nextupnearme.com')}`;
+                        window.open(url);
+                      }}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                      data-testid="button-share-email"
+                    >
+                      <Mail size={16} />
+                      Email
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        const message = "Check out NextUpNearMe - discover new businesses and events opening in your area before anyone else!";
+                        const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://nextupnearme.com')}&quote=${encodeURIComponent(message)}`;
+                        window.open(url, '_blank', 'width=555,height=333');
+                      }}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                      data-testid="button-share-facebook"
+                    >
+                      <Facebook size={16} />
+                      Facebook
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        const message = "Check out NextUpNearMe - discover new businesses and events opening in your area before anyone else!";
+                        const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent('https://nextupnearme.com')}`;
+                        window.open(url, '_blank', 'width=555,height=333');
+                      }}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                      data-testid="button-share-twitter"
+                    >
+                      <Twitter size={16} />
+                      Twitter
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        const message = "Check out NextUpNearMe - discover new businesses and events opening in your area before anyone else! https://nextupnearme.com";
+                        const url = `sms:?body=${encodeURIComponent(message)}`;
+                        window.open(url);
+                      }}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                      data-testid="button-share-sms"
+                    >
+                      <MessageCircle size={16} />
+                      Text
+                    </Button>
+                  </div>
                 </div>
               )}
               
               {showBusinessOwnerShare && (
                 <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                  <p className="text-sm text-gray-600 mb-3">Share with business owners:</p>
-                  <p className="text-sm bg-white p-3 rounded border italic">
-                    "Launching a new business? Get pre-opening visibility with NextUpNearMe - the platform that helps locals discover what's opening before it opens!"
-                  </p>
+                  <h4 className="font-medium mb-3">Share with Business Owners</h4>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    <Button
+                      onClick={() => {
+                        const message = "Launching a new business? Get pre-opening visibility with NextUpNearMe - the platform that helps locals discover what's opening before it opens!";
+                        const url = `mailto:?subject=NextUpNearMe for Business Owners&body=${encodeURIComponent(message + ' https://nextupnearme.com')}`;
+                        window.open(url);
+                      }}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                      data-testid="button-share-business-email"
+                    >
+                      <Mail size={16} />
+                      Email
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        const message = "Launching a new business? Get pre-opening visibility with NextUpNearMe - the platform that helps locals discover what's opening before it opens!";
+                        const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://nextupnearme.com')}&quote=${encodeURIComponent(message)}`;
+                        window.open(url, '_blank', 'width=555,height=333');
+                      }}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                      data-testid="button-share-business-facebook"
+                    >
+                      <Facebook size={16} />
+                      Facebook
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        const message = "Launching a new business? Get pre-opening visibility with NextUpNearMe - the platform that helps locals discover what's opening before it opens!";
+                        const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent('https://nextupnearme.com')}`;
+                        window.open(url, '_blank', 'width=555,height=333');
+                      }}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                      data-testid="button-share-business-twitter"
+                    >
+                      <Twitter size={16} />
+                      Twitter
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        const message = "Launching a new business? Get pre-opening visibility with NextUpNearMe - the platform that helps locals discover what's opening before it opens! https://nextupnearme.com";
+                        const url = `sms:?body=${encodeURIComponent(message)}`;
+                        window.open(url);
+                      }}
+                      variant="outline"
+                      className="flex items-center gap-2"
+                      data-testid="button-share-business-sms"
+                    >
+                      <MessageCircle size={16} />
+                      Text
+                    </Button>
+                  </div>
                 </div>
               )}
             </CardContent>
