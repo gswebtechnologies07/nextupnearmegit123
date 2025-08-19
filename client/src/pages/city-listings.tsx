@@ -569,9 +569,18 @@ export default function CityListings() {
         params.append('city', actualCityName);
       }
       
+      // Debug logging
+      console.log('Frontend city query:', {
+        cityName,
+        actualCityName,
+        url: `/api/businesses?${params.toString()}`
+      });
+      
       // Fetch real data from API
       const response = await fetch(`/api/businesses?${params.toString()}`);
       const businesses = await response.json();
+      
+      console.log('API response:', businesses.length, 'businesses found');
       
       // Convert API data to Listing format
       let converted: Listing[] = businesses.map((business: any) => ({
