@@ -298,6 +298,132 @@ export default function BusinessProfile() {
         website: "https://oceandrivebistro.com",
         isFeatured: true,
         isJustOpened: false
+      },
+      // Additional tier examples for Denver
+      {
+        id: "13",
+        name: "Basic Burger Joint",
+        category: "Food & Drink",
+        subcategory: "Fast Food",
+        city: "Denver",
+        state: "CO",
+        neighborhood: "Capitol Hill",
+        estimatedTimeframe: "Late Spring 2025",
+        image: "🍔",
+        description: "Classic burgers and fries. Simple, honest food at affordable prices. We focus on quality ingredients without the fancy extras.",
+        tier: "free",
+        status: "upcoming",
+        type: "business",
+        address: "2245 Colfax Ave, Denver, CO 80205",
+        phone: "(303) 555-2245",
+        email: "info@basicburgerdenver.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "14",
+        name: "Denver Premium Spa",
+        category: "Health & Beauty",
+        subcategory: "Spa",
+        city: "Denver",
+        state: "CO",
+        neighborhood: "Cherry Creek",
+        openingDate: "2025-04-10",
+        image: "💆‍♀️",
+        description: "Luxury spa treatments and wellness services. Rejuvenate your mind and body with our premium treatments including massages, facials, and wellness therapies in an elegant setting.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "business",
+        address: "3000 E 1st Ave, Denver, CO 80206",
+        phone: "(303) 555-3000",
+        email: "bookings@denverpremiumspa.com",
+        website: "https://denverpremiumspa.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "15",
+        name: "Mountain Peak Luxury Resort",
+        category: "Hotels & Lodging",
+        subcategory: "Resort",
+        city: "Denver",
+        state: "CO",
+        neighborhood: "Downtown",
+        openingDate: "2025-05-01",
+        image: "🏔️",
+        description: "5-star mountain resort with panoramic views. Experience unparalleled luxury with our world-class amenities, Michelin-starred dining, and breathtaking Rocky Mountain vistas. Your exclusive alpine retreat awaits.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "business",
+        address: "1500 17th St, Denver, CO 80202",
+        phone: "(303) 555-1500",
+        email: "reservations@mountainpeakresort.com",
+        website: "https://mountainpeakresort.com",
+        isFeatured: true,
+        isJustOpened: false
+      },
+      // Additional tier examples for Austin
+      {
+        id: "16",
+        name: "Simple Auto Repair",
+        category: "Automotive",
+        subcategory: "Auto Repair",
+        city: "Austin",
+        state: "TX",
+        neighborhood: "North Austin",
+        estimatedTimeframe: "Summer 2025",
+        image: "🔧",
+        description: "Basic automotive repair services. Honest, reliable car repair at fair prices. We handle routine maintenance and basic repairs to keep your vehicle running smoothly.",
+        tier: "free",
+        status: "upcoming",
+        type: "business",
+        address: "1234 N Lamar Blvd, Austin, TX 78756",
+        phone: "(512) 555-1234",
+        email: "service@simpleautoaustin.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "17",
+        name: "Austin Business Center",
+        category: "Professional Services",
+        subcategory: "Office Space",
+        city: "Austin",
+        state: "TX",
+        neighborhood: "Downtown",
+        openingDate: "2025-04-20",
+        image: "🏢",
+        description: "Professional office spaces and meeting rooms. Modern workspace solutions for growing businesses. Features include high-speed internet, conference facilities, and flexible lease terms.",
+        tier: "tier2",
+        status: "upcoming",
+        type: "business",
+        address: "500 W 2nd St, Austin, TX 78701",
+        phone: "(512) 555-0500",
+        email: "leasing@austinbusinesscenter.com",
+        website: "https://austinbusinesscenter.com",
+        isFeatured: false,
+        isJustOpened: false
+      },
+      {
+        id: "18",
+        name: "Elite Country Club",
+        category: "Recreation & Entertainment",
+        subcategory: "Golf Course",
+        city: "Austin",
+        state: "TX",
+        neighborhood: "West Austin",
+        openingDate: "2025-06-01",
+        image: "⛳",
+        description: "Exclusive golf club and country club experience. Championship 18-hole golf course designed by renowned architects, luxury clubhouse, fine dining, and exclusive member amenities. By invitation only.",
+        tier: "tier3",
+        status: "upcoming",
+        type: "business",
+        address: "12000 Bee Caves Rd, Austin, TX 78738",
+        phone: "(512) 555-1200",
+        email: "membership@elitecountryclub.com",
+        website: "https://elitecountryclub.com",
+        isFeatured: true,
+        isJustOpened: false
       }
     ];
 
@@ -571,9 +697,19 @@ export default function BusinessProfile() {
                   <h1 className="text-3xl font-bold text-gray-900" data-testid="business-name">
                     {business.name || 'Business Name'}
                   </h1>
-                  {isFeatured && (
+                  {business.tier === "tier3" && (
                     <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white font-medium">
-                      ⭐ Featured
+                      ⭐ Featured Business
+                    </Badge>
+                  )}
+                  {business.tier === "tier2" && (
+                    <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium">
+                      Premium Business
+                    </Badge>
+                  )}
+                  {business.tier === "free" && (
+                    <Badge variant="secondary" className="bg-gray-100 text-gray-700 font-medium">
+                      Free Listing
                     </Badge>
                   )}
                   {isJustOpened && (
@@ -743,6 +879,79 @@ export default function BusinessProfile() {
             </div>
           </div>
         </div>
+
+        {/* Tier Benefits Section */}
+        {business.tier && (
+          <div className="bg-gradient-to-r from-gray-50 to-white rounded-xl p-6 mb-8 border border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-900 mb-4">
+              {business.tier === "tier3" && "⭐ Featured Business Benefits"}
+              {business.tier === "tier2" && "💼 Premium Business Benefits"}
+              {business.tier === "free" && "📋 Free Listing Benefits"}
+            </h3>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {business.tier === "tier3" && (
+                <>
+                  <div className="flex items-center space-x-2 text-sm text-gray-700">
+                    <Star className="w-4 h-4 text-accent" />
+                    <span>Featured placement in listings</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-gray-700">
+                    <Globe className="w-4 h-4 text-accent" />
+                    <span>Enhanced business profile</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-gray-700">
+                    <Users className="w-4 h-4 text-accent" />
+                    <span>Priority customer support</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-gray-700">
+                    <Bell className="w-4 h-4 text-accent" />
+                    <span>Advanced notification options</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-gray-700">
+                    <DollarSign className="w-4 h-4 text-accent" />
+                    <span>Business dashboard access</span>
+                  </div>
+                </>
+              )}
+              {business.tier === "tier2" && (
+                <>
+                  <div className="flex items-center space-x-2 text-sm text-gray-700">
+                    <Globe className="w-4 h-4 text-blue-500" />
+                    <span>Enhanced business profile</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-gray-700">
+                    <Bell className="w-4 h-4 text-blue-500" />
+                    <span>Email notifications</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-gray-700">
+                    <Users className="w-4 h-4 text-blue-500" />
+                    <span>Customer support</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-gray-700">
+                    <Calendar className="w-4 h-4 text-blue-500" />
+                    <span>Event promotion options</span>
+                  </div>
+                </>
+              )}
+              {business.tier === "free" && (
+                <>
+                  <div className="flex items-center space-x-2 text-sm text-gray-600">
+                    <Globe className="w-4 h-4 text-gray-400" />
+                    <span>Basic business listing</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-gray-600">
+                    <MapPin className="w-4 h-4 text-gray-400" />
+                    <span>Location information</span>
+                  </div>
+                  <div className="flex items-center space-x-2 text-sm text-gray-600">
+                    <Calendar className="w-4 h-4 text-gray-400" />
+                    <span>Opening date display</span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Business Details */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

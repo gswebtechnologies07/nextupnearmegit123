@@ -258,6 +258,92 @@ const MOCK_LISTINGS: Listing[] = [
     tier: "tier3",
     status: "upcoming",
     type: "business"
+  },
+  // Additional tier examples for Denver
+  {
+    id: "13",
+    name: "Basic Burger Joint",
+    category: "Food & Drink",
+    subcategory: "Fast Food",
+    city: "Denver",
+    neighborhood: "Capitol Hill",
+    estimatedTimeframe: "Late Spring 2025",
+    image: "🍔",
+    description: "Classic burgers and fries",
+    tier: "free",
+    status: "upcoming",
+    type: "business"
+  },
+  {
+    id: "14",
+    name: "Denver Premium Spa",
+    category: "Health & Beauty",
+    subcategory: "Spa",
+    city: "Denver",
+    neighborhood: "Cherry Creek",
+    openingDate: "2025-04-10",
+    image: "💆‍♀️",
+    description: "Luxury spa treatments and wellness services",
+    tier: "tier2",
+    status: "upcoming",
+    type: "business"
+  },
+  {
+    id: "15",
+    name: "Mountain Peak Luxury Resort",
+    category: "Hotels & Lodging",
+    subcategory: "Resort",
+    city: "Denver",
+    neighborhood: "Downtown",
+    openingDate: "2025-05-01",
+    image: "🏔️",
+    description: "5-star mountain resort with panoramic views",
+    tier: "tier3",
+    status: "upcoming",
+    type: "business"
+  },
+  // Additional tier examples for Austin
+  {
+    id: "16",
+    name: "Simple Auto Repair",
+    category: "Automotive",
+    subcategory: "Auto Repair",
+    city: "Austin",
+    neighborhood: "North Austin",
+    estimatedTimeframe: "Summer 2025",
+    image: "🔧",
+    description: "Basic automotive repair services",
+    tier: "free",
+    status: "upcoming",
+    type: "business"
+  },
+  {
+    id: "17",
+    name: "Austin Business Center",
+    category: "Professional Services",
+    subcategory: "Office Space",
+    city: "Austin",
+    neighborhood: "Downtown",
+    openingDate: "2025-04-20",
+    image: "🏢",
+    description: "Professional office spaces and meeting rooms",
+    tier: "tier2",
+    status: "upcoming",
+    type: "business"
+  },
+  {
+    id: "18",
+    name: "Elite Country Club",
+    category: "Recreation & Entertainment",
+    subcategory: "Golf Course",
+    city: "Austin",
+    neighborhood: "West Austin",
+    openingDate: "2025-06-01",
+    image: "⛳",
+    description: "Exclusive golf club and country club experience",
+    tier: "tier3",
+    status: "upcoming",
+    type: "business"
   }
 ];
 
@@ -942,7 +1028,13 @@ export default function CityListings() {
                   {listings.map((listing) => (
                     <Card 
                       key={listing.id} 
-                      className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-lg cursor-pointer"
+                      className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
+                        listing.tier === "tier3" 
+                          ? "border-2 border-accent/30 shadow-accent/10" 
+                          : listing.tier === "tier2"
+                          ? "border-2 border-blue-200 shadow-blue-100"
+                          : "border border-gray-200"
+                      }`}
                       onClick={() => setLocation(`/business/${listing.id}`)}
                       data-testid={`card-business-${listing.id}`}
                     >
@@ -960,7 +1052,17 @@ export default function CityListings() {
                                 </h3>
                                 {listing.tier === "tier3" && (
                                   <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium shrink-0 shadow-sm">
-                                    Featured
+                                    ⭐ Featured
+                                  </Badge>
+                                )}
+                                {listing.tier === "tier2" && (
+                                  <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-medium shrink-0 shadow-sm">
+                                    Premium
+                                  </Badge>
+                                )}
+                                {listing.tier === "free" && (
+                                  <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs font-medium shrink-0">
+                                    Free
                                   </Badge>
                                 )}
                               </div>
