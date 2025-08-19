@@ -131,9 +131,10 @@ const LISTING_TIERS = [
   {
     name: "Featured",
     price: "$29.99",
-    duration: "30 days + priority",
+    duration: "30 days",
     features: [
       "Everything in Enhanced",
+      "Photo gallery (up to 5 images)",
       "Featured badge and placement",
       "Homepage spotlight",
       "Newsletter inclusion",
