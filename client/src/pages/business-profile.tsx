@@ -861,24 +861,64 @@ export default function BusinessProfile() {
                   </p>
                 )}
                 
-                {/* Tier 1 gets basic info only */}
+                {/* Tier 1 - Basic visibility only */}
                 {business.tier === "free" && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-                    <div className="flex items-center space-x-2 mb-2">
-                      <Bell className="w-4 h-4 text-blue-600" />
-                      <span className="text-sm font-medium text-blue-900">Get notified when this {business.type === "event" ? "event" : "business"} opens</span>
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+                    <div className="flex items-center space-x-2 mb-3">
+                      <Bell className="w-5 h-5 text-blue-600" />
+                      <span className="font-medium text-blue-900">Coming Soon in {business.city}</span>
                     </div>
-                    <p className="text-sm text-blue-700">Be the first to know when {business.name} is ready!</p>
+                    <p className="text-blue-700 mb-4">
+                      {business.estimatedTimeframe ? `Estimated Opening: ${business.estimatedTimeframe}` : 'Opening date to be announced'}
+                    </p>
+                    <div className="bg-white rounded-lg p-4 border border-blue-200">
+                      <p className="text-sm text-gray-600 mb-2">Want to know more about this {business.type === "event" ? "event" : "business"}?</p>
+                      <p className="text-xs text-gray-500">Contact details and full description available with Basic Listing upgrade</p>
+                    </div>
                   </div>
                 )}
               </div>
               
               <div className="flex flex-col space-y-3 ml-8">
-                {/* Notify Me Button - Always visible */}
-                <Button className="bg-accent hover:bg-accent/90 text-white" data-testid="button-notify">
-                  <Bell className="w-4 h-4 mr-2" />
-                  Notify Me When It Opens
-                </Button>
+                {/* Tier 1 - Basic CTAs only */}
+                {business.tier === "free" && (
+                  <>
+                    <Button className="bg-accent hover:bg-accent/90 text-white" data-testid="button-notify">
+                      <Bell className="w-4 h-4 mr-2" />
+                      Get Notified
+                    </Button>
+                    <Button variant="outline" data-testid="button-share" onClick={() => setShareDialogOpen(true)}>
+                      <Share2 className="w-4 h-4 mr-2" />
+                      Share This Listing
+                    </Button>
+                  </>
+                )}
+                
+                {/* Tier 2 & 3 - Enhanced CTAs */}
+                {business.tier !== "free" && (
+                  <>
+                    <Button className="bg-accent hover:bg-accent/90 text-white" data-testid="button-notify">
+                      <Bell className="w-4 h-4 mr-2" />
+                      Notify Me When It Opens
+                    </Button>
+                    {business.website && (
+                      <Button variant="outline" asChild>
+                        <a href={business.website} target="_blank" rel="noopener noreferrer">
+                          <Globe className="w-4 h-4 mr-2" />
+                          Visit Website
+                        </a>
+                      </Button>
+                    )}
+                    {business.phone && (
+                      <Button variant="outline" asChild>
+                        <a href={`tel:${business.phone}`}>
+                          <Phone className="w-4 h-4 mr-2" />
+                          Call Now
+                        </a>
+                      </Button>
+                    )}
+                  </>
+                )}
                 
                 <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
                   <DialogTrigger asChild>
@@ -1132,6 +1172,28 @@ export default function BusinessProfile() {
           </div>
         )}
 
+        {/* Tier 1 - Location Tag Only (City + ZIP, no street address) */}
+        {business.tier === "free" && (
+          <div className="bg-gray-50 rounded-lg p-6 mb-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold text-gray-900 mb-2">Location</h3>
+                <div className="flex items-center text-gray-600">
+                  <MapPin className="w-4 h-4 mr-2" />
+                  <span>{business.city}, {business.state} {business.zipCode}</span>
+                </div>
+                <p className="text-sm text-gray-500 mt-2">Street address available with Basic Listing upgrade</p>
+              </div>
+              <div className="text-center">
+                <div className="w-24 h-16 bg-gray-200 rounded-lg flex items-center justify-center mb-2">
+                  <MapPin className="w-8 h-8 text-gray-400" />
+                </div>
+                <p className="text-xs text-gray-500">Map available with upgrade</p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Business Details - Only show for Tier 2 and Tier 3 */}
         {business.tier !== "free" && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -1181,6 +1243,29 @@ export default function BusinessProfile() {
                 </CardContent>
               </Card>
               
+              {/* Social Media Links - Tier 2 & 3 only */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Follow Us</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <Button variant="outline" size="sm" className="w-full">
+                      <span className="text-blue-600">Facebook</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <span className="text-pink-600">Instagram</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <span className="text-black">TikTok</span>
+                    </Button>
+                    <Button variant="outline" size="sm" className="w-full">
+                      <span className="text-blue-700">LinkedIn</span>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+              
               {/* Map Preview - Tier 2 gets static, Tier 3 gets interactive */}
               <Card>
                 <CardHeader>
@@ -1213,16 +1298,47 @@ export default function BusinessProfile() {
                 </CardContent>
               </Card>
 
+              {/* Special Offers/Promotions - Tier 2 & 3 only */}
               {business.specialOffers && (
                 <Card>
                   <CardHeader>
                     <CardTitle className="flex items-center">
                       <DollarSign className="w-5 h-5 mr-2" />
-                      Special Offers
+                      Launch Promotions
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-gray-700">{business.specialOffers}</p>
+                    <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                      <h4 className="font-semibold text-green-900 mb-2">Opening Day Special</h4>
+                      <p className="text-green-800 text-sm">{business.specialOffers}</p>
+                    </div>
+                    <div className="flex items-center text-sm text-gray-600">
+                      <Calendar className="w-4 h-4 mr-2" />
+                      <span>Valid through opening week</span>
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+              
+              {/* Photo Gallery - Tier 3 only */}
+              {business.tier === "tier3" && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Preview Gallery</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
+                        <span className="text-gray-400 text-sm">Photo 1</span>
+                      </div>
+                      <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
+                        <span className="text-gray-400 text-sm">Photo 2</span>
+                      </div>
+                      <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
+                        <span className="text-gray-400 text-sm">Photo 3</span>
+                      </div>
+                    </div>
+                    <p className="text-sm text-gray-500 mt-3">Upload up to 3 preview photos</p>
                   </CardContent>
                 </Card>
               )}
@@ -1273,32 +1389,115 @@ export default function BusinessProfile() {
               </CardContent>
             </Card>
 
+            {/* Opening Day Spotlight - Tier 3 only */}
             {business.tier === "tier3" && (
-              <Card>
+              <Card className="border-accent bg-gradient-to-br from-accent/5 to-accent/10">
                 <CardHeader>
                   <CardTitle className="flex items-center text-accent">
                     <Star className="w-5 h-5 mr-2" />
-                    Featured {business.type === "event" ? "Event" : "Business"}
+                    Opening Day Spotlight
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-sm text-gray-600 mb-4">
-                    This {business.type === "event" ? "event" : "business"} is featured for enhanced visibility in search results.
-                  </p>
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Profile Views</span>
-                      <span className="font-medium">1,247</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Notify Me Clicks</span>
-                      <span className="font-medium">89</span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-600">Shares</span>
-                      <span className="font-medium">23</span>
+                  <div className="bg-white rounded-lg p-4 mb-4">
+                    <h4 className="font-semibold text-gray-900 mb-2">Featured in {business.city} Today</h4>
+                    <p className="text-sm text-gray-600 mb-3">
+                      This {business.type === "event" ? "event" : "business"} gets city-wide promotion and priority placement.
+                    </p>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">Profile Views</span>
+                        <span className="font-medium text-accent">1,247</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">Notify Me Signups</span>
+                        <span className="font-medium text-accent">89</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-gray-600">Social Shares</span>
+                        <span className="font-medium text-accent">23</span>
+                      </div>
                     </div>
                   </div>
+                  <div className="text-center">
+                    <Button size="sm" className="bg-accent hover:bg-accent/90 text-white">
+                      View Performance Dashboard
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+            
+            {/* Basic Upgrade CTA - Tier 1 only */}
+            {business.tier === "free" && (
+              <Card className="border-blue-200 bg-blue-50">
+                <CardHeader>
+                  <CardTitle className="text-blue-800 flex items-center">
+                    <Globe className="w-5 h-5 mr-2" />
+                    Unlock Full Details
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-blue-700 text-sm mb-4">
+                    Get the complete business profile with contact info, description, and social links.
+                  </p>
+                  <div className="space-y-2 text-sm text-blue-700">
+                    <div className="flex items-center">
+                      <Phone className="w-4 h-4 mr-2" />
+                      <span>Contact information</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Globe className="w-4 h-4 mr-2" />
+                      <span>Website & social links</span>
+                    </div>
+                    <div className="flex items-center">
+                      <MapPin className="w-4 h-4 mr-2" />
+                      <span>Full address & map</span>
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full mt-4 bg-blue-600 hover:bg-blue-700"
+                    size="sm"
+                  >
+                    Upgrade to Basic Listing
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+            
+            {/* Featured Upgrade CTA - Tier 2 only */}
+            {business.tier === "tier2" && (
+              <Card className="border-accent bg-accent/5">
+                <CardHeader>
+                  <CardTitle className="text-accent flex items-center">
+                    <Star className="w-5 h-5 mr-2" />
+                    Become Featured
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-gray-700 text-sm mb-4">
+                    Get premium visibility with spotlight placement and performance tracking.
+                  </p>
+                  <div className="space-y-2 text-sm text-gray-700">
+                    <div className="flex items-center">
+                      <Star className="w-4 h-4 mr-2 text-accent" />
+                      <span>Priority search placement</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Bell className="w-4 h-4 mr-2 text-accent" />
+                      <span>Opening day city-wide blast</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Users className="w-4 h-4 mr-2 text-accent" />
+                      <span>Performance analytics</span>
+                    </div>
+                  </div>
+                  <Button 
+                    className="w-full mt-4 bg-accent hover:bg-accent/90"
+                    size="sm"
+                  >
+                    Upgrade to Featured
+                  </Button>
                 </CardContent>
               </Card>
             )}
