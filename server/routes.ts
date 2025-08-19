@@ -286,6 +286,146 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // ==== ADMIN BUSINESS ACCOUNT MANAGEMENT ROUTES ====
+
+  // Get all business accounts for admin management
+  app.get("/api/admin/business-accounts", async (req, res) => {
+    try {
+      const accounts = await storage.getAllBusinessAccounts();
+      res.json(accounts);
+    } catch (error) {
+      console.error('Admin business accounts fetch error:', error);
+      res.status(500).json({ message: "Failed to fetch business accounts" });
+    }
+  });
+
+  // Create login access for Featured tier business
+  app.post("/api/admin/business-accounts/:businessId/create-login", async (req, res) => {
+    try {
+      const { businessId } = req.params;
+      
+      const business = await storage.getBusiness(businessId);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      if (business.tier !== "tier3") {
+        return res.status(400).json({ message: "Login access is only available for Featured tier businesses" });
+      }
+      
+      const credentials = await storage.createBusinessLogin(businessId);
+      
+      res.json({
+        success: true,
+        credentials: {
+          email: credentials.email,
+          password: credentials.password
+        }
+      });
+    } catch (error) {
+      console.error('Create login error:', error);
+      res.status(500).json({ message: "Failed to create login access" });
+    }
+  });
+
+  // Remove login access from business
+  app.delete("/api/admin/business-accounts/:businessId/login-access", async (req, res) => {
+    try {
+      const { businessId } = req.params;
+      
+      await storage.removeBusinessLogin(businessId);
+      
+      res.json({
+        success: true,
+        message: "Login access removed successfully"
+      });
+    } catch (error) {
+      console.error('Remove login error:', error);
+      res.status(500).json({ message: "Failed to remove login access" });
+    }
+  });
+
+  // Reset business login password
+  app.post("/api/admin/business-accounts/:businessId/reset-password", async (req, res) => {
+    try {
+      const { businessId } = req.params;
+      
+      const business = await storage.getBusiness(businessId);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      if (business.tier !== "tier3") {
+        return res.status(400).json({ message: "Password reset is only available for Featured tier businesses" });
+      }
+      
+      const newPassword = Math.random().toString(36).slice(-12) + Math.random().toString(36).slice(-12).toUpperCase() + "123!";
+      await storage.resetBusinessPassword(businessId, newPassword);
+      
+      res.json({
+        success: true,
+        newPassword: newPassword
+      });
+    } catch (error) {
+      console.error('Password reset error:', error);
+      res.status(500).json({ message: "Failed to reset password" });
+    }
+  });
+
+  // Update business account details
+  app.patch("/api/admin/business-accounts/:businessId", async (req, res) => {
+    try {
+      const { businessId } = req.params;
+      const updateData = req.body;
+      
+      const business = await storage.getBusiness(businessId);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      const updatedBusiness = await storage.updateBusinessAccount(businessId, updateData);
+      
+      res.json({
+        success: true,
+        business: updatedBusiness
+      });
+    } catch (error) {
+      console.error('Update account error:', error);
+      res.status(500).json({ message: "Failed to update business account" });
+    }
+  });
+
+  // Delete business account permanently
+  app.delete("/api/admin/business-accounts/:businessId", async (req, res) => {
+    try {
+      const { businessId } = req.params;
+      
+      const business = await storage.getBusiness(businessId);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      // Remove login access if exists
+      try {
+        await storage.removeBusinessLogin(businessId);
+      } catch (error) {
+        // Login access might not exist, continue with deletion
+        console.warn('No login access to remove for business:', businessId);
+      }
+      
+      // Delete the business permanently
+      await storage.deleteBusiness(businessId);
+      
+      res.json({
+        success: true,
+        message: "Business account deleted permanently"
+      });
+    } catch (error) {
+      console.error('Delete account error:', error);
+      res.status(500).json({ message: "Failed to delete business account" });
+    }
+  });
+
   // Create business with comprehensive anti-spam protection
   app.post("/api/businesses", 
     businessListingAntiSpam,

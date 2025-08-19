@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import StatusManagement from "@/components/admin/status-management";
 import SocialMediaManagement from "@/components/admin/social-media-management";
 import CategoryManagement from "@/components/admin/category-management";
+import BusinessAccountManagement from "@/components/admin/business-account-management";
 import { 
   BarChart3, 
   Users, 
@@ -111,6 +112,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="overview" className="flex items-center space-x-2" data-testid="tab-overview">
               <BarChart3 size={16} />
               <span>Overview</span>
+            </TabsTrigger>
+            <TabsTrigger value="accounts" className="flex items-center space-x-2" data-testid="tab-accounts">
+              <Users size={16} />
+              <span>Accounts</span>
             </TabsTrigger>
             <TabsTrigger value="status" className="flex items-center space-x-2" data-testid="tab-status">
               <Settings size={16} />
@@ -254,6 +259,11 @@ export default function AdminDashboard() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          {/* Business Accounts Tab */}
+          <TabsContent value="accounts">
+            <BusinessAccountManagement />
           </TabsContent>
 
           {/* Status Management Tab */}

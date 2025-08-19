@@ -44,7 +44,7 @@ export interface IStorage {
   flagBusiness(id: string, reason: string): Promise<Business | undefined>;
   
   // Business Login & Dashboard
-  createBusinessLogin(businessId: string, password: string): Promise<boolean>;
+  createBusinessLogin(businessId: string, password?: string): Promise<{ email: string; password: string } | boolean>;
   authenticateBusiness(email: string, password: string): Promise<{ business: Business; token: string } | null>;
   getBusinessDashboard(businessId: string): Promise<{
     business: Business;
@@ -53,6 +53,34 @@ export interface IStorage {
   } | undefined>;
   updateBusinessAnalytics(businessId: string, analytics: { views?: number; clicks?: number; follows?: number }): Promise<Business | undefined>;
   uploadBusinessPhotos(businessId: string, imageUrls: string[]): Promise<Business | undefined>;
+
+  // Admin Business Account Management
+  getAllBusinessAccounts(): Promise<Array<{
+    id: string;
+    name: string;
+    email: string;
+    tier: string;
+    status: string;
+    city: string;
+    state: string;
+    category: string;
+    submittedAt: string;
+    openingDate: string | null;
+    hasLoginAccess: boolean;
+    loginCredentials?: {
+      email: string;
+      password: string;
+      lastLogin: string | null;
+    };
+    phone?: string;
+    website?: string;
+    flagCount: number;
+    views: number;
+    clicks: number;
+  }>>;
+  removeBusinessLogin(businessId: string): Promise<boolean>;
+  resetBusinessPassword(businessId: string, newPassword: string): Promise<boolean>;
+  updateBusinessAccount(businessId: string, updateData: any): Promise<Business | undefined>;
   
   // Lifecycle Management
   processLifecycleUpdates(): Promise<number>; // Returns number of businesses updated
@@ -1436,6 +1464,101 @@ export class MemStorage implements IStorage {
     }
     
     business.images = [...existingImages, ...imageUrls];
+    this.businesses.set(businessId, business);
+    
+    return business;
+  }
+
+  // ==== ADMIN BUSINESS ACCOUNT MANAGEMENT ====
+
+  async getAllBusinessAccounts(): Promise<Array<{
+    id: string;
+    name: string;
+    email: string;
+    tier: string;
+    status: string;
+    city: string;
+    state: string;
+    category: string;
+    submittedAt: string;
+    openingDate: string | null;
+    hasLoginAccess: boolean;
+    loginCredentials?: {
+      email: string;
+      password: string;
+      lastLogin: string | null;
+    };
+    phone?: string;
+    website?: string;
+    flagCount: number;
+    views: number;
+    clicks: number;
+  }>> {
+    const accounts = [];
+    
+    for (const business of this.businesses.values()) {
+      const hasLogin = this.businessLogins.has(business.id);
+      const loginData = hasLogin ? this.businessLogins.get(business.id) : null;
+      
+      accounts.push({
+        id: business.id,
+        name: business.name,
+        email: business.ownerEmail || business.email || "",
+        tier: business.tier,
+        status: business.status,
+        city: business.city,
+        state: business.state,
+        category: business.category,
+        submittedAt: business.submittedAt.toISOString(),
+        openingDate: business.openingDate?.toISOString() || null,
+        hasLoginAccess: hasLogin,
+        loginCredentials: loginData ? {
+          email: loginData.email,
+          password: loginData.password,
+          lastLogin: loginData.lastLogin?.toISOString() || null,
+        } : undefined,
+        phone: business.phone || undefined,
+        website: business.website || undefined,
+        flagCount: business.flagCount,
+        views: business.analytics?.views || 0,
+        clicks: business.analytics?.clicks || 0,
+      });
+    }
+    
+    return accounts.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+  }
+
+  async removeBusinessLogin(businessId: string): Promise<boolean> {
+    return this.businessLogins.delete(businessId);
+  }
+
+  async resetBusinessPassword(businessId: string, newPassword: string): Promise<boolean> {
+    const loginData = this.businessLogins.get(businessId);
+    if (!loginData) {
+      throw new Error("No login access found for this business");
+    }
+    
+    loginData.password = newPassword;
+    loginData.token = this.generateToken();
+    
+    this.businessLogins.set(businessId, loginData);
+    return true;
+  }
+
+  async updateBusinessAccount(businessId: string, updateData: any): Promise<Business | undefined> {
+    const business = this.businesses.get(businessId);
+    if (!business) {
+      return undefined;
+    }
+    
+    // Update business fields
+    Object.keys(updateData).forEach(key => {
+      if (updateData[key] !== undefined) {
+        (business as any)[key] = updateData[key];
+      }
+    });
+    
+    business.lastStatusChange = new Date();
     this.businesses.set(businessId, business);
     
     return business;
