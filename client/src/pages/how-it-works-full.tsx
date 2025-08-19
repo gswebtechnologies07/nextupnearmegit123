@@ -122,7 +122,7 @@ const LISTING_TIERS = [
       "Your custom business description",
       "Social media links",
       "Special offers section", 
-      "Advanced dashboard",
+      "Weekly stats email",
       "All business/event information unblocked"
     ],
     color: "border-blue-300",
