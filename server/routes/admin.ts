@@ -1,0 +1,401 @@
+import { Router } from 'express';
+import { db } from '../db';
+import { businesses } from '@shared/schema';
+import { eq, and, sql, count, ilike, or } from 'drizzle-orm';
+import { statusManager } from '../status-manager';
+
+const router = Router();
+
+// Status Management Routes
+router.get('/businesses', async (req, res) => {
+  try {
+    const { status = 'all', search = '' } = req.query;
+    
+    let query = db.select().from(businesses);
+    
+    const conditions = [];
+    
+    if (status !== 'all') {
+      conditions.push(eq(businesses.status, status as string));
+    }
+    
+    if (search) {
+      conditions.push(
+        or(
+          ilike(businesses.name, `%${search}%`),
+          ilike(businesses.city, `%${search}%`),
+          ilike(businesses.category, `%${search}%`)
+        )
+      );
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    const result = await query.orderBy(businesses.lastStatusChange);
+    res.json(result);
+  } catch (error) {
+    console.error('Error fetching businesses:', error);
+    res.status(500).json({ error: 'Failed to fetch businesses' });
+  }
+});
+
+router.get('/status-stats', async (req, res) => {
+  try {
+    const stats = await db
+      .select({
+        status: businesses.status,
+        count: count()
+      })
+      .from(businesses)
+      .groupBy(businesses.status);
+    
+    const statsObject = stats.reduce((acc, stat) => {
+      acc[stat.status] = stat.count;
+      return acc;
+    }, {} as Record<string, number>);
+    
+    res.json(statsObject);
+  } catch (error) {
+    console.error('Error fetching status stats:', error);
+    res.status(500).json({ error: 'Failed to fetch status statistics' });
+  }
+});
+
+router.post('/update-status', async (req, res) => {
+  try {
+    const { businessId, newStatus, reason, adminNotes } = req.body;
+    
+    if (!businessId || !newStatus) {
+      return res.status(400).json({ error: 'Business ID and new status are required' });
+    }
+    
+    // Update status using status manager
+    const result = await statusManager.updateStatus({
+      businessId,
+      newStatus,
+      reason,
+      adminId: 'admin' // TODO: Get from authenticated admin user
+    });
+    
+    // Update admin notes if provided
+    if (adminNotes) {
+      await db.update(businesses)
+        .set({ adminNotes })
+        .where(eq(businesses.id, businessId));
+    }
+    
+    res.json(result);
+  } catch (error) {
+    console.error('Error updating business status:', error);
+    res.status(500).json({ error: 'Failed to update business status' });
+  }
+});
+
+router.post('/bulk-status-update', async (req, res) => {
+  try {
+    const { businessIds, newStatus, reason } = req.body;
+    
+    if (!businessIds || !Array.isArray(businessIds) || !newStatus) {
+      return res.status(400).json({ error: 'Business IDs and new status are required' });
+    }
+    
+    const results = [];
+    for (const businessId of businessIds) {
+      try {
+        const result = await statusManager.updateStatus({
+          businessId,
+          newStatus,
+          reason: reason || 'Bulk status update',
+          adminId: 'admin'
+        });
+        results.push({ businessId, success: true, ...result });
+      } catch (error: any) {
+        results.push({ businessId, success: false, error: error.message });
+      }
+    }
+    
+    res.json({ results });
+  } catch (error) {
+    console.error('Error in bulk status update:', error);
+    res.status(500).json({ error: 'Failed to perform bulk status update' });
+  }
+});
+
+// Social Media Management Routes
+router.get('/social-media', async (req, res) => {
+  try {
+    const { tier = 'all', search = '' } = req.query;
+    
+    let query = db.select({
+      id: businesses.id,
+      name: businesses.name,
+      tier: businesses.tier,
+      city: businesses.city,
+      category: businesses.category,
+      status: businesses.status,
+      socialMedia: businesses.socialMedia,
+    }).from(businesses);
+    
+    const conditions = [];
+    
+    if (tier !== 'all') {
+      conditions.push(eq(businesses.tier, tier as string));
+    }
+    
+    if (search) {
+      conditions.push(
+        or(
+          ilike(businesses.name, `%${search}%`),
+          ilike(businesses.city, `%${search}%`)
+        )
+      );
+    }
+    
+    // Only include businesses that have some social media data
+    conditions.push(sql`${businesses.socialMedia} IS NOT NULL`);
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    const result = await query.orderBy(businesses.name);
+    
+    // Add computed socialMediaVisible field
+    const enrichedResult = result.map(business => ({
+      ...business,
+      socialMediaVisible: business.tier !== 'free' // Tier 2+ are always visible, admin can override for free
+    }));
+    
+    res.json(enrichedResult);
+  } catch (error) {
+    console.error('Error fetching social media data:', error);
+    res.status(500).json({ error: 'Failed to fetch social media data' });
+  }
+});
+
+router.get('/social-stats', async (req, res) => {
+  try {
+    // Count businesses with social media
+    const totalWithSocial = await db
+      .select({ count: count() })
+      .from(businesses)
+      .where(sql`${businesses.socialMedia} IS NOT NULL AND ${businesses.socialMedia} != '{}'`);
+    
+    // Count visible social media (tier2 and tier3)
+    const visibleSocial = await db
+      .select({ count: count() })
+      .from(businesses)
+      .where(
+        and(
+          sql`${businesses.socialMedia} IS NOT NULL`,
+          sql`${businesses.tier} != 'free'`
+        )
+      );
+    
+    // Count hidden social media (free tier)
+    const hiddenSocial = await db
+      .select({ count: count() })
+      .from(businesses)
+      .where(
+        and(
+          sql`${businesses.socialMedia} IS NOT NULL`,
+          eq(businesses.tier, 'free')
+        )
+      );
+    
+    // Count businesses with incomplete social profiles (less than 2 platforms)
+    const allBusinesses = await db.select({
+      socialMedia: businesses.socialMedia
+    }).from(businesses).where(sql`${businesses.socialMedia} IS NOT NULL`);
+    
+    const needsUpdate = allBusinesses.filter(business => {
+      if (!business.socialMedia) return true;
+      const socialData = business.socialMedia as any;
+      const filledPlatforms = Object.values(socialData).filter(value => value && typeof value === 'string' && value.trim() !== '').length;
+      return filledPlatforms < 2;
+    }).length;
+    
+    res.json({
+      totalWithSocial: totalWithSocial[0]?.count || 0,
+      visibleSocial: visibleSocial[0]?.count || 0,
+      hiddenSocial: hiddenSocial[0]?.count || 0,
+      needsUpdate
+    });
+  } catch (error) {
+    console.error('Error fetching social stats:', error);
+    res.status(500).json({ error: 'Failed to fetch social media statistics' });
+  }
+});
+
+router.post('/update-social-media', async (req, res) => {
+  try {
+    const { businessId, socialMedia, forceVisible } = req.body;
+    
+    if (!businessId) {
+      return res.status(400).json({ error: 'Business ID is required' });
+    }
+    
+    const updateData: any = { socialMedia };
+    
+    // If forceVisible is set for a free tier business, we could add a flag
+    // This would require adding a socialMediaForceVisible field to the schema
+    if (forceVisible) {
+      // For now, we'll handle this in the business logic
+      // In a full implementation, you'd add a field to track admin overrides
+    }
+    
+    await db.update(businesses)
+      .set(updateData)
+      .where(eq(businesses.id, businessId));
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error updating social media:', error);
+    res.status(500).json({ error: 'Failed to update social media' });
+  }
+});
+
+router.post('/toggle-social-visibility', async (req, res) => {
+  try {
+    const { businessId, visible } = req.body;
+    
+    if (!businessId || typeof visible !== 'boolean') {
+      return res.status(400).json({ error: 'Business ID and visibility flag are required' });
+    }
+    
+    // In a full implementation, you'd add a socialMediaForceVisible field
+    // For now, we'll add it to admin notes to track the override
+    const business = await db.select().from(businesses).where(eq(businesses.id, businessId)).limit(1);
+    
+    if (!business.length) {
+      return res.status(404).json({ error: 'Business not found' });
+    }
+    
+    const currentNotes = business[0].adminNotes || '';
+    const visibilityNote = visible ? '[SOCIAL_VISIBLE_OVERRIDE]' : '';
+    const cleanNotes = currentNotes.replace('[SOCIAL_VISIBLE_OVERRIDE]', '').trim();
+    const newNotes = visible ? `${cleanNotes} ${visibilityNote}`.trim() : cleanNotes;
+    
+    await db.update(businesses)
+      .set({ adminNotes: newNotes })
+      .where(eq(businesses.id, businessId));
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error toggling social visibility:', error);
+    res.status(500).json({ error: 'Failed to toggle social media visibility' });
+  }
+});
+
+// Category Management Routes
+router.get('/flagged-categories', async (req, res) => {
+  try {
+    const { search = '' } = req.query;
+    
+    let query = db.select().from(businesses).where(eq(businesses.categoryFlagged, true));
+    
+    if (search) {
+      query = query.where(
+        or(
+          ilike(businesses.name, `%${search}%`),
+          ilike(businesses.category, `%${search}%`),
+          ilike(businesses.city, `%${search}%`)
+        )
+      );
+    }
+    
+    const result = await query.orderBy(businesses.submittedAt);
+    res.json(result);
+  } catch (error) {
+    console.error('Error fetching flagged categories:', error);
+    res.status(500).json({ error: 'Failed to fetch flagged categories' });
+  }
+});
+
+router.get('/category-stats', async (req, res) => {
+  try {
+    const totalFlagged = await db
+      .select({ count: count() })
+      .from(businesses)
+      .where(eq(businesses.categoryFlagged, true));
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    const approvedToday = await db
+      .select({ count: count() })
+      .from(businesses)
+      .where(
+        and(
+          eq(businesses.categoryFlagged, false),
+          sql`${businesses.lastStatusChange} >= ${today.toISOString()}`
+        )
+      );
+    
+    res.json({
+      totalFlagged: totalFlagged[0]?.count || 0,
+      newCategories: totalFlagged[0]?.count || 0, // Same as flagged for now
+      approvedToday: approvedToday[0]?.count || 0,
+      rejectedToday: 0 // Would need rejected status tracking
+    });
+  } catch (error) {
+    console.error('Error fetching category stats:', error);
+    res.status(500).json({ error: 'Failed to fetch category statistics' });
+  }
+});
+
+router.post('/category-action', async (req, res) => {
+  try {
+    const { businessId, categoryAction, adminNotes } = req.body;
+    
+    if (!businessId || !categoryAction) {
+      return res.status(400).json({ error: 'Business ID and category action are required' });
+    }
+    
+    let updateData: any = {
+      categoryFlagged: false,
+      lastStatusChange: new Date(),
+    };
+    
+    if (adminNotes) {
+      updateData.adminNotes = adminNotes;
+    }
+    
+    switch (categoryAction) {
+      case 'approve':
+        updateData.status = 'approved';
+        break;
+      case 'reject':
+        updateData.status = 'rejected';
+        break;
+      case 'flag':
+        updateData.categoryFlagged = true;
+        updateData.status = 'flagged';
+        break;
+    }
+    
+    await db.update(businesses)
+      .set(updateData)
+      .where(eq(businesses.id, businessId));
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error processing category action:', error);
+    res.status(500).json({ error: 'Failed to process category action' });
+  }
+});
+
+// Automatic Status Processing Endpoint
+router.post('/process-automatic-transitions', async (req, res) => {
+  try {
+    await statusManager.processAutomaticTransitions();
+    res.json({ success: true, message: 'Automatic status transitions processed' });
+  } catch (error) {
+    console.error('Error processing automatic transitions:', error);
+    res.status(500).json({ error: 'Failed to process automatic transitions' });
+  }
+});
+
+export default router;

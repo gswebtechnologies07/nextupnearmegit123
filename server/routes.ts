@@ -3,6 +3,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
+import adminRoutes from "./routes/admin";
 import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema } from "@shared/schema";
 import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
@@ -59,6 +60,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register Places API routes
   app.use("/api/places", placesRouter);
+  
+  // Register Admin routes
+  app.use("/api/admin", adminRoutes);
 
   // Development endpoint to seed test data
   app.post("/api/dev/seed-businesses", async (req, res) => {
