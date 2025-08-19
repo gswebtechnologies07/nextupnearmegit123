@@ -104,40 +104,30 @@ export default function JustOpened() {
   const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
   const [, setLocation] = useLocation();
 
-  const handleShare = (business: typeof RECENTLY_OPENED[0]) => {
+  const handleShare = async (business: typeof RECENTLY_OPENED[0]) => {
     const shareData = {
       title: `${business.name} - Recently Opened`,
       text: `Check out ${business.name} in ${business.location}: ${business.description}`,
       url: `${window.location.origin}/business/${business.id}`
     };
 
-    if (navigator.share) {
-      navigator.share(shareData);
-    } else {
-      // Fallback for browsers that don't support Web Share API
-      const shareUrl = encodeURIComponent(shareData.url);
-      const shareText = encodeURIComponent(shareData.text);
-      
-      // Create share options
-      const shareOptions = [
-        { name: 'Email', url: `mailto:?subject=${encodeURIComponent(shareData.title)}&body=${shareText}%20${shareUrl}` },
-        { name: 'Twitter', url: `https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}` },
-        { name: 'Facebook', url: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}` },
-        { name: 'Copy Link', action: () => navigator.clipboard.writeText(shareData.url) }
-      ];
-
-      // Simple prompt for now - could be enhanced with a modal
-      const choice = prompt(`Share ${business.name}:\n\n1. Email\n2. Twitter\n3. Facebook\n4. Copy Link\n\nEnter number (1-4):`);
-      
-      if (choice && shareOptions[parseInt(choice) - 1]) {
-        const option = shareOptions[parseInt(choice) - 1];
-        if (option.action) {
-          option.action();
-          alert('Link copied to clipboard!');
-        } else {
-          window.open(option.url, '_blank');
-        }
+    // Try native sharing first, fallback to copying link
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareData.url);
+        alert('Link copied to clipboard!');
       }
+    } catch (error) {
+      // Ultimate fallback using text selection
+      const textArea = document.createElement('textarea');
+      textArea.value = shareData.url;
+      document.body.appendChild(textArea);
+      textArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textArea);
+      alert('Link copied to clipboard!');
     }
   };
 
