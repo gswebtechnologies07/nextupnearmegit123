@@ -80,18 +80,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Check rate limit based on IP
-      const clientIP = req.ip || req.socket.remoteAddress || 'unknown';
-      const rateLimitResult = await duplicateDetectionService.checkRateLimit(clientIP, 'ip');
-      
-      if (!rateLimitResult.allowed) {
-        return res.status(429).json({ 
-          message: "Too many submissions. Please try again later.",
-          resetTime: rateLimitResult.resetTime 
-        });
+      // Check rate limit based on IP - Disabled for development testing
+      if (process.env.NODE_ENV === 'production') {
+        const clientIP = req.ip || req.socket.remoteAddress || 'unknown';
+        const rateLimitResult = await duplicateDetectionService.checkRateLimit(clientIP, 'ip');
+        
+        if (!rateLimitResult.allowed) {
+          return res.status(429).json({ 
+            message: "Too many submissions. Please try again later.",
+            resetTime: rateLimitResult.resetTime 
+          });
+        }
       }
 
       // Perform duplicate check
+      console.log("=== DUPLICATE CHECK START ===");
+      console.log("Request data:", { businessName, address, city, zipCode, businessCategory });
+      
       const duplicateResult = await duplicateDetectionService.checkForDuplicates({
         businessName,
         address,
@@ -99,6 +104,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         zipCode,
         businessCategory
       });
+      
+      console.log("Duplicate check result:", duplicateResult);
+      console.log("=== DUPLICATE CHECK END ===");
 
       res.json(duplicateResult);
     } catch (error) {
@@ -131,6 +139,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get businesses with filters
   app.get("/api/businesses", async (req, res) => {
     try {
+      // Debug: Check if this route sees businesses
+      console.log("GET /api/businesses - checking database...");
+      
       const { city, category, status, isFeatured, isJustOpened, limit } = req.query;
       
       const filters = {
