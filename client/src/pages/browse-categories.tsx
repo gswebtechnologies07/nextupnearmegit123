@@ -407,7 +407,7 @@ export default function BrowseCategories() {
               </h1>
             </div>
             <p className="text-gray-600 text-sm sm:text-base mb-4">
-              Discover upcoming businesses organized by what matters to you
+              Discover businesses and events coming near you organized by what matters to you
             </p>
 
             {/* Show More / Show Less Toggle */}
