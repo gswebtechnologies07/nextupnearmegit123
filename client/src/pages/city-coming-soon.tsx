@@ -216,8 +216,8 @@ export default function CityComingSoonPage() {
                         console.log("✅ Navigating to LIVE city:", `/city/${citySlug}`);
                         setLocation(`/city/${citySlug}`);
                       } else {
-                        console.log("⏳ Navigating to coming soon:", `/city/${citySlug}/coming-soon`);
-                        setLocation(`/city/${citySlug}/coming-soon`);
+                        console.log("⏳ Navigating to main coming soon page");
+                        setLocation(`/coming-soon`);
                       }
                     } else {
                       console.log("❌ No city entered");

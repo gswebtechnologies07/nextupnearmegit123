@@ -199,6 +199,13 @@ export const SEOTemplates = {
     description: "Get in touch with the NextUpNearMe team for support, partnerships, or questions about business listings.",
     keywords: "contact nextupnearme, support, business partnerships",
     canonical: "https://www.nextupnearme.com/contact/"
+  }),
+
+  comingSoon: (): SEOData => ({
+    title: "Coming Soon to Your City | NextUpNearMe",
+    description: "NextUpNearMe is expanding to cities nationwide. Be the first to discover new businesses and events opening in your area when we launch.",
+    keywords: "nextupnearme coming soon, local business discovery, new businesses near me, events near me",
+    canonical: "https://www.nextupnearme.com/coming-soon/"
   })
 };
 
