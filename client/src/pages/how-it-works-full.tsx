@@ -138,7 +138,8 @@ const LISTING_TIERS = [
       "Homepage spotlight",
       "Newsletter inclusion",
       "Available based on subcategory availability",
-      "Advanced dashboard"
+      "Advanced dashboard",
+      "Add 2 additional photos (5 photos total)"
     ],
     color: "border-yellow-400",
     popular: false
