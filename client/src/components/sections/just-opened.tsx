@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
+import ShareModal from "@/components/ui/share-modal";
 
 // Mock data - using some recently opened businesses from different cities
 const RECENTLY_OPENED = [
@@ -103,32 +104,12 @@ const RECENTLY_OPENED = [
 export default function JustOpened() {
   const [selectedCity, setSelectedCity] = useState('all'); // Start with 'all' to show all businesses
   const [, setLocation] = useLocation();
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [selectedBusiness, setSelectedBusiness] = useState<typeof RECENTLY_OPENED[0] | null>(null);
 
-  const handleShare = async (business: typeof RECENTLY_OPENED[0]) => {
-    const shareData = {
-      title: `${business.name} - Recently Opened`,
-      text: `Check out ${business.name} in ${business.location}: ${business.description}`,
-      url: `${window.location.origin}/business/${business.id}`
-    };
-
-    // Try native sharing first, fallback to copying link
-    try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-      } else {
-        await navigator.clipboard.writeText(shareData.url);
-        alert('Link copied to clipboard!');
-      }
-    } catch (error) {
-      // Ultimate fallback using text selection
-      const textArea = document.createElement('textarea');
-      textArea.value = shareData.url;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      alert('Link copied to clipboard!');
-    }
+  const handleShare = (business: typeof RECENTLY_OPENED[0]) => {
+    setSelectedBusiness(business);
+    setShareModalOpen(true);
   };
 
   // Filter businesses by selected city - need to map selectedCity value to actual city name
@@ -274,6 +255,15 @@ export default function JustOpened() {
 {HOME_PAGE_COPY.justOpened.viewAllButton} in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
           </Button>
         </div>
+
+        {/* Share Modal */}
+        {selectedBusiness && (
+          <ShareModal
+            isOpen={shareModalOpen}
+            onClose={() => setShareModalOpen(false)}
+            business={selectedBusiness}
+          />
+        )}
       </div>
     </section>
   );

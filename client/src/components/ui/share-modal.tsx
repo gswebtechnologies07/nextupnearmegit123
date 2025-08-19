@@ -1,0 +1,153 @@
+import React from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Mail, MessageSquare, Share2, X } from 'lucide-react';
+import { FaFacebook, FaTwitter, FaLinkedin, FaWhatsapp } from 'react-icons/fa';
+
+interface ShareModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  business: {
+    id: string;
+    name: string;
+    description?: string | null;
+    city?: string;
+    state?: string;
+    location?: string;
+  };
+}
+
+export default function ShareModal({ isOpen, onClose, business }: ShareModalProps) {
+  const shareUrl = `${window.location.origin}/business/${business.id}`;
+  const businessLocation = business.location || (business.city && business.state ? `${business.city}, ${business.state}` : 'NextUpNearMe');
+  const businessDescription = business.description || 'A great local business';
+  const shareText = `Check out ${business.name} in ${businessLocation}: ${businessDescription}`;
+
+  const handleEmailShare = () => {
+    const subject = encodeURIComponent(`${business.name} - New Business on NextUpNearMe`);
+    const body = encodeURIComponent(`${shareText}\n\nView more details: ${shareUrl}`);
+    window.open(`mailto:?subject=${subject}&body=${body}`);
+  };
+
+  const handleTextShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${business.name} - New Business`,
+          text: shareText,
+          url: shareUrl,
+        });
+      } catch (error) {
+        // User cancelled or error occurred
+      }
+    } else {
+      // Fallback to WhatsApp for text sharing
+      const text = encodeURIComponent(`${shareText} ${shareUrl}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    }
+  };
+
+  const handleSocialShare = (platform: string) => {
+    const encodedUrl = encodeURIComponent(shareUrl);
+    const encodedText = encodeURIComponent(shareText);
+    
+    const urls = {
+      facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+      twitter: `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`,
+      linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+      whatsapp: `https://wa.me/?text=${encodedText} ${encodedUrl}`
+    };
+
+    window.open(urls[platform as keyof typeof urls], '_blank', 'width=600,height=400');
+  };
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center justify-between">
+            <span>Share {business.name}</span>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="h-6 w-6 p-0"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </DialogTitle>
+        </DialogHeader>
+        
+        <div className="space-y-4">
+          <p className="text-sm text-gray-600">
+            Share this business with your friends and family.
+          </p>
+
+          {/* Email Share */}
+          <Button
+            onClick={handleEmailShare}
+            className="w-full justify-start"
+            variant="outline"
+            data-testid="share-email"
+          >
+            <Mail className="mr-2 h-4 w-4" />
+            Share via Email
+          </Button>
+
+          {/* Text/SMS Share */}
+          <Button
+            onClick={handleTextShare}
+            className="w-full justify-start"
+            variant="outline"
+            data-testid="share-text"
+          >
+            <MessageSquare className="mr-2 h-4 w-4" />
+            Share via Text
+          </Button>
+
+          {/* Social Media Options */}
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-gray-700">Social Media</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                onClick={() => handleSocialShare('facebook')}
+                className="justify-start bg-blue-600 hover:bg-blue-700 text-white"
+                data-testid="share-facebook"
+              >
+                <FaFacebook className="mr-2 h-4 w-4" />
+                Facebook
+              </Button>
+              
+              <Button
+                onClick={() => handleSocialShare('twitter')}
+                className="justify-start bg-black hover:bg-gray-800 text-white"
+                data-testid="share-twitter"
+              >
+                <FaTwitter className="mr-2 h-4 w-4" />
+                Twitter
+              </Button>
+              
+              <Button
+                onClick={() => handleSocialShare('linkedin')}
+                className="justify-start bg-blue-700 hover:bg-blue-800 text-white"
+                data-testid="share-linkedin"
+              >
+                <FaLinkedin className="mr-2 h-4 w-4" />
+                LinkedIn
+              </Button>
+              
+              <Button
+                onClick={() => handleSocialShare('whatsapp')}
+                className="justify-start bg-green-600 hover:bg-green-700 text-white"
+                data-testid="share-whatsapp"
+              >
+                <FaWhatsapp className="mr-2 h-4 w-4" />
+                WhatsApp
+              </Button>
+            </div>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

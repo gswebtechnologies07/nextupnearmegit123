@@ -32,12 +32,13 @@ import { type Business } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
+import ShareModal from "@/components/ui/share-modal";
 
 export default function BusinessProfile() {
   const { id } = useParams<{ id: string }>();
   const { toast } = useToast();
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
-  const [shareDialogOpen, setShareDialogOpen] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
   const [flagDialogOpen, setFlagDialogOpen] = useState(false);
   const [alertEmail, setAlertEmail] = useState("");
   const [flagReason, setFlagReason] = useState("");
@@ -773,7 +774,7 @@ export default function BusinessProfile() {
     },
   });
 
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
+
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -801,32 +802,7 @@ export default function BusinessProfile() {
     }
   };
 
-  const handleShare = async () => {
-    if (navigator.share && business) {
-      try {
-        await navigator.share({
-          title: business.name,
-          text: business.description || `Check out ${business.name} on NextUpNearMe`,
-          url: shareUrl,
-        });
-      } catch (error) {
-        // Fallback to clipboard
-        navigator.clipboard.writeText(shareUrl);
-        toast({
-          title: "Link copied!",
-          description: "Share link copied to clipboard.",
-        });
-      }
-    } else {
-      // Fallback to clipboard
-      navigator.clipboard.writeText(shareUrl);
-      toast({
-        title: "Link copied!",
-        description: "Share link copied to clipboard.",
-      });
-    }
-    setShareDialogOpen(false);
-  };
+
 
   const handleSetAlert = () => {
     if (!alertEmail) {
@@ -1020,7 +996,7 @@ export default function BusinessProfile() {
                       <Bell className="w-4 h-4 mr-2" />
                       Get Notified
                     </Button>
-                    <Button variant="outline" data-testid="button-share" onClick={() => setShareDialogOpen(true)}>
+                    <Button variant="outline" data-testid="button-share" onClick={() => setShareModalOpen(true)}>
                       <Share2 className="w-4 h-4 mr-2" />
                       Share This Listing
                     </Button>
@@ -1050,7 +1026,7 @@ export default function BusinessProfile() {
                         </a>
                       </Button>
                     )}
-                    <Button variant="outline" data-testid="button-share" onClick={() => setShareDialogOpen(true)}>
+                    <Button variant="outline" data-testid="button-share" onClick={() => setShareModalOpen(true)}>
                       <Share2 className="w-4 h-4 mr-2" />
                       Share This Listing
                     </Button>
@@ -1059,32 +1035,12 @@ export default function BusinessProfile() {
                 
 
                 
-                {/* Share dialog - only show once outside of tier-specific CTAs */}
-                <Dialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Share {business.name}</DialogTitle>
-                      <DialogDescription>
-                        Share this business with your friends and family.
-                      </DialogDescription>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                      <div>
-                        <Label htmlFor="share-url">Business URL</Label>
-                        <Input
-                          id="share-url"
-                          value={shareUrl}
-                          readOnly
-                          className="mt-1"
-                        />
-                      </div>
-                      <Button onClick={handleShare} className="w-full">
-                        <Share2 className="w-4 h-4 mr-2" />
-                        Share Now
-                      </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
+                {/* Share Modal */}
+                <ShareModal
+                  isOpen={shareModalOpen}
+                  onClose={() => setShareModalOpen(false)}
+                  business={business}
+                />
 
                 {/* Featured highlight for Tier 3 - customer focused */}
                 {business.tier === "tier3" && (

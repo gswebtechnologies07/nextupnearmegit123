@@ -6,6 +6,7 @@ import { useLocation } from "wouter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
+import ShareModal from "@/components/ui/share-modal";
 
 const FEATURED_BUSINESSES = [
   {
@@ -85,42 +86,12 @@ const FEATURED_BUSINESSES = [
 export default function FeaturedListings() {
   const [selectedCity, setSelectedCity] = useState(DEFAULT_CITY);
   const [, setLocation] = useLocation();
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [selectedBusiness, setSelectedBusiness] = useState<typeof FEATURED_BUSINESSES[0] | null>(null);
 
   const handleShare = (business: typeof FEATURED_BUSINESSES[0]) => {
-    const shareData = {
-      title: `${business.name} - Featured Business`,
-      text: `Check out ${business.name} in ${business.location}: ${business.description}`,
-      url: `${window.location.origin}/business/${business.id}`
-    };
-
-    if (navigator.share) {
-      navigator.share(shareData);
-    } else {
-      // Fallback for browsers that don't support Web Share API
-      const shareUrl = encodeURIComponent(shareData.url);
-      const shareText = encodeURIComponent(shareData.text);
-      
-      // Create share options
-      const shareOptions = [
-        { name: 'Email', url: `mailto:?subject=${encodeURIComponent(shareData.title)}&body=${shareText}%20${shareUrl}` },
-        { name: 'Twitter', url: `https://twitter.com/intent/tweet?text=${shareText}&url=${shareUrl}` },
-        { name: 'Facebook', url: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}` },
-        { name: 'Copy Link', action: () => navigator.clipboard.writeText(shareData.url) }
-      ];
-
-      // Simple prompt for now - could be enhanced with a modal
-      const choice = prompt(`Share ${business.name}:\n\n1. Email\n2. Twitter\n3. Facebook\n4. Copy Link\n\nEnter number (1-4):`);
-      
-      if (choice && shareOptions[parseInt(choice) - 1]) {
-        const option = shareOptions[parseInt(choice) - 1];
-        if (option.action) {
-          option.action();
-          alert('Link copied to clipboard!');
-        } else {
-          window.open(option.url, '_blank');
-        }
-      }
-    }
+    setSelectedBusiness(business);
+    setShareModalOpen(true);
   };
   const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery<typeof FEATURED_BUSINESSES>({
     queryKey: ['/api/businesses/featured'],
@@ -291,6 +262,15 @@ export default function FeaturedListings() {
             <span className="hidden sm:inline">{HOME_PAGE_COPY.featured.viewAllButton} Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}</span>
           </Button>
         </div>
+
+        {/* Share Modal */}
+        {selectedBusiness && (
+          <ShareModal
+            isOpen={shareModalOpen}
+            onClose={() => setShareModalOpen(false)}
+            business={selectedBusiness}
+          />
+        )}
       </div>
     </section>
   );
