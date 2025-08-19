@@ -970,7 +970,7 @@ export default function ListBusiness() {
                                 <FormLabel>Facebook</FormLabel>
                                 <FormControl>
                                   <Input 
-                                    placeholder="https://facebook.com/yourbusiness" 
+                                    placeholder="Your Facebook page name" 
                                     {...field} 
                                     data-testid="input-social-facebook"
                                   />
@@ -988,7 +988,7 @@ export default function ListBusiness() {
                                 <FormLabel>Instagram</FormLabel>
                                 <FormControl>
                                   <Input 
-                                    placeholder="https://instagram.com/yourbusiness" 
+                                    placeholder="Your Instagram handle" 
                                     {...field} 
                                     data-testid="input-social-instagram"
                                   />
@@ -1006,7 +1006,7 @@ export default function ListBusiness() {
                                 <FormLabel>Twitter/X</FormLabel>
                                 <FormControl>
                                   <Input 
-                                    placeholder="https://twitter.com/yourbusiness" 
+                                    placeholder="Your Twitter/X handle" 
                                     {...field} 
                                     data-testid="input-social-twitter"
                                   />
@@ -1024,7 +1024,7 @@ export default function ListBusiness() {
                                 <FormLabel>LinkedIn</FormLabel>
                                 <FormControl>
                                   <Input 
-                                    placeholder="https://linkedin.com/company/yourbusiness" 
+                                    placeholder="Your LinkedIn company name" 
                                     {...field} 
                                     data-testid="input-social-linkedin"
                                   />
