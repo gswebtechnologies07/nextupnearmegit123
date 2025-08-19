@@ -47,6 +47,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Places API routes
   app.use("/api/places", placesRouter);
 
+  // Development endpoint to seed test data
+  app.post("/api/dev/seed-businesses", async (req, res) => {
+    if (process.env.NODE_ENV !== "development") {
+      return res.status(403).json({ message: "Only available in development" });
+    }
+    
+    try {
+      const { seedTestBusinesses } = await import("./seed-data");
+      const success = await seedTestBusinesses();
+      
+      if (success) {
+        res.json({ message: "Test businesses seeded successfully" });
+      } else {
+        res.status(500).json({ message: "Failed to seed test businesses" });
+      }
+    } catch (error) {
+      console.error("Seed error:", error);
+      res.status(500).json({ message: "Failed to seed test businesses" });
+    }
+  });
+
   // Duplicate detection endpoint
   app.post("/api/businesses/check-duplicates", async (req, res) => {
     try {
