@@ -88,7 +88,7 @@ export default function BusinessProfile() {
         email: "info@verdefitness.com",
         website: "https://verdefitness.com",
         isFeatured: false,
-        isJustOpened: false
+        isJustOpened: true
       },
       {
         id: "3",
@@ -148,7 +148,7 @@ export default function BusinessProfile() {
         email: "info@brooklynbakery.com",
         website: "https://brooklynbakery.com",
         isFeatured: false,
-        isJustOpened: false
+        isJustOpened: true
       },
       {
         id: "6",
@@ -169,7 +169,7 @@ export default function BusinessProfile() {
         email: "hello@manhattantechhub.com",
         website: "https://manhattantechhub.com",
         isFeatured: true,
-        isJustOpened: false
+        isJustOpened: true
       },
       // Chicago listings
       {
@@ -191,7 +191,7 @@ export default function BusinessProfile() {
         email: "orders@deepdishdeluxe.com",
         website: "https://deepdishdeluxe.com",
         isFeatured: false,
-        isJustOpened: false
+        isJustOpened: true
       },
       // San Francisco listings  
       {
@@ -213,7 +213,7 @@ export default function BusinessProfile() {
         email: "info@goldengatefitness.com",
         website: "https://goldengatefitness.com",
         isFeatured: true,
-        isJustOpened: false
+        isJustOpened: true
       },
       // Denver listings
       {
@@ -235,7 +235,7 @@ export default function BusinessProfile() {
         email: "hello@mountainbrewcoffee.com",
         website: "https://mountainbrewcoffee.com",
         isFeatured: false,
-        isJustOpened: false
+        isJustOpened: true
       },
       {
         id: "10",
@@ -606,11 +606,19 @@ export default function BusinessProfile() {
     
     // Check URL parameters to determine navigation context
     const urlParams = new URLSearchParams(window.location.search);
-    const referrer = document.referrer;
+    const context = urlParams.get('context');
+    
+    // Debug logging
+    console.log('DEBUG Navigation:', {
+      businessId: currentBusinessId,
+      context,
+      currentBusiness: currentBusiness?.name,
+      isJustOpened: currentBusiness?.isJustOpened,
+      totalJustOpened: MOCK_LISTINGS.filter(b => b.isJustOpened).length
+    });
     
     // If coming from Just Opened section (recently opened businesses)
-    if (currentBusiness?.isJustOpened || 
-        urlParams.get('context') === 'just-opened') {
+    if (currentBusiness?.isJustOpened || context === 'just-opened') {
       const recentlyOpenedBusinesses = MOCK_LISTINGS.filter(business => 
         business.isJustOpened
       );
