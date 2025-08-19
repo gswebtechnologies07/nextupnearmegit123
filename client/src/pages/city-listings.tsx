@@ -35,7 +35,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import CitySearch from "@/components/ui/city-search";
+// import CitySearch from "@/components/ui/city-search"; // Removed - using simple search instead
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
 
@@ -208,6 +208,7 @@ export default function CityListings() {
   const [match, params] = useRoute("/city/:cityName");
   const [, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState(params?.cityName || "");
+  const [searchCityQuery, setSearchCityQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [sortBy, setSortBy] = useState("soonest");
   const [listingType, setListingType] = useState("All");
@@ -380,11 +381,7 @@ export default function CityListings() {
     enabled: !!cityName,
   });
 
-  const handleCitySearch = (city: string | { name: string; state: string; country: string }) => {
-    const cityName = typeof city === 'string' ? city : city.name;
-    setSearchQuery(cityName);
-    setLocation(`/city/${cityName.toLowerCase()}`);
-  };
+  // Removed handleCitySearch - using simple search instead
 
   const handleNotifyMe = (listingId: string) => {
     const business = listings.find(l => l.id === listingId);
@@ -497,13 +494,47 @@ export default function CityListings() {
             </p>
             
             <div className="max-w-2xl mx-auto relative">
-              {/* City search with autocomplete */}
-              <CitySearch
-                onCitySelect={handleCitySelect}
-                placeholder="Enter a City or ZIP to search..."
-                buttonText="Search"
-                className="w-full"
-              />
+              {/* Simple city search */}
+              <div className="flex gap-2 bg-blue-50 p-4 rounded border-2 border-blue-200">
+                <Input
+                  type="text"
+                  placeholder="🔍 Type city name here: Austin, New York, etc."
+                  value={searchCityQuery}
+                  onChange={(e) => setSearchCityQuery(e.target.value)}
+                  className="flex-1 bg-white"
+                  data-testid="input-simple-city-search-NEW"
+                />
+                <Button 
+                  onClick={() => {
+                    console.log("🚀 NEW SIMPLE SEARCH clicked for:", searchCityQuery);
+                    if (searchCityQuery.trim()) {
+                      console.log("🔍 Searching for city:", searchCityQuery);
+                      const citySlug = searchCityQuery.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+                      const liveCities = ['austin', 'chicago', 'new-york', 'san-francisco', 'miami', 'denver'];
+                      
+                      console.log("🎯 Generated citySlug:", citySlug);
+                      console.log("📍 Is live city?", liveCities.includes(citySlug));
+                      
+                      if (liveCities.includes(citySlug)) {
+                        console.log("✅ Navigating to LIVE city:", `/city/${citySlug}`);
+                        setLocation(`/city/${citySlug}`);
+                      } else {
+                        console.log("⏳ Navigating to coming soon:", `/city/${citySlug}/coming-soon`);
+                        setLocation(`/city/${citySlug}/coming-soon`);
+                      }
+                    } else {
+                      console.log("❌ No city entered");
+                    }
+                  }}
+                  className="bg-accent hover:bg-accent/90 text-white font-bold"
+                  data-testid="button-simple-city-search-NEW"
+                >
+                  🔍 GO
+                </Button>
+              </div>
+              <p className="text-sm text-gray-600 mt-2 text-center">
+                Try: Austin, New York, Chicago, San Francisco (these cities have active listings)
+              </p>
             </div>
           </div>
           
