@@ -142,11 +142,11 @@ export function ImageUpload({
               Drag & drop or click to select files
             </p>
             <p className="text-xs text-gray-400 mt-1">
-              At least 1 photo required • Max {maxFiles} photos, {maxSizeMB}MB each • JPEG, PNG, WebP
+              Max {maxFiles} photos, {maxSizeMB}MB each • JPEG, PNG, WebP
             </p>
             {value.length === 0 && (
-              <p className="text-xs text-amber-600 mt-1 font-medium">
-                Photos are required for all listings (only Tier 2+ photos shown publicly)
+              <p className="text-xs text-blue-600 mt-1 font-medium">
+                Photos highly recommended for better visibility
               </p>
             )}
           </div>

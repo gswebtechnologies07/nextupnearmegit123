@@ -50,7 +50,7 @@ const businessFormSchema = z.object({
   estimatedTimeframe: z.string().optional(),
 
   // Required customer information fields
-  description: z.string().min(1, "Business description is required"),
+  description: z.string().min(1, "Business description is required").max(500, "Description must be 500 characters or less"),
   contactEmail: z.string().email().optional().or(z.literal("")),
   contactPhone: z.string().min(1, "Phone number is required"),
   website: z.string().optional(),
@@ -59,8 +59,8 @@ const businessFormSchema = z.object({
   socialMediaTwitter: z.string().optional(),
   socialMediaLinkedin: z.string().optional(),
   
-  // Image uploads - required, up to 3 photos
-  images: z.array(z.instanceof(File)).min(1, "At least 1 photo is required").max(3, "Maximum 3 photos allowed"),
+  // Image uploads - highly recommended, up to 3 photos
+  images: z.array(z.instanceof(File)).max(3, "Maximum 3 photos allowed").optional(),
 }).refine((data) => data.openingDate || data.estimatedTimeframe, {
   message: "Either opening date or estimated timeframe is required",
   path: ["openingDate"],
@@ -78,7 +78,9 @@ const eventFormSchema = z.object({
   isMultiDay: z.boolean().default(false),
   isRecurring: z.boolean().default(false),
   // Tier 2 fields (optional)
-  description: z.string().optional(),
+  description: z.string().optional().refine((val) => !val || val.length <= 500, {
+    message: "Description must be 500 characters or less"
+  }),
   ticketLink: z.string().optional(),
   contactEmail: z.string().email().optional().or(z.literal("")),
   contactPhone: z.string().optional(),
@@ -88,8 +90,8 @@ const eventFormSchema = z.object({
   socialMediaTwitter: z.string().optional(),
   socialMediaLinkedin: z.string().optional(),
   
-  // Image uploads - required, up to 3 photos
-  images: z.array(z.instanceof(File)).min(1, "At least 1 photo is required").max(3, "Maximum 3 photos allowed"),
+  // Image uploads - highly recommended, up to 3 photos
+  images: z.array(z.instanceof(File)).max(3, "Maximum 3 photos allowed").optional(),
 });
 
 type ChooserData = z.infer<typeof chooserSchema>;
@@ -900,7 +902,12 @@ export default function ListBusiness() {
                                 data-testid="input-description"
                               />
                             </FormControl>
-                            <FormMessage />
+                            <div className="flex justify-between items-center mt-1">
+                              <FormMessage />
+                              <span className="text-xs text-gray-500">
+                                {field.value?.length || 0}/500 characters
+                              </span>
+                            </div>
                           </FormItem>
                         )}
                       />
@@ -911,7 +918,7 @@ export default function ListBusiness() {
                         name="images"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Business Photos *</FormLabel>
+                            <FormLabel>Business Photos (Highly Recommended)</FormLabel>
                             <FormControl>
                               <ImageUpload
                                 value={field.value || []}
@@ -1295,7 +1302,12 @@ export default function ListBusiness() {
                                 data-testid="input-event-description"
                               />
                             </FormControl>
-                            <FormMessage />
+                            <div className="flex justify-between items-center mt-1">
+                              <FormMessage />
+                              <span className="text-xs text-gray-500">
+                                {field.value?.length || 0}/500 characters
+                              </span>
+                            </div>
                           </FormItem>
                         )}
                       />
@@ -1306,7 +1318,7 @@ export default function ListBusiness() {
                         name="images"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Event Photos *</FormLabel>
+                            <FormLabel>Event Photos (Highly Recommended)</FormLabel>
                             <FormControl>
                               <ImageUpload
                                 value={field.value || []}
