@@ -8,6 +8,19 @@ import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
 import { Business } from "@shared/schema";
 import { 
+  generalRateLimit,
+  businessListingAntiSpam, 
+  newsletterAntiSpam, 
+  notificationAntiSpam,
+  contactAntiSpam,
+  honeypotProtection,
+  contentValidation,
+  velocityCheck,
+  spamKeywordFilter
+} from "./middleware/antiSpam";
+import { validateBusinessEmail, requireDoubleOptIn, confirmOptIn } from "./middleware/emailValidation";
+import { reputationCheck, getReputationData, adjustReputation, ReputationSystem } from "./middleware/reputationSystem";
+import { 
   sendAdminNotificationEmail, 
   sendBusinessAccountCreatedEmail, 
   sendWeeklyPerformanceEmail,
@@ -173,8 +186,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create business
-  app.post("/api/businesses", async (req, res) => {
+  // Create business with comprehensive anti-spam protection
+  app.post("/api/businesses", 
+    businessListingAntiSpam,
+    honeypotProtection,
+    validateBusinessEmail,
+    contentValidation,
+    velocityCheck,
+    spamKeywordFilter,
+    reputationCheck,
+    async (req, res) => {
     try {
       const validatedData = insertBusinessSchema.parse(req.body);
       
@@ -182,11 +203,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { validateAndFlagCategory } = await import("./category-validation");
       const categoryValidation = validateAndFlagCategory(validatedData.category);
       
-      // Add category flagging to business data if needed
+      // Combine all validation flags and notes
+      const adminNotes = [
+        categoryValidation.flagReason,
+        req.body._spamReason,
+        req.body._reputationFlag,
+        req.body._businessEmailWarning ? "Personal email used for business listing" : null
+      ].filter(Boolean).join('; ');
+      
+      // Determine if business needs manual review
+      const needsManualReview = !categoryValidation.isApproved || 
+                               req.body._flaggedForSpam || 
+                               req.body._forceManualReview;
+      
+      // Add all anti-spam flags to business data
       const businessData = {
         ...validatedData,
         categoryFlagged: !categoryValidation.isApproved,
-        adminNotes: categoryValidation.flagReason || null
+        status: needsManualReview ? "flagged" : (validatedData.tier === "free" ? "pending" : "under_review"),
+        adminNotes: adminNotes || null
       };
       
       const business = await storage.createBusiness(businessData);
@@ -257,8 +292,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create notification
-  app.post("/api/notifications", async (req, res) => {
+  // Create notification with anti-spam protection
+  app.post("/api/notifications", 
+    notificationAntiSpam,
+    honeypotProtection,
+    validateBusinessEmail,
+    async (req, res) => {
     try {
       const validatedData = insertNotificationSchema.parse(req.body);
       
@@ -294,8 +333,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create weekly digest subscription
-  app.post("/api/weekly-digest", async (req, res) => {
+  // Create weekly digest subscription with anti-spam protection
+  app.post("/api/weekly-digest", 
+    newsletterAntiSpam,
+    honeypotProtection,
+    validateBusinessEmail,
+    async (req, res) => {
     try {
       const validatedData = insertWeeklyDigestSchema.parse(req.body);
       
@@ -424,6 +467,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const updatedBusiness = await storage.updateBusinessStatus(req.params.id, "approved", "Approved by admin", "admin");
       
+      // Update reputation for approval
+      ReputationSystem.recordApproval(business.ownerEmail, req.ip);
+      
       // Send approval email for free listings
       if (business.tier === 'free' && (business.email || business.ownerEmail)) {
         try {
@@ -451,6 +497,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       const updatedBusiness = await storage.updateBusinessStatus(req.params.id, "rejected", "Rejected by admin", "admin");
+      
+      // Update reputation for rejection
+      ReputationSystem.recordRejection(business.ownerEmail, req.ip);
+      
       res.json(updatedBusiness);
     } catch (error) {
       res.status(500).json({ message: "Failed to reject business" });
@@ -516,6 +566,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch cities" });
     }
   });
+
+  // Admin anti-spam endpoints
+  app.get("/api/admin/reputation/:identifier", getReputationData);
+  app.post("/api/admin/reputation/adjust", adjustReputation);
+  
+  // Confirmation endpoint for double opt-in emails
+  app.get("/api/confirm/:token", confirmOptIn);
 
   // Search cities/locations (mock autocomplete)
   app.get("/api/search/locations", async (req, res) => {

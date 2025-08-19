@@ -1,193 +1,72 @@
-import rateLimit from 'express-rate-limit';
-import { Request, Response, NextFunction } from 'express';
-import { monitorSuspiciousActivity, logSecurityEvent } from './monitoring';
-import { calculateSpamScore, detectLanguageSpam } from '../utils/spamDetection';
+import rateLimit from "express-rate-limit";
+import { Request, Response, NextFunction } from "express";
 
-// Rate limiting configurations
+// General rate limiting for all API routes
 export const generalRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 500, // Increased limit for development
+  max: 100, // Limit each IP to 100 requests per windowMs
   message: {
-    error: 'Too many requests from this IP, please try again later.',
-    retryAfter: Math.ceil(15 * 60 / 60) // minutes
+    error: "Too many requests from this IP, please try again later."
   },
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => {
-    // Skip rate limiting for localhost
-    const ip = req.ip || req.connection.remoteAddress;
-    return ip === '127.0.0.1' || ip === '::1' || ip?.includes('localhost');
-  }
 });
 
-export const strictRateLimit = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 20, // Increased for development
+// Strict rate limiting for business listing submissions
+export const businessListingAntiSpam = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 3, // Max 3 listing attempts per IP per hour
   message: {
-    error: 'Too many requests for this operation, please try again later.',
-    retryAfter: Math.ceil(15 * 60 / 60)
+    error: "Too many listing submissions. Please wait before submitting another business."
   },
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => {
-    // Skip rate limiting for localhost
-    const ip = req.ip || req.connection.remoteAddress;
-    return ip === '127.0.0.1' || ip === '::1' || ip?.includes('localhost');
-  }
 });
 
-export const moderateRateLimit = rateLimit({
-  windowMs: 10 * 60 * 1000, // 10 minutes
-  max: 50, // Increased for development
+// Newsletter/digest signup protection
+export const newsletterAntiSpam = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5, // Max 5 newsletter signups per IP per hour
   message: {
-    error: 'Too many requests, please slow down.',
-    retryAfter: Math.ceil(10 * 60 / 60)
+    error: "Too many newsletter signups. Please try again later."
   },
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => {
-    // Skip rate limiting for localhost
-    const ip = req.ip || req.connection.remoteAddress;
-    return ip === '127.0.0.1' || ip === '::1' || ip?.includes('localhost');
-  }
 });
 
-// Content validation middleware
-export const validateContent = (req: Request, res: Response, next: NextFunction) => {
-  const suspiciousPatterns = [
-    /\b(viagra|cialis|pharmacy|casino|gambling|crypto|bitcoin)\b/i,
-    /\b(click here|buy now|limited time|act now|urgent|free money)\b/i,
-    /\b(nigerian prince|lottery winner|inheritance|bank transfer)\b/i,
-    /(https?:\/\/[^\s]+){3,}/g, // Multiple URLs
-    /(.)\1{10,}/g, // Repeated characters
-    /[^\w\s\.,!?'"()-]{5,}/g, // Excessive special characters
-  ];
+// Notification ("Notify Me") signup protection
+export const notificationAntiSpam = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5, // Max 5 notification signups per IP per hour
+  message: {
+    error: "Too many notification signups. Please try again later."
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
-  const fieldsToCheck = ['name', 'description', 'message', 'content', 'story', 'businessName'];
-  
-  for (const field of fieldsToCheck) {
-    const value = req.body[field];
-    if (typeof value === 'string') {
-      for (const pattern of suspiciousPatterns) {
-        if (pattern.test(value)) {
-          return res.status(400).json({
-            error: 'Content violates our community guidelines. Please review and try again.',
-            field: field
-          });
-        }
-      }
-      
-      // Check for excessive length
-      if (value.length > 5000) {
-        return res.status(400).json({
-          error: 'Content is too long. Please keep it under 5000 characters.',
-          field: field
-        });
-      }
-    }
-  }
+// Contact form protection
+export const contactAntiSpam = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 3, // Max 3 contact submissions per IP per hour
+  message: {
+    error: "Too many contact form submissions. Please try again later."
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
-  next();
-};
-
-// Email validation middleware
-export const validateEmail = (req: Request, res: Response, next: NextFunction) => {
-  const { email } = req.body;
-  
-  if (!email) {
-    return next();
-  }
-
-  // Basic email format validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    return res.status(400).json({
-      error: 'Please provide a valid email address.'
-    });
-  }
-
-  // Check for suspicious email patterns
-  const suspiciousEmailPatterns = [
-    /^[a-z0-9]+@[a-z0-9]+\.(tk|ml|ga|cf)$/i, // Suspicious TLDs
-    /^\d+@/, // Email starting with numbers
-    /^.{1,2}@/, // Very short local part
-    /@.*\d{4,}/, // Domain with many numbers
-  ];
-
-  for (const pattern of suspiciousEmailPatterns) {
-    if (pattern.test(email)) {
-      return res.status(400).json({
-        error: 'Email address appears to be invalid. Please use a different email.'
-      });
-    }
-  }
-
-  next();
-};
-
-// Track submission attempts per IP
-const submissionTracker = new Map<string, { count: number; lastSubmission: number; content: string[] }>();
-
-export const trackSubmissions = (req: Request, res: Response, next: NextFunction) => {
-  const ip = req.ip || req.connection.remoteAddress || 'unknown';
-  const now = Date.now();
-  const content = JSON.stringify(req.body);
-  
-  const tracker = submissionTracker.get(ip) || { count: 0, lastSubmission: 0, content: [] };
-  
-  // Reset count if more than 1 hour has passed
-  if (now - tracker.lastSubmission > 60 * 60 * 1000) {
-    tracker.count = 0;
-    tracker.content = [];
-  }
-  
-  // Check for duplicate content
-  if (tracker.content.includes(content)) {
-    return res.status(429).json({
-      error: 'Duplicate submission detected. Please wait before submitting again.'
-    });
-  }
-  
-  // Check submission frequency
-  if (tracker.count >= 10) {
-    return res.status(429).json({
-      error: 'Too many submissions from this IP. Please try again later.'
-    });
-  }
-  
-  tracker.count++;
-  tracker.lastSubmission = now;
-  tracker.content.push(content);
-  
-  // Keep only last 5 submissions for comparison
-  if (tracker.content.length > 5) {
-    tracker.content.shift();
-  }
-  
-  submissionTracker.set(ip, tracker);
-  next();
-};
-
-// Clean up old tracking data periodically
-setInterval(() => {
-  const now = Date.now();
-  for (const [ip, tracker] of submissionTracker.entries()) {
-    if (now - tracker.lastSubmission > 2 * 60 * 60 * 1000) { // 2 hours
-      submissionTracker.delete(ip);
-    }
-  }
-}, 30 * 60 * 1000); // Clean up every 30 minutes
-
-// Honeypot field validation
-export const validateHoneypot = (req: Request, res: Response, next: NextFunction) => {
-  // Check for common honeypot field names
-  const honeypotFields = ['website', 'url', 'homepage', 'link', 'bot_field', 'spam_check'];
+// Honeypot middleware - blocks bots that fill hidden fields
+export const honeypotProtection = (req: Request, res: Response, next: NextFunction) => {
+  // Check for honeypot fields in request body
+  const honeypotFields = ['website_url', 'company_name', 'full_name', 'phone_number'];
   
   for (const field of honeypotFields) {
     if (req.body[field] && req.body[field].trim() !== '') {
-      // Silently reject - likely a bot
-      return res.status(400).json({
-        error: 'Please fill out the form correctly.'
+      console.log(`Honeypot triggered: ${field} filled by ${req.ip}`);
+      return res.status(429).json({
+        error: "Spam detected. Please try again.",
+        code: "HONEYPOT_TRIGGERED"
       });
     }
   }
@@ -195,70 +74,114 @@ export const validateHoneypot = (req: Request, res: Response, next: NextFunction
   next();
 };
 
-// User-Agent validation
-export const validateUserAgent = (req: Request, res: Response, next: NextFunction) => {
-  const userAgent = req.get('User-Agent') || '';
+// Disposable email domain blocklist
+const DISPOSABLE_EMAIL_DOMAINS = [
+  '10minutemail.com', 'guerrillamail.com', 'mailinator.com', 'tempmail.org',
+  'throwaway.email', 'temp-mail.org', 'getnada.com', 'maildrop.cc',
+  'yopmail.com', 'sharklasers.com', 'guerrillamail.org', 'grr.la',
+  'temp-mail.io', 'disposablemail.com', 'tempemail.co', 'tempail.com'
+];
+
+// Content validation middleware
+export const contentValidation = (req: Request, res: Response, next: NextFunction) => {
+  const { name, description, website, email } = req.body;
   
-  // Block known bot patterns
-  const botPatterns = [
-    /curl/i,
-    /wget/i,
-    /python-requests/i,
-    /bot/i,
-    /crawler/i,
-    /spider/i,
-    /scraper/i,
-  ];
+  // Block disposable email domains
+  if (email) {
+    const emailDomain = email.split('@')[1]?.toLowerCase();
+    if (DISPOSABLE_EMAIL_DOMAINS.includes(emailDomain)) {
+      return res.status(400).json({
+        error: "Please use a business email address, not a temporary email service.",
+        code: "DISPOSABLE_EMAIL_BLOCKED"
+      });
+    }
+  }
   
-  // Allow legitimate bots (search engines, etc.)
-  const legitimateBots = [
-    /googlebot/i,
-    /bingbot/i,
-    /slurp/i,
-    /duckduckbot/i,
-    /facebookexternalhit/i,
-    /twitterbot/i,
-  ];
+  // Block excessive uppercase in business name
+  if (name && name.length > 0) {
+    const uppercaseRatio = (name.match(/[A-Z]/g) || []).length / name.length;
+    if (uppercaseRatio > 0.7 && name.length > 5) {
+      return res.status(400).json({
+        error: "Please use normal capitalization for your business name.",
+        code: "EXCESSIVE_CAPS"
+      });
+    }
+    
+    // Block overly long names
+    if (name.length > 80) {
+      return res.status(400).json({
+        error: "Business name is too long. Please keep it under 80 characters.",
+        code: "NAME_TOO_LONG"
+      });
+    }
+  }
   
-  const isBot = botPatterns.some(pattern => pattern.test(userAgent));
-  const isLegitimate = legitimateBots.some(pattern => pattern.test(userAgent));
-  
-  if (isBot && !isLegitimate) {
-    return res.status(403).json({
-      error: 'Access denied.'
-    });
+  // Count external links in description
+  if (description) {
+    const linkCount = (description.match(/https?:\/\/[^\s]+/g) || []).length;
+    if (linkCount > 3) {
+      return res.status(400).json({
+        error: "Too many links in description. Please limit to 3 links maximum.",
+        code: "TOO_MANY_LINKS"
+      });
+    }
   }
   
   next();
 };
 
-// Combined anti-spam middleware for forms
-export const antiSpamMiddleware = [
-  validateUserAgent,
-  validateHoneypot,
-  validateEmail,
-  validateContent,
-  trackSubmissions,
+// Velocity check for same email/business creating multiple listings quickly
+const recentSubmissions = new Map<string, number[]>();
+
+export const velocityCheck = (req: Request, res: Response, next: NextFunction) => {
+  const { email, name } = req.body;
+  const key = `${email || req.ip}_${name || 'unknown'}`;
+  const now = Date.now();
+  const tenMinutes = 10 * 60 * 1000;
+  
+  // Clean old entries
+  for (const [submissionKey, timestamps] of recentSubmissions.entries()) {
+    recentSubmissions.set(submissionKey, timestamps.filter(time => now - time < tenMinutes));
+    if (recentSubmissions.get(submissionKey)!.length === 0) {
+      recentSubmissions.delete(submissionKey);
+    }
+  }
+  
+  // Check current submissions
+  const submissions = recentSubmissions.get(key) || [];
+  if (submissions.length >= 2) {
+    return res.status(429).json({
+      error: "Too many similar submissions in a short time. Please wait before submitting again.",
+      code: "VELOCITY_LIMIT_EXCEEDED"
+    });
+  }
+  
+  // Record this submission
+  submissions.push(now);
+  recentSubmissions.set(key, submissions);
+  
+  next();
+};
+
+// Spam keyword detection
+const SPAM_KEYWORDS = [
+  'crypto', 'bitcoin', 'nft', 'investment opportunity', 'get rich quick',
+  'work from home guaranteed', 'whatsapp', 'telegram', 'click here now',
+  'limited time only', 'act now', 'call now', 'free money', 'earn $$$'
 ];
 
-// Specific middleware combinations for different endpoints
-export const businessListingAntiSpam = [
-  strictRateLimit,
-  ...antiSpamMiddleware,
-];
-
-export const newsletterAntiSpam = [
-  moderateRateLimit,
-  validateEmail,
-  trackSubmissions,
-];
-
-export const testimonialAntiSpam = [
-  moderateRateLimit,
-  ...antiSpamMiddleware,
-];
-
-export const contactAntiSpam = [
-  strictRateLimit,
-  ...antiSpamMiddleware,
-];
+export const spamKeywordFilter = (req: Request, res: Response, next: NextFunction) => {
+  const { name, description, specialOffers } = req.body;
+  const textToCheck = `${name || ''} ${description || ''} ${specialOffers || ''}`.toLowerCase();
+  
+  for (const keyword of SPAM_KEYWORDS) {
+    if (textToCheck.includes(keyword.toLowerCase())) {
+      // Don't block immediately, but flag for admin review
+      req.body._flaggedForSpam = true;
+      req.body._spamReason = `Contains suspicious keyword: ${keyword}`;
+      break;
+    }
+  }
+  
+  next();
+};
