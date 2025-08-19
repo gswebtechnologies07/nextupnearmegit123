@@ -122,7 +122,7 @@ const LISTING_TIERS = [
       "Your custom business description",
       "Social media links",
       "Special offers section", 
-      "Weekly stats email",
+      "Advanced dashboard",
       "All business/event information unblocked"
     ],
     color: "border-blue-300",
@@ -138,7 +138,7 @@ const LISTING_TIERS = [
       "Homepage spotlight",
       "Newsletter inclusion",
       "Available based on subcategory availability",
-      "Weekly stats email",
+      "Advanced dashboard",
       "All business/event information unblocked"
     ],
     color: "border-yellow-400",
