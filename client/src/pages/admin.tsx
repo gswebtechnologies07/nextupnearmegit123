@@ -33,75 +33,87 @@ export default function AdminDashboard() {
         </div>
 
         {/* Quick Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-bold">1,247</p>
-                  <p className="text-sm text-gray-600">Total Listings</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-8">
+          <Card className="h-full">
+            <CardContent className="p-6">
+              <div className="flex flex-col space-y-3">
+                <div className="flex items-center justify-between">
+                  <Database className="h-8 w-8 text-blue-500" />
                 </div>
-                <Database className="h-8 w-8 text-blue-500" />
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">1,247</p>
+                  <p className="text-sm text-gray-600 mt-1">Total Listings</p>
+                </div>
               </div>
             </CardContent>
           </Card>
           
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-bold">23</p>
-                  <p className="text-sm text-gray-600">Pending Review</p>
+          <Card className="h-full">
+            <CardContent className="p-6">
+              <div className="flex flex-col space-y-3">
+                <div className="flex items-center justify-between">
+                  <AlertTriangle className="h-8 w-8 text-yellow-500" />
                 </div>
-                <AlertTriangle className="h-8 w-8 text-yellow-500" />
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">23</p>
+                  <p className="text-sm text-gray-600 mt-1">Pending Review</p>
+                </div>
               </div>
             </CardContent>
           </Card>
           
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-bold">156</p>
-                  <p className="text-sm text-gray-600">Featured</p>
+          <Card className="h-full">
+            <CardContent className="p-6">
+              <div className="flex flex-col space-y-3">
+                <div className="flex items-center justify-between">
+                  <TrendingUp className="h-8 w-8 text-purple-500" />
                 </div>
-                <TrendingUp className="h-8 w-8 text-purple-500" />
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">156</p>
+                  <p className="text-sm text-gray-600 mt-1">Featured</p>
+                </div>
               </div>
             </CardContent>
           </Card>
           
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-bold">67</p>
-                  <p className="text-sm text-gray-600">Cities</p>
+          <Card className="h-full">
+            <CardContent className="p-6">
+              <div className="flex flex-col space-y-3">
+                <div className="flex items-center justify-between">
+                  <DollarSign className="h-8 w-8 text-green-500" />
                 </div>
-                <MapPin className="h-8 w-8 text-green-500" />
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">$4,672</p>
+                  <p className="text-sm text-gray-600 mt-1">Monthly Revenue</p>
+                </div>
               </div>
             </CardContent>
           </Card>
           
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-bold">$4,672</p>
-                  <p className="text-sm text-gray-600">Monthly Revenue</p>
+          <Card className="h-full">
+            <CardContent className="p-6">
+              <div className="flex flex-col space-y-3">
+                <div className="flex items-center justify-between">
+                  <Activity className="h-8 w-8 text-green-500" />
                 </div>
-                <DollarSign className="h-8 w-8 text-green-600" />
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">98.2%</p>
+                  <p className="text-sm text-gray-600 mt-1">Uptime</p>
+                </div>
               </div>
             </CardContent>
           </Card>
           
-          <Card>
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-2xl font-bold">98.2%</p>
-                  <p className="text-sm text-gray-600">Uptime</p>
+          <Card className="h-full">
+            <CardContent className="p-6">
+              <div className="flex flex-col space-y-3">
+                <div className="flex items-center justify-between">
+                  <Users className="h-8 w-8 text-indigo-500" />
                 </div>
-                <Activity className="h-8 w-8 text-teal-500" />
+                <div>
+                  <p className="text-3xl font-bold text-gray-900">89</p>
+                  <p className="text-sm text-gray-600 mt-1">Cities</p>
+                </div>
               </div>
             </CardContent>
           </Card>
