@@ -198,8 +198,9 @@ export default function JustOpened() {
           {filteredBusinesses.slice(0, 6).map((business) => (
             <div 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
+              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow cursor-pointer"
               data-testid={`just-opened-business-${business.id}`}
+              onClick={() => setLocation(`/business/${business.id}?context=just-opened`)}
             >
               {/* Header */}
               <div className="flex items-center justify-between mb-3 sm:mb-4">
@@ -244,21 +245,16 @@ export default function JustOpened() {
               </div>
 
               {/* Actions */}
-              <div className="flex gap-2">
-                <Button 
-                  size="sm" 
-                  className="flex-1 bg-num-teal hover:bg-num-dark-teal text-white text-xs sm:text-sm px-3 py-2"
-                  data-testid="button-learn-more"
-                  onClick={() => setLocation(`/business/${business.id}?context=just-opened`)}
-                >
-                  Learn More
-                </Button>
+              <div className="flex justify-end">
                 <Button 
                   size="sm" 
                   variant="outline"
                   className="flex items-center text-xs sm:text-sm px-3 py-2"
                   data-testid="button-share"
-                  onClick={() => handleShare(business)}
+                  onClick={(e) => {
+                    e.stopPropagation(); // Prevent card click when sharing
+                    handleShare(business);
+                  }}
                 >
                   <Share2 size={14} />
                 </Button>
