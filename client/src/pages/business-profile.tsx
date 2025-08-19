@@ -1403,24 +1403,45 @@ export default function BusinessProfile() {
                   <CardTitle>Location</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  {import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
-                    <GoogleMap
-                      address={business.address || ""}
-                      city={business.city || ""}
-                      state={business.state || ""}
-                      zipCode={business.zipCode}
-                      businessName={business.name || ""}
-                      className="w-full"
-                    />
+                  {(business.tier === 'tier2' || business.tier === 'tier3') ? (
+                    import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
+                      <GoogleMap
+                        address={business.address || ""}
+                        city={business.city || ""}
+                        state={business.state || ""}
+                        zipCode={business.zipCode}
+                        businessName={business.name || ""}
+                        className="w-full"
+                      />
+                    ) : (
+                      <MapFallback
+                        address={business.address || ""}
+                        city={business.city || ""}
+                        state={business.state || ""}
+                        zipCode={business.zipCode}
+                        businessName={business.name || ""}
+                        className="w-full"
+                      />
+                    )
                   ) : (
-                    <MapFallback
-                      address={business.address || ""}
-                      city={business.city || ""}
-                      state={business.state || ""}
-                      zipCode={business.zipCode}
-                      businessName={business.name || ""}
-                      className="w-full"
-                    />
+                    <div className="bg-gray-100 rounded-lg p-8 text-center">
+                      <div className="relative">
+                        <div className="absolute inset-0 bg-gradient-to-r from-blue-50/90 to-blue-100/90 backdrop-blur-sm rounded-lg flex items-center justify-center">
+                          <div className="text-center p-4">
+                            <MapPin className="w-8 h-8 mx-auto text-blue-600 mb-2" />
+                            <p className="text-sm text-blue-700 font-medium">Interactive Map Available</p>
+                            <p className="text-xs text-blue-600">Upgrade to Enhanced listing to view location</p>
+                          </div>
+                        </div>
+                        <div className="opacity-30">
+                          <MapPin className="w-12 h-12 mx-auto text-gray-300 mb-4" />
+                          <p className="text-gray-400 font-medium">Map Preview</p>
+                          <p className="text-sm text-gray-400 mt-2">
+                            {business.address}, {business.city}, {business.state} {business.zipCode}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   )}
                 </CardContent>
               </Card>
