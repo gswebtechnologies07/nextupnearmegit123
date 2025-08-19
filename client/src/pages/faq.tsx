@@ -72,7 +72,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "how-long-listed",
     question: "How long will my business be listed?",
-    answer: "Businesses stay visible for 30 days after opening. Featured listings get extended visibility and can purchase additional time. We also have lifecycle management to ensure listings stay current and relevant.",
+    answer: "All listings stay on the site for 30 days after opened. You get a dashboard to manage your listing during this time. Featured listings are based on availability, not subscription - only one business per subcategory can be featured at a time.",
     category: "businesses"
   },
   {
@@ -84,7 +84,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "featured-benefits",
     question: "What are the benefits of a featured listing?",
-    answer: "Featured listings appear at the top of category searches, get a special badge, receive priority placement in our weekly digest, and stay visible longer. Only one business per subcategory can be featured at a time, ensuring maximum visibility.",
+    answer: "Featured listings appear at the top of category searches, get a special badge, and receive priority placement in our weekly digest. Featured spots are based on availability, not subscription - only one business per subcategory can be featured at a time, ensuring maximum visibility. You get a dashboard to manage your listing.",
     category: "businesses"
   },
 

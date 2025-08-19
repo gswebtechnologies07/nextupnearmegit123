@@ -93,7 +93,7 @@ const STEPS_FOR_BUSINESSES = [
     icon: TrendingUp,
     title: "Launch Successfully",
     description: "Open with a built-in audience and ongoing visibility for 30 days after your opening.",
-    details: "Featured businesses get extended visibility and can purchase additional time. Track your listing performance through our dashboard.",
+    details: "All listings stay active for 30 days after opening. Featured listings are based on availability, not subscription. Track your listing performance through your dashboard.",
     color: "bg-orange-100 text-orange-600"
   }
 ];
@@ -116,14 +116,14 @@ const LISTING_TIERS = [
   {
     name: "Enhanced",
     price: "$9.99",
-    duration: "30 days + extras",
+    duration: "30 days + dashboard",
     features: [
       "Everything in Free",
       "Photo gallery (up to 5 images)",
       "Detailed business description",
       "Social media links",
       "Special offers section",
-      "Owner contact information"
+      "Dashboard to manage listing"
     ],
     color: "border-blue-300",
     popular: true
@@ -131,14 +131,14 @@ const LISTING_TIERS = [
   {
     name: "Featured",
     price: "$29.99",
-    duration: "Extended visibility",
+    duration: "30 days + priority",
     features: [
       "Everything in Enhanced",
       "Featured badge and placement",
       "Homepage spotlight",
       "Newsletter inclusion",
-      "Extended 60-day visibility",
-      "Priority customer support"
+      "Priority placement (availability-based)",
+      "Advanced dashboard and analytics"
     ],
     color: "border-yellow-400",
     popular: false
