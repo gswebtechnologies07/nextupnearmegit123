@@ -207,6 +207,21 @@ export const cities = pgTable("cities", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Categories table for managing business categories and subcategories
+export const categories = pgTable("categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  category: text("category").notNull(), // Main category (e.g., "Food & Drink")
+  subcategory: text("subcategory").notNull(), // Subcategory (e.g., "Italian Restaurant")
+  slug: text("slug").notNull(), // URL-friendly version (e.g., "italian-restaurant")
+  isActive: boolean("is_active").default(true),
+  isPopular: boolean("is_popular").default(false), // Show on homepage
+  popularOrder: integer("popular_order").default(0),
+  businessCount: integer("business_count").default(0), // Count of businesses in this category
+  icon: text("icon").default("🏢"), // Emoji icon for display
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // City waitlist signups
 export const cityWaitlist = pgTable("city_waitlist", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -252,6 +267,15 @@ export const insertDuplicateFlagSchema = createInsertSchema(duplicateFlags).omit
   id: true,
   createdAt: true,
 });
+
+export const insertCategorySchema = createInsertSchema(categories).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type Category = typeof categories.$inferSelect;
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
 
 export const insertSubmissionRateLimitSchema = createInsertSchema(submissionRateLimit).omit({
   id: true,

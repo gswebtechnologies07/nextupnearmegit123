@@ -33,7 +33,8 @@ import {
   Trash2,
   Plus,
   Filter,
-  Tag
+  Tag,
+  Database
 } from "lucide-react";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import PopularCitiesManagement from "@/components/admin/popular-cities-management";
@@ -212,6 +213,15 @@ export default function AdminConsole() {
               <p className="text-gray-600 mt-2">Manage listings, moderation, and platform operations</p>
             </div>
             <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setLocation('/admin/seed-categories')}
+                className="text-teal-600 hover:text-teal-700 hover:bg-teal-50"
+                data-testid="admin-seed-categories-btn"
+              >
+                <Database className="h-4 w-4 mr-2" />
+                Seed Categories
+              </Button>
               <Button
                 variant="outline"
                 onClick={() => setLocation('/admin/settings')}

@@ -317,6 +317,183 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin seed categories route
+  app.post("/api/admin/seed-categories", async (req, res) => {
+    try {
+      const authHeader = req.headers.authorization;
+      
+      // Check admin authentication
+      if (!authHeader || !authHeader.startsWith('Bearer admin_')) {
+        return res.status(401).json({ 
+          success: false, 
+          message: 'Admin authentication required' 
+        });
+      }
+
+      // Complete 12 categories with 112+ subcategories
+      const categoriesData = [
+        // Food & Drink (12 subcategories)
+        { category: "Food & Drink", subcategory: "Restaurant", slug: "restaurant", icon: "🍽️", isPopular: true, popularOrder: 1 },
+        { category: "Food & Drink", subcategory: "Fast Food", slug: "fast-food", icon: "🍟" },
+        { category: "Food & Drink", subcategory: "Coffee Shop", slug: "coffee-shop", icon: "☕" },
+        { category: "Food & Drink", subcategory: "Bar", slug: "bar", icon: "🍺" },
+        { category: "Food & Drink", subcategory: "Bakery", slug: "bakery", icon: "🥐" },
+        { category: "Food & Drink", subcategory: "Food Truck", slug: "food-truck", icon: "🚚" },
+        { category: "Food & Drink", subcategory: "Ice Cream Shop", slug: "ice-cream-shop", icon: "🍦" },
+        { category: "Food & Drink", subcategory: "Pizza", slug: "pizza", icon: "🍕" },
+        { category: "Food & Drink", subcategory: "Brewery", slug: "brewery", icon: "🍻" },
+        { category: "Food & Drink", subcategory: "Juice Bar", slug: "juice-bar", icon: "🧃" },
+        { category: "Food & Drink", subcategory: "Catering", slug: "catering", icon: "🍴" },
+        { category: "Food & Drink", subcategory: "Food Market", slug: "food-market", icon: "🥕" },
+
+        // Retail & Shopping (15 subcategories)
+        { category: "Retail & Shopping", subcategory: "Clothing Store", slug: "clothing-store", icon: "👕", isPopular: true, popularOrder: 2 },
+        { category: "Retail & Shopping", subcategory: "Grocery Store", slug: "grocery-store", icon: "🛒" },
+        { category: "Retail & Shopping", subcategory: "Electronics", slug: "electronics", icon: "📱" },
+        { category: "Retail & Shopping", subcategory: "Bookstore", slug: "bookstore", icon: "📚" },
+        { category: "Retail & Shopping", subcategory: "Jewelry", slug: "jewelry", icon: "💍" },
+        { category: "Retail & Shopping", subcategory: "Furniture", slug: "furniture", icon: "🛋️" },
+        { category: "Retail & Shopping", subcategory: "Home Decor", slug: "home-decor", icon: "🏡" },
+        { category: "Retail & Shopping", subcategory: "Pharmacy", slug: "pharmacy", icon: "💊" },
+        { category: "Retail & Shopping", subcategory: "Sporting Goods", slug: "sporting-goods", icon: "⚽" },
+        { category: "Retail & Shopping", subcategory: "Pet Store", slug: "pet-store", icon: "🐕" },
+        { category: "Retail & Shopping", subcategory: "Toy Store", slug: "toy-store", icon: "🧸" },
+        { category: "Retail & Shopping", subcategory: "Antiques", slug: "antiques", icon: "🏺" },
+        { category: "Retail & Shopping", subcategory: "Art Gallery", slug: "art-gallery", icon: "🎨" },
+        { category: "Retail & Shopping", subcategory: "Flower Shop", slug: "flower-shop", icon: "🌸" },
+        { category: "Retail & Shopping", subcategory: "Gift Shop", slug: "gift-shop", icon: "🎁" },
+
+        // Services (12 subcategories)
+        { category: "Services", subcategory: "Hair Salon", slug: "hair-salon", icon: "✂️", isPopular: true, popularOrder: 3 },
+        { category: "Services", subcategory: "Nail Salon", slug: "nail-salon", icon: "💅" },
+        { category: "Services", subcategory: "Spa", slug: "spa", icon: "🧖‍♀️" },
+        { category: "Services", subcategory: "Barber Shop", slug: "barber-shop", icon: "💈" },
+        { category: "Services", subcategory: "Dry Cleaning", slug: "dry-cleaning", icon: "👔" },
+        { category: "Services", subcategory: "Laundromat", slug: "laundromat", icon: "🧺" },
+        { category: "Services", subcategory: "Repair Shop", slug: "repair-shop", icon: "🔧" },
+        { category: "Services", subcategory: "Cleaning Service", slug: "cleaning-service", icon: "🧽" },
+        { category: "Services", subcategory: "Photography", slug: "photography", icon: "📸" },
+        { category: "Services", subcategory: "Tailoring", slug: "tailoring", icon: "🪡" },
+        { category: "Services", subcategory: "Shoe Repair", slug: "shoe-repair", icon: "👞" },
+        { category: "Services", subcategory: "Locksmith", slug: "locksmith", icon: "🔐" },
+
+        // Fitness & Wellness (10 subcategories)
+        { category: "Fitness & Wellness", subcategory: "Gym", slug: "gym", icon: "🏋️", isPopular: true, popularOrder: 4 },
+        { category: "Fitness & Wellness", subcategory: "Yoga Studio", slug: "yoga-studio", icon: "🧘" },
+        { category: "Fitness & Wellness", subcategory: "Pilates", slug: "pilates", icon: "🤸" },
+        { category: "Fitness & Wellness", subcategory: "Personal Trainer", slug: "personal-trainer", icon: "💪" },
+        { category: "Fitness & Wellness", subcategory: "Massage Therapy", slug: "massage-therapy", icon: "🤲" },
+        { category: "Fitness & Wellness", subcategory: "Martial Arts", slug: "martial-arts", icon: "🥋" },
+        { category: "Fitness & Wellness", subcategory: "Dance Studio", slug: "dance-studio", icon: "💃" },
+        { category: "Fitness & Wellness", subcategory: "Swimming Pool", slug: "swimming-pool", icon: "🏊" },
+        { category: "Fitness & Wellness", subcategory: "CrossFit", slug: "crossfit", icon: "🏃" },
+        { category: "Fitness & Wellness", subcategory: "Wellness Center", slug: "wellness-center", icon: "🌿" },
+
+        // Entertainment & Recreation (8 subcategories)
+        { category: "Entertainment & Recreation", subcategory: "Movie Theater", slug: "movie-theater", icon: "🎬" },
+        { category: "Entertainment & Recreation", subcategory: "Bowling", slug: "bowling", icon: "🎳" },
+        { category: "Entertainment & Recreation", subcategory: "Arcade", slug: "arcade", icon: "🕹️" },
+        { category: "Entertainment & Recreation", subcategory: "Mini Golf", slug: "mini-golf", icon: "⛳" },
+        { category: "Entertainment & Recreation", subcategory: "Escape Room", slug: "escape-room", icon: "🔓" },
+        { category: "Entertainment & Recreation", subcategory: "Amusement Park", slug: "amusement-park", icon: "🎢" },
+        { category: "Entertainment & Recreation", subcategory: "Gaming Cafe", slug: "gaming-cafe", icon: "🎮" },
+        { category: "Entertainment & Recreation", subcategory: "Music Venue", slug: "music-venue", icon: "🎵" },
+
+        // Healthcare & Medical (10 subcategories)
+        { category: "Healthcare & Medical", subcategory: "Doctor", slug: "doctor", icon: "👨‍⚕️" },
+        { category: "Healthcare & Medical", subcategory: "Dentist", slug: "dentist", icon: "🦷" },
+        { category: "Healthcare & Medical", subcategory: "Veterinarian", slug: "veterinarian", icon: "🐾" },
+        { category: "Healthcare & Medical", subcategory: "Physical Therapy", slug: "physical-therapy", icon: "🏥" },
+        { category: "Healthcare & Medical", subcategory: "Chiropractor", slug: "chiropractor", icon: "🦴" },
+        { category: "Healthcare & Medical", subcategory: "Optometrist", slug: "optometrist", icon: "👓" },
+        { category: "Healthcare & Medical", subcategory: "Mental Health", slug: "mental-health", icon: "🧠" },
+        { category: "Healthcare & Medical", subcategory: "Urgent Care", slug: "urgent-care", icon: "🚑" },
+        { category: "Healthcare & Medical", subcategory: "Medical Clinic", slug: "medical-clinic", icon: "🏨" },
+        { category: "Healthcare & Medical", subcategory: "Specialty Care", slug: "specialty-care", icon: "⚕️" },
+
+        // Professional Services (12 subcategories)
+        { category: "Professional Services", subcategory: "Law Firm", slug: "law-firm", icon: "⚖️" },
+        { category: "Professional Services", subcategory: "Accounting", slug: "accounting", icon: "📊" },
+        { category: "Professional Services", subcategory: "Real Estate", slug: "real-estate", icon: "🏠" },
+        { category: "Professional Services", subcategory: "Insurance", slug: "insurance", icon: "🛡️" },
+        { category: "Professional Services", subcategory: "Marketing", slug: "marketing", icon: "📢" },
+        { category: "Professional Services", subcategory: "Consulting", slug: "consulting", icon: "💼" },
+        { category: "Professional Services", subcategory: "IT Services", slug: "it-services", icon: "💻" },
+        { category: "Professional Services", subcategory: "Financial Services", slug: "financial-services", icon: "💰" },
+        { category: "Professional Services", subcategory: "Architecture", slug: "architecture", icon: "📐" },
+        { category: "Professional Services", subcategory: "Engineering", slug: "engineering", icon: "⚙️" },
+        { category: "Professional Services", subcategory: "Translation", slug: "translation", icon: "🌐" },
+        { category: "Professional Services", subcategory: "Notary", slug: "notary", icon: "📋" },
+
+        // Automotive (8 subcategories)
+        { category: "Automotive", subcategory: "Auto Repair", slug: "auto-repair", icon: "🔧" },
+        { category: "Automotive", subcategory: "Car Wash", slug: "car-wash", icon: "🚿" },
+        { category: "Automotive", subcategory: "Oil Change", slug: "oil-change", icon: "🛢️" },
+        { category: "Automotive", subcategory: "Tire Shop", slug: "tire-shop", icon: "🛞" },
+        { category: "Automotive", subcategory: "Auto Parts", slug: "auto-parts", icon: "🔩" },
+        { category: "Automotive", subcategory: "Car Dealership", slug: "car-dealership", icon: "🚗" },
+        { category: "Automotive", subcategory: "Gas Station", slug: "gas-station", icon: "⛽" },
+        { category: "Automotive", subcategory: "Auto Insurance", slug: "auto-insurance", icon: "🚙" },
+
+        // Education & Learning (8 subcategories)
+        { category: "Education & Learning", subcategory: "Tutoring", slug: "tutoring", icon: "📖" },
+        { category: "Education & Learning", subcategory: "Music Lessons", slug: "music-lessons", icon: "🎼" },
+        { category: "Education & Learning", subcategory: "Language School", slug: "language-school", icon: "🗣️" },
+        { category: "Education & Learning", subcategory: "Art Classes", slug: "art-classes", icon: "🎨" },
+        { category: "Education & Learning", subcategory: "Computer Training", slug: "computer-training", icon: "💻" },
+        { category: "Education & Learning", subcategory: "Driving School", slug: "driving-school", icon: "🚘" },
+        { category: "Education & Learning", subcategory: "Test Prep", slug: "test-prep", icon: "📝" },
+        { category: "Education & Learning", subcategory: "Workshop", slug: "workshop", icon: "🛠️" },
+
+        // Home & Garden (8 subcategories)
+        { category: "Home & Garden", subcategory: "Landscaping", slug: "landscaping", icon: "🌳" },
+        { category: "Home & Garden", subcategory: "Plumbing", slug: "plumbing", icon: "🚰" },
+        { category: "Home & Garden", subcategory: "Electrical", slug: "electrical", icon: "💡" },
+        { category: "Home & Garden", subcategory: "Painting", slug: "painting", icon: "🎨" },
+        { category: "Home & Garden", subcategory: "Roofing", slug: "roofing", icon: "🏠" },
+        { category: "Home & Garden", subcategory: "HVAC", slug: "hvac", icon: "🌡️" },
+        { category: "Home & Garden", subcategory: "Flooring", slug: "flooring", icon: "🪵" },
+        { category: "Home & Garden", subcategory: "Home Security", slug: "home-security", icon: "🔒" },
+
+        // Travel & Hospitality (9 subcategories)
+        { category: "Travel & Hospitality", subcategory: "Hotel", slug: "hotel", icon: "🏨" },
+        { category: "Travel & Hospitality", subcategory: "Bed & Breakfast", slug: "bed-breakfast", icon: "🛏️" },
+        { category: "Travel & Hospitality", subcategory: "Travel Agency", slug: "travel-agency", icon: "✈️" },
+        { category: "Travel & Hospitality", subcategory: "Tour Guide", slug: "tour-guide", icon: "🗺️" },
+        { category: "Travel & Hospitality", subcategory: "Car Rental", slug: "car-rental", icon: "🚗" },
+        { category: "Travel & Hospitality", subcategory: "Airport Shuttle", slug: "airport-shuttle", icon: "🚐" },
+        { category: "Travel & Hospitality", subcategory: "Vacation Rental", slug: "vacation-rental", icon: "🏖️" },
+        { category: "Travel & Hospitality", subcategory: "Cruise", slug: "cruise", icon: "🚢" },
+        { category: "Travel & Hospitality", subcategory: "RV Park", slug: "rv-park", icon: "🚍" }
+      ];
+
+      // Clear existing categories and insert new ones
+      const { db } = await import('../server/db');
+      const { categories } = await import('../shared/schema');
+      
+      await db.delete(categories);
+      
+      // Insert all categories
+      for (const categoryData of categoriesData) {
+        await db.insert(categories).values(categoryData);
+      }
+
+      res.json({
+        success: true,
+        message: 'Categories seeded successfully',
+        totalCategories: categoriesData.length,
+        mainCategories: [...new Set(categoriesData.map(c => c.category))].length
+      });
+      
+    } catch (error) {
+      console.error('Seed categories error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Failed to seed categories' 
+      });
+    }
+  });
+
   // Admin authentication middleware
   const requireAdminAuth = (req: any, res: any, next: any) => {
     const authHeader = req.headers.authorization;
