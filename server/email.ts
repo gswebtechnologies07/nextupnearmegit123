@@ -1,11 +1,21 @@
-import { MailerSend, EmailParams as MSEmailParams, Sender, Recipient } from 'mailersend';
+import nodemailer from 'nodemailer';
 
-if (!process.env.MAILERSEND_API_KEY) {
-  throw new Error("MAILERSEND_API_KEY environment variable must be set");
+// Hostinger email configuration
+if (!process.env.HOSTINGER_EMAIL_USER || !process.env.HOSTINGER_EMAIL_PASS) {
+  throw new Error("HOSTINGER_EMAIL_USER and HOSTINGER_EMAIL_PASS environment variables must be set");
 }
 
-const mailerSend = new MailerSend({
-  apiKey: process.env.MAILERSEND_API_KEY,
+const transporter = nodemailer.createTransporter({
+  host: 'smtp.hostinger.com',
+  port: 587,
+  secure: false, // true for 465, false for other ports
+  auth: {
+    user: process.env.HOSTINGER_EMAIL_USER, // your Hostinger email
+    pass: process.env.HOSTINGER_EMAIL_PASS, // your Hostinger email password
+  },
+  tls: {
+    rejectUnauthorized: false
+  }
 });
 
 interface EmailParams {
@@ -18,39 +28,32 @@ interface EmailParams {
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
-    if (!process.env.MAILERSEND_API_KEY) {
-      console.error('MAILERSEND_API_KEY is not configured');
+    if (!process.env.HOSTINGER_EMAIL_USER || !process.env.HOSTINGER_EMAIL_PASS) {
+      console.error('Hostinger email credentials are not configured');
       return false;
     }
     
-    const sentFrom = new Sender(params.from, "NextUpNearMe");
-    const recipients = [new Recipient(params.to, "User")];
+    const mailOptions = {
+      from: `"NextUpNearMe" <${params.from}>`,
+      to: params.to,
+      subject: params.subject,
+      text: params.text,
+      html: params.html,
+    };
     
-    const emailParams = new MSEmailParams()
-      .setFrom(sentFrom)
-      .setTo(recipients)
-      .setReplyTo(sentFrom)
-      .setSubject(params.subject);
-    
-    if (params.html) {
-      emailParams.setHtml(params.html);
-    }
-    if (params.text) {
-      emailParams.setText(params.text);
-    }
-    
-    await mailerSend.email.send(emailParams);
+    await transporter.sendMail(mailOptions);
     console.log(`Successfully sent email to ${params.to}: ${params.subject}`);
     return true;
   } catch (error) {
-    console.error('MailerSend email error:', error);
+    console.error('Hostinger email error:', error);
     
-    // Check if it's a trial account restriction
-    if (error && typeof error === 'object' && 'body' in error) {
-      const errorBody = error.body as any;
-      if (errorBody?.message?.includes('Trial accounts can only send emails to the administrator')) {
-        console.log('Note: Trial accounts can only send emails to the account owner\'s email address.');
-        console.log('To send to any email address, verify your domain or upgrade your MailerSend account.');
+    // Check for common Hostinger email errors
+    if (error && typeof error === 'object') {
+      const errorObj = error as any;
+      if (errorObj.code === 'EAUTH') {
+        console.log('Authentication failed. Please check your Hostinger email credentials.');
+      } else if (errorObj.code === 'ECONNECTION') {
+        console.log('Connection failed. Please check your network and Hostinger SMTP settings.');
       }
     }
     
@@ -79,13 +82,13 @@ export async function sendTestEmail(toEmail: string): Promise<boolean> {
       <div class="container">
         <div class="header">
           <h1>🎉 Email System Test</h1>
-          <p>NextUpNearMe Email Service</p>
+          <p>NextUpNearMe - Hostinger Email Service</p>
         </div>
         
         <div class="content">
           <div class="success">
             <strong>✅ Email System Working!</strong><br>
-            Your MailerSend configuration is working correctly.
+            Your Hostinger email configuration is working correctly.
           </div>
           
           <p>This is a test email to confirm your NextUpNearMe email notifications are set up properly.</p>
@@ -100,9 +103,9 @@ export async function sendTestEmail(toEmail: string): Promise<boolean> {
             <li>User alerts and notifications</li>
           </ul>
           
-          <p>If you're seeing this email, your email system is ready to send notifications to users and businesses!</p>
+          <p>If you're seeing this email, your Hostinger email system is ready to send notifications to users and businesses!</p>
           
-          <p><strong>Note:</strong> If you're on a MailerSend trial account, emails can only be sent to your verified email address. To send to any email, verify your domain in the MailerSend dashboard.</p>
+          <p><strong>Configuration:</strong> Using Hostinger SMTP with full email delivery capabilities to any email address.</p>
         </div>
         
         <div class="footer">
@@ -118,7 +121,7 @@ export async function sendTestEmail(toEmail: string): Promise<boolean> {
     NextUpNearMe Email System Test
     
     ✅ Email System Working!
-    Your MailerSend configuration is working correctly.
+    Your Hostinger email configuration is working correctly.
     
     This is a test email to confirm your NextUpNearMe email notifications are set up properly.
     
@@ -132,8 +135,7 @@ export async function sendTestEmail(toEmail: string): Promise<boolean> {
     
     If you're seeing this email, your email system is ready to send notifications to users and businesses!
     
-    Note: If you're on a MailerSend trial account, emails can only be sent to your verified email address. 
-    To send to any email, verify your domain in the MailerSend dashboard.
+    Configuration: Using Hostinger SMTP with full email delivery capabilities to any email address.
     
     Generated on ${new Date().toLocaleString()}
   `;
