@@ -42,13 +42,13 @@ export default function Footer() {
     onError: (error: any) => {
       console.error("Newsletter subscription mutation error:", error);
       
-      if (error.message && error.message.includes('409')) {
+      if (error.message && error.message.startsWith('409:')) {
         toast({
           title: "Already subscribed",
           description: "You're already receiving weekly updates.",
           variant: "destructive"
         });
-      } else if (error.message && error.message.includes('422')) {
+      } else if (error.message && error.message.startsWith('422:')) {
         toast({
           title: "Successfully subscribed!",
           description: "You'll receive updates once our email system is fully configured.",
