@@ -21,6 +21,21 @@ import {
   type InsertAdminAccount
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, desc, count, sql } from "drizzle-orm";
+import {
+  businesses,
+  notifications,
+  weeklyDigests,
+  featuredAlerts,
+  statusTransitions,
+  platformStats,
+  cities,
+  cityWaitlist,
+  adminAccounts,
+  categories,
+  users
+} from "@shared/schema";
 
 export interface IStorage {
   // Users
@@ -2318,6 +2333,58 @@ export class DatabaseStorage implements IStorage {
 
   async updateBusinessTier(businessId: string, tier: string): Promise<Business | undefined> {
     return await this.updateBusiness(businessId, { tier: tier as any });
+  }
+
+  // Admin Account Methods
+  async createAdminAccount(admin: InsertAdminAccount): Promise<AdminAccount> {
+    const id = randomUUID();
+    const now = new Date();
+    
+    const [newAdmin] = await db.insert(adminAccounts).values({
+      ...admin,
+      id,
+      createdAt: now,
+      updatedAt: now
+    }).returning();
+    
+    return newAdmin;
+  }
+
+  async getAdminAccount(id: string): Promise<AdminAccount | undefined> {
+    const [admin] = await db.select().from(adminAccounts).where(eq(adminAccounts.id, id));
+    return admin;
+  }
+
+  async getAdminAccountByUsername(username: string): Promise<AdminAccount | undefined> {
+    const [admin] = await db.select().from(adminAccounts).where(eq(adminAccounts.username, username));
+    return admin;
+  }
+
+  async getAdminAccountByEmail(email: string): Promise<AdminAccount | undefined> {
+    const [admin] = await db.select().from(adminAccounts).where(eq(adminAccounts.email, email));
+    return admin;
+  }
+
+  async updateAdminAccount(id: string, updates: Partial<AdminAccount>): Promise<AdminAccount | undefined> {
+    const [updatedAdmin] = await db.update(adminAccounts)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(adminAccounts.id, id))
+      .returning();
+    
+    return updatedAdmin;
+  }
+
+  async deactivateAdminAccount(id: string): Promise<boolean> {
+    const result = await db.update(adminAccounts)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(adminAccounts.id, id))
+      .returning();
+    
+    return result.length > 0;
+  }
+
+  async getAllAdminAccounts(): Promise<AdminAccount[]> {
+    return await db.select().from(adminAccounts).where(eq(adminAccounts.isActive, true));
   }
 }
 
