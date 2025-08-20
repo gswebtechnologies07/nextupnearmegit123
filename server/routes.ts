@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import express from "express";
 import { createServer, type Server } from "http";
+import { pool } from "./db";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
 import adminRoutes from "./routes/admin";
@@ -69,14 +70,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/categories', async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     
-    // Copy exact approach from working test endpoint
     try {
-      const query = 'SELECT * FROM categories ORDER BY name ASC';
-      const { Pool } = await import('@neondatabase/serverless');
-      const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-      const { rows: categories } = await pool.query(query);
-      await pool.end();
-      
+      // Use existing pool from db.ts - same as other working endpoints
+      const { rows: categories } = await pool.query('SELECT * FROM categories WHERE is_active = true ORDER BY category ASC, subcategory ASC');
       res.json(categories);
     } catch (error) {
       console.error('Failed to fetch categories:', error);
