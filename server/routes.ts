@@ -1446,6 +1446,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Confirmation endpoint for double opt-in emails
   app.get("/api/confirm/:token", confirmOptIn);
 
+  // Get popular cities for home page (dynamic from admin console)
+  app.get("/api/popular-cities", async (req, res) => {
+    try {
+      const popularCities = await db
+        .select({
+          name: cities.name,
+          state: cities.state,
+          isPopular: cities.isPopular,
+          popularOrder: cities.popularOrder
+        })
+        .from(cities)
+        .where(eq(cities.isPopular, true))
+        .orderBy(cities.popularOrder || sql`0`);
+      
+      // Transform to home page format
+      const homePageCities = popularCities.map(city => ({
+        value: `${city.name?.toLowerCase().replace(/\s+/g, '-')}-${city.state?.toLowerCase()}`,
+        label: `${city.name}, ${city.state}`
+      }));
+      
+      res.json(homePageCities);
+    } catch (error) {
+      console.error('Error fetching popular cities:', error);
+      // Fallback to hardcoded cities if database fails
+      res.json([
+        { value: "austin-tx", label: "Austin, TX" },
+        { value: "atlanta-ga", label: "Atlanta, GA" }
+      ]);
+    }
+  });
+
   // Search cities/locations (mock autocomplete)
   app.get("/api/search/locations", async (req, res) => {
     const { q } = req.query;

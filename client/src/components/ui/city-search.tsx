@@ -5,7 +5,64 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useQuery } from "@tanstack/react-query";
 
-const POPULAR_CITIES = [
+interface PopularCity {
+  value: string;
+  label: string;
+}
+
+// PopularCitiesList Component
+function PopularCitiesList({ onCitySelect }: { onCitySelect: (city: { name: string; state: string; country: string }) => void }) {
+  const { data: popularCities = [], isLoading } = useQuery<PopularCity[]>({
+    queryKey: ['/api/popular-cities'],
+  });
+
+  if (isLoading) {
+    return (
+      <div className="mt-4 px-1">
+        <p className="text-xs sm:text-sm text-gray-600 mb-2 text-center">Popular cities:</p>
+        <div className="flex flex-wrap gap-1.5 sm:gap-2 justify-center">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className="px-2 sm:px-3 py-1 h-6 bg-gray-200 animate-pulse rounded-full w-20"></div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (popularCities.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="mt-4 px-1">
+      <p className="text-xs sm:text-sm text-gray-600 mb-2 text-center">Popular cities:</p>
+      <div className="flex flex-wrap gap-1.5 sm:gap-2 justify-center">
+        {popularCities.slice(0, 6).map((city) => {
+          // Convert popular city format to expected format
+          const cityName = city.label.split(', ')[0];
+          const stateCode = city.label.split(', ')[1];
+          const cityObj = { name: cityName, state: stateCode, country: "USA" };
+          
+          return (
+            <button
+              key={city.value}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                onCitySelect(cityObj);
+              }}
+              className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors whitespace-nowrap"
+              data-testid={`popular-city-${city.value}`}
+            >
+              {cityName}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const FALLBACK_POPULAR_CITIES = [
   // Major US Cities
   { name: "New York", state: "NY", country: "USA" },
   { name: "Los Angeles", state: "CA", country: "USA" },
@@ -128,9 +185,9 @@ export default function CitySearch({
   simpleMode = false
 }: CitySearchProps) {
   const [query, setQuery] = useState("");
-  const [suggestions, setSuggestions] = useState<typeof POPULAR_CITIES>([]);
+  const [suggestions, setSuggestions] = useState<typeof FALLBACK_POPULAR_CITIES>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
-  const [selectedCity, setSelectedCity] = useState<typeof POPULAR_CITIES[0] | null>(null);
+  const [selectedCity, setSelectedCity] = useState<typeof FALLBACK_POPULAR_CITIES[0] | null>(null);
 
   // Use both local filtering and API search for better results
   const { data: apiSuggestions } = useQuery({
@@ -145,7 +202,7 @@ export default function CitySearch({
     if (query.length === 0) return [];
     
     // Filter local popular cities
-    const localFiltered = POPULAR_CITIES.filter(city =>
+    const localFiltered = FALLBACK_POPULAR_CITIES.filter(city =>
       city.name.toLowerCase().includes(query.toLowerCase()) ||
       city.state.toLowerCase().includes(query.toLowerCase()) ||
       `${city.name}, ${city.state}`.toLowerCase().includes(query.toLowerCase())
@@ -171,7 +228,7 @@ export default function CitySearch({
     setShowSuggestions(computedSuggestions.length > 0 && query.length > 0);
   }, [computedSuggestions, query]);
 
-  const handleCitySelect = (city: typeof POPULAR_CITIES[0]) => {
+  const handleCitySelect = (city: typeof FALLBACK_POPULAR_CITIES[0]) => {
     console.log("Selected city:", city);
     setSelectedCity(city);
     setQuery(`${city.name}, ${city.state}`);
@@ -322,26 +379,7 @@ export default function CitySearch({
       )}
 
       {/* Popular Cities - only show when not in simple mode */}
-      {!simpleMode && (
-        <div className="mt-4 px-1">
-          <p className="text-xs sm:text-sm text-gray-600 mb-2 text-center">Popular cities:</p>
-          <div className="flex flex-wrap gap-1.5 sm:gap-2 justify-center">
-            {POPULAR_CITIES.slice(0, 6).map((city) => (
-              <button
-                key={`${city.name}-${city.state}`}
-                onMouseDown={(e) => {
-                  e.preventDefault(); // Prevent focus loss
-                  handleCitySelect(city);
-                }}
-                className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors whitespace-nowrap"
-                data-testid={`popular-city-${city.name.toLowerCase().replace(/\s+/g, '-')}`}
-              >
-                {city.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+      {!simpleMode && <PopularCitiesList onCitySelect={handleCitySelect} />}
     </div>
   );
 }
