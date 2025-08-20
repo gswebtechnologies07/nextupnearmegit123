@@ -92,6 +92,133 @@ router.post('/reset-password', async (req, res) => {
   }
 });
 
+// Create new admin account (Super Admin only)
+router.post('/create-account', async (req, res) => {
+  try {
+    const { username, email, password, role, firstName, lastName } = req.body;
+    
+    // Validate required fields
+    if (!username || !email || !password || !role || !firstName || !lastName) {
+      return res.status(400).json({
+        success: false,
+        message: 'All fields are required'
+      });
+    }
+
+    // Validate role
+    const validRoles = ['content_moderator', 'business_support', 'revenue_manager'];
+    if (!validRoles.includes(role)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid admin role specified'
+      });
+    }
+
+    // Define permissions based on role
+    const rolePermissions = {
+      content_moderator: {
+        canApproveListings: true,
+        canRejectListings: true,
+        canFlagListings: true,
+        canManageCategories: true,
+        canManageDuplicates: true,
+        canViewBusinessAccounts: false,
+        canUpdateBusinessInfo: false,
+        canManageNotifications: false,
+        canHandleSupport: false,
+        canManageCityWaitlists: false,
+        canViewRevenue: false,
+        canManageFeaturedSlots: false,
+        canManageSponsorship: false,
+        canAccessReports: false,
+        canManagePayments: false,
+        canManageAdmins: false,
+        canManageGlobalSettings: false,
+        canAccessSystemSettings: false,
+        canManageBranding: false,
+        canViewTechnicalLogs: false
+      },
+      business_support: {
+        canApproveListings: false,
+        canRejectListings: false,
+        canFlagListings: false,
+        canManageCategories: false,
+        canManageDuplicates: false,
+        canViewBusinessAccounts: true,
+        canUpdateBusinessInfo: true,
+        canManageNotifications: true,
+        canHandleSupport: true,
+        canManageCityWaitlists: true,
+        canViewRevenue: false,
+        canManageFeaturedSlots: false,
+        canManageSponsorship: false,
+        canAccessReports: false,
+        canManagePayments: false,
+        canManageAdmins: false,
+        canManageGlobalSettings: false,
+        canAccessSystemSettings: false,
+        canManageBranding: false,
+        canViewTechnicalLogs: false
+      },
+      revenue_manager: {
+        canApproveListings: false,
+        canRejectListings: false,
+        canFlagListings: false,
+        canManageCategories: false,
+        canManageDuplicates: false,
+        canViewBusinessAccounts: false,
+        canUpdateBusinessInfo: false,
+        canManageNotifications: false,
+        canHandleSupport: false,
+        canManageCityWaitlists: false,
+        canViewRevenue: true,
+        canManageFeaturedSlots: true,
+        canManageSponsorship: true,
+        canAccessReports: true,
+        canManagePayments: true,
+        canManageAdmins: false,
+        canManageGlobalSettings: false,
+        canAccessSystemSettings: false,
+        canManageBranding: false,
+        canViewTechnicalLogs: false
+      }
+    };
+
+    try {
+      const newAdmin = await storage.createAdminAccount({
+        username,
+        email,
+        passwordHash: password, // In production, this should be hashed
+        role,
+        firstName,
+        lastName,
+        permissions: rolePermissions[role as keyof typeof rolePermissions],
+        createdBy: 'super_admin' // In production, get from session
+      });
+
+      res.json({
+        success: true,
+        message: 'Admin account created successfully',
+        adminId: newAdmin.id
+      });
+    } catch (createError: any) {
+      if (createError.message.includes('unique')) {
+        return res.status(400).json({
+          success: false,
+          message: 'Username or email already exists'
+        });
+      }
+      throw createError;
+    }
+  } catch (error) {
+    console.error('Admin account creation error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to create admin account'
+    });
+  }
+});
+
 // Admin Statistics API - Real data for dashboard
 router.get('/stats', async (req, res) => {
   try {

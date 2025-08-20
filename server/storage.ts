@@ -16,7 +16,9 @@ import {
   type City,
   type InsertCity,
   type CityWaitlist,
-  type InsertCityWaitlist
+  type InsertCityWaitlist,
+  type AdminAccount,
+  type InsertAdminAccount
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -129,6 +131,15 @@ export interface IStorage {
   getCityWaitlistByCity(cityName: string): Promise<CityWaitlist[]>;
   getCityWaitlistByEmail(email: string, cityName: string): Promise<CityWaitlist | undefined>;
   notifyCityWaitlist(cityName: string): Promise<number>;
+  
+  // Admin Accounts
+  createAdminAccount(admin: InsertAdminAccount): Promise<AdminAccount>;
+  getAdminAccount(id: string): Promise<AdminAccount | undefined>;
+  getAdminAccountByUsername(username: string): Promise<AdminAccount | undefined>;
+  getAdminAccountByEmail(email: string): Promise<AdminAccount | undefined>;
+  updateAdminAccount(id: string, updates: Partial<AdminAccount>): Promise<AdminAccount | undefined>;
+  deactivateAdminAccount(id: string): Promise<boolean>;
+  getAllAdminAccounts(): Promise<AdminAccount[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -141,6 +152,7 @@ export class MemStorage implements IStorage {
   private platformStats: PlatformStats | null;
   private cities: Map<string, City>;
   private cityWaitlist: Map<string, CityWaitlist>;
+  private adminAccounts: Map<string, AdminAccount>;
   private businessLogins: Map<string, {
     businessId: string;
     email: string;
@@ -160,6 +172,7 @@ export class MemStorage implements IStorage {
     this.platformStats = null;
     this.cities = new Map();
     this.cityWaitlist = new Map();
+    this.adminAccounts = new Map();
     this.businessLogins = new Map();
     
     // Initialize platform stats and sample cities

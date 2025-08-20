@@ -22,6 +22,7 @@ import AdminEmails from "@/pages/admin-emails";
 import AdminConsole from "@/pages/admin-console";
 import AdminLogin from "@/pages/admin-login";
 import AdminResetPassword from "@/pages/admin-reset-password";
+import AdminCreateAccount from "@/pages/admin-create-account";
 import AdminSettings from "@/pages/admin-settings";
 import AdminSeedCategories from "@/pages/admin-seed-categories";
 import SeedProduction from "@/pages/seed-production";
@@ -54,6 +55,7 @@ function Router() {
       <Route path="/how-it-works" component={HowItWorksFull} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/reset-password" component={AdminResetPassword} />
+      <Route path="/admin/create-account" component={AdminCreateAccount} />
       <Route path="/admin/settings" component={AdminSettings} />
       <Route path="/admin/seed-categories" component={AdminSeedCategories} />
       <Route path="/admin" component={AdminConsole} />

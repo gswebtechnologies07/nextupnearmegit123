@@ -249,6 +249,58 @@ export const cityWaitlist = pgTable("city_waitlist", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Role-based admin accounts system
+export const adminAccounts = pgTable("admin_accounts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: text("username").unique().notNull(),
+  email: text("email").unique().notNull(),
+  passwordHash: text("password_hash").notNull(),
+  role: text("role", { 
+    enum: [
+      "super_admin",        // Full access (you) - all permissions
+      "content_moderator",  // Junior Admin A - listing reviews & approvals
+      "business_support",   // Junior Admin B - customer support & communications
+      "revenue_manager"     // Junior Admin C - revenue, sponsorships, reporting
+    ]
+  }).notNull(),
+  firstName: text("first_name"),
+  lastName: text("last_name"),
+  isActive: boolean("is_active").default(true),
+  permissions: json("permissions").$type<{
+    // Content Management
+    canApproveListings?: boolean;
+    canRejectListings?: boolean;
+    canFlagListings?: boolean;
+    canManageCategories?: boolean;
+    canManageDuplicates?: boolean;
+    
+    // Business Support
+    canViewBusinessAccounts?: boolean;
+    canUpdateBusinessInfo?: boolean;
+    canManageNotifications?: boolean;
+    canHandleSupport?: boolean;
+    canManageCityWaitlists?: boolean;
+    
+    // Revenue & Sponsorship
+    canViewRevenue?: boolean;
+    canManageFeaturedSlots?: boolean;
+    canManageSponsorship?: boolean;
+    canAccessReports?: boolean;
+    canManagePayments?: boolean;
+    
+    // Super Admin Only
+    canManageAdmins?: boolean;
+    canManageGlobalSettings?: boolean;
+    canAccessSystemSettings?: boolean;
+    canManageBranding?: boolean;
+    canViewTechnicalLogs?: boolean;
+  }>(),
+  lastLoginAt: timestamp("last_login_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: varchar("created_by"), // ID of admin who created this account
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -327,6 +379,13 @@ export const insertCityWaitlistSchema = createInsertSchema(cityWaitlist).omit({
   createdAt: true,
 });
 
+export const insertAdminAccountSchema = createInsertSchema(adminAccounts).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  lastLoginAt: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertBusiness = z.infer<typeof insertBusinessSchema>;
@@ -349,3 +408,5 @@ export type InsertDuplicateFlag = z.infer<typeof insertDuplicateFlagSchema>;
 export type DuplicateFlag = typeof duplicateFlags.$inferSelect;
 export type InsertSubmissionRateLimit = z.infer<typeof insertSubmissionRateLimitSchema>;
 export type SubmissionRateLimit = typeof submissionRateLimit.$inferSelect;
+export type InsertAdminAccount = z.infer<typeof insertAdminAccountSchema>;
+export type AdminAccount = typeof adminAccounts.$inferSelect;
