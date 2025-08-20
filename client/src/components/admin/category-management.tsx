@@ -1,317 +1,427 @@
-import { useState } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { apiRequest } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import { CheckCircle, XCircle, Flag, AlertTriangle } from "lucide-react";
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import {
+  Plus,
+  Edit3,
+  Star,
+  Eye,
+  EyeOff,
+  Trash2,
+  Tag,
+} from 'lucide-react';
 
-const categoryApprovalSchema = z.object({
-  businessId: z.string().min(1),
-  categoryAction: z.enum(['approve', 'reject', 'flag']),
-  adminNotes: z.string().optional(),
-});
-
-type CategoryApprovalData = z.infer<typeof categoryApprovalSchema>;
-
-interface BusinessCategoryRequest {
+interface Category {
   id: string;
   name: string;
-  category: string;
-  city: string;
-  status: string;
-  categoryFlagged: boolean;
-  submittedAt: string;
-  adminNotes?: string;
+  isPopular: boolean;
+  subcategoryCount: number;
+  businessCount: number;
+  isActive: boolean;
+}
+
+interface Subcategory {
+  id: string;
+  name: string;
+  categoryId: string;
+  categoryName: string;
+  isPopular: boolean;
+  businessCount: number;
+  isActive: boolean;
 }
 
 export default function CategoryManagement() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedBusiness, setSelectedBusiness] = useState<BusinessCategoryRequest | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [isAddCategoryOpen, setIsAddCategoryOpen] = useState(false);
+  const [isAddSubcategoryOpen, setIsAddSubcategoryOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [newSubcategoryName, setNewSubcategoryName] = useState('');
+  const [selectedCategoryId, setSelectedCategoryId] = useState('');
 
-  const { data: flaggedBusinesses = [], isLoading } = useQuery({
-    queryKey: ['/api/admin/flagged-categories', searchTerm],
-    queryFn: () => apiRequest('GET', `/api/admin/flagged-categories?search=${searchTerm}`).then(r => r.json())
+  // Fetch categories
+  const { data: categories = [], isLoading: categoriesLoading } = useQuery<Category[]>({
+    queryKey: ['/api/admin/categories'],
   });
 
-  const { data: categoryStats = {} } = useQuery({
-    queryKey: ['/api/admin/category-stats'],
-    queryFn: () => apiRequest('GET', '/api/admin/category-stats').then(r => r.json())
+  // Fetch subcategories
+  const { data: subcategories = [], isLoading: subcategoriesLoading } = useQuery<Subcategory[]>({
+    queryKey: ['/api/admin/subcategories'],
   });
 
-  const form = useForm<CategoryApprovalData>({
-    resolver: zodResolver(categoryApprovalSchema),
-    defaultValues: {
-      businessId: "",
-      categoryAction: "approve",
-      adminNotes: "",
+  // Add category mutation
+  const addCategoryMutation = useMutation({
+    mutationFn: async (name: string) => {
+      return apiRequest('POST', '/api/admin/categories', { name });
     },
-  });
-
-  const categoryActionMutation = useMutation({
-    mutationFn: (data: CategoryApprovalData) =>
-      apiRequest('POST', '/api/admin/category-action', data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/flagged-categories'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/category-stats'] });
-      setSelectedBusiness(null);
-      form.reset();
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories'] });
+      setNewCategoryName('');
+      setIsAddCategoryOpen(false);
       toast({
-        title: "Category Action Completed",
-        description: "Category request has been processed.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to process category request.",
-        variant: "destructive",
+        title: "Category Added",
+        description: "New category has been created successfully.",
       });
     },
   });
 
-  const handleCategoryAction = (data: CategoryApprovalData) => {
-    categoryActionMutation.mutate(data);
+  // Add subcategory mutation
+  const addSubcategoryMutation = useMutation({
+    mutationFn: async ({ name, categoryId }: { name: string; categoryId: string }) => {
+      return apiRequest('POST', '/api/admin/subcategories', { name, categoryId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/subcategories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories'] });
+      setNewSubcategoryName('');
+      setSelectedCategoryId('');
+      setIsAddSubcategoryOpen(false);
+      toast({
+        title: "Subcategory Added",
+        description: "New subcategory has been created successfully.",
+      });
+    },
+  });
+
+  // Toggle popular mutation
+  const togglePopularMutation = useMutation({
+    mutationFn: async ({ type, id, isPopular }: { type: 'category' | 'subcategory'; id: string; isPopular: boolean }) => {
+      return apiRequest('POST', `/api/admin/${type === 'category' ? 'categories' : 'subcategories'}/${id}/toggle-popular`, { isPopular });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/subcategories'] });
+      toast({
+        title: "Status Updated",
+        description: "Popular status has been updated successfully.",
+      });
+    },
+  });
+
+  // Toggle active mutation
+  const toggleActiveMutation = useMutation({
+    mutationFn: async ({ type, id, isActive }: { type: 'category' | 'subcategory'; id: string; isActive: boolean }) => {
+      return apiRequest('POST', `/api/admin/${type === 'category' ? 'categories' : 'subcategories'}/${id}/toggle-active`, { isActive });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/categories'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/subcategories'] });
+      toast({
+        title: "Status Updated",
+        description: "Active status has been updated successfully.",
+      });
+    },
+  });
+
+  const handleAddCategory = () => {
+    if (newCategoryName.trim()) {
+      addCategoryMutation.mutate(newCategoryName.trim());
+    }
   };
 
-  const openActionDialog = (business: BusinessCategoryRequest) => {
-    setSelectedBusiness(business);
-    form.setValue("businessId", business.id);
+  const handleAddSubcategory = () => {
+    if (newSubcategoryName.trim() && selectedCategoryId) {
+      addSubcategoryMutation.mutate({
+        name: newSubcategoryName.trim(),
+        categoryId: selectedCategoryId,
+      });
+    }
   };
+
+  if (categoriesLoading || subcategoriesLoading) {
+    return (
+      <div className="flex items-center justify-center py-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600"></div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Category Statistics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold">{categoryStats.totalFlagged || 0}</div>
-            <p className="text-sm text-gray-600">Flagged Categories</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold">{categoryStats.newCategories || 0}</div>
-            <p className="text-sm text-gray-600">New Categories</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold">{categoryStats.approvedToday || 0}</div>
-            <p className="text-sm text-gray-600">Approved Today</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <div className="text-2xl font-bold">{categoryStats.rejectedToday || 0}</div>
-            <p className="text-sm text-gray-600">Rejected Today</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Category Management Interface */}
+    <div className="space-y-6" data-testid="category-management">
+      {/* Categories Section */}
       <Card>
         <CardHeader>
-          <CardTitle>Category Request Management</CardTitle>
-          <CardDescription>Review and approve business category submissions</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <Input
-              placeholder="Search businesses or categories..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="flex-1"
-              data-testid="input-search-categories"
-            />
-          </div>
-
-          {/* Flagged Category List */}
-          <div className="space-y-4">
-            {isLoading ? (
-              <div className="text-center py-8">Loading category requests...</div>
-            ) : flaggedBusinesses.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
-                <CheckCircle size={48} className="mx-auto mb-4 text-green-500" />
-                <p>No pending category requests</p>
-              </div>
-            ) : (
-              flaggedBusinesses.map((business: BusinessCategoryRequest) => (
-                <Card key={business.id} className="border-l-4 border-l-orange-500">
-                  <CardContent className="p-4">
-                    <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-3 mb-2">
-                          <h3 className="font-semibold text-lg">{business.name}</h3>
-                          <Badge className="bg-orange-100 text-orange-800">
-                            <Flag size={14} className="mr-1" />
-                            Category Flagged
-                          </Badge>
-                          <Badge variant="outline" className="bg-yellow-50">
-                            {business.status}
-                          </Badge>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-gray-600 mb-3">
-                          <div>
-                            <span className="font-medium">Category:</span> {business.category}
-                          </div>
-                          <div>
-                            <span className="font-medium">City:</span> {business.city}
-                          </div>
-                          <div>
-                            <span className="font-medium">Submitted:</span> {new Date(business.submittedAt).toLocaleDateString()}
-                          </div>
-                          <div>
-                            <span className="font-medium">Status:</span> {business.status}
-                          </div>
-                        </div>
-
-                        {business.adminNotes && (
-                          <div className="p-2 bg-gray-50 rounded text-sm">
-                            <span className="font-medium">Admin Notes:</span> {business.adminNotes}
-                          </div>
-                        )}
-                      </div>
-                      
-                      <div className="flex space-x-2">
-                        <Button
-                          onClick={() => openActionDialog(business)}
-                          variant="outline"
-                          size="sm"
-                          data-testid={`button-review-${business.id}`}
-                        >
-                          Review
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Category Action Dialog */}
-      <Dialog open={!!selectedBusiness} onOpenChange={() => setSelectedBusiness(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Review Category Request</DialogTitle>
-            <DialogDescription>
-              Take action on the category for {selectedBusiness?.name}
-            </DialogDescription>
-          </DialogHeader>
-          
-          {selectedBusiness && (
-            <div className="space-y-4">
-              <div className="p-3 bg-gray-50 rounded">
-                <div className="text-sm">
-                  <div className="font-medium">Business:</div>
-                  <div>{selectedBusiness.name}</div>
-                </div>
-                <div className="text-sm mt-2">
-                  <div className="font-medium">Requested Category:</div>
-                  <div className="text-orange-600 font-medium">{selectedBusiness.category}</div>
-                </div>
-              </div>
-              
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(handleCategoryAction)} className="space-y-4">
-                  <FormField
-                    control={form.control}
-                    name="categoryAction"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Action</FormLabel>
-                        <div className="flex space-x-2">
-                          <Button
-                            type="button"
-                            variant={field.value === 'approve' ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => field.onChange('approve')}
-                            data-testid="button-approve-category"
-                          >
-                            <CheckCircle size={14} className="mr-1" />
-                            Approve
-                          </Button>
-                          <Button
-                            type="button"
-                            variant={field.value === 'reject' ? 'destructive' : 'outline'}
-                            size="sm"
-                            onClick={() => field.onChange('reject')}
-                            data-testid="button-reject-category"
-                          >
-                            <XCircle size={14} className="mr-1" />
-                            Reject
-                          </Button>
-                          <Button
-                            type="button"
-                            variant={field.value === 'flag' ? 'secondary' : 'outline'}
-                            size="sm"
-                            onClick={() => field.onChange('flag')}
-                            data-testid="button-flag-category"
-                          >
-                            <AlertTriangle size={14} className="mr-1" />
-                            Flag for Review
-                          </Button>
-                        </div>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="adminNotes"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Admin Notes</FormLabel>
-                        <FormControl>
-                          <textarea 
-                            placeholder="Add notes about this decision..." 
-                            {...field} 
-                            className="w-full min-h-[80px] p-2 border rounded-md text-sm"
-                            data-testid="textarea-category-notes"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <DialogFooter>
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      onClick={() => setSelectedBusiness(null)}
-                      data-testid="button-cancel-category-action"
-                    >
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Tag className="w-5 h-5" />
+                Categories ({categories.length})
+              </CardTitle>
+            </div>
+            <Dialog open={isAddCategoryOpen} onOpenChange={setIsAddCategoryOpen}>
+              <DialogTrigger asChild>
+                <Button data-testid="add-category">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Category
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add New Category</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="categoryName">Category Name</Label>
+                    <Input
+                      id="categoryName"
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      placeholder="e.g., Restaurants & Food"
+                      data-testid="input-category-name"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setIsAddCategoryOpen(false)}>
                       Cancel
                     </Button>
                     <Button 
-                      type="submit" 
-                      disabled={categoryActionMutation.isPending}
-                      data-testid="button-submit-category-action"
+                      onClick={handleAddCategory}
+                      disabled={!newCategoryName.trim() || addCategoryMutation.isPending}
+                      data-testid="confirm-add-category"
                     >
-                      {categoryActionMutation.isPending ? "Processing..." : "Submit Action"}
+                      Add Category
                     </Button>
-                  </DialogFooter>
-                </form>
-              </Form>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Subcategories</TableHead>
+                <TableHead>Businesses</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {categories.map((category) => (
+                <TableRow key={category.id}>
+                  <TableCell className="font-medium">{category.name}</TableCell>
+                  <TableCell>{category.subcategoryCount || 0}</TableCell>
+                  <TableCell>{category.businessCount || 0}</TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      {category.isPopular && (
+                        <Badge className="bg-yellow-100 text-yellow-800">Popular</Badge>
+                      )}
+                      {category.isActive ? (
+                        <Badge className="bg-green-100 text-green-800">Active</Badge>
+                      ) : (
+                        <Badge variant="outline">Hidden</Badge>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => togglePopularMutation.mutate({
+                          type: 'category',
+                          id: category.id,
+                          isPopular: !category.isPopular
+                        })}
+                        data-testid={`toggle-popular-category-${category.id}`}
+                      >
+                        <Star className={`w-4 h-4 ${category.isPopular ? 'fill-yellow-400' : ''}`} />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => toggleActiveMutation.mutate({
+                          type: 'category',
+                          id: category.id,
+                          isActive: !category.isActive
+                        })}
+                        data-testid={`toggle-active-category-${category.id}`}
+                      >
+                        {category.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+
+          {categories.length === 0 && (
+            <div className="text-center py-8 text-gray-500">
+              <Tag size={48} className="mx-auto mb-4 text-gray-400" />
+              <p>No categories found</p>
+              <p className="text-sm mt-2">Add your first category to get started</p>
             </div>
           )}
-        </DialogContent>
-      </Dialog>
+        </CardContent>
+      </Card>
+
+      {/* Subcategories Section */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Tag className="w-5 h-5" />
+                Subcategories ({subcategories.length})
+              </CardTitle>
+            </div>
+            <Dialog open={isAddSubcategoryOpen} onOpenChange={setIsAddSubcategoryOpen}>
+              <DialogTrigger asChild>
+                <Button data-testid="add-subcategory">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Subcategory
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Add New Subcategory</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="categorySelect">Category</Label>
+                    <select
+                      id="categorySelect"
+                      className="w-full border border-gray-300 rounded-md px-3 py-2"
+                      value={selectedCategoryId}
+                      onChange={(e) => setSelectedCategoryId(e.target.value)}
+                      data-testid="select-category"
+                    >
+                      <option value="">Select a category</option>
+                      {categories.map((category) => (
+                        <option key={category.id} value={category.id}>
+                          {category.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="subcategoryName">Subcategory Name</Label>
+                    <Input
+                      id="subcategoryName"
+                      value={newSubcategoryName}
+                      onChange={(e) => setNewSubcategoryName(e.target.value)}
+                      placeholder="e.g., Italian Restaurant"
+                      data-testid="input-subcategory-name"
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button variant="outline" onClick={() => setIsAddSubcategoryOpen(false)}>
+                      Cancel
+                    </Button>
+                    <Button 
+                      onClick={handleAddSubcategory}
+                      disabled={!newSubcategoryName.trim() || !selectedCategoryId || addSubcategoryMutation.isPending}
+                      data-testid="confirm-add-subcategory"
+                    >
+                      Add Subcategory
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Businesses</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {subcategories.map((subcategory) => (
+                <TableRow key={subcategory.id}>
+                  <TableCell className="font-medium">{subcategory.name}</TableCell>
+                  <TableCell>{subcategory.categoryName}</TableCell>
+                  <TableCell>{subcategory.businessCount || 0}</TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      {subcategory.isPopular && (
+                        <Badge className="bg-yellow-100 text-yellow-800">Popular</Badge>
+                      )}
+                      {subcategory.isActive ? (
+                        <Badge className="bg-green-100 text-green-800">Active</Badge>
+                      ) : (
+                        <Badge variant="outline">Hidden</Badge>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => togglePopularMutation.mutate({
+                          type: 'subcategory',
+                          id: subcategory.id,
+                          isPopular: !subcategory.isPopular
+                        })}
+                        data-testid={`toggle-popular-subcategory-${subcategory.id}`}
+                      >
+                        <Star className={`w-4 h-4 ${subcategory.isPopular ? 'fill-yellow-400' : ''}`} />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => toggleActiveMutation.mutate({
+                          type: 'subcategory',
+                          id: subcategory.id,
+                          isActive: !subcategory.isActive
+                        })}
+                        data-testid={`toggle-active-subcategory-${subcategory.id}`}
+                      >
+                        {subcategory.isActive ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+
+          {subcategories.length === 0 && (
+            <div className="text-center py-8 text-gray-500">
+              <Tag size={48} className="mx-auto mb-4 text-gray-400" />
+              <p>No subcategories found</p>
+              <p className="text-sm mt-2">Add subcategories to organize your business types</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

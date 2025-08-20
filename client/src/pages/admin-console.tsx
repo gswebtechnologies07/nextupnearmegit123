@@ -36,6 +36,9 @@ import {
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import PopularCitiesManagement from "@/components/admin/popular-cities-management";
 import BusinessDetailPanel from "@/components/admin/business-detail-panel";
+import CategoryManagement from "@/components/admin/category-management";
+import FeaturedSlotManagement from "@/components/admin/featured-slot-management";
+import ContentManagement from "@/components/admin/content-management";
 
 interface BusinessListing {
   id: string;
@@ -524,17 +527,7 @@ export default function AdminConsole() {
 
           {/* Add remaining tabs based on the comprehensive feature list */}
           <TabsContent value="featured">
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Featured Slot Manager</CardTitle>
-                  <CardDescription>One slot per subcategory per city (Phase 1 rule)</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p>Featured slot management - coming soon</p>
-                </CardContent>
-              </Card>
-            </div>
+            <FeaturedSlotManagement />
           </TabsContent>
 
           <TabsContent value="cities">
@@ -570,17 +563,7 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="content">
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Content Management</CardTitle>
-                  <CardDescription>Manage homepage modules, static pages, and SEO content</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p>Content management - coming soon</p>
-                </CardContent>
-              </Card>
-            </div>
+            <ContentManagement />
           </TabsContent>
 
           <TabsContent value="settings">

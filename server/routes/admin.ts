@@ -684,4 +684,184 @@ router.put('/businesses/:id', async (req, res) => {
   }
 });
 
+// Category Management Routes
+router.get('/categories', async (req, res) => {
+  try {
+    // For now, return hardcoded categories - you can implement actual DB later
+    const categories = [
+      {
+        id: '1',
+        name: 'Restaurants & Food',
+        isPopular: true,
+        subcategoryCount: 15,
+        businessCount: 45,
+        isActive: true
+      },
+      {
+        id: '2', 
+        name: 'Retail & Shopping',
+        isPopular: true,
+        subcategoryCount: 12,
+        businessCount: 23,
+        isActive: true
+      },
+      {
+        id: '3',
+        name: 'Health & Wellness',
+        isPopular: false,
+        subcategoryCount: 8,
+        businessCount: 12,
+        isActive: true
+      }
+    ];
+    res.json(categories);
+  } catch (error) {
+    console.error('Error fetching categories:', error);
+    res.status(500).json({ error: 'Failed to fetch categories' });
+  }
+});
+
+router.get('/subcategories', async (req, res) => {
+  try {
+    const subcategories = [
+      {
+        id: '1',
+        name: 'Italian Restaurant',
+        categoryId: '1',
+        categoryName: 'Restaurants & Food',
+        isPopular: true,
+        businessCount: 8,
+        isActive: true
+      },
+      {
+        id: '2',
+        name: 'Coffee Shop',
+        categoryId: '1', 
+        categoryName: 'Restaurants & Food',
+        isPopular: true,
+        businessCount: 12,
+        isActive: true
+      }
+    ];
+    res.json(subcategories);
+  } catch (error) {
+    console.error('Error fetching subcategories:', error);
+    res.status(500).json({ error: 'Failed to fetch subcategories' });
+  }
+});
+
+router.post('/categories', async (req, res) => {
+  try {
+    const { name } = req.body;
+    // Implement category creation logic here
+    const newCategory = {
+      id: Date.now().toString(),
+      name,
+      isPopular: false,
+      subcategoryCount: 0,
+      businessCount: 0,
+      isActive: true
+    };
+    res.json(newCategory);
+  } catch (error) {
+    console.error('Error creating category:', error);
+    res.status(500).json({ error: 'Failed to create category' });
+  }
+});
+
+// Featured Slot Management Routes
+router.get('/featured-slots', async (req, res) => {
+  try {
+    const slots = [
+      {
+        id: '1',
+        cityId: '1',
+        cityName: 'Atlanta',
+        categoryId: '1',
+        categoryName: 'Restaurants & Food',
+        subcategoryId: '1',
+        subcategoryName: 'Italian Restaurant',
+        businessId: null,
+        businessName: null,
+        isOccupied: false,
+        startDate: null,
+        endDate: null,
+        holdUntil: null,
+        isOnHold: false
+      }
+    ];
+    res.json(slots);
+  } catch (error) {
+    console.error('Error fetching featured slots:', error);
+    res.status(500).json({ error: 'Failed to fetch featured slots' });
+  }
+});
+
+router.post('/featured-slots/assign', async (req, res) => {
+  try {
+    const { slotId, businessId, startDate, endDate } = req.body;
+    // Implement slot assignment logic
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error assigning slot:', error);
+    res.status(500).json({ error: 'Failed to assign slot' });
+  }
+});
+
+// Content Management Routes  
+router.get('/content/home', async (req, res) => {
+  try {
+    const homeContent = {
+      heroTitle: 'Find What\'s Opening Near You',
+      heroSubtitle: 'Discover new businesses, restaurants, and events opening in your city before everyone else knows about them.',
+      heroCtaText: 'Explore Your City',
+      featuredCitiesTitle: 'Popular Cities',
+      categoriesTitle: 'Browse by Category',
+      statsTitle: 'NextUpNearMe by the Numbers'
+    };
+    res.json(homeContent);
+  } catch (error) {
+    console.error('Error fetching home content:', error);
+    res.status(500).json({ error: 'Failed to fetch home content' });
+  }
+});
+
+router.get('/content/pages', async (req, res) => {
+  try {
+    const pages = [
+      {
+        id: '1',
+        slug: 'about',
+        title: 'About NextUpNearMe',
+        content: '# About NextUpNearMe\n\nWe help you discover what\'s opening near you...',
+        metaDescription: 'Learn about NextUpNearMe and our mission to help you discover new businesses.',
+        lastUpdated: new Date().toISOString()
+      },
+      {
+        id: '2',
+        slug: 'privacy',
+        title: 'Privacy Policy',
+        content: '# Privacy Policy\n\nYour privacy is important to us...',
+        metaDescription: 'NextUpNearMe privacy policy and data handling practices.',
+        lastUpdated: new Date().toISOString()
+      }
+    ];
+    res.json(pages);
+  } catch (error) {
+    console.error('Error fetching static pages:', error);
+    res.status(500).json({ error: 'Failed to fetch static pages' });
+  }
+});
+
+router.put('/content/home', async (req, res) => {
+  try {
+    const content = req.body;
+    // Implement home content update logic
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error updating home content:', error);
+    res.status(500).json({ error: 'Failed to update home content' });
+  }
+});
+
 export default router;
