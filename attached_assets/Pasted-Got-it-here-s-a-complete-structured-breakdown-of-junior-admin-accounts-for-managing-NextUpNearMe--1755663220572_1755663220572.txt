@@ -1,0 +1,150 @@
+Got it — here’s a complete, structured breakdown of junior admin accounts for managing NextUpNearMe. I’ll outline how many you should have, what permissions each role should carry, and what tasks they can perform.
+
+
+---
+
+🔑 Junior Admin Accounts for NextUpNearMe
+
+I recommend 3 tiers of junior/admin roles, in addition to your Super Admin (you):
+
+
+---
+
+1. Content Moderator (Junior Admin A)
+
+Suggested number: 2–3 people
+
+Permissions:
+
+Limited to reviewing and moderating listings
+
+Can flag, approve, deny, or mark listings for higher review
+
+Cannot change platform-wide settings
+
+
+Tasks they can perform:
+
+Review new free listings awaiting approval
+
+Check flagged/duplicate/spam reports
+
+Apply status changes (Pending → Approved, Flagged → Needs Review, etc.)
+
+Mark listings as Archived when expired
+
+Approve suggested “Business Type” tags from users
+
+Respond to “Report Incorrect Info” submissions
+
+
+
+---
+
+2. Business Support Admin (Junior Admin B)
+
+Suggested number: 1–2 people
+
+Permissions:
+
+Access to business accounts and communications
+
+Cannot access revenue dashboards or payment settings
+
+
+Tasks they can perform:
+
+Help businesses update their listing info (on request)
+
+Trigger reminder or verification emails
+
+Manage “Notify Me” user signups (bulk approvals/removals)
+
+Assist with city pre-launch signups & tagging
+
+Handle customer/business support tickets
+
+
+
+---
+
+3. Revenue & Sponsorship Manager (Junior Admin C)
+
+Suggested number: 1–2 people
+
+Permissions:
+
+Access to payment-related areas
+
+Cannot approve listings (only view them)
+
+Can view reporting dashboards
+
+
+Tasks they can perform:
+
+Track featured slot availability per city/category
+
+Manage waitlist and notifications for Featured slot openings
+
+Associate sponsors with cities/categories
+
+View revenue reports by city, category, timeline
+
+Run performance reports on Featured Listings (clicks, views, email reach)
+
+Approve & upload sponsored banners or emails
+
+
+
+---
+
+👑 Super Admin (You or Power User Role)
+
+Suggested number: 1 (you)
+
+Permissions:
+
+Full access (all system controls)
+
+Create/disable junior accounts
+
+Access payout settings, Stripe integration, and global SEO controls
+
+Manage homepage, layouts, and CTAs
+
+
+Tasks only Super Admin can do:
+
+Change global settings (pricing, revenue rules, featured slot tiers)
+
+Add/remove categories/subcategories
+
+Approve/deny new admin accounts
+
+Manage branding (colors, homepage blocks, About Me section)
+
+Access technical/QA testing logs
+
+
+
+---
+
+⚖️ Recommended Balance
+
+Content Moderators (2–3) → handle daily listing approvals/reviews
+
+Business Support (1–2) → help with communication & customer-facing workflows
+
+Revenue/Sponsorship (1–2) → ensure upsell, featured slots, and sponsorships are smooth
+
+Super Admin (you) → top-level oversight, sensitive revenue/branding controls
+
+
+This structure keeps responsibilities clear, minimizes risk of accidental misuse, and ensures scalability as the site grows.
+
+
+---
+
+👉 Do you want me to also create a permission matrix table (roles × actions) so you have a visual checklist of what each type of admin can and can’t do?
+

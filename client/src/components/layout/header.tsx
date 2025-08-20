@@ -50,10 +50,7 @@ export default function Header() {
           <div className="flex items-center">
             <div className="flex-shrink-0">
               <Link href="/">
-                <div className="flex items-center space-x-2 cursor-pointer" data-testid="logo-container">
-                  <div className="bg-num-black text-white w-8 sm:w-10 h-8 sm:h-10 rounded-lg flex items-center justify-center font-bold text-sm sm:text-lg">
-                    NUM
-                  </div>
+                <div className="flex items-center cursor-pointer" data-testid="logo-container">
                   <span className="text-lg sm:text-xl font-bold text-num-black">
                     NextUp<span className="text-num-teal">NearMe</span>
                   </span>
