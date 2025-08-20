@@ -28,8 +28,8 @@ export default function Header() {
   const handleCitySelect = (city: { name: string; state: string; country: string } | string) => {
     const cityObj = typeof city === 'string' ? { name: city, state: '', country: '' } : city;
     
-    // Check if city is launched (Austin, New York, Brooklyn, Manhattan for now)
-    const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan'];
+    // Check if city is launched (Austin, New York, Brooklyn, Manhattan, Atlanta for now)
+    const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'atlanta'];
     const isLaunched = launchedCities.includes(cityObj.name.toLowerCase());
     
     if (isLaunched) {
