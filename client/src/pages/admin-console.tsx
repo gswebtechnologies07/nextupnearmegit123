@@ -44,6 +44,7 @@ import FeaturedSlotManagement from "@/components/admin/featured-slot-management"
 import ContentManagement from "@/components/admin/content-management";
 import StatisticsManagement from "@/components/admin/statistics-management";
 import UserManagement from "@/components/admin/user-management";
+import PaymentManagement from "@/components/admin/payment-management";
 import StaticContentManagement from "@/components/admin/static-content-management";
 
 interface BusinessListing {
@@ -263,6 +264,10 @@ export default function AdminConsole() {
             <TabsTrigger value="users" data-testid="tab-users">
               <Users className="w-4 h-4 mr-2" />
               Users
+            </TabsTrigger>
+            <TabsTrigger value="payments" data-testid="tab-payments">
+              <CreditCard className="w-4 h-4 mr-2" />
+              Payments
             </TabsTrigger>
             <TabsTrigger value="categories" data-testid="tab-categories">
               <Tag className="w-4 h-4 mr-2" />
@@ -602,6 +607,10 @@ export default function AdminConsole() {
 
           <TabsContent value="users">
             <UserManagement />
+          </TabsContent>
+
+          <TabsContent value="payments">
+            <PaymentManagement />
           </TabsContent>
 
           <TabsContent value="categories">

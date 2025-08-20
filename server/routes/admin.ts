@@ -1413,4 +1413,231 @@ router.post('/businesses/create-manual', async (req, res) => {
   }
 });
 
+// Payment Management Endpoints
+import Stripe from 'stripe';
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
+  apiVersion: '2025-07-30.basil',
+});
+
+// Get payment statistics
+router.get('/payment-stats', async (req, res) => {
+  try {
+    const days = parseInt(req.query.days as string) || 30;
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    // Get payment intents from Stripe for the specified period
+    const paymentIntents = await stripe.paymentIntents.list({
+      created: {
+        gte: Math.floor(startDate.getTime() / 1000),
+      },
+      limit: 100,
+    });
+
+    const transactions = paymentIntents.data.filter(pi => pi.metadata?.businessId);
+    
+    // Calculate statistics
+    const totalRevenue = transactions
+      .filter(t => t.status === 'succeeded')
+      .reduce((sum, t) => sum + (t.amount / 100), 0);
+
+    const monthlyTransactions = transactions.filter(t => {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      return new Date(t.created * 1000) >= thirtyDaysAgo;
+    });
+
+    const monthlyRevenue = monthlyTransactions
+      .filter(t => t.status === 'succeeded')
+      .reduce((sum, t) => sum + (t.amount / 100), 0);
+
+    const tier2Upgrades = transactions.filter(t => t.metadata?.tier === 'tier2').length;
+    const tier3Upgrades = transactions.filter(t => t.metadata?.tier === 'tier3').length;
+
+    const successfulTransactions = transactions.filter(t => t.status === 'succeeded');
+    const successRate = transactions.length > 0 ? (successfulTransactions.length / transactions.length) * 100 : 0;
+    const averageTransactionValue = successfulTransactions.length > 0 
+      ? successfulTransactions.reduce((sum, t) => sum + (t.amount / 100), 0) / successfulTransactions.length 
+      : 0;
+
+    res.json({
+      totalRevenue,
+      monthlyRevenue,
+      totalTransactions: transactions.length,
+      monthlyTransactions: monthlyTransactions.length,
+      tier2Upgrades,
+      tier3Upgrades,
+      successRate,
+      averageTransactionValue
+    });
+  } catch (error) {
+    console.error('Error fetching payment stats:', error);
+    res.status(500).json({ error: 'Failed to fetch payment statistics' });
+  }
+});
+
+// Get transaction history
+router.get('/transactions', async (req, res) => {
+  try {
+    const search = req.query.search as string;
+    
+    const paymentIntents = await stripe.paymentIntents.list({
+      limit: 100,
+    });
+
+    const transactions = await Promise.all(
+      paymentIntents.data
+        .filter(pi => pi.metadata?.businessId)
+        .map(async (pi) => {
+          const business = await storage.getBusiness(pi.metadata!.businessId);
+          
+          return {
+            id: pi.id,
+            businessId: pi.metadata!.businessId,
+            businessName: business?.name || 'Unknown Business',
+            amount: pi.amount / 100,
+            tier: pi.metadata!.tier || 'unknown',
+            status: pi.status,
+            paymentIntentId: pi.id,
+            createdAt: new Date(pi.created * 1000).toISOString(),
+            customerEmail: business?.ownerEmail || business?.email
+          };
+        })
+    );
+
+    // Filter transactions based on search term
+    let filteredTransactions = transactions;
+    if (search) {
+      const searchLower = search.toLowerCase();
+      filteredTransactions = transactions.filter(t => 
+        t.businessName.toLowerCase().includes(searchLower) ||
+        t.customerEmail?.toLowerCase().includes(searchLower) ||
+        t.paymentIntentId.includes(searchLower)
+      );
+    }
+
+    // Sort by creation date, newest first
+    filteredTransactions.sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+
+    res.json(filteredTransactions);
+  } catch (error) {
+    console.error('Error fetching transactions:', error);
+    res.status(500).json({ error: 'Failed to fetch transactions' });
+  }
+});
+
+// Get failed payments
+router.get('/failed-payments', async (req, res) => {
+  try {
+    const paymentIntents = await stripe.paymentIntents.list({
+      limit: 100,
+    });
+
+    const failedPayments = await Promise.all(
+      paymentIntents.data
+        .filter(pi => pi.status === 'requires_payment_method' || pi.status === 'canceled')
+        .filter(pi => pi.metadata?.businessId)
+        .map(async (pi) => {
+          const business = await storage.getBusiness(pi.metadata!.businessId);
+          
+          return {
+            id: pi.id,
+            businessId: pi.metadata!.businessId,
+            businessName: business?.name || 'Unknown Business',
+            amount: pi.amount / 100,
+            tier: pi.metadata!.tier || 'unknown',
+            status: pi.status,
+            paymentIntentId: pi.id,
+            createdAt: new Date(pi.created * 1000).toISOString(),
+            customerEmail: business?.ownerEmail || business?.email
+          };
+        })
+    );
+
+    res.json(failedPayments);
+  } catch (error) {
+    console.error('Error fetching failed payments:', error);
+    res.status(500).json({ error: 'Failed to fetch failed payments' });
+  }
+});
+
+// Refund a payment
+router.post('/refund-payment', async (req, res) => {
+  try {
+    const { paymentIntentId } = req.body;
+    
+    if (!paymentIntentId) {
+      return res.status(400).json({ error: 'Payment intent ID is required' });
+    }
+
+    // Get the payment intent to find the charge
+    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    
+    if (!paymentIntent.latest_charge) {
+      return res.status(400).json({ error: 'No charge found for this payment' });
+    }
+
+    // Create refund
+    const refund = await stripe.refunds.create({
+      charge: paymentIntent.latest_charge as string,
+      reason: 'requested_by_customer',
+      metadata: {
+        refunded_by: 'admin',
+        business_id: paymentIntent.metadata?.businessId || '',
+      }
+    });
+
+    // Revert business tier if refund successful
+    if (refund.status === 'succeeded' && paymentIntent.metadata?.businessId) {
+      await storage.updateBusinessTier(paymentIntent.metadata.businessId, 'free');
+    }
+
+    res.json({ 
+      success: true, 
+      refund: {
+        id: refund.id,
+        amount: refund.amount / 100,
+        status: refund.status
+      }
+    });
+  } catch (error: any) {
+    console.error('Error processing refund:', error);
+    res.status(500).json({ error: error.message || 'Failed to process refund' });
+  }
+});
+
+// Retry a failed payment
+router.post('/retry-payment', async (req, res) => {
+  try {
+    const { paymentIntentId } = req.body;
+    
+    if (!paymentIntentId) {
+      return res.status(400).json({ error: 'Payment intent ID is required' });
+    }
+
+    // Get the original payment intent
+    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    
+    // Create a new payment intent with the same details
+    const newPaymentIntent = await stripe.paymentIntents.create({
+      amount: paymentIntent.amount,
+      currency: paymentIntent.currency,
+      metadata: paymentIntent.metadata,
+      description: paymentIntent.description,
+    });
+
+    res.json({ 
+      success: true, 
+      newPaymentIntentId: newPaymentIntent.id,
+      clientSecret: newPaymentIntent.client_secret
+    });
+  } catch (error: any) {
+    console.error('Error retrying payment:', error);
+    res.status(500).json({ error: error.message || 'Failed to retry payment' });
+  }
+});
+
 export default router;
