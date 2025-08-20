@@ -64,6 +64,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Admin routes
   app.use("/api/admin", adminRoutes);
 
+  // Admin endpoint to manually add a business
+  app.post("/api/admin/add-business", async (req, res) => {
+    try {
+      const businessData = req.body;
+      
+      // Validate required fields
+      if (!businessData.name || !businessData.category || !businessData.ownerEmail || !businessData.ownerName) {
+        return res.status(400).json({ message: "Missing required fields: name, category, ownerEmail, ownerName" });
+      }
+
+      // Create the business
+      const newBusiness = await storage.createBusiness({
+        ...businessData,
+        openingDate: businessData.openingDate ? new Date(businessData.openingDate) : null,
+        submittedAt: new Date(),
+        lastStatusChange: new Date()
+      });
+
+      res.status(201).json({ 
+        message: "Business added successfully", 
+        business: newBusiness 
+      });
+    } catch (error) {
+      console.error("Error adding business:", error);
+      res.status(500).json({ 
+        message: "Failed to add business", 
+        error: error instanceof Error ? error.message : "Unknown error" 
+      });
+    }
+  });
+
   // Production Database Seeding Endpoint (one-time use)
   app.post("/api/admin/seed-production", async (req, res) => {
     try {
