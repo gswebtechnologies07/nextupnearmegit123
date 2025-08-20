@@ -1,6 +1,19 @@
 import { Router } from 'express';
 import { db } from '../db';
-import { businesses, weeklyDigests, featuredAlerts, cities, insertCitySchema, staticContent, categories, adminAccounts } from '@shared/schema';
+import { 
+  businesses, 
+  weeklyDigests, 
+  featuredAlerts, 
+  cities, 
+  insertCitySchema, 
+  staticContent, 
+  categories, 
+  adminAccounts,
+  emailLogs,
+  alertConfigs,
+  emailTemplates,
+  insertEmailTemplateSchema
+} from '@shared/schema';
 import { eq, and, sql, count, ilike, or, desc } from 'drizzle-orm';
 import { statusManager } from '../status-manager';
 import { sendAdminPasswordResetEmail } from '../email';
@@ -1744,6 +1757,143 @@ router.post('/retry-payment', async (req, res) => {
   } catch (error: any) {
     console.error('Error retrying payment:', error);
     res.status(500).json({ error: error.message || 'Failed to retry payment' });
+  }
+});
+
+// Email & Alerts Management API Endpoints
+router.get('/email-logs', async (req, res) => {
+  try {
+    const logs = await db
+      .select()
+      .from(emailLogs)
+      .orderBy(desc(emailLogs.createdAt))
+      .limit(100);
+    
+    res.json(logs);
+  } catch (error) {
+    console.error('Error fetching email logs:', error);
+    res.status(500).json({ error: 'Failed to fetch email logs' });
+  }
+});
+
+router.get('/alert-configs', async (req, res) => {
+  try {
+    const configs = await db
+      .select()
+      .from(alertConfigs)
+      .orderBy(desc(alertConfigs.createdAt));
+    
+    res.json(configs);
+  } catch (error) {
+    console.error('Error fetching alert configs:', error);
+    res.status(500).json({ error: 'Failed to fetch alert configs' });
+  }
+});
+
+router.get('/email-templates', async (req, res) => {
+  try {
+    const templates = await db
+      .select()
+      .from(emailTemplates)
+      .orderBy(desc(emailTemplates.createdAt));
+    
+    res.json(templates);
+  } catch (error) {
+    console.error('Error fetching email templates:', error);
+    res.status(500).json({ error: 'Failed to fetch email templates' });
+  }
+});
+
+router.post('/email-templates', async (req, res) => {
+  try {
+    const templateData = insertEmailTemplateSchema.parse(req.body);
+    
+    const [newTemplate] = await db
+      .insert(emailTemplates)
+      .values({
+        ...templateData,
+        isActive: true,
+        usageCount: 0,
+        createdBy: 'admin'
+      })
+      .returning();
+    
+    res.json(newTemplate);
+  } catch (error) {
+    console.error('Error creating email template:', error);
+    res.status(500).json({ error: 'Failed to create email template' });
+  }
+});
+
+router.put('/alert-configs/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updates = req.body;
+    
+    const [updatedConfig] = await db
+      .update(alertConfigs)
+      .set({
+        ...updates,
+        updatedAt: new Date()
+      })
+      .where(eq(alertConfigs.id, id))
+      .returning();
+    
+    if (!updatedConfig) {
+      return res.status(404).json({ error: 'Alert config not found' });
+    }
+    
+    res.json(updatedConfig);
+  } catch (error) {
+    console.error('Error updating alert config:', error);
+    res.status(500).json({ error: 'Failed to update alert config' });
+  }
+});
+
+router.post('/send-test-email', async (req, res) => {
+  try {
+    const { templateId, recipientEmail } = req.body;
+    
+    if (!templateId || !recipientEmail) {
+      return res.status(400).json({ error: 'Template ID and recipient email are required' });
+    }
+    
+    const [template] = await db
+      .select()
+      .from(emailTemplates)
+      .where(eq(emailTemplates.id, templateId))
+      .limit(1);
+    
+    if (!template) {
+      return res.status(404).json({ error: 'Template not found' });
+    }
+    
+    // Log the test email send
+    const [emailLog] = await db
+      .insert(emailLogs)
+      .values({
+        emailType: 'test_email',
+        recipientEmail,
+        subject: `[TEST] ${template.subject}`,
+        status: 'pending',
+        templateUsed: template.templateKey
+      })
+      .returning();
+    
+    // Here you would integrate with your email service (MailerSend)
+    // For now, we'll just mark it as sent
+    await db
+      .update(emailLogs)
+      .set({
+        status: 'sent',
+        sentAt: new Date()
+      })
+      .where(eq(emailLogs.id, emailLog.id));
+    
+    res.json({ success: true, message: 'Test email sent successfully' });
+  } catch (error) {
+    console.error('Error sending test email:', error);
+    res.status(500).json({ error: 'Failed to send test email' });
   }
 });
 

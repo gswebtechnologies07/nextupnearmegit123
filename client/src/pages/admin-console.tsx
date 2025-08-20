@@ -47,6 +47,7 @@ import UserManagement from "@/components/admin/user-management";
 import PaymentManagement from "@/components/admin/payment-management";
 import StaticContentManagement from "@/components/admin/static-content-management";
 import CitiesManagement from "@/components/admin/cities-management";
+import EmailAlertsManagement from "@/components/admin/email-alerts-management";
 
 interface BusinessListing {
   id: string;
@@ -241,7 +242,7 @@ export default function AdminConsole() {
 
       <div className="container mx-auto py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-9 mb-8">
+          <TabsList className="grid w-full grid-cols-10 mb-8">
             <TabsTrigger value="submissions" data-testid="tab-submissions">
               <Clock className="w-4 h-4 mr-2" />
               Submissions
@@ -277,6 +278,10 @@ export default function AdminConsole() {
             <TabsTrigger value="content" data-testid="tab-content">
               <FileText className="w-4 h-4 mr-2" />
               Content
+            </TabsTrigger>
+            <TabsTrigger value="emails" data-testid="tab-emails">
+              <Mail className="w-4 h-4 mr-2" />
+              Email & Alerts
             </TabsTrigger>
             <TabsTrigger value="settings" data-testid="tab-settings">
               <Settings className="w-4 h-4 mr-2" />
@@ -620,6 +625,10 @@ export default function AdminConsole() {
 
           <TabsContent value="content">
             <StaticContentManagement />
+          </TabsContent>
+
+          <TabsContent value="emails">
+            <EmailAlertsManagement />
           </TabsContent>
 
           <TabsContent value="settings">
