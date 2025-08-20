@@ -191,6 +191,26 @@ export default function CitySearch({
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedCity, setSelectedCity] = useState<typeof FALLBACK_POPULAR_CITIES[0] | null>(null);
 
+  // Fetch popular cities to set as default
+  const { data: popularCities = [] } = useQuery<PopularCity[]>({
+    queryKey: ['/api/popular-cities'],
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+  // Set first popular city as default when data loads
+  useEffect(() => {
+    if (popularCities.length > 0 && !selectedCity && !query) {
+      const firstCity = popularCities[0];
+      const cityName = firstCity.label.split(', ')[0];
+      const stateCode = firstCity.label.split(', ')[1];
+      const defaultCity = { name: cityName, state: stateCode, country: "USA" };
+      
+      setSelectedCity(defaultCity);
+      setQuery(`${cityName}, ${stateCode}`);
+    }
+  }, [popularCities, selectedCity, query]);
+
   // Use both local filtering and API search for better results
   const { data: apiSuggestions } = useQuery({
     queryKey: ['/api/search/locations', query],
