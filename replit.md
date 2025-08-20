@@ -12,10 +12,10 @@ Preferred communication style: Simple, everyday language.
 The frontend uses React with TypeScript, built with Vite. UI components are constructed using shadcn/ui with Radix UI primitives. Styling is handled via Tailwind CSS with a custom design system. State management utilizes React Query (TanStack Query) for server state and React's built-in state management for local UI state.
 
 ### Backend Architecture
-The backend is a REST API built with Express.js and TypeScript, featuring a modular route structure and centralized error handling middleware. It includes request logging and response time tracking, supporting both development and production environments.
+The backend is a REST API built with Express.js and TypeScript, featuring a modular route structure and centralized error handling middleware. It includes request logging and response time tracking, supporting both development and production environments. A production database seeding system provides one-time initialization of starter businesses across multiple cities.
 
 ### Database Layer
-PostgreSQL is the primary database, accessed via Drizzle ORM for type-safe operations. The schema includes tables for users, businesses, notifications, and weekly digest subscriptions. Drizzle Kit is used for migrations. The system uses DatabaseStorage for persistent data storage, eliminating data loss on server restarts. Production and development both use Neon Database for reliable data persistence.
+PostgreSQL is the primary database, accessed via Drizzle ORM for type-safe operations. The schema includes tables for users, businesses, notifications, and weekly digest subscriptions. Drizzle Kit is used for migrations. The system uses DatabaseStorage for persistent data storage, eliminating data loss on server restarts. Production and development both use Neon Database for reliable data persistence. A seeding endpoint (`/api/admin/seed-production`) allows one-time population of production databases with starter content.
 
 ### Component Architecture
 The UI follows a component-based architecture with reusable components organized into sections, layout, and utility categories. Components are type-safe (TypeScript) and include accessibility and testing attributes. Specialized components include business listing elements and an advanced CitySearch component.
