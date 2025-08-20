@@ -36,6 +36,7 @@ import {
   sendContactFormEmail,
   sendContactFormConfirmationEmail
 } from "./email";
+import { Pool } from "@neondatabase/serverless";
 // Temporarily disabled for development
 // import { 
 //   generalRateLimit,
@@ -66,12 +67,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Public Categories API - CRITICAL: Must be early to avoid Vite middleware conflicts
   app.get('/api/categories', async (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    
+    // Copy exact approach from working test endpoint
     try {
-      // Set JSON response headers explicitly
-      res.setHeader('Content-Type', 'application/json');
+      const query = 'SELECT * FROM categories ORDER BY name ASC';
+      const { Pool } = await import('@neondatabase/serverless');
+      const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+      const { rows: categories } = await pool.query(query);
+      await pool.end();
       
-      // Direct database query (same approach as working test endpoint)
-      const categories = await storage.getAllCategories();
       res.json(categories);
     } catch (error) {
       console.error('Failed to fetch categories:', error);
