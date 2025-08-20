@@ -1,19 +1,30 @@
 import nodemailer from 'nodemailer';
 
-// Gmail email configuration  
+// Gmail email configuration with debugging
 const gmailUser = process.env.GMAIL_USER;
 const gmailPass = process.env.GMAIL_APP_PASSWORD;
+
+console.log('Gmail config check:', {
+  user: gmailUser ? 'SET' : 'NOT SET',
+  pass: gmailPass ? `SET (${gmailPass.length} chars)` : 'NOT SET'
+});
 
 if (!gmailUser || !gmailPass) {
   console.warn("Gmail credentials not set - email functionality will be disabled");
 }
 
-const transporter = nodemailer.createTransporter({
-  service: 'gmail',
+// Try different Gmail SMTP configurations
+const transporter = nodemailer.createTransport({
+  host: 'smtp.gmail.com',
+  port: 587,
+  secure: false,
   auth: {
     user: gmailUser,
     pass: gmailPass,
   },
+  tls: {
+    rejectUnauthorized: false
+  }
 });
 
 interface EmailParams {
