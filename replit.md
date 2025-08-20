@@ -15,7 +15,7 @@ The frontend uses React with TypeScript, built with Vite. UI components are cons
 The backend is a REST API built with Express.js and TypeScript, featuring a modular route structure and centralized error handling middleware. It includes request logging and response time tracking, supporting both development and production environments.
 
 ### Database Layer
-PostgreSQL is the primary database, accessed via Drizzle ORM for type-safe operations. The schema includes tables for users, businesses, notifications, and weekly digest subscriptions. Drizzle Kit is used for migrations. The production setup uses Neon Database, while an in-memory storage adapter is available for development.
+PostgreSQL is the primary database, accessed via Drizzle ORM for type-safe operations. The schema includes tables for users, businesses, notifications, and weekly digest subscriptions. Drizzle Kit is used for migrations. The system uses DatabaseStorage for persistent data storage, eliminating data loss on server restarts. Production and development both use Neon Database for reliable data persistence.
 
 ### Component Architecture
 The UI follows a component-based architecture with reusable components organized into sections, layout, and utility categories. Components are type-safe (TypeScript) and include accessibility and testing attributes. Specialized components include business listing elements and an advanced CitySearch component.
