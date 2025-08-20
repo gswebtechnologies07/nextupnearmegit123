@@ -1988,7 +1988,7 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getBusinessAccounts(): Promise<BusinessAccount[]> {
+  async getAllBusinessAccounts(): Promise<BusinessAccount[]> {
     const accounts = await db.select().from(usersTable);
     return accounts.map(account => ({
       id: account.id,
@@ -2026,11 +2026,205 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
+  // Business login operations
+  async createBusinessLogin(businessId: string): Promise<{ email: string; password: string }> {
+    const business = await this.getBusiness(businessId);
+    if (!business) {
+      throw new Error('Business not found');
+    }
+    
+    const password = Math.random().toString(36).slice(-12) + Math.random().toString(36).slice(-12).toUpperCase() + "123!";
+    
+    // Update business with login credentials
+    await this.updateBusiness(businessId, {
+      businessPassword: password,
+      businessLoginCreated: true
+    });
+    
+    return {
+      email: business.ownerEmail || business.email || '',
+      password: password
+    };
+  }
+
+  async removeBusinessLogin(businessId: string): Promise<void> {
+    await this.updateBusiness(businessId, {
+      businessPassword: null,
+      businessLoginCreated: false
+    });
+  }
+
+  async resetBusinessPassword(businessId: string, newPassword: string): Promise<void> {
+    await this.updateBusiness(businessId, {
+      businessPassword: newPassword
+    });
+  }
+
+  async authenticateBusiness(email: string, password: string): Promise<{ businessId: string; token: string } | null> {
+    // Find business by owner email
+    const businesses = await db.select().from(businessTable).where(eq(businessTable.ownerEmail, email));
+    const business = businesses.find(b => b.businessPassword === password);
+    
+    if (!business) {
+      return null;
+    }
+    
+    // Generate a simple token (in production, use proper JWT)
+    const token = Math.random().toString(36).slice(-8) + Date.now().toString(36);
+    
+    return {
+      businessId: business.id,
+      token: token
+    };
+  }
+
+  async getBusinessDashboard(businessId: string): Promise<any> {
+    const business = await this.getBusiness(businessId);
+    if (!business) {
+      return null;
+    }
+    
+    return {
+      business: business,
+      analytics: business.analytics || {
+        views: 0,
+        clicks: 0,
+        follows: 0,
+        weeklyGrowth: 0
+      }
+    };
+  }
+
+  async uploadBusinessPhotos(businessId: string, imageUrls: string[]): Promise<Business | null> {
+    const business = await this.getBusiness(businessId);
+    if (!business) {
+      return null;
+    }
+    
+    const currentImages = business.images || [];
+    const updatedImages = [...currentImages, ...imageUrls];
+    
+    return await this.updateBusiness(businessId, {
+      images: updatedImages
+    });
+  }
+
+  // Notification operations
+  async createNotification(notification: any): Promise<any> {
+    // For now, just return the notification as notifications table needs to be implemented
+    return {
+      id: Math.random().toString(36).slice(-8),
+      ...notification,
+      createdAt: new Date()
+    };
+  }
+
+  // Weekly digest operations with email lookup
+  async getWeeklyDigestByEmail(email: string, city: string): Promise<any> {
+    const digests = await db.select().from(weeklyDigestsTable)
+      .where(and(
+        eq(weeklyDigestsTable.email, email),
+        ilike(weeklyDigestsTable.city, `%${city}%`)
+      ));
+    return digests[0];
+  }
+
+  // Status and business management operations
+  async updateBusinessStatus(businessId: string, status: string, reason?: string): Promise<Business | undefined> {
+    return await this.updateBusiness(businessId, { status: status as any });
+  }
+
+  async flagBusiness(businessId: string, reason: string): Promise<void> {
+    const business = await this.getBusiness(businessId);
+    if (business) {
+      const currentReasons = business.flagReasons || [];
+      await this.updateBusiness(businessId, {
+        flagCount: (business.flagCount || 0) + 1,
+        flagReasons: [...currentReasons, reason],
+        status: 'flagged'
+      });
+    }
+  }
+
+  async getStatusTransitionsByBusiness(businessId: string): Promise<any[]> {
+    // Return empty array for now as status transitions table needs to be implemented
+    return [];
+  }
+
   // Location search operations
   async searchLocations(query: string): Promise<Array<{ name: string; state: string; country: string }>> {
     // For now, return empty array since this was using external API
     // This can be enhanced later with a locations table or external API integration
     return [];
+  }
+
+  // Additional methods needed by routes
+  async createFeaturedAlert(alert: any): Promise<any> {
+    return { id: Math.random().toString(36).slice(-8), ...alert, createdAt: new Date() };
+  }
+
+  async getFeaturedAlertsByCategory(category: string): Promise<any[]> {
+    return [];
+  }
+
+  async notifyFeaturedSpotAvailable(category: string): Promise<number> {
+    return 0;
+  }
+
+  async processLifecycleUpdates(): Promise<void> {
+    // Placeholder for business lifecycle automation
+  }
+
+  async checkOpeningDates(): Promise<void> {
+    // Placeholder for opening date checks
+  }
+
+  async checkExpirationDates(): Promise<void> {
+    // Placeholder for expiration date checks
+  }
+
+  async extendVisibility(businessId: string, days: number): Promise<void> {
+    // Placeholder for visibility extension
+  }
+
+  async generateAutomatedStats(): Promise<any> {
+    return await this.getCalculatedStats();
+  }
+
+  async getCities(): Promise<any[]> {
+    return [];
+  }
+
+  async createCity(city: any): Promise<any> {
+    return { id: Math.random().toString(36).slice(-8), ...city, createdAt: new Date() };
+  }
+
+  async updateCity(id: string, updates: any): Promise<any> {
+    return { id, ...updates };
+  }
+
+  async launchCity(cityId: string): Promise<void> {
+    // Placeholder for city launch
+  }
+
+  async getCityWaitlistByCity(city: string): Promise<any[]> {
+    return [];
+  }
+
+  async getCityWaitlistByEmail(email: string): Promise<any> {
+    return null;
+  }
+
+  async getCityByName(name: string): Promise<any> {
+    return null;
+  }
+
+  async createCityWaitlistEntry(entry: any): Promise<any> {
+    return { id: Math.random().toString(36).slice(-8), ...entry, createdAt: new Date() };
+  }
+
+  async updateBusinessTier(businessId: string, tier: string): Promise<Business | undefined> {
+    return await this.updateBusiness(businessId, { tier: tier as any });
   }
 }
 
