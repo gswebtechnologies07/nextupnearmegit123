@@ -25,7 +25,7 @@ export default function PopularCitiesManagement() {
   // Toggle popular status mutation
   const togglePopularMutation = useMutation({
     mutationFn: async ({ cityId, isPopular }: { cityId: string; isPopular: boolean }) => {
-      return await apiRequest('/api/admin/popular-cities/toggle', 'POST', { cityId, isPopular });
+      return await apiRequest('POST', '/api/admin/popular-cities/toggle', { cityId, isPopular });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/popular-cities'] });
@@ -47,7 +47,7 @@ export default function PopularCitiesManagement() {
   // Reorder popular cities mutation
   const reorderMutation = useMutation({
     mutationFn: async (cityIds: string[]) => {
-      return await apiRequest('/api/admin/popular-cities/reorder', 'POST', { cityIds });
+      return await apiRequest('POST', '/api/admin/popular-cities/reorder', { cityIds });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/popular-cities'] });
