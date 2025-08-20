@@ -1,0 +1,369 @@
+Absolutely—here’s the Admin Console feature set we agreed on for NextUpNearMe, organized so your devs can build it straight away. I’ve kept this to the confirmed/approved items; a few clearly marked “nice-to-have (later)” appear at the end.
+
+
+---
+
+Admin Console — Agreed Feature List
+
+A) Listings & Moderation
+
+1. Submission Queues
+
+Views: Pending Review (free), Under Review (paid auto-published), Flagged/Reported, Needs Admin Mapping, Duplicate Suspected, City Pending (Pre-Launch).
+
+Bulk actions: Approve, Reject (with reason templates), Archive, Restore.
+
+
+
+2. Duplicate Detection & Merge
+
+Fuzzy match (name + address + ZIP + type).
+
+Actions: Merge (keep highest tier), Mark as Relocation / New Location, or Reject as dup/spam.
+
+
+
+3. Status Management
+
+Set/override: Draft → Pending/Under Review → Live/Approved → Recently Opened → Archived → Deleted.
+
+Manual overrides for edge cases (date changes, compliance).
+
+
+
+4. Tag & Badge Controls
+
+Toggle/read-only system tags: Featured, Recently Opened (auto 30 days), Open Today, Relocating, New Location, Under Review, Event Ended.
+
+
+
+5. Content Edits
+
+Inline edit of title, description, dates, address, images, links.
+
+Image hygiene: replace, compress, remove EXIF.
+
+
+
+
+B) Featured Slots & Waitlist (Tier 3)
+
+6. Featured Slot Manager
+
+One slot per subcategory per city (Phase 1 rule).
+
+Table: City • Category • Subcategory • Assignee • Start • End • Status.
+
+
+
+7. Slot Lock & Concurrency
+
+View active holds (10–15 min), release/extend locks.
+
+
+
+8. Waitlist
+
+FIFO list by subcategory/city.
+
+Manual “Send claim email” and auto-send when slot frees.
+
+See attempts, expirations, conversions.
+
+
+
+
+C) City & Launch Control
+
+9. City Launch Dashboard
+
+City status: Launched / Coming Soon.
+
+Metrics: Pre-launch signups, suggested businesses, shares.
+
+Action: Set city to Launched → auto-publish “City Pending” listings + trigger launch emails.
+
+
+
+10. ZIP ↔ City Mapping
+
+
+
+Manage ZIP lists per city (supports Weekly Digest routing and search).
+
+Import/export CSV.
+
+
+D) Category & Type Mapping
+
+11. Type → Category/Subcategory Mapper
+
+
+
+Resolve free-text “type of business/event” to the controlled taxonomy.
+
+Synonyms/aliases table (e.g., “barbershop” → Beauty & Grooming / Barber Shops).
+
+Add/edit categories (12) and ~110 subcategories; set “popular” flags for homepage.
+
+
+E) Emails, Alerts & Templates
+
+12. Template Library (Postmark or ESP)
+
+
+
+Owner emails: submission confirmations, approvals, Tier 2 receipts, Featured receipts, waitlist join, slot-available claim, final performance report.
+
+Customer emails: per-listing Notify Me reminders (pre-day, day-of), Weekly Digest (city).
+
+Unsubscribe management (global & per stream).
+
+
+13. Trigger Control
+
+
+
+Toggle specific automations on/off per city.
+
+Configure send windows/timezone (America/New_York).
+
+
+14. Performance Report Sender
+
+
+
+Send automatic final report at end of 30-day window (business) / day after event.
+
+Manual “Send now” button (owner weekly update for Tier 2/3).
+
+
+F) Pricing, Policies & Payments
+
+15. Tiers & Pricing (Phase 1)
+
+
+
+Tier 1 Free, Tier 2 Unlock = $9.99, Tier 3 Featured = $29.99 (flat).
+
+City-level overrides (hidden for Phase 1 unless needed).
+
+
+16. Refund Policy
+
+
+
+Full refund window = 24 hours after posting (configurable).
+
+One-click refund via Stripe; reason codes.
+
+
+17. Stripe Settings
+
+
+
+View transactions, Radar flags, payout status (read-only).
+
+Tax rate settings (if applicable later).
+
+
+G) Analytics & Reporting
+
+18. Per-Listing Metrics
+
+
+
+Impressions, card clicks, profile views, Notify-Me count, Share count.
+
+
+19. City & Category Analytics
+
+
+
+CTR from city/category pages, filter usage, top subcategories.
+
+
+20. Featured Lift
+
+
+
+Compare Featured vs non-featured averages (views/clicks).
+
+
+21. Exports
+
+
+
+CSV exports for listings, emails, waitlists, metrics; date-range filters.
+
+
+22. Funnel Monitoring
+
+
+
+Form start → submit → preview → Tier 2 upsell accept/decline → publish → Tier 3 upsell.
+
+
+H) Content Management (Phase 1 scope)
+
+23. Homepage Modules
+
+
+
+Manage banners (e.g., Opening Day Challenge), carousels (Just Opened), “Browse by Category” tiles, stats block (Listings live, Cities live, Subscribers).
+
+Do not show pricing on homepage (per decision).
+
+
+24. Static Pages
+
+
+
+Edit: About, How It Works, FAQ (global FAQ + page-specific FAQ blocks).
+
+Why List With Us page: maintain 3-tier comparison chart and copy.
+
+
+25. SEO Text Blocks
+
+
+
+City intros, category/subcategory snippets; internal links.
+
+
+I) Compliance, Safety & Audit
+
+26. User Reports Queue
+
+
+
+Reasons: duplicate, wrong info, spam, offensive.
+
+Actions: hide (shadow-ban), edit, reject with reason; contact owner.
+
+
+27. Abuse Controls
+
+
+
+IP/email/device blocklists; disposable email detection (view hits).
+
+Rate-limit stats dashboard (submissions/notifications).
+
+
+28. Audit Log
+
+
+
+Immutable log of approvals/rejections/edits, who/when/IP.
+
+
+J) Owner Access & Lifecycle Rules
+
+29. Owner Access by Tier
+
+
+
+Tier 3: full account & dashboard (edit profile, view analytics, download report).
+
+Tier 2: weekly email metrics only (no dashboard).
+
+Tier 1: no owner account; only basic emails.
+
+
+30. Auto-Lifecycle
+
+
+
+Business: live until 30 days after opening, then Archived.
+
+Event/Promotion: expires day after end date; then Archived.
+
+Auto-apply Recently Opened (first 30 days post-open).
+
+
+31. City-Not-Launched Handling
+
+
+
+Queue as City Pending; publish automatically at launch; notify owner.
+
+
+K) Share & Notify Tracking
+
+32. Share Tracking
+
+
+
+Count copies (link, email, social share buttons).
+
+Per-listing share totals (visible in analytics).
+
+
+33. Notify-Me Tracking
+
+
+
+Per-listing subscriber counts; exportable list (email hashed/anonymized for privacy).
+
+
+L) Roles & Access
+
+34. Roles
+
+
+
+Super Admin (all permissions), Moderator (review/approve), Content Manager (pages/templates), Support (owner comms/refunds view-only), Finance Read-Only (payments/exports).
+
+
+35. Permissions Matrix
+
+
+
+Configure which roles can publish, refund, edit pricing, edit templates.
+
+
+
+---
+
+Nice-to-Have (Later / Phase 2)
+
+A/B testing controls for homepage modules and CTAs.
+
+City sponsor placements & inventory management.
+
+API/Webhooks to push events to BI/Slack.
+
+Auto-mapping suggestions (ML) for “type of business” → subcategory.
+
+Owner self-serve upgrades (post-publish Tier 2/3) with proration logic.
+
+
+
+---
+
+Confirmed Guardrails (already baked in)
+
+Featured is offered only on Thank-You (if slot open) or via waitlist email, not on Preview.
+
+Favorites removed (we kept Notify Me only).
+
+No pricing on homepage (pricing appears on Why List With Us + on Preview/Thank-You upsell spots).
+
+Events end the day after the event; businesses 30 days after opening (then archive).
+
+Refunds allowed within 24 hours after posting (paid tiers).
+
+
+
+---
+
+If you want, I can turn this into:
+
+a clickable admin IA (information architecture),
+
+a role-permission matrix, and
+
+Bubble page/data specs (tables, fields, and “Only When” conditions).
+
+

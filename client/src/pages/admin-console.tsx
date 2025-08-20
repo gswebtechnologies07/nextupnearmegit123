@@ -1,0 +1,594 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { 
+  AlertTriangle, 
+  Shield, 
+  Settings,
+  Activity,
+  Star,
+  MapPin,
+  Building2,
+  BarChart3,
+  Users,
+  Mail,
+  CreditCard,
+  FileText,
+  Clock,
+  CheckCircle,
+  XCircle,
+  Eye,
+  Edit,
+  Trash2,
+  Plus,
+  Filter
+} from "lucide-react";
+import ManualBusinessCreation from "@/components/admin/manual-business-creation";
+
+interface BusinessListing {
+  id: string;
+  name: string;
+  city: string;
+  state: string;
+  category: string;
+  subcategory: string;
+  status: string;
+  tier: string;
+  submittedAt: string;
+  ownerEmail: string;
+  phone?: string;
+  adminNotes?: string;
+  openingDate?: string;
+  address: string;
+  description: string;
+}
+
+interface AdminStats {
+  totalListings: number;
+  liveListings: number;
+  featuredListings: number;
+  pendingReview: number;
+  totalCities: number;
+  totalRevenue: number;
+  weeklySubscribers: number;
+}
+
+export default function AdminConsole() {
+  const [activeTab, setActiveTab] = useState("submissions");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedBusiness, setSelectedBusiness] = useState<BusinessListing | null>(null);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Fetch admin stats
+  const { data: stats, isLoading: statsLoading } = useQuery<AdminStats>({
+    queryKey: ['/api/admin/stats'],
+    staleTime: 30000,
+  });
+
+  // Fetch businesses for management
+  const { data: businesses = [], isLoading: businessesLoading } = useQuery({
+    queryKey: ['/api/admin/businesses', statusFilter, searchTerm],
+    queryFn: async (): Promise<BusinessListing[]> => {
+      const response = await apiRequest('GET', `/api/admin/businesses?status=${statusFilter}&search=${searchTerm}`);
+      return response.json();
+    },
+    staleTime: 10000,
+  });
+
+  // Status update mutation
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status, reason }: { id: string; status: string; reason?: string }) => {
+      return apiRequest("POST", "/api/admin/update-business-status", { id, status, reason });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      toast({
+        title: "Status Updated",
+        description: "Business status has been updated successfully.",
+      });
+    },
+  });
+
+  // Bulk actions mutation
+  const bulkActionMutation = useMutation({
+    mutationFn: async ({ ids, action, reason }: { ids: string[]; action: string; reason?: string }) => {
+      return apiRequest("POST", "/api/admin/bulk-action", { ids, action, reason });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      toast({
+        title: "Bulk Action Complete",
+        description: "Selected businesses have been updated.",
+      });
+    },
+  });
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending': return 'bg-yellow-100 text-yellow-800';
+      case 'under_review': return 'bg-blue-100 text-blue-800';
+      case 'approved': return 'bg-green-100 text-green-800';
+      case 'featured': return 'bg-purple-100 text-purple-800';
+      case 'flagged': return 'bg-red-100 text-red-800';
+      case 'rejected': return 'bg-red-100 text-red-800';
+      case 'recently_opened': return 'bg-teal-100 text-teal-800';
+      case 'coming_soon': return 'bg-indigo-100 text-indigo-800';
+      case 'expired': return 'bg-gray-100 text-gray-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const statusOptions = [
+    { value: 'all', label: 'All Statuses' },
+    { value: 'pending', label: 'Pending Review' },
+    { value: 'under_review', label: 'Under Review' },
+    { value: 'approved', label: 'Approved/Live' },
+    { value: 'featured', label: 'Featured' },
+    { value: 'flagged', label: 'Flagged/Reported' },
+    { value: 'rejected', label: 'Rejected' },
+    { value: 'recently_opened', label: 'Recently Opened' },
+    { value: 'coming_soon', label: 'Coming Soon' },
+    { value: 'expired', label: 'Expired' },
+  ];
+
+  if (statsLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="border-b bg-white">
+        <div className="container mx-auto py-6">
+          <h1 className="text-3xl font-bold text-gray-900">Admin Console</h1>
+          <p className="text-gray-600 mt-2">Manage listings, moderation, and platform operations</p>
+        </div>
+      </div>
+
+      <div className="container mx-auto py-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-8 mb-8">
+            <TabsTrigger value="submissions" data-testid="tab-submissions">
+              <Clock className="w-4 h-4 mr-2" />
+              Submissions
+            </TabsTrigger>
+            <TabsTrigger value="moderation" data-testid="tab-moderation">
+              <Shield className="w-4 h-4 mr-2" />
+              Moderation
+            </TabsTrigger>
+            <TabsTrigger value="featured" data-testid="tab-featured">
+              <Star className="w-4 h-4 mr-2" />
+              Featured
+            </TabsTrigger>
+            <TabsTrigger value="cities" data-testid="tab-cities">
+              <MapPin className="w-4 h-4 mr-2" />
+              Cities
+            </TabsTrigger>
+            <TabsTrigger value="analytics" data-testid="tab-analytics">
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Analytics
+            </TabsTrigger>
+            <TabsTrigger value="users" data-testid="tab-users">
+              <Users className="w-4 h-4 mr-2" />
+              Users
+            </TabsTrigger>
+            <TabsTrigger value="content" data-testid="tab-content">
+              <FileText className="w-4 h-4 mr-2" />
+              Content
+            </TabsTrigger>
+            <TabsTrigger value="settings" data-testid="tab-settings">
+              <Settings className="w-4 h-4 mr-2" />
+              Settings
+            </TabsTrigger>
+          </TabsList>
+
+          {/* A) LISTINGS & MODERATION - Submission Queues */}
+          <TabsContent value="submissions">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Clock className="w-5 h-5" />
+                    Submission Queues
+                  </CardTitle>
+                  <CardDescription>
+                    Review and manage business submissions by status
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {/* Queue Overview Cards */}
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <Card>
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-yellow-600">
+                          {businesses.filter((b: any) => b.status === 'pending').length}
+                        </div>
+                        <div className="text-sm text-gray-600">Pending Review</div>
+                        <div className="text-xs text-yellow-600 mt-1">Free submissions</div>
+                      </CardContent>
+                    </Card>
+                    <Card>
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-blue-600">
+                          {businesses.filter((b: any) => b.status === 'under_review').length}
+                        </div>
+                        <div className="text-sm text-gray-600">Under Review</div>
+                        <div className="text-xs text-blue-600 mt-1">Paid auto-published</div>
+                      </CardContent>
+                    </Card>
+                    <Card>
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-red-600">
+                          {businesses.filter((b: any) => b.status === 'flagged').length}
+                        </div>
+                        <div className="text-sm text-gray-600">Flagged/Reported</div>
+                        <div className="text-xs text-red-600 mt-1">Needs attention</div>
+                      </CardContent>
+                    </Card>
+                    <Card>
+                      <CardContent className="p-4 text-center">
+                        <div className="text-2xl font-bold text-purple-600">
+                          {businesses.filter((b: any) => b.status === 'duplicate_suspected').length}
+                        </div>
+                        <div className="text-sm text-gray-600">Duplicate Suspected</div>
+                        <div className="text-xs text-purple-600 mt-1">Needs merge/review</div>
+                      </CardContent>
+                    </Card>
+                  </div>
+
+                  {/* Filters and Search */}
+                  <div className="flex gap-4 mb-6">
+                    <div className="flex-1">
+                      <Input
+                        placeholder="Search businesses..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        data-testid="search-businesses"
+                      />
+                    </div>
+                    <Select value={statusFilter} onValueChange={setStatusFilter}>
+                      <SelectTrigger className="w-48" data-testid="filter-status">
+                        <SelectValue placeholder="Filter by status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {statusOptions.map(option => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {/* Business Submissions Table */}
+                  <div className="border rounded-lg overflow-hidden">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="w-12">
+                            <input type="checkbox" />
+                          </TableHead>
+                          <TableHead>Business</TableHead>
+                          <TableHead>Location</TableHead>
+                          <TableHead>Category</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead>Tier</TableHead>
+                          <TableHead>Submitted</TableHead>
+                          <TableHead>Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {businesses.map((business: any) => (
+                          <TableRow key={business.id}>
+                            <TableCell>
+                              <input type="checkbox" />
+                            </TableCell>
+                            <TableCell>
+                              <div>
+                                <div className="font-medium">{business.name}</div>
+                                <div className="text-sm text-gray-600 truncate max-w-xs">
+                                  {business.description}
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div>
+                                <div>{business.city}, {business.state}</div>
+                                <div className="text-sm text-gray-600">{business.address}</div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div>
+                                <div className="font-medium">{business.category}</div>
+                                <div className="text-sm text-gray-600">{business.subcategory}</div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge className={getStatusColor(business.status)}>
+                                {business.status.replace('_', ' ')}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline">
+                                {business.tier === 'free' ? 'Free' :
+                                 business.tier === 'tier2' ? 'Enhanced ($9.99)' :
+                                 business.tier === 'tier3' ? 'Featured ($29.99)' : 'Free'}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="text-sm">
+                                {new Date(business.submittedAt).toLocaleDateString()}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex gap-2">
+                                <Button size="sm" variant="outline" data-testid={`view-${business.id}`}>
+                                  <Eye className="w-4 h-4" />
+                                </Button>
+                                <Dialog>
+                                  <DialogTrigger asChild>
+                                    <Button size="sm" variant="outline" data-testid={`edit-${business.id}`}>
+                                      <Edit className="w-4 h-4" />
+                                    </Button>
+                                  </DialogTrigger>
+                                  <DialogContent className="max-w-2xl">
+                                    <DialogHeader>
+                                      <DialogTitle>Review: {business.name}</DialogTitle>
+                                      <DialogDescription>
+                                        Update status and add admin notes
+                                      </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="space-y-4 py-4">
+                                      <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                          <label className="text-sm font-medium">Status</label>
+                                          <Select
+                                            value={selectedBusiness?.status || business.status}
+                                            onValueChange={(value) => setSelectedBusiness({...business, status: value})}
+                                          >
+                                            <SelectTrigger>
+                                              <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                              <SelectItem value="pending">Pending</SelectItem>
+                                              <SelectItem value="approved">Approved</SelectItem>
+                                              <SelectItem value="featured">Featured</SelectItem>
+                                              <SelectItem value="flagged">Flagged</SelectItem>
+                                              <SelectItem value="rejected">Rejected</SelectItem>
+                                              <SelectItem value="under_review">Under Review</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                        </div>
+                                        <div>
+                                          <label className="text-sm font-medium">Tier</label>
+                                          <Select
+                                            value={selectedBusiness?.tier || business.tier}
+                                            onValueChange={(value) => setSelectedBusiness({...business, tier: value})}
+                                          >
+                                            <SelectTrigger>
+                                              <SelectValue />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                              <SelectItem value="free">Free</SelectItem>
+                                              <SelectItem value="tier2">Enhanced ($9.99)</SelectItem>
+                                              <SelectItem value="tier3">Featured ($29.99)</SelectItem>
+                                            </SelectContent>
+                                          </Select>
+                                        </div>
+                                      </div>
+                                      <div>
+                                        <label className="text-sm font-medium">Admin Notes</label>
+                                        <Textarea
+                                          placeholder="Add review notes..."
+                                          value={selectedBusiness?.adminNotes || business.adminNotes || ''}
+                                          onChange={(e) => setSelectedBusiness({...business, adminNotes: e.target.value})}
+                                        />
+                                      </div>
+                                    </div>
+                                    <DialogFooter>
+                                      <Button
+                                        onClick={() => {
+                                          if (selectedBusiness) {
+                                            updateStatusMutation.mutate({
+                                              id: business.id,
+                                              status: selectedBusiness.status,
+                                              reason: selectedBusiness.adminNotes
+                                            });
+                                          }
+                                        }}
+                                        disabled={updateStatusMutation.isPending}
+                                      >
+                                        {updateStatusMutation.isPending ? 'Saving...' : 'Save Changes'}
+                                      </Button>
+                                    </DialogFooter>
+                                  </DialogContent>
+                                </Dialog>
+                                
+                                {/* Quick Actions for Pending */}
+                                {business.status === 'pending' && (
+                                  <>
+                                    <Button
+                                      size="sm"
+                                      onClick={() => updateStatusMutation.mutate({
+                                        id: business.id,
+                                        status: 'approved',
+                                        reason: 'Quick approved'
+                                      })}
+                                      data-testid={`approve-${business.id}`}
+                                    >
+                                      <CheckCircle className="w-4 h-4" />
+                                    </Button>
+                                    <Button
+                                      size="sm"
+                                      variant="destructive"
+                                      onClick={() => updateStatusMutation.mutate({
+                                        id: business.id,
+                                        status: 'rejected',
+                                        reason: 'Quick rejected'
+                                      })}
+                                      data-testid={`reject-${business.id}`}
+                                    >
+                                      <XCircle className="w-4 h-4" />
+                                    </Button>
+                                  </>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+
+                  {businesses.length === 0 && (
+                    <div className="text-center py-8 text-gray-500">
+                      <AlertTriangle size={48} className="mx-auto mb-4 text-gray-400" />
+                      <p>No submissions found</p>
+                      <p className="text-sm mt-2">
+                        {statusFilter !== 'all' 
+                          ? `No businesses with status "${statusFilter}"`
+                          : 'All submissions will appear here for review'
+                        }
+                      </p>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Manual Business Creation Tab */}
+          <TabsContent value="moderation">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Manual Business Creation</CardTitle>
+                  <CardDescription>Create business listings directly for Atlanta launch</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ManualBusinessCreation />
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Duplicate Detection & Merge</CardTitle>
+                  <CardDescription>Review potential duplicates and manage merges</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8 text-gray-500">
+                    <Building2 size={48} className="mx-auto mb-4 text-gray-400" />
+                    <p>No duplicates detected</p>
+                    <p className="text-sm mt-2">Potential duplicates will appear here for review</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Add remaining tabs based on the comprehensive feature list */}
+          <TabsContent value="featured">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Featured Slot Manager</CardTitle>
+                  <CardDescription>One slot per subcategory per city (Phase 1 rule)</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p>Featured slot management - coming soon</p>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="cities">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>City Launch Dashboard</CardTitle>
+                  <CardDescription>Manage city status and launch campaigns</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p>City launch management - coming soon</p>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="analytics">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Analytics & Reporting</CardTitle>
+                  <CardDescription>Platform performance metrics</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p>Analytics dashboard - coming soon</p>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="users">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Owner Access & User Management</CardTitle>
+                  <CardDescription>Manage user accounts and tier access</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p>User management - coming soon</p>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="content">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Content Management</CardTitle>
+                  <CardDescription>Manage homepage modules, static pages, and SEO content</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p>Content management - coming soon</p>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Platform Settings</CardTitle>
+                  <CardDescription>Configure pricing, policies, and system settings</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <p>Platform settings - coming soon</p>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

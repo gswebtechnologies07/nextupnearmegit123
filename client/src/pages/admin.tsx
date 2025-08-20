@@ -47,6 +47,20 @@ interface AdminStats {
   weeklySubscribers: number;
 }
 
+interface BusinessListing {
+  id: string;
+  name: string;
+  city: string;
+  state: string;
+  category: string;
+  status: string;
+  tier: string;
+  submittedAt: string;
+  ownerEmail: string;
+  phone?: string;
+  adminNotes?: string;
+}
+
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
@@ -62,9 +76,9 @@ export default function AdminDashboard() {
   });
 
   // Fetch businesses for management
-  const { data: businesses, isLoading: businessesLoading } = useQuery({
+  const { data: businesses = [], isLoading: businessesLoading } = useQuery<BusinessListing[]>({
     queryKey: ['/api/admin/businesses', statusFilter, searchTerm],
-    queryParams: { status: statusFilter, search: searchTerm },
+    queryFn: () => apiRequest('GET', `/api/admin/businesses?status=${statusFilter}&search=${searchTerm}`),
     staleTime: 10000,
   });
 
@@ -635,8 +649,7 @@ export default function AdminDashboard() {
                                   <div className="font-medium truncate">{business.name}</div>
                                   <div className="text-gray-600 text-xs">{business.category}</div>
                                   <Badge 
-                                    size="sm"
-                                    className={`mt-1 ${
+                                    className={`mt-1 text-xs ${
                                       business.status === 'approved' || business.status === 'featured' 
                                         ? 'bg-green-100 text-green-800' 
                                         : 'bg-yellow-100 text-yellow-800'

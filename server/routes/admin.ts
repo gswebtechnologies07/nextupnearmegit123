@@ -453,4 +453,64 @@ router.post('/process-automatic-transitions', async (req, res) => {
   }
 });
 
+// Manual Business Creation for Admin
+router.post('/create-manual-business', async (req, res) => {
+  try {
+    const {
+      name,
+      description,
+      category,
+      subcategory,
+      address,
+      city,
+      state,
+      zipCode,
+      phone,
+      email,
+      website,
+      openingDate,
+      tier,
+      status,
+      socialMedia
+    } = req.body;
+    
+    if (!name || !category || !address) {
+      return res.status(400).json({ error: 'Name, category, and address are required' });
+    }
+    
+    // Create business entry
+    const [newBusiness] = await db.insert(businesses).values({
+      name,
+      description: description || `A new ${category.toLowerCase()} in ${city}`,
+      category,
+      subcategory: subcategory || category,
+      address,
+      city: city || 'Atlanta',
+      state: state || 'GA',
+      zipCode,
+      phone,
+      email,
+      website,
+      openingDate: openingDate ? new Date(openingDate) : null,
+      tier: tier || 'free',
+      status: status || 'approved',
+      socialMedia: socialMedia || {},
+      submittedAt: new Date(),
+      lastStatusChange: new Date(),
+      adminNotes: 'Created manually via admin console',
+      categoryFlagged: false,
+      isVerified: true
+    }).returning();
+    
+    res.json({ 
+      success: true, 
+      business: newBusiness,
+      message: 'Business created successfully' 
+    });
+  } catch (error) {
+    console.error('Error creating manual business:', error);
+    res.status(500).json({ error: 'Failed to create business' });
+  }
+});
+
 export default router;

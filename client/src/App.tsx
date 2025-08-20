@@ -19,7 +19,7 @@ import CityListings from "@/pages/city-listings";
 import HowItWorks from "@/pages/how-it-works";
 import HowItWorksFull from "@/pages/how-it-works-full";
 import AdminEmails from "@/pages/admin-emails";
-import AdminDashboard from "@/pages/admin";
+import AdminConsole from "@/pages/admin-console";
 import SeedProduction from "@/pages/seed-production";
 
 import BusinessProfile from "@/pages/business-profile";
@@ -48,8 +48,8 @@ function Router() {
       <Route path="/city/:cityName" component={CityListings} />
       <Route path="/coming-soon" component={ComingSoonPage} />
       <Route path="/how-it-works" component={HowItWorksFull} />
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/dashboard" component={AdminDashboard} />
+      <Route path="/admin" component={AdminConsole} />
+      <Route path="/admin/dashboard" component={AdminConsole} />
       <Route path="/admin/emails" component={AdminEmails} />
       <Route path="/admin/seed-production" component={SeedProduction} />
 
