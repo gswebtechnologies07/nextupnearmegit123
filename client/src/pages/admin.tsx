@@ -126,9 +126,9 @@ export default function AdminDashboard() {
               <BarChart3 size={16} />
               <span>Overview</span>
             </TabsTrigger>
-            <TabsTrigger value="create" className="flex items-center space-x-2" data-testid="tab-create">
+            <TabsTrigger value="listings" className="flex items-center space-x-2" data-testid="tab-listings">
               <Database size={16} />
-              <span>Create</span>
+              <span>Listings</span>
             </TabsTrigger>
             <TabsTrigger value="accounts" className="flex items-center space-x-2" data-testid="tab-accounts">
               <Users size={16} />
@@ -145,10 +145,6 @@ export default function AdminDashboard() {
             <TabsTrigger value="categories" className="flex items-center space-x-2" data-testid="tab-categories">
               <AlertTriangle size={16} />
               <span>Categories</span>
-            </TabsTrigger>
-            <TabsTrigger value="security" className="flex items-center space-x-2" data-testid="tab-security">
-              <Shield size={16} />
-              <span>Security</span>
             </TabsTrigger>
           </TabsList>
 
@@ -270,14 +266,34 @@ export default function AdminDashboard() {
             </Card>
           </TabsContent>
 
-          {/* Manual Business Creation Tab */}
-          <TabsContent value="create" className="mt-8">
-            <ManualBusinessCreation />
+          {/* Listings Management Tab */}
+          <TabsContent value="listings" className="mt-8">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Listings Management</CardTitle>
+                  <CardDescription>Create and manage all business and event listings</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ManualBusinessCreation />
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Business Accounts Tab */}
           <TabsContent value="accounts" className="mt-8">
-            <BusinessAccountManagement />
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Featured Business Accounts</CardTitle>
+                  <CardDescription>Manage dashboard accounts for Featured tier businesses</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BusinessAccountManagement />
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           {/* Status Management Tab */}
