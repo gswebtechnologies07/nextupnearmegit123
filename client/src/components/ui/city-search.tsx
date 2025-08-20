@@ -208,6 +208,9 @@ export default function CitySearch({
       
       setSelectedCity(defaultCity);
       setQuery(`${cityName}, ${stateCode}`);
+      // Don't show suggestions for default selection
+      setShowSuggestions(false);
+      setSuggestions([]);
     }
   }, [popularCities, selectedCity, query]);
 
@@ -247,8 +250,9 @@ export default function CitySearch({
   // Update suggestions state only when computedSuggestions changes
   useEffect(() => {
     setSuggestions(computedSuggestions);
-    setShowSuggestions(computedSuggestions.length > 0 && query.length > 0);
-  }, [computedSuggestions, query]);
+    // Only show suggestions when user is actively typing (not for default values)
+    setShowSuggestions(computedSuggestions.length > 0 && query.length > 0 && !selectedCity);
+  }, [computedSuggestions, query, selectedCity]);
 
   const handleCitySelect = (city: typeof FALLBACK_POPULAR_CITIES[0]) => {
     console.log("Selected city:", city);
