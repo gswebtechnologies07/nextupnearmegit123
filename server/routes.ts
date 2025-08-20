@@ -70,13 +70,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Set JSON response headers explicitly
       res.setHeader('Content-Type', 'application/json');
       
-      // Import database dependencies at runtime to avoid circular imports
-      const { db } = require('./db');
-      const { categories: categoriesTable } = require('@shared/schema');
-      const { asc } = require('drizzle-orm');
-      
-      const allCategories = await db.select().from(categoriesTable).orderBy(asc(categoriesTable.name));
-      res.json(allCategories);
+      // Direct database query (same approach as working test endpoint)
+      const categories = await storage.getAllCategories();
+      res.json(categories);
     } catch (error) {
       console.error('Failed to fetch categories:', error);
       res.status(500).json({ error: 'Failed to fetch categories' });

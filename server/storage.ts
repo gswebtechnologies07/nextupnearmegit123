@@ -156,6 +156,9 @@ export interface IStorage {
   deactivateAdminAccount(id: string): Promise<boolean>;
   getAllAdminAccounts(): Promise<AdminAccount[]>;
   getAdminAccounts(): Promise<AdminAccount[]>;
+  
+  // Categories
+  getAllCategories(): Promise<Category[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -2390,6 +2393,10 @@ export class DatabaseStorage implements IStorage {
 
   async getAdminAccounts(): Promise<AdminAccount[]> {
     return await db.select().from(adminAccounts).where(eq(adminAccounts.isActive, true));
+  }
+
+  async getAllCategories(): Promise<Category[]> {
+    return await db.select().from(categories).orderBy(asc(categories.name));
   }
 }
 
