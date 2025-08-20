@@ -14,6 +14,8 @@ interface PopularCity {
 function PopularCitiesList({ onCitySelect }: { onCitySelect: (city: { name: string; state: string; country: string }) => void }) {
   const { data: popularCities = [], isLoading } = useQuery<PopularCity[]>({
     queryKey: ['/api/popular-cities'],
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0, // Don't cache
   });
 
   if (isLoading) {

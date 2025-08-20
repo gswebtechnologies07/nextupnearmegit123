@@ -8,7 +8,9 @@ import adminRoutes from "./routes/admin";
 import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema } from "@shared/schema";
 import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
-import { Business } from "@shared/schema";
+import { Business, cities } from "@shared/schema";
+import { db } from "./db";
+import { eq, sql } from "drizzle-orm";
 import { 
   generalRateLimit,
   businessListingAntiSpam, 
@@ -1449,16 +1451,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get popular cities for home page (dynamic from admin console)
   app.get("/api/popular-cities", async (req, res) => {
     try {
-      const popularCities = await db
-        .select({
-          name: cities.name,
-          state: cities.state,
-          isPopular: cities.isPopular,
-          popularOrder: cities.popularOrder
-        })
-        .from(cities)
-        .where(eq(cities.isPopular, true))
-        .orderBy(cities.popularOrder || sql`0`);
+      // Disable caching to ensure fresh data
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
+      const popularCities = await storage.getPopularCities();
       
       // Transform to home page format
       const homePageCities = popularCities.map(city => ({

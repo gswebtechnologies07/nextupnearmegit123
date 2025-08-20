@@ -143,6 +143,7 @@ export interface IStorage {
   createCity(city: InsertCity): Promise<City>;
   updateCity(id: string, updates: Partial<InsertCity>): Promise<City | undefined>;
   launchCity(id: string): Promise<{ city: City; emailsSent: number }>;
+  getPopularCities(): Promise<City[]>;
   
   // City Waitlist
   createCityWaitlistEntry(entry: InsertCityWaitlist): Promise<CityWaitlist>;
@@ -1386,6 +1387,12 @@ export class MemStorage implements IStorage {
     return Array.from(this.cities.values()).sort((a, b) => 
       a.name.localeCompare(b.name)
     );
+  }
+
+  async getPopularCities(): Promise<City[]> {
+    return Array.from(this.cities.values())
+      .filter(city => city.isPopular)
+      .sort((a, b) => (a.popularOrder || 0) - (b.popularOrder || 0));
   }
 
   async getCity(id: string): Promise<City | undefined> {

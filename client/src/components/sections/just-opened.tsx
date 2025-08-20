@@ -127,9 +127,11 @@ export default function JustOpened() {
   const [selectedBusiness, setSelectedBusiness] = useState<typeof RECENTLY_OPENED[0] | null>(null);
   const [displayCount, setDisplayCount] = useState(3);
 
-  // Fetch popular cities from API
+  // Fetch popular cities from API with no caching  
   const { data: popularCities = [], isLoading: citiesLoading } = useQuery<{value: string, label: string}[]>({
     queryKey: ['/api/popular-cities'],
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0, // Don't cache
   });
 
   const handleShare = (business: typeof RECENTLY_OPENED[0]) => {
