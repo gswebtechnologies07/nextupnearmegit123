@@ -1,10 +1,65 @@
 import { Router } from 'express';
 import { db } from '../db';
-import { businesses } from '@shared/schema';
+import { businesses, weeklyDigests, featuredAlerts } from '@shared/schema';
 import { eq, and, sql, count, ilike, or } from 'drizzle-orm';
 import { statusManager } from '../status-manager';
 
 const router = Router();
+
+// Admin Statistics API - Real data for dashboard
+router.get('/stats', async (req, res) => {
+  try {
+    // Get business counts by status
+    const statusCounts = await db
+      .select({
+        status: businesses.status,
+        count: count()
+      })
+      .from(businesses)
+      .groupBy(businesses.status);
+    
+    const stats = statusCounts.reduce((acc, stat) => {
+      acc[stat.status] = stat.count;
+      return acc;
+    }, {} as Record<string, number>);
+
+    // Get total counts
+    const totalListings = await db.select({ count: count() }).from(businesses);
+    const weeklySubscribers = await db.select({ count: count() }).from(weeklyDigests);
+    
+    // Get unique cities count
+    const uniqueCities = await db
+      .selectDistinct({ city: businesses.city })
+      .from(businesses)
+      .where(sql`${businesses.city} IS NOT NULL AND ${businesses.city} != ''`);
+
+    // Calculate revenue (mock for now - will be real when Stripe is integrated)
+    const featuredCount = stats['featured'] || 0;
+    const enhancedCount = stats['enhanced'] || 0;
+    const totalRevenue = (featuredCount * 29.99) + (enhancedCount * 9.99);
+
+    const adminStats = {
+      totalListings: totalListings[0].count,
+      liveListings: stats['approved'] || 0,
+      featuredListings: stats['featured'] || 0,
+      comingSoonListings: stats['coming_soon'] || 0,
+      recentlyOpenedListings: stats['recently_opened'] || 0,
+      pendingListings: stats['pending'] || 0,
+      expiredListings: stats['expired'] || 0,
+      flaggedListings: stats['flagged'] || 0,
+      underReviewListings: stats['under_review'] || 0,
+      totalUsers: 0, // Will track when user system is implemented
+      totalCities: uniqueCities.length,
+      totalRevenue: Math.round(totalRevenue * 100) / 100,
+      weeklySubscribers: weeklySubscribers[0].count,
+    };
+
+    res.json(adminStats);
+  } catch (error) {
+    console.error('Error fetching admin stats:', error);
+    res.status(500).json({ error: 'Failed to fetch admin statistics' });
+  }
+});
 
 // Status Management Routes
 router.get('/businesses', async (req, res) => {
