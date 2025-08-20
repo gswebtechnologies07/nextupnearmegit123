@@ -1,7 +1,7 @@
 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background circle -->
-  <circle cx="16" cy="16" r="16" fill="#00BFA6"/>
+  <!-- Background rounded rectangle -->
+  <rect x="2" y="2" width="28" height="28" rx="6" fill="#000000"/>
   
   <!-- NUM text -->
-  <text x="16" y="20" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="8" font-weight="bold">NUM</text>
+  <text x="16" y="20" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="9" font-weight="bold">NUM</text>
 </svg>
