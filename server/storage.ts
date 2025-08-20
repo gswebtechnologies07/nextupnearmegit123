@@ -212,7 +212,7 @@ export class MemStorage implements IStorage {
   }
 
   private initSampleLoginData() {
-    // Add demo login for Joe's Pizza
+    // Add demo login for Joe's Pizza (matches ownerEmail in business record)
     this.businessLogins.set("1", {
       businessId: "1",
       email: "joe@joespizza.com",
@@ -222,17 +222,17 @@ export class MemStorage implements IStorage {
       lastLogin: new Date(Date.now() - 2 * 60 * 60 * 1000) // 2 hours ago
     });
 
-    // Add demo login for Sweat Society
+    // Add demo login for Sweat Society (matches ownerEmail in business record)
     this.businessLogins.set("2", {
       businessId: "2",
-      email: "sarah@sweatsociety.com",
+      email: "sarah@sweatsociety.com", 
       password: "business123",
       token: this.generateToken(),
       createdAt: new Date(),
       lastLogin: new Date(Date.now() - 4 * 60 * 60 * 1000) // 4 hours ago
     });
 
-    // Add demo login for Brew & Bites Café
+    // Add demo login for Brew & Bites Café (matches ownerEmail in business record)
     this.businessLogins.set("3", {
       businessId: "3",
       email: "mike@brewandbites.com",
@@ -240,16 +240,6 @@ export class MemStorage implements IStorage {
       token: this.generateToken(),
       createdAt: new Date(),
       lastLogin: new Date(Date.now() - 6 * 60 * 60 * 1000) // 6 hours ago
-    });
-
-    // Add demo login for Premium Spa
-    this.businessLogins.set("4", {
-      businessId: "4",
-      email: "manager@premiumspa.com",
-      password: "business123",
-      token: this.generateToken(),
-      createdAt: new Date(),
-      lastLogin: new Date(Date.now() - 8 * 60 * 60 * 1000) // 8 hours ago
     });
   }
 
@@ -1559,30 +1549,7 @@ export class MemStorage implements IStorage {
     return true;
   }
 
-  async authenticateBusiness(email: string, password: string): Promise<{ business: Business; token: string } | null> {
-    const business = Array.from(this.businesses.values()).find(b => 
-      b.ownerEmail === email && b.tier === 'tier3' && b.businessLoginCreated
-    );
-    
-    if (!business || !business.businessPassword) {
-      return null;
-    }
-    
-    // Check password (in production, use proper bcrypt comparison)
-    const hashedPassword = `hashed_${password}`;
-    if (business.businessPassword !== hashedPassword) {
-      return null;
-    }
-    
-    // Update last login
-    business.lastLoginAt = new Date();
-    this.businesses.set(business.id, business);
-    
-    // Generate token (in production, use proper JWT)
-    const token = `token_${business.id}_${Date.now()}`;
-    
-    return { business, token };
-  }
+
 
   async getBusinessByEmail(email: string): Promise<Business | undefined> {
     return Array.from(this.businesses.values()).find(b => 
@@ -2197,7 +2164,8 @@ export class DatabaseStorage implements IStorage {
   async authenticateBusiness(email: string, password: string): Promise<{ businessId: string; token: string } | null> {
     // Find business by owner email
     const businesses = await db.select().from(businessTable).where(eq(businessTable.ownerEmail, email));
-    const business = businesses.find(b => b.businessPassword === password);
+    
+    const business = businesses.find(b => b.businessPassword === password && b.tier === 'tier3');
     
     if (!business) {
       return null;

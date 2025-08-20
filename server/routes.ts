@@ -709,13 +709,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Invalid credentials" });
       }
       
+      // Get full business details for response
+      const business = await storage.getBusiness(authResult.businessId);
+      if (!business) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+      
       res.json({
         token: authResult.token,
         business: {
-          id: authResult.business.id,
-          name: authResult.business.name,
-          email: authResult.business.ownerEmail,
-          tier: authResult.business.tier
+          id: business.id,
+          name: business.name,
+          email: business.ownerEmail,
+          tier: business.tier
         }
       });
     } catch (error) {
@@ -857,6 +863,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: error instanceof Error ? error.message : "Failed to upload photos" });
     }
   });
+
+
 
   // ==== ADMIN BUSINESS ACCOUNT MANAGEMENT ROUTES ====
 
