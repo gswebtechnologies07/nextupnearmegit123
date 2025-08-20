@@ -2396,7 +2396,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllCategories(): Promise<Category[]> {
-    return await db.select().from(categories).orderBy(asc(categories.name));
+    // Use raw SQL query to avoid import issues
+    const result = await db.execute(sql`SELECT * FROM categories ORDER BY name ASC`);
+    return result as Category[];
   }
 }
 

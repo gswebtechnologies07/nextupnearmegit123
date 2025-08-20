@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { MapPin, Star, ChevronUp, ChevronDown, Eye, EyeOff } from 'lucide-react';
+import { MapPin, Star, ChevronUp, ChevronDown, Eye, EyeOff, Building2 } from 'lucide-react';
 import type { City } from '@shared/schema';
 
 export default function CitiesManagement() {
