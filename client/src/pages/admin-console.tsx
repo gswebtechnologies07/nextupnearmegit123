@@ -211,14 +211,25 @@ export default function AdminConsole() {
               <h1 className="text-3xl font-bold text-gray-900">Admin Console</h1>
               <p className="text-gray-600 mt-2">Manage listings, moderation, and platform operations</p>
             </div>
-            <Button
-              variant="outline"
-              onClick={handleLogout}
-              className="text-red-600 hover:text-red-700 hover:bg-red-50"
-              data-testid="admin-logout-btn"
-            >
-              Logout
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => setLocation('/admin/settings')}
+                className="text-gray-600 hover:text-gray-700"
+                data-testid="admin-settings-btn"
+              >
+                <Settings className="h-4 w-4 mr-2" />
+                Settings
+              </Button>
+              <Button
+                variant="outline"
+                onClick={handleLogout}
+                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                data-testid="admin-logout-btn"
+              >
+                Logout
+              </Button>
+            </div>
           </div>
         </div>
       </div>

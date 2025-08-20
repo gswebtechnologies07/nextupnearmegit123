@@ -261,6 +261,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin change password route
+  app.post("/api/admin/change-password", async (req, res) => {
+    try {
+      const { username, currentPassword, newPassword } = req.body;
+      const authHeader = req.headers.authorization;
+      
+      // Check admin authentication
+      if (!authHeader || !authHeader.startsWith('Bearer admin_')) {
+        return res.status(401).json({ 
+          success: false, 
+          message: 'Admin authentication required' 
+        });
+      }
+      
+      // Current admin credentials (in production, use proper password hashing)
+      const validCredentials = [
+        { username: 'admin', password: 'admin123' },
+        { username: 'nextupnearme', password: 'NextUp2024!' }
+      ];
+      
+      // Find current admin
+      const currentAdmin = validCredentials.find(cred => cred.username === username);
+      if (!currentAdmin) {
+        return res.status(404).json({ 
+          success: false, 
+          message: 'Admin user not found' 
+        });
+      }
+      
+      // Verify current password
+      if (currentAdmin.password !== currentPassword) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'Current password is incorrect' 
+        });
+      }
+      
+      // In a real application, you would update the password in the database
+      // For now, we'll simulate success (passwords are hardcoded)
+      console.log(`Password change request for ${username}: ${currentPassword} -> ${newPassword}`);
+      
+      res.json({
+        success: true,
+        message: 'Password changed successfully',
+        note: 'In development mode - password changes are simulated'
+      });
+      
+    } catch (error) {
+      console.error('Change password error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Failed to change password' 
+      });
+    }
+  });
+
   // Admin authentication middleware
   const requireAdminAuth = (req: any, res: any, next: any) => {
     const authHeader = req.headers.authorization;

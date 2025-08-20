@@ -21,6 +21,7 @@ import HowItWorksFull from "@/pages/how-it-works-full";
 import AdminEmails from "@/pages/admin-emails";
 import AdminConsole from "@/pages/admin-console";
 import AdminLogin from "@/pages/admin-login";
+import AdminSettings from "@/pages/admin-settings";
 import SeedProduction from "@/pages/seed-production";
 
 import BusinessProfile from "@/pages/business-profile";
@@ -50,6 +51,7 @@ function Router() {
       <Route path="/coming-soon" component={ComingSoonPage} />
       <Route path="/how-it-works" component={HowItWorksFull} />
       <Route path="/admin/login" component={AdminLogin} />
+      <Route path="/admin/settings" component={AdminSettings} />
       <Route path="/admin" component={AdminConsole} />
       <Route path="/admin/dashboard" component={AdminConsole} />
       <Route path="/admin/emails" component={AdminEmails} />
