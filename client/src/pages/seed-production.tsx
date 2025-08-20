@@ -5,9 +5,11 @@ export default function SeedProduction() {
   return (
     <>
       <SEOHead 
-        title="Production Database Seeding | NextUpNearMe Admin"
-        description="One-time production database setup for NextUpNearMe"
-        keywords="admin, database, seeding, production"
+        seoData={{
+          title: "Production Database Seeding | NextUpNearMe Admin",
+          description: "One-time production database setup for NextUpNearMe",
+          keywords: "admin, database, seeding, production"
+        }}
       />
       
       <div className="min-h-screen bg-gray-50 py-8">
