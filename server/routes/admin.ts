@@ -1092,10 +1092,14 @@ router.post('/categories', async (req, res) => {
       return res.status(400).json({ error: 'Category name is required' });
     }
 
+    // Generate a slug from the category name
+    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
     // Insert the new category into the database
     const result = await db.insert(categories).values({
       category: name.trim(),
       subcategory: name.trim(), // For main categories, category and subcategory are the same
+      slug: slug,
       isPopular: false,
       isActive: true
     }).returning();
@@ -1140,10 +1144,14 @@ router.post('/subcategories', async (req, res) => {
       return res.status(400).json({ error: 'Parent category not found' });
     }
 
+    // Generate a slug from the subcategory name
+    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
     // Insert the new subcategory into the database
     const result = await db.insert(categories).values({
       category: parentCategory[0].category, // Use parent category name
       subcategory: name.trim(),
+      slug: slug,
       isPopular: false,
       isActive: true
     }).returning();
