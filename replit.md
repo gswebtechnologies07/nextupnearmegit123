@@ -33,7 +33,7 @@ The design system uses CSS custom properties for theming, supporting light and d
 - **Business Type Autocomplete**: Intelligent suggestions for business type input from 112 subcategories across 12 main categories, with real-time filtering and admin flagging for new types.
 - **Admin Statistics Management**: Allows toggling between manual entry and automated calculation for platform statistics (listings, cities, subscribers, etc.), with real-time updates across the site.
 - **Manual Business Addition**: Admin interface for direct business creation, including full forms, featured business toggling, and status management.
-- **City Launch Management**: Auto-populates cities from listings or allows manual admin addition. Includes waitlist management, automated email notifications for city launches, and an admin console for activation.
+- **Organic City Launch Management**: Cities are automatically created when businesses submit from new locations. Admin approves pending cities for launch, creating organic growth based on real business demand. Includes waitlist management and automated email notifications for city launches.
 - **Weekly Digest Signup**: Form validation with smart city suggestions and API integration for subscriptions.
 - **Home Page Configuration**: Centralized content management for popular cities and category selection, with automatic validation and hot reload support.
 - **Business Login System**: Dashboard access provided only to Tier 3 businesses, with automatic account creation and login access points across the site.

@@ -197,6 +197,12 @@ export const cities = pgTable("cities", {
   waitlistCount: integer("waitlist_count").default(0),
   businessCount: integer("business_count").default(0),
   addedBy: text("added_by").default("system"), // 'manual' or 'auto' or admin username
+  // New fields for organic city approval
+  isApproved: boolean("is_approved").default(false), // Admin approval for city launch
+  approvedBy: text("approved_by"), // Which admin approved it
+  approvedAt: timestamp("approved_at"), // When it was approved
+  submissionSource: text("submission_source").default("business_listing"), // "business_listing", "manual", "import"
+  adminNotes: text("admin_notes"), // Admin notes about the city
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

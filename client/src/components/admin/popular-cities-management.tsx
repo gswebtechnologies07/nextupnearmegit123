@@ -260,6 +260,32 @@ export default function PopularCitiesManagement() {
         </CardContent>
       </Card>
 
+      {/* Pending City Approvals - Organic Onboarding */}
+      <Card className="border-blue-200 bg-blue-50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-blue-800">
+            <Building2 className="w-5 h-5" />
+            Organic City Launch Pipeline
+          </CardTitle>
+          <CardDescription className="text-blue-700">
+            Cities are automatically added when businesses submit from new locations. Approve cities here to launch them.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            <div className="text-sm text-blue-700">
+              <p><strong>How It Works:</strong></p>
+              <ul className="list-disc list-inside mt-2 space-y-1">
+                <li>Business owners submit listings from new cities</li>
+                <li>Cities are automatically created and appear here for approval</li>
+                <li>Once approved, you can make them "popular" to feature on homepage</li>
+                <li>This creates organic growth based on real business demand</li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Atlanta Launch Tip */}
       {popularCities.length > 1 && (
         <Card className="border-orange-200 bg-orange-50">
