@@ -62,6 +62,7 @@ export default function Hero() {
               placeholder={HOME_PAGE_COPY.hero.searchPlaceholder}
               buttonText="Search"
               className="w-full"
+              noDefault={true}
             />
           </div>
           

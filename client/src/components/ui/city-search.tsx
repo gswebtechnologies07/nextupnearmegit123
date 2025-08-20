@@ -176,6 +176,7 @@ interface CitySearchProps {
   showButton?: boolean;
   buttonText?: string;
   simpleMode?: boolean; // New prop to hide popular cities dropdown
+  noDefault?: boolean; // New prop to disable default city selection
 }
 
 export default function CitySearch({ 
@@ -184,7 +185,8 @@ export default function CitySearch({
   className = "",
   showButton = true,
   buttonText = "Search",
-  simpleMode = false
+  simpleMode = false,
+  noDefault = false
 }: CitySearchProps) {
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<typeof FALLBACK_POPULAR_CITIES>([]);
@@ -201,9 +203,9 @@ export default function CitySearch({
   // Track if this is initial load to set default
   const [hasSetDefault, setHasSetDefault] = useState(false);
 
-  // Set first popular city as default when data loads (only once)
+  // Set first popular city as default when data loads (only once, unless noDefault is true)
   useEffect(() => {
-    if (popularCities.length > 0 && !hasSetDefault && !query && !selectedCity) {
+    if (!noDefault && popularCities.length > 0 && !hasSetDefault && !query && !selectedCity) {
       const firstCity = popularCities[0];
       const cityName = firstCity.label.split(', ')[0];
       const stateCode = firstCity.label.split(', ')[1];
@@ -216,7 +218,7 @@ export default function CitySearch({
       setShowSuggestions(false);
       setSuggestions([]);
     }
-  }, [popularCities, hasSetDefault, query, selectedCity]);
+  }, [noDefault, popularCities, hasSetDefault, query, selectedCity]);
 
   // Use both local filtering and API search for better results
   const { data: apiSuggestions } = useQuery({
