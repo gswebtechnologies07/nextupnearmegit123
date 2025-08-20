@@ -31,7 +31,8 @@ import {
   Edit,
   Trash2,
   Plus,
-  Filter
+  Filter,
+  Tag
 } from "lucide-react";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import PopularCitiesManagement from "@/components/admin/popular-cities-management";
@@ -183,7 +184,7 @@ export default function AdminConsole() {
 
       <div className="container mx-auto py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-8 mb-8">
+          <TabsList className="grid w-full grid-cols-9 mb-8">
             <TabsTrigger value="submissions" data-testid="tab-submissions">
               <Clock className="w-4 h-4 mr-2" />
               Submissions
@@ -207,6 +208,10 @@ export default function AdminConsole() {
             <TabsTrigger value="users" data-testid="tab-users">
               <Users className="w-4 h-4 mr-2" />
               Users
+            </TabsTrigger>
+            <TabsTrigger value="categories" data-testid="tab-categories">
+              <Tag className="w-4 h-4 mr-2" />
+              Categories
             </TabsTrigger>
             <TabsTrigger value="content" data-testid="tab-content">
               <FileText className="w-4 h-4 mr-2" />
@@ -542,6 +547,10 @@ export default function AdminConsole() {
 
           <TabsContent value="users">
             <UserManagement />
+          </TabsContent>
+
+          <TabsContent value="categories">
+            <CategoryManagement />
           </TabsContent>
 
           <TabsContent value="content">
