@@ -121,7 +121,7 @@ export default function AdminDashboard() {
 
         {/* Main Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-8">
-          <TabsList className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 w-full mb-8 bg-white shadow-sm border">
+          <TabsList className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 w-full mb-8 bg-white shadow-sm border">
             <TabsTrigger value="overview" className="flex items-center space-x-2" data-testid="tab-overview">
               <BarChart3 size={16} />
               <span>Overview</span>
@@ -133,6 +133,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="accounts" className="flex items-center space-x-2" data-testid="tab-accounts">
               <Users size={16} />
               <span>Accounts</span>
+            </TabsTrigger>
+            <TabsTrigger value="homepage" className="flex items-center space-x-2" data-testid="tab-homepage">
+              <MapPin size={16} />
+              <span>Home Page</span>
             </TabsTrigger>
             <TabsTrigger value="status" className="flex items-center space-x-2" data-testid="tab-status">
               <Settings size={16} />
@@ -291,6 +295,193 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <BusinessAccountManagement />
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Home Page Management Tab */}
+          <TabsContent value="homepage" className="mt-8">
+            <div className="space-y-6">
+              {/* Popular Cities Management */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Popular Cities</CardTitle>
+                  <CardDescription>Configure which cities appear in the home page dropdown (3-6 cities recommended)</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div className="p-4 border rounded-lg">
+                      <h4 className="font-medium mb-2">Austin, TX</h4>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <h4 className="font-medium mb-2">Denver, CO</h4>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <h4 className="font-medium mb-2">Portland, OR</h4>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <h4 className="font-medium mb-2">Seattle, WA</h4>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <h4 className="font-medium mb-2">San Francisco, CA</h4>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <h4 className="font-medium mb-2">New York, NY</h4>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-4">
+                    <Button className="bg-primary hover:bg-primary/90">
+                      <MapPin className="w-4 h-4 mr-2" />
+                      Add New City
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Featured Categories Management */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Featured Categories</CardTitle>
+                  <CardDescription>Configure the 4 main categories displayed on the home page</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 border rounded-lg">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <span className="text-2xl">🍕</span>
+                        <div>
+                          <h4 className="font-medium">Food & Drink</h4>
+                          <p className="text-sm text-gray-600">245 listings</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-red-100 text-red-800">Position 1</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <span className="text-2xl">🛍️</span>
+                        <div>
+                          <h4 className="font-medium">Retail & Shopping</h4>
+                          <p className="text-sm text-gray-600">189 listings</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-purple-100 text-purple-800">Position 2</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <span className="text-2xl">✂️</span>
+                        <div>
+                          <h4 className="font-medium">Services</h4>
+                          <p className="text-sm text-gray-600">134 listings</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-blue-100 text-blue-800">Position 3</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                    <div className="p-4 border rounded-lg">
+                      <div className="flex items-center space-x-3 mb-3">
+                        <span className="text-2xl">💪</span>
+                        <div>
+                          <h4 className="font-medium">Fitness & Wellness</h4>
+                          <p className="text-sm text-gray-600">98 listings</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <Badge className="bg-green-100 text-green-800">Position 4</Badge>
+                        <Button variant="outline" size="sm">Edit</Button>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-4">
+                    <Button variant="outline">
+                      <Settings className="w-4 h-4 mr-2" />
+                      Reorder Categories
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Dropdown Management */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Dropdown Configuration</CardTitle>
+                  <CardDescription>Configure Featured and Just Opened dropdown options</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                      <h4 className="font-medium mb-3">Featured Businesses Dropdown</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                          <span className="text-sm">Show top 10 featured</span>
+                          <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        </div>
+                        <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                          <span className="text-sm">Sort by tier level</span>
+                          <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        </div>
+                        <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                          <span className="text-sm">Include city filter</span>
+                          <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="font-medium mb-3">Just Opened Dropdown</h4>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                          <span className="text-sm">Show last 30 days</span>
+                          <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        </div>
+                        <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                          <span className="text-sm">Max 15 businesses</span>
+                          <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        </div>
+                        <div className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                          <span className="text-sm">Sort by opening date</span>
+                          <Badge className="bg-green-100 text-green-800">Active</Badge>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-4">
+                    <Button variant="outline">
+                      <Settings className="w-4 h-4 mr-2" />
+                      Configure Dropdown Settings
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             </div>
