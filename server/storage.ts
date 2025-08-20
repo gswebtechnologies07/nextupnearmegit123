@@ -155,6 +155,7 @@ export interface IStorage {
   updateAdminAccount(id: string, updates: Partial<AdminAccount>): Promise<AdminAccount | undefined>;
   deactivateAdminAccount(id: string): Promise<boolean>;
   getAllAdminAccounts(): Promise<AdminAccount[]>;
+  getAdminAccounts(): Promise<AdminAccount[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -2384,6 +2385,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllAdminAccounts(): Promise<AdminAccount[]> {
+    return await db.select().from(adminAccounts).where(eq(adminAccounts.isActive, true));
+  }
+
+  async getAdminAccounts(): Promise<AdminAccount[]> {
     return await db.select().from(adminAccounts).where(eq(adminAccounts.isActive, true));
   }
 }

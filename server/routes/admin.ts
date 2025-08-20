@@ -1024,6 +1024,17 @@ router.post('/subcategories/:id/toggle-popular', async (req, res) => {
   }
 });
 
+// Admin accounts management
+router.get('/admin-accounts', async (req, res) => {
+  try {
+    const adminAccounts = await storage.getAdminAccounts();
+    res.json(adminAccounts);
+  } catch (error) {
+    console.error('Error fetching admin accounts:', error);
+    res.status(500).json({ error: 'Failed to fetch admin accounts' });
+  }
+});
+
 router.post('/categories/:id/toggle-active', async (req, res) => {
   try {
     const { id } = req.params;
