@@ -67,7 +67,7 @@ const LISTING_TYPE_OPTIONS = [
 
 // Live cities - cities that have NextUpNearMe available
 const LIVE_CITIES = [
-  'austin', 'brooklyn', 'chicago', 'manhattan', 'new-york', 'san-francisco', 'miami', 'denver'
+  'austin', 'brooklyn', 'chicago', 'manhattan', 'new-york', 'san-francisco', 'miami', 'denver', 'atlanta'
 ];
 
 interface Listing {
@@ -520,6 +520,7 @@ export default function CityListings() {
   // Format city name for display  
   const displayCityName = cityName === 'all' ? 'All Cities' : 
                          cityName === 'austin' ? 'Austin, Texas' : 
+                         cityName === 'atlanta' ? 'Atlanta, Georgia' :
                          cityName === 'new-york' ? 'New York, New York' : 
                          cityName === 'san-francisco' ? 'San Francisco, California' : 
                          cityName === 'chicago' ? 'Chicago, Illinois' :
