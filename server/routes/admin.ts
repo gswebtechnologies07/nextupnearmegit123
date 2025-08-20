@@ -901,33 +901,34 @@ router.put('/businesses/:id', async (req, res) => {
 // Category Management Routes
 router.get('/categories', async (req, res) => {
   try {
-    // For now, return hardcoded categories - you can implement actual DB later
-    const categories = [
-      {
-        id: '1',
-        name: 'Restaurants & Food',
-        isPopular: true,
-        subcategoryCount: 15,
-        businessCount: 45,
-        isActive: true
-      },
-      {
-        id: '2', 
-        name: 'Retail & Shopping',
-        isPopular: true,
-        subcategoryCount: 12,
-        businessCount: 23,
-        isActive: true
-      },
-      {
-        id: '3',
-        name: 'Health & Wellness',
-        isPopular: false,
-        subcategoryCount: 8,
-        businessCount: 12,
-        isActive: true
-      }
-    ];
+    // Get actual categories from database with subcategory counts
+    const { Pool } = await import('@neondatabase/serverless');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    
+    const { rows: categoryData } = await pool.query(`
+      SELECT 
+        category,
+        COUNT(*) as subcategory_count,
+        COUNT(CASE WHEN is_popular = true THEN 1 END) > 0 as is_popular,
+        BOOL_AND(is_active) as is_active
+      FROM categories 
+      WHERE is_active = true
+      GROUP BY category
+      ORDER BY category ASC
+    `);
+    
+    await pool.end();
+    
+    // Transform to admin console format
+    const categories = categoryData.map((cat, index) => ({
+      id: (index + 1).toString(),
+      name: cat.category,
+      isPopular: cat.is_popular,
+      subcategoryCount: parseInt(cat.subcategory_count),
+      businessCount: 0, // Will be calculated from actual businesses
+      isActive: cat.is_active
+    }));
+    
     res.json(categories);
   } catch (error) {
     console.error('Error fetching categories:', error);
@@ -937,26 +938,36 @@ router.get('/categories', async (req, res) => {
 
 router.get('/subcategories', async (req, res) => {
   try {
-    const subcategories = [
-      {
-        id: '1',
-        name: 'Italian Restaurant',
-        categoryId: '1',
-        categoryName: 'Restaurants & Food',
-        isPopular: true,
-        businessCount: 8,
-        isActive: true
-      },
-      {
-        id: '2',
-        name: 'Coffee Shop',
-        categoryId: '1', 
-        categoryName: 'Restaurants & Food',
-        isPopular: true,
-        businessCount: 12,
-        isActive: true
-      }
-    ];
+    // Get actual subcategories from database
+    const { Pool } = await import('@neondatabase/serverless');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    
+    const { rows: subcategoryData } = await pool.query(`
+      SELECT 
+        id,
+        category,
+        subcategory,
+        is_popular,
+        is_active,
+        business_count
+      FROM categories 
+      WHERE is_active = true
+      ORDER BY category ASC, subcategory ASC
+    `);
+    
+    await pool.end();
+    
+    // Transform to admin console format
+    const subcategories = subcategoryData.map((subcat, index) => ({
+      id: (index + 1).toString(),
+      name: subcat.subcategory,
+      categoryId: subcat.category, // Use category name as ID for now
+      categoryName: subcat.category,
+      isPopular: subcat.is_popular,
+      businessCount: subcat.business_count || 0,
+      isActive: subcat.is_active
+    }));
+    
     res.json(subcategories);
   } catch (error) {
     console.error('Error fetching subcategories:', error);
