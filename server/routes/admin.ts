@@ -655,4 +655,33 @@ router.post('/seed-cities', async (req, res) => {
   }
 });
 
+// Update business details
+router.put('/businesses/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updateData = req.body;
+    
+    // Remove fields that shouldn't be updated directly
+    const { id: _, createdAt, updatedAt, ...cleanData } = updateData;
+    
+    const [updatedBusiness] = await db
+      .update(businessListings)
+      .set({
+        ...cleanData,
+        updatedAt: new Date(),
+      })
+      .where(eq(businessListings.id, id))
+      .returning();
+    
+    if (!updatedBusiness) {
+      return res.status(404).json({ error: 'Business not found' });
+    }
+    
+    res.json(updatedBusiness);
+  } catch (error) {
+    console.error('Error updating business:', error);
+    res.status(500).json({ error: 'Failed to update business' });
+  }
+});
+
 export default router;

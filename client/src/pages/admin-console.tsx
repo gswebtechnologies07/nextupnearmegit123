@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import PopularCitiesManagement from "@/components/admin/popular-cities-management";
+import BusinessDetailPanel from "@/components/admin/business-detail-panel";
 
 interface BusinessListing {
   id: string;
@@ -69,6 +70,7 @@ export default function AdminConsole() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBusiness, setSelectedBusiness] = useState<BusinessListing | null>(null);
+  const [isDetailPanelOpen, setIsDetailPanelOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -117,6 +119,17 @@ export default function AdminConsole() {
       });
     },
   });
+
+  // Open business detail panel
+  const openBusinessDetail = (business: any) => {
+    setSelectedBusiness(business);
+    setIsDetailPanelOpen(true);
+  };
+
+  const closeBusinessDetail = () => {
+    setSelectedBusiness(null);
+    setIsDetailPanelOpen(false);
+  };
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -340,7 +353,12 @@ export default function AdminConsole() {
                             </TableCell>
                             <TableCell>
                               <div className="flex gap-2">
-                                <Button size="sm" variant="outline" data-testid={`view-${business.id}`}>
+                                <Button 
+                                  size="sm" 
+                                  variant="outline" 
+                                  onClick={() => openBusinessDetail(business)}
+                                  data-testid={`view-${business.id}`}
+                                >
                                   <Eye className="w-4 h-4" />
                                 </Button>
                                 <Dialog>
@@ -579,6 +597,15 @@ export default function AdminConsole() {
             </div>
           </TabsContent>
         </Tabs>
+
+        {/* Business Detail Panel */}
+        {selectedBusiness && (
+          <BusinessDetailPanel
+            business={selectedBusiness}
+            isOpen={isDetailPanelOpen}
+            onClose={closeBusinessDetail}
+          />
+        )}
       </div>
     </div>
   );
