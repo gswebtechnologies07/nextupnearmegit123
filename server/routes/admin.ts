@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { db } from '../db';
-import { businesses, weeklyDigests, featuredAlerts } from '@shared/schema';
+import { businesses, weeklyDigests, featuredAlerts, cities, insertCitySchema } from '@shared/schema';
 import { eq, and, sql, count, ilike, or } from 'drizzle-orm';
 import { statusManager } from '../status-manager';
 
@@ -510,6 +510,148 @@ router.post('/create-manual-business', async (req, res) => {
   } catch (error) {
     console.error('Error creating manual business:', error);
     res.status(500).json({ error: 'Failed to create business' });
+  }
+});
+
+// Popular Cities Management Routes
+router.get('/popular-cities', async (req, res) => {
+  try {
+    const popularCities = await db
+      .select()
+      .from(cities)
+      .where(eq(cities.isPopular, true))
+      .orderBy(cities.popularOrder);
+    
+    res.json(popularCities);
+  } catch (error) {
+    console.error('Error fetching popular cities:', error);
+    res.status(500).json({ error: 'Failed to fetch popular cities' });
+  }
+});
+
+router.post('/popular-cities/toggle', async (req, res) => {
+  try {
+    const { cityId, isPopular } = req.body;
+    
+    if (!cityId || typeof isPopular !== 'boolean') {
+      return res.status(400).json({ error: 'City ID and popular status are required' });
+    }
+    
+    // If making popular, find the next order number
+    let popularOrder = 0;
+    if (isPopular) {
+      const maxOrder = await db
+        .select({ max: sql<number>`MAX(${cities.popularOrder})` })
+        .from(cities)
+        .where(eq(cities.isPopular, true));
+      popularOrder = (maxOrder[0]?.max || 0) + 1;
+    }
+    
+    await db
+      .update(cities)
+      .set({ 
+        isPopular,
+        popularOrder: isPopular ? popularOrder : 0,
+        updatedAt: new Date()
+      })
+      .where(eq(cities.id, cityId));
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error toggling popular city:', error);
+    res.status(500).json({ error: 'Failed to toggle popular city status' });
+  }
+});
+
+router.post('/popular-cities/reorder', async (req, res) => {
+  try {
+    const { cityIds } = req.body;
+    
+    if (!Array.isArray(cityIds)) {
+      return res.status(400).json({ error: 'City IDs array is required' });
+    }
+    
+    // Update order for each city
+    for (let i = 0; i < cityIds.length; i++) {
+      await db
+        .update(cities)
+        .set({ 
+          popularOrder: i + 1,
+          updatedAt: new Date()
+        })
+        .where(eq(cities.id, cityIds[i]));
+    }
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error reordering popular cities:', error);
+    res.status(500).json({ error: 'Failed to reorder popular cities' });
+  }
+});
+
+router.get('/all-cities', async (req, res) => {
+  try {
+    const allCities = await db
+      .select()
+      .from(cities)
+      .orderBy(cities.name);
+    
+    res.json(allCities);
+  } catch (error) {
+    console.error('Error fetching all cities:', error);
+    res.status(500).json({ error: 'Failed to fetch cities' });
+  }
+});
+
+router.post('/cities/add', async (req, res) => {
+  try {
+    const cityData = insertCitySchema.parse(req.body);
+    
+    const [newCity] = await db
+      .insert(cities)
+      .values(cityData)
+      .returning();
+    
+    res.json(newCity);
+  } catch (error) {
+    console.error('Error adding city:', error);
+    res.status(500).json({ error: 'Failed to add city' });
+  }
+});
+
+// Seed initial cities for testing
+router.post('/seed-cities', async (req, res) => {
+  try {
+    const sampleCities = [
+      { name: 'Atlanta', state: 'GA', isLaunched: true, isActive: true, businessCount: 4 },
+      { name: 'Austin', state: 'TX', isLaunched: true, isActive: true, businessCount: 0 },
+      { name: 'Denver', state: 'CO', isLaunched: false, isActive: false, businessCount: 0 },
+      { name: 'Portland', state: 'OR', isLaunched: false, isActive: false, businessCount: 0 },
+      { name: 'Seattle', state: 'WA', isLaunched: false, isActive: false, businessCount: 0 },
+      { name: 'San Francisco', state: 'CA', isLaunched: false, isActive: false, businessCount: 0 },
+      { name: 'New York', state: 'NY', isLaunched: false, isActive: false, businessCount: 0 },
+    ];
+
+    // Check if cities already exist
+    const existingCities = await db.select().from(cities);
+    if (existingCities.length > 0) {
+      return res.json({ message: 'Cities already seeded', count: existingCities.length });
+    }
+
+    // Insert cities
+    const insertedCities = await db
+      .insert(cities)
+      .values(sampleCities)
+      .returning();
+    
+    res.json({ 
+      message: 'Cities seeded successfully', 
+      count: insertedCities.length,
+      cities: insertedCities 
+    });
+  } catch (error) {
+    console.error('Error seeding cities:', error);
+    res.status(500).json({ error: 'Failed to seed cities' });
   }
 });
 

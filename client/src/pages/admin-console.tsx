@@ -34,6 +34,7 @@ import {
   Filter
 } from "lucide-react";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
+import PopularCitiesManagement from "@/components/admin/popular-cities-management";
 
 interface BusinessListing {
   id: string;
@@ -179,7 +180,7 @@ export default function AdminConsole() {
             </TabsTrigger>
             <TabsTrigger value="cities" data-testid="tab-cities">
               <MapPin className="w-4 h-4 mr-2" />
-              Cities
+              Popular Cities
             </TabsTrigger>
             <TabsTrigger value="analytics" data-testid="tab-analytics">
               <BarChart3 className="w-4 h-4 mr-2" />
@@ -519,17 +520,7 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="cities">
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>City Launch Dashboard</CardTitle>
-                  <CardDescription>Manage city status and launch campaigns</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p>City launch management - coming soon</p>
-                </CardContent>
-              </Card>
-            </div>
+            <PopularCitiesManagement />
           </TabsContent>
 
           <TabsContent value="analytics">

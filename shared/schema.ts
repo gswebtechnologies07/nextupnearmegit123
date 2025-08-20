@@ -191,6 +191,8 @@ export const cities = pgTable("cities", {
   state: text("state"),
   isActive: boolean("is_active").default(false),
   isLaunched: boolean("is_launched").default(false),
+  isPopular: boolean("is_popular").default(false), // Show on home page popular cities
+  popularOrder: integer("popular_order").default(0), // Order in popular cities list
   launchDate: timestamp("launch_date"),
   waitlistCount: integer("waitlist_count").default(0),
   businessCount: integer("business_count").default(0),

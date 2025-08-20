@@ -1,0 +1,302 @@
+Here’s a comprehensive, copy-pasteable checklist of everything you (or your team) should be able to do in the NextUpNearMe Admin Console. I grouped tasks by area and marked scope with [P1] (Phase 1 MVP) and [P2+] (later/optional).
+
+
+---
+
+LISTINGS: INTAKE, REVIEW, PUBLISHING
+
+View submission queues by status: Drafts, Pending Review, Under Review (auto-published paid), Flagged/Reported, Duplicate Suspected, Needs Admin Mapping, City Pending (Pre-Launch). [P1]
+
+Open a listing detail panel to inspect all submitted fields, metadata, history. [P1]
+
+Approve, reject (with reason templates), or send back to owner for fixes. [P1]
+
+Edit content inline: title, description, dates, address, images, links, category mapping. [P1]
+
+Change listing status manually (Draft → Pending → Live/Approved → Recently Opened → Archived → Deleted). [P1]
+
+Bulk actions: approve, reject, archive, restore. [P1]
+
+Attach internal notes & moderation flags; see audit trail of actions. [P1]
+
+Image hygiene actions: compress, strip EXIF, replace, remove. [P1]
+
+Set “Date Pending / Estimated timeframe” when exact opening date is unknown. [P1]
+
+Convert a business listing to Relocation or Expansion and link to the original entity. [P1]
+
+Convert an Event/Promotion listing to multi-day or single-day and adjust expiry. [P1]
+
+Merge duplicate listings (choose canonical record; carry over tier, metrics, images). [P1]
+
+Resolve duplicate-suspected items with one-click “Merge”, “Mark Unique”, “Reject as Duplicate”. [P1]
+
+Override lifecycle rules (e.g., extend live window after verified delay). [P1]
+
+Manually trigger “Final Report” email at end of cycle. [P1]
+
+
+
+---
+
+FEATURED SLOTS & WAITLIST
+
+View Featured inventory table per City → Category → Subcategory (one slot per subcat per city). [P1]
+
+Assign/unassign a Featured slot; set start/end dates. [P1]
+
+See active hold timers (slot locks); release or extend holds. [P1]
+
+Manage waitlists: view queue, reorder (if needed), remove, send claim email now. [P1]
+
+Configure slot rules (lock duration, reminder cadence). [P1]
+
+View conversion stats: claimed, expired, declined. [P1]
+
+
+
+---
+
+CITY LAUNCH CONTROL & GEO
+
+Mark a city as Launched/Coming Soon; auto-publish queued listings on launch. [P1]
+
+Track pre-launch momentum: signups, suggested businesses, page shares. [P1]
+
+Import/manage ZIP↔City mappings (CSV import/export). [P1]
+
+Configure city-level modules (e.g., show “Just Opened”, enable “Open Today”). [P1]
+
+Set city-specific defaults (time zone, digest send day/time). [P1]
+
+
+
+---
+
+TAXONOMY: CATEGORIES & MAPPING
+
+Manage the 12 categories and ~110 subcategories (add, edit, hide). [P1]
+
+Mark “Popular” subcategories for homepage tiles. [P1]
+
+Map free-text “type of business/event” to Category/Subcategory; maintain synonyms table. [P1]
+
+Review unresolved mappings queue (“Needs Admin Mapping”). [P1]
+
+Export/import taxonomy (CSV/JSON) for versioning. [P2+]
+
+
+
+---
+
+PRICING, PAYMENTS & REFUNDS
+
+Configure tier pricing (Tier 2 Unlock $9.99, Tier 3 Featured $29.99). [P1]
+
+Set/adjust refund window (default 24 hours after posting). [P1]
+
+Issue full/partial refunds; record reason codes; view refund history. [P1]
+
+View transaction logs (amount, card brand, failure reasons via Stripe Radar). [P1]
+
+Export payouts/transactions for accounting. [P1]
+
+Set tax/VAT rules if needed. [P2+]
+
+
+
+---
+
+EMAILS, TEMPLATES & AUTOMATIONS
+
+Manage email templates (Postmark/ESP): submission confirmations, approvals, receipts, waitlist join, slot-available claim, weekly digests (owner/customer), final reports. [P1]
+
+Edit subject lines, preview headers/footers, CTA URLs, dynamic variables. [P1]
+
+Send test emails to a target address. [P1]
+
+Toggle automations per city (on/off), configure send windows. [P1]
+
+Manage suppression lists (unsubscribes, bounces, complaints). [P1]
+
+Re-send a specific transactional email (e.g., claim link). [P1]
+
+Create one-time city launch announcement campaign to pre-launch signups. [P1]
+
+Schedule digest cadence per city; select content sources for digest. [P2+]
+
+
+
+---
+
+CUSTOMER NOTIFY-ME & WEEKLY DIGEST
+
+View per-listing Notify-Me subscriber counts. [P1]
+
+Export anonymized or hashed subscriber lists per listing/city (privacy-safe). [P1]
+
+Force-send a “slot opened” notification to waitlisted businesses. [P1]
+
+Configure digest content rules (thresholds, max items, ordering). [P2+]
+
+
+
+---
+
+ANALYTICS & INSIGHTS
+
+Per-listing metrics: impressions, card clicks, profile views, Notify-Me count, share count. [P1]
+
+City/category analytics: CTRs, filter usage, top subcategories. [P1]
+
+Featured performance: compare Featured vs non-Featured (lifts). [P1]
+
+Funnel analytics: form start → submit → preview → Tier2 upgrade → publish → Tier3 upgrade. [P1]
+
+Email analytics: open/click rates by template/city. [P1]
+
+Export all analytics by date range (CSV). [P1]
+
+Dashboard KPIs: total live listings, cities live, weekly signups, average time to approve. [P1]
+
+A/B testing config for homepage modules/CTAs. [P2+]
+
+
+
+---
+
+CONTENT & SEO MANAGEMENT
+
+Edit homepage modules: hero copy, category tiles, stats bar, banners. [P1]
+
+Manage static pages: About, How It Works, FAQ, Contact, Why List With Us (incl. tier comparison chart with pricing). [P1]
+
+Edit city/category/subcategory SEO text blocks (H1/H2, intros). [P1]
+
+Set OG/Twitter share defaults for templates. [P1]
+
+Mark archived listing pages as noindex (optional) and insert internal links to active pages. [P1]
+
+
+
+---
+
+SPAM, SAFETY & ABUSE
+
+View and act on user reports: duplicate, wrong info, spam, offensive. [P1]
+
+Shadow-ban a listing/owner (hidden publicly, visible to submitter). [P1]
+
+Blocklist IPs/emails/devices; unblock as needed. [P1]
+
+See rate-limit hits and CAPTCHA/Turnstile challenge logs. [P1]
+
+Configure thresholds (submissions per IP/hour, links per description, etc.). [P1]
+
+
+
+---
+
+OWNER ACCESS & SUPPORT
+
+Grant/revoke owner dashboard access (Tier 3 only). [P1]
+
+Impersonate owner (support mode) to help fix listings. [P1]
+
+Send owner a secure “edit my listing” link (Tier 2/3). [P1]
+
+View owner weekly digest status (on/off), resend last report. [P1]
+
+Manage disputes/chargebacks with notes and attachments. [P2+]
+
+
+
+---
+
+ROLES, PERMISSIONS & AUDIT
+
+Create roles: Super Admin, Moderator, Content Manager, Support, Finance Read-Only. [P1]
+
+Assign granular permissions per role (publish, refund, edit pricing/templates). [P1]
+
+View immutable audit log (who did what, when, from where). [P1]
+
+Configure 2FA for admins; manage sessions. [P1]
+
+
+
+---
+
+DATA OPS & INTEGRATIONS
+
+Import/export listings, cities, zips, taxonomy, and email subscribers (CSV/JSON). [P1]
+
+Webhook/API keys for outbound events (listing approved, featured started/ended). [P2+]
+
+Connect/disconnect ESP (Postmark/MailerLite), Stripe account, analytics tools. [P1]
+
+Nightly backups and restore points (view/trigger restore). [P2+]
+
+
+
+---
+
+CITY/CONTENT PROMOTION & PARTNERS
+
+Manage sponsor placements (city/category sponsors) and flight dates. [P2+]
+
+Insert promotional modules (campaign banners, Opening Day Challenge). [P1]
+
+Publish editorial spotlights (stories/testimonials) with city targeting. [P2+]
+
+
+
+---
+
+QUALITY & COMPLIANCE
+
+QA checklist tools (pre-launch city checks: listings > N, categories configured, emails tested). [P2+]
+
+Accessibility scanner results overview (alt text coverage, color contrast flags). [P2+]
+
+Privacy requests: delete/anonymize owner data (DSAR). [P2+]
+
+
+
+---
+
+EDGE CASE TOOLS
+
+Recalculate statuses/badges across a date range (e.g., apply “Recently Opened”). [P1]
+
+Bulk shift opening dates due to citywide delays (weather/emergency). [P2+]
+
+Rebuild search index/cache for a city/category. [P1]
+
+Trigger “City Launch” flow again if needed (re-announce). [P2+]
+
+
+
+---
+
+QUICK ACTION SHORTCUTS (OPERATOR SPEED)
+
+Keyboard shortcuts for approve, reject, merge, archive. [P2+]
+
+Saved views (e.g., “My Cities”, “Today’s Submissions”, “Needs Mapping”). [P1]
+
+One-click links to public URLs and owner dashboards. [P1]
+
+
+
+---
+
+If you want, I can convert this into:
+
+a build checklist (what to ship in P1 vs P2),
+
+a Bubble data model + “Only when” conditions spec,
+
+and an admin IA wireframe (menus, tabs, and page layouts) that your devs can implement directly.
+
+
