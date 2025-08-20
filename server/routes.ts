@@ -35,7 +35,8 @@ import {
   sendFlaggedListingEmail,
   sendWaitlistEmail,
   sendContactFormEmail,
-  sendContactFormConfirmationEmail
+  sendContactFormConfirmationEmail,
+  sendBusinessPasswordResetEmail
 } from "./email";
 import { Pool } from "@neondatabase/serverless";
 // Temporarily disabled for development
@@ -720,6 +721,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Login error:', error);
       res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  // Business Password Reset Route
+  app.post("/api/business/password-reset", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+      
+      // Check if business exists and has tier 3 access
+      const business = await storage.getBusinessByEmail(email);
+      
+      if (!business || business.tier !== 'tier3') {
+        // Always return success to prevent email enumeration
+        return res.json({ 
+          message: "If an account exists with this email, you'll receive password reset instructions." 
+        });
+      }
+      
+      // Generate a temporary password reset token
+      const resetToken = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+      const resetExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour from now
+      
+      // Store reset token temporarily (in real app, use database)
+      await storage.storePasswordResetToken(business.id, resetToken, resetExpiry);
+      
+      // Send password reset email
+      try {
+        await sendBusinessPasswordResetEmail(business.ownerEmail, business.name, resetToken);
+      } catch (emailError) {
+        console.error('Failed to send password reset email:', emailError);
+        // Still return success to prevent enumeration
+      }
+      
+      res.json({ 
+        message: "If an account exists with this email, you'll receive password reset instructions." 
+      });
+    } catch (error) {
+      console.error('Password reset error:', error);
+      res.status(500).json({ message: "Password reset failed" });
+    }
+  });
+
+  // Confirm Password Reset Route
+  app.post("/api/business/confirm-password-reset", async (req, res) => {
+    try {
+      const { token, newPassword } = req.body;
+      
+      if (!token || !newPassword) {
+        return res.status(400).json({ message: "Token and new password are required" });
+      }
+      
+      // Find the reset token (this would be in database in production)
+      const tokenData = Array.from((storage as any).passwordResetTokens.values())
+        .find((t: any) => t.token === token);
+      
+      if (!tokenData) {
+        return res.status(400).json({ message: "Invalid or expired reset token" });
+      }
+      
+      // Check if token has expired
+      if (new Date() > tokenData.expiry) {
+        // Remove expired token
+        (storage as any).passwordResetTokens.delete(token);
+        return res.status(400).json({ message: "Reset token has expired" });
+      }
+      
+      // Validate password strength
+      if (newPassword.length < 8 || 
+          !/[A-Z]/.test(newPassword) || 
+          !/[a-z]/.test(newPassword) || 
+          !/\d/.test(newPassword)) {
+        return res.status(400).json({ 
+          message: "Password must be at least 8 characters with uppercase, lowercase, and number" 
+        });
+      }
+      
+      // Update business password
+      await storage.resetBusinessPassword(tokenData.businessId, newPassword);
+      
+      // Remove used token
+      (storage as any).passwordResetTokens.delete(token);
+      
+      res.json({ 
+        message: "Password reset successfully" 
+      });
+    } catch (error) {
+      console.error('Confirm password reset error:', error);
+      res.status(500).json({ message: "Password reset confirmation failed" });
     }
   });
 

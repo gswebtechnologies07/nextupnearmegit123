@@ -1171,6 +1171,87 @@ export async function sendFlaggedListingEmail(
   });
 }
 
+// Business Password Reset Email
+export async function sendBusinessPasswordResetEmail(
+  businessEmail: string,
+  businessName: string,
+  resetToken: string
+): Promise<boolean> {
+  const resetLink = `https://nextupnearme.com/business/reset-password?token=${resetToken}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Reset Your Business Dashboard Password</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .reset-box { background: #f0f9ff; border: 2px solid #00BFA6; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .button { display: inline-block; background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; font-weight: bold; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+        .security-note { background: #fef3c7; border: 1px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 8px; font-size: 0.9em; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🔐 Reset Your Dashboard Password</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi there!</p>
+          
+          <p>We received a request to reset the password for <strong>${businessName}</strong> dashboard access.</p>
+          
+          <div class="reset-box">
+            <h3>Reset Your Password</h3>
+            <p>Click the button below to create a new password for your business dashboard:</p>
+            <a href="${resetLink}" class="button">Reset My Password</a>
+            <p style="margin-top: 15px; font-size: 0.9em; color: #666;">
+              This link expires in 1 hour for security.
+            </p>
+          </div>
+          
+          <div class="security-note">
+            <p><strong>Security Notice:</strong></p>
+            <ul style="margin: 10px 0; padding-left: 20px;">
+              <li>If you didn't request this reset, you can safely ignore this email</li>
+              <li>Your current password remains unchanged until you create a new one</li>
+              <li>This reset link can only be used once</li>
+            </ul>
+          </div>
+          
+          <p>If you're having trouble with the button above, copy and paste this link into your browser:</p>
+          <p style="word-break: break-all; font-family: monospace; background: #f3f4f6; padding: 10px; border-radius: 4px;">
+            ${resetLink}
+          </p>
+          
+          <p>Questions? Reply to this email and we'll help you get back into your dashboard.</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Business Dashboard Support</p>
+          <p style="font-size: 0.8em; color: #999;">
+            This email was sent because a password reset was requested for ${businessEmail}
+          </p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `Reset your ${businessName} dashboard password`,
+    html,
+  });
+}
+
 // Specific Business Notification Confirmation
 export async function sendBusinessNotificationConfirmationEmail(
   userEmail: string,

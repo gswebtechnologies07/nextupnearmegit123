@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Building, Crown, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { Building, Crown, Eye, EyeOff, ArrowLeft, Mail, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
@@ -29,6 +29,8 @@ export default function BusinessLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showPasswordReset, setShowPasswordReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
   const { toast } = useToast();
 
   const loginMutation = useMutation({
@@ -58,6 +60,28 @@ export default function BusinessLogin() {
     },
   });
 
+  const passwordResetMutation = useMutation({
+    mutationFn: async (email: string) => {
+      const response = await apiRequest("POST", "/api/business/password-reset", { email });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Reset Email Sent",
+        description: "If an account exists with this email, you'll receive password reset instructions.",
+      });
+      setShowPasswordReset(false);
+      setResetEmail("");
+    },
+    onError: (error) => {
+      toast({
+        title: "Reset Failed",
+        description: error.message || "Unable to send reset email",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -71,6 +95,21 @@ export default function BusinessLogin() {
     }
 
     loginMutation.mutate({ email, password });
+  };
+
+  const handlePasswordReset = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!resetEmail) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter your email address",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    passwordResetMutation.mutate(resetEmail);
   };
 
   return (
@@ -92,91 +131,178 @@ export default function BusinessLogin() {
               <div className="mx-auto w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-4">
                 <Building className="w-8 h-8 text-primary" />
               </div>
-              <CardTitle className="text-2xl font-bold text-gray-900">Business Login</CardTitle>
+              <CardTitle className="text-2xl font-bold text-gray-900">
+                {showPasswordReset ? "Reset Password" : "Business Login"}
+              </CardTitle>
               <CardDescription className="text-gray-600">
-                Access your Featured business dashboard
+                {showPasswordReset 
+                  ? "Enter your email to receive reset instructions" 
+                  : "Access your Featured business dashboard"
+                }
               </CardDescription>
             </CardHeader>
             
             <CardContent>
-              <Alert className="mb-6 bg-yellow-50 border-yellow-200">
-                <Crown className="h-4 w-4 text-yellow-600" />
-                <AlertDescription className="text-yellow-800">
-                  Dashboard access is available only for <strong>Featured tier</strong> businesses. 
-                  If you upgraded to Featured, your login credentials were sent to your email.
-                </AlertDescription>
-              </Alert>
+              {!showPasswordReset && (
+                <Alert className="mb-6 bg-yellow-50 border-yellow-200">
+                  <Crown className="h-4 w-4 text-yellow-600" />
+                  <AlertDescription className="text-yellow-800">
+                    Dashboard access is available only for <strong>Featured tier</strong> businesses. 
+                    If you upgraded to Featured, your login credentials were sent to your email.
+                  </AlertDescription>
+                </Alert>
+              )}
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Business Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your business email"
-                    required
-                    disabled={loginMutation.isPending}
-                    data-testid="input-email"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <div className="relative">
+              {showPasswordReset ? (
+                <form onSubmit={handlePasswordReset} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="reset-email">Business Email</Label>
                     <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter your password"
+                      id="reset-email"
+                      type="email"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      placeholder="Enter your business email"
+                      required
+                      disabled={passwordResetMutation.isPending}
+                      data-testid="input-reset-email"
+                    />
+                  </div>
+
+                  <Button
+                    type="submit"
+                    className="w-full bg-primary hover:bg-primary/90"
+                    disabled={passwordResetMutation.isPending}
+                    data-testid="button-send-reset"
+                  >
+                    {passwordResetMutation.isPending ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        <Mail className="w-4 h-4 mr-2" />
+                        Send Reset Instructions
+                      </>
+                    )}
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-full"
+                    onClick={() => {
+                      setShowPasswordReset(false);
+                      setResetEmail("");
+                    }}
+                    data-testid="button-back-to-login"
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Back to Login
+                  </Button>
+                </form>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Business Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="Enter your business email"
                       required
                       disabled={loginMutation.isPending}
-                      data-testid="input-password"
+                      data-testid="input-email"
                     />
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 p-0"
-                      onClick={() => setShowPassword(!showPassword)}
-                      disabled={loginMutation.isPending}
-                      data-testid="button-toggle-password"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </Button>
                   </div>
-                </div>
 
-                <Button
-                  type="submit"
-                  className="w-full bg-primary hover:bg-primary/90"
-                  disabled={loginMutation.isPending}
-                  data-testid="button-login"
-                >
-                  {loginMutation.isPending ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                      Logging in...
-                    </>
-                  ) : (
-                    <>
-                      <Building className="w-4 h-4 mr-2" />
-                      Access Dashboard
-                    </>
-                  )}
-                </Button>
-              </form>
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Password</Label>
+                    <div className="relative">
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Enter your password"
+                        required
+                        disabled={loginMutation.isPending}
+                        data-testid="input-password"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 h-8 w-8 p-0"
+                        onClick={() => setShowPassword(!showPassword)}
+                        disabled={loginMutation.isPending}
+                        data-testid="button-toggle-password"
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    className="w-full bg-primary hover:bg-primary/90"
+                    disabled={loginMutation.isPending}
+                    data-testid="button-login"
+                  >
+                    {loginMutation.isPending ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                        Logging in...
+                      </>
+                    ) : (
+                      <>
+                        <Building className="w-4 h-4 mr-2" />
+                        Access Dashboard
+                      </>
+                    )}
+                  </Button>
+                </form>
+              )}
 
               <div className="mt-6 pt-6 border-t border-gray-200">
-                <div className="text-center text-sm text-gray-600">
-                  <p>Need help accessing your account? Contact support for assistance.</p>
-                </div>
+                {!showPasswordReset ? (
+                  <div className="space-y-3">
+                    <div className="text-center">
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="text-primary hover:text-primary/80 p-0 h-auto font-normal"
+                        onClick={() => setShowPasswordReset(true)}
+                        data-testid="button-forgot-password"
+                      >
+                        Forgot your password?
+                      </Button>
+                    </div>
+                    <div className="text-center text-sm text-gray-600">
+                      <p>Need help accessing your account? Contact support for assistance.</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center text-sm text-gray-600">
+                    <p>Remember your password? 
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="text-primary hover:text-primary/80 p-0 h-auto font-normal ml-1"
+                        onClick={() => setShowPasswordReset(false)}
+                        data-testid="button-remember-password"
+                      >
+                        Sign in instead
+                      </Button>
+                    </p>
+                  </div>
+                )}
               </div>
             </CardContent>
           </Card>

@@ -30,6 +30,7 @@ import SeedProduction from "@/pages/seed-production";
 import BusinessProfile from "@/pages/business-profile";
 import FAQ from "@/pages/faq";
 import BusinessLogin from "@/pages/business-login";
+import BusinessResetPassword from "@/pages/business-reset-password";
 import BusinessDashboard from "@/pages/business-dashboard";
 import Pricing from "@/pages/pricing";
 import ShareStory from "@/pages/share-story";
@@ -64,6 +65,7 @@ function Router() {
       <Route path="/admin/seed-production" component={SeedProduction} />
 
       <Route path="/business/login" component={BusinessLogin} />
+      <Route path="/business/reset-password" component={BusinessResetPassword} />
       <Route path="/business/dashboard" component={BusinessDashboard} />
       <Route path="/business/:id" component={BusinessProfile} />
       <Route path="/faq" component={FAQ} />

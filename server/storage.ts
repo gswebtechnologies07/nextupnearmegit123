@@ -64,6 +64,8 @@ export interface IStorage {
   // Business Login & Dashboard
   createBusinessLogin(businessId: string, password?: string): Promise<{ email: string; password: string } | boolean>;
   authenticateBusiness(email: string, password: string): Promise<{ business: Business; token: string } | null>;
+  getBusinessByEmail(email: string): Promise<Business | undefined>;
+  storePasswordResetToken(businessId: string, token: string, expiry: Date): Promise<void>;
   getBusinessDashboard(businessId: string): Promise<{
     business: Business;
     analytics: { views: number; clicks: number; follows: number; weeklyGrowth: number };
@@ -180,6 +182,11 @@ export class MemStorage implements IStorage {
     createdAt: Date;
     lastLogin: Date | null;
   }>;
+  private passwordResetTokens: Map<string, {
+    businessId: string;
+    token: string;
+    expiry: Date;
+  }>;
 
   constructor() {
     this.users = new Map();
@@ -193,6 +200,7 @@ export class MemStorage implements IStorage {
     this.cityWaitlist = new Map();
     this.adminAccounts = new Map();
     this.businessLogins = new Map();
+    this.passwordResetTokens = new Map();
     
     // Initialize platform stats and sample cities
     this.initPlatformStats();
@@ -1574,6 +1582,20 @@ export class MemStorage implements IStorage {
     const token = `token_${business.id}_${Date.now()}`;
     
     return { business, token };
+  }
+
+  async getBusinessByEmail(email: string): Promise<Business | undefined> {
+    return Array.from(this.businesses.values()).find(b => 
+      b.ownerEmail === email || b.email === email
+    );
+  }
+
+  async storePasswordResetToken(businessId: string, token: string, expiry: Date): Promise<void> {
+    this.passwordResetTokens.set(token, {
+      businessId,
+      token,
+      expiry
+    });
   }
 
   async getBusinessDashboard(businessId: string): Promise<{
