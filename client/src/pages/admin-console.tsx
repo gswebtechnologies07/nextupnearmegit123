@@ -1,4 +1,5 @@
-import { useState } from "react";
+import React, { useState } from "react";
+import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -205,8 +206,20 @@ export default function AdminConsole() {
     <div className="min-h-screen bg-gray-50">
       <div className="border-b bg-white">
         <div className="container mx-auto py-6">
-          <h1 className="text-3xl font-bold text-gray-900">Admin Console</h1>
-          <p className="text-gray-600 mt-2">Manage listings, moderation, and platform operations</p>
+          <div className="flex justify-between items-center">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Admin Console</h1>
+              <p className="text-gray-600 mt-2">Manage listings, moderation, and platform operations</p>
+            </div>
+            <Button
+              variant="outline"
+              onClick={handleLogout}
+              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+              data-testid="admin-logout-btn"
+            >
+              Logout
+            </Button>
+          </div>
         </div>
       </div>
 

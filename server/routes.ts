@@ -262,7 +262,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin authentication middleware
-  const requireAdminAuth = (req, res, next) => {
+  const requireAdminAuth = (req: any, res: any, next: any) => {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer admin_')) {
       return res.status(401).json({ message: 'Admin authentication required' });
