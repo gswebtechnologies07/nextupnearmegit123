@@ -220,6 +220,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Login Routes
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      // Simple admin authentication (in production, use proper password hashing)
+      const validCredentials = [
+        { username: 'admin', password: 'admin123' },
+        { username: 'nextupnearme', password: 'NextUp2024!' }
+      ];
+      
+      const admin = validCredentials.find(
+        cred => cred.username === username && cred.password === password
+      );
+      
+      if (!admin) {
+        return res.status(401).json({ 
+          success: false, 
+          message: 'Invalid credentials' 
+        });
+      }
+      
+      // Generate simple session token
+      const token = `admin_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      
+      res.json({
+        success: true,
+        token,
+        username: admin.username,
+        message: 'Login successful'
+      });
+      
+    } catch (error) {
+      console.error('Admin login error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Login failed' 
+      });
+    }
+  });
+
+  // Admin authentication middleware
+  const requireAdminAuth = (req, res, next) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer admin_')) {
+      return res.status(401).json({ message: 'Admin authentication required' });
+    }
+    next();
+  };
+
   // Business Login Routes
   app.post("/api/business/login", async (req, res) => {
     try {

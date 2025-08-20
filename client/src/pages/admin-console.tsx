@@ -72,6 +72,7 @@ interface AdminStats {
 }
 
 export default function AdminConsole() {
+  const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("submissions");
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
@@ -79,6 +80,33 @@ export default function AdminConsole() {
   const [isDetailPanelOpen, setIsDetailPanelOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Check admin authentication
+  const checkAuth = () => {
+    const token = localStorage.getItem('admin_token');
+    const username = localStorage.getItem('admin_user');
+    
+    if (!token || !username) {
+      setLocation('/admin/login');
+      return false;
+    }
+    return true;
+  };
+
+  // Run auth check on component mount
+  React.useEffect(() => {
+    checkAuth();
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem('admin_token');
+    localStorage.removeItem('admin_user');
+    toast({
+      title: 'Logged Out',
+      description: 'You have been logged out successfully.',
+    });
+    setLocation('/admin/login');
+  };
 
   // Fetch admin stats
   const { data: stats, isLoading: statsLoading } = useQuery<AdminStats>({

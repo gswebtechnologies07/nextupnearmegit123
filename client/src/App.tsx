@@ -20,6 +20,7 @@ import HowItWorks from "@/pages/how-it-works";
 import HowItWorksFull from "@/pages/how-it-works-full";
 import AdminEmails from "@/pages/admin-emails";
 import AdminConsole from "@/pages/admin-console";
+import AdminLogin from "@/pages/admin-login";
 import SeedProduction from "@/pages/seed-production";
 
 import BusinessProfile from "@/pages/business-profile";
@@ -48,6 +49,7 @@ function Router() {
       <Route path="/city/:cityName" component={CityListings} />
       <Route path="/coming-soon" component={ComingSoonPage} />
       <Route path="/how-it-works" component={HowItWorksFull} />
+      <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={AdminConsole} />
       <Route path="/admin/dashboard" component={AdminConsole} />
       <Route path="/admin/emails" component={AdminEmails} />
