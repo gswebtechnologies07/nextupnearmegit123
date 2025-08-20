@@ -1087,18 +1087,37 @@ router.get('/subcategories', async (req, res) => {
 router.post('/categories', async (req, res) => {
   try {
     const { name } = req.body;
-    // Implement category creation logic here
+    
+    if (!name || name.trim().length === 0) {
+      return res.status(400).json({ error: 'Category name is required' });
+    }
+
+    // Insert the new category into the database
+    const result = await db.insert(categories).values({
+      category: name.trim(),
+      subcategory: name.trim(), // For main categories, category and subcategory are the same
+      isPopular: false,
+      isActive: true
+    }).returning();
+
     const newCategory = {
-      id: Date.now().toString(),
-      name,
+      id: result[0].id,
+      name: name.trim(),
       isPopular: false,
       subcategoryCount: 0,
       businessCount: 0,
       isActive: true
     };
+    
     res.json(newCategory);
   } catch (error) {
     console.error('Error creating category:', error);
+    
+    // Check for duplicate category
+    if (error.message && error.message.includes('duplicate')) {
+      return res.status(400).json({ error: 'Category already exists' });
+    }
+    
     res.status(500).json({ error: 'Failed to create category' });
   }
 });
@@ -1106,18 +1125,48 @@ router.post('/categories', async (req, res) => {
 router.post('/subcategories', async (req, res) => {
   try {
     const { name, categoryId } = req.body;
+    
+    if (!name || name.trim().length === 0 || !categoryId) {
+      return res.status(400).json({ error: 'Subcategory name and category ID are required' });
+    }
+
+    // Get the parent category name
+    const parentCategory = await db.select()
+      .from(categories)
+      .where(eq(categories.id, categoryId))
+      .limit(1);
+
+    if (parentCategory.length === 0) {
+      return res.status(400).json({ error: 'Parent category not found' });
+    }
+
+    // Insert the new subcategory into the database
+    const result = await db.insert(categories).values({
+      category: parentCategory[0].category, // Use parent category name
+      subcategory: name.trim(),
+      isPopular: false,
+      isActive: true
+    }).returning();
+
     const newSubcategory = {
-      id: Date.now().toString(),
-      name,
+      id: result[0].id,
+      name: name.trim(),
       categoryId,
-      categoryName: 'Category Name', // Would be looked up from DB
+      categoryName: parentCategory[0].category,
       isPopular: false,
       businessCount: 0,
       isActive: true
     };
+    
     res.json(newSubcategory);
   } catch (error) {
     console.error('Error creating subcategory:', error);
+    
+    // Check for duplicate subcategory
+    if (error.message && error.message.includes('duplicate')) {
+      return res.status(400).json({ error: 'Subcategory already exists in this category' });
+    }
+    
     res.status(500).json({ error: 'Failed to create subcategory' });
   }
 });
