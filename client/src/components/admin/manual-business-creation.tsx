@@ -1,451 +1,491 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
-import { Building2, MapPin, Calendar, Star, DollarSign } from "lucide-react";
+import { useState } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Building2, MapPin, Calendar, DollarSign, User } from 'lucide-react';
 
-interface ManualBusinessForm {
-  name: string;
-  description: string;
-  category: string;
-  subcategory: string;
-  address: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  phone: string;
-  email: string;
-  website: string;
-  openingDate: string;
-  tier: string;
-  status: string;
-  socialMedia: {
-    facebook: string;
-    instagram: string;
-    twitter: string;
-    linkedin: string;
-  };
-}
+// Business creation form schema
+const businessFormSchema = z.object({
+  name: z.string().min(2, 'Business name must be at least 2 characters'),
+  businessType: z.string().min(2, 'Business type is required'),
+  description: z.string().min(10, 'Description must be at least 10 characters'),
+  address: z.string().min(5, 'Address is required'),
+  city: z.string().min(2, 'City is required'),
+  state: z.string().min(2, 'State is required'),
+  zip: z.string().min(5, 'ZIP code is required'),
+  phone: z.string().optional(),
+  email: z.string().email('Valid email is required'),
+  website: z.string().url('Valid website URL required').optional().or(z.literal('')),
+  openingDate: z.string().min(1, 'Opening date is required'),
+  tier: z.enum(['tier1', 'tier2', 'tier3']),
+  status: z.enum(['draft', 'approved', 'featured']),
+  ownerFirstName: z.string().min(2, 'Owner first name is required'),
+  ownerLastName: z.string().min(2, 'Owner last name is required'),
+  ownerEmail: z.string().email('Valid owner email is required'),
+  socialMedia: z.object({
+    facebook: z.string().optional(),
+    instagram: z.string().optional(),
+    twitter: z.string().optional(),
+    linkedin: z.string().optional(),
+  }).optional(),
+});
 
-const mainCategories = [
-  "Food & Drink",
-  "Shopping & Retail",
-  "Health & Beauty",
-  "Entertainment",
-  "Services",
-  "Professional Services",
-  "Home & Garden",
-  "Sports & Recreation",
-  "Arts & Culture",
-  "Automotive",
-  "Technology",
-  "Education"
-];
-
-const subcategoriesByCategory: Record<string, string[]> = {
-  "Food & Drink": [
-    "Restaurant", "Cafe", "Bar", "Fast Food", "Fine Dining", "Bakery", 
-    "Food Truck", "Brewery", "Catering", "Coffee Shop"
-  ],
-  "Shopping & Retail": [
-    "Clothing Store", "Grocery Store", "Electronics", "Bookstore", 
-    "Jewelry", "Home Goods", "Sporting Goods", "Pet Store", "Pharmacy"
-  ],
-  "Health & Beauty": [
-    "Spa", "Salon", "Fitness Center", "Medical Practice", "Dental Office",
-    "Massage Therapy", "Yoga Studio", "Dermatology", "Physical Therapy"
-  ],
-  "Entertainment": [
-    "Movie Theater", "Concert Venue", "Club", "Gaming", "Recreation Center",
-    "Bowling Alley", "Arcade", "Comedy Club", "Dance Studio"
-  ],
-  "Services": [
-    "Cleaning Service", "Repair Service", "Delivery Service", "Pet Services",
-    "Photography", "Event Planning", "Transportation", "Storage", "Security"
-  ],
-  "Professional Services": [
-    "Legal Services", "Accounting", "Consulting", "Real Estate", 
-    "Financial Services", "Insurance", "Marketing", "Architecture"
-  ]
-};
+type BusinessFormData = z.infer<typeof businessFormSchema>;
 
 export default function ManualBusinessCreation() {
-  const [formData, setFormData] = useState<ManualBusinessForm>({
-    name: "",
-    description: "",
-    category: "",
-    subcategory: "",
-    address: "",
-    city: "Atlanta",
-    state: "GA",
-    zipCode: "",
-    phone: "",
-    email: "",
-    website: "",
-    openingDate: "",
-    tier: "free",
-    status: "approved",
-    socialMedia: {
-      facebook: "",
-      instagram: "",
-      twitter: "",
-      linkedin: ""
-    }
-  });
-
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const form = useForm<BusinessFormData>({
+    resolver: zodResolver(businessFormSchema),
+    defaultValues: {
+      name: '',
+      businessType: '',
+      description: '',
+      address: '',
+      city: 'Atlanta',
+      state: 'GA',
+      zip: '',
+      phone: '',
+      email: '',
+      website: '',
+      openingDate: '',
+      tier: 'tier1',
+      status: 'approved',
+      ownerFirstName: '',
+      ownerLastName: '',
+      ownerEmail: '',
+      socialMedia: {
+        facebook: '',
+        instagram: '',
+        twitter: '',
+        linkedin: '',
+      },
+    },
+  });
+
+  // Create business mutation
   const createBusinessMutation = useMutation({
-    mutationFn: async (businessData: ManualBusinessForm) => {
-      const response = await apiRequest("POST", "/api/admin/create-manual-business", businessData);
-      return response.json();
+    mutationFn: async (data: BusinessFormData) => {
+      return apiRequest('POST', '/api/admin/businesses/create-manual', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      form.reset();
       toast({
         title: "Business Created",
-        description: "Business has been successfully added to the platform.",
+        description: "Business listing has been created successfully.",
       });
-      // Reset form
-      setFormData({
-        name: "",
-        description: "",
-        category: "",
-        subcategory: "",
-        address: "",
-        city: "Atlanta",
-        state: "GA",
-        zipCode: "",
-        phone: "",
-        email: "",
-        website: "",
-        openingDate: "",
-        tier: "free",
-        status: "approved",
-        socialMedia: { facebook: "", instagram: "", twitter: "", linkedin: "" }
-      });
+      setIsSubmitting(false);
     },
     onError: (error: any) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to create business",
+        description: error.message || "Failed to create business listing",
         variant: "destructive",
       });
-    }
+      setIsSubmitting(false);
+    },
   });
 
-  const handleInputChange = (field: keyof ManualBusinessForm, value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      [field]: value
-    }));
+  const onSubmit = (data: BusinessFormData) => {
+    setIsSubmitting(true);
+    createBusinessMutation.mutate(data);
   };
 
-  const handleSocialMediaChange = (platform: keyof ManualBusinessForm['socialMedia'], value: string) => {
-    setFormData(prev => ({
-      ...prev,
-      socialMedia: {
-        ...prev.socialMedia,
-        [platform]: value
-      }
-    }));
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name || !formData.category || !formData.address) {
-      toast({
-        title: "Validation Error",
-        description: "Please fill in all required fields (Name, Category, Address)",
-        variant: "destructive",
-      });
-      return;
+  const getTierBadge = (tier: string) => {
+    switch (tier) {
+      case 'tier1':
+        return <Badge variant="outline">Free Tier</Badge>;
+      case 'tier2':
+        return <Badge className="bg-blue-100 text-blue-800">Enhanced ($9.99)</Badge>;
+      case 'tier3':
+        return <Badge className="bg-purple-100 text-purple-800">Featured ($29.99)</Badge>;
+      default:
+        return null;
     }
-    createBusinessMutation.mutate(formData);
   };
-
-  const availableSubcategories = formData.category ? subcategoriesByCategory[formData.category] || [] : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-testid="manual-business-creation">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="w-5 h-5" />
-            Create New Business Listing
+            Create Business Listing
           </CardTitle>
           <CardDescription>
-            Add a new business directly to the platform for the Atlanta launch
+            Add businesses directly to your Atlanta launch. These will appear as live listings immediately.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Basic Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Business Name *</label>
-                <Input
-                  value={formData.name}
-                  onChange={(e) => handleInputChange('name', e.target.value)}
-                  placeholder="Enter business name..."
-                  required
-                  data-testid="input-business-name"
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* Business Information */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b">
+                  <Building2 className="w-4 h-4 text-gray-500" />
+                  <h3 className="font-medium">Business Information</h3>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Business Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Atlanta Bistro" {...field} data-testid="input-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="businessType"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Business Type</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g., Italian Restaurant" {...field} data-testid="input-business-type" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Description</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Describe what makes this business unique..."
+                          className="min-h-[80px]"
+                          {...field}
+                          data-testid="textarea-description"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Email</label>
-                <Input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => handleInputChange('email', e.target.value)}
-                  placeholder="contact@business.com"
-                  data-testid="input-email"
+
+              {/* Location Information */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b">
+                  <MapPin className="w-4 h-4 text-gray-500" />
+                  <h3 className="font-medium">Location</h3>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Street Address</FormLabel>
+                      <FormControl>
+                        <Input placeholder="123 Main St" {...field} data-testid="input-address" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>City</FormLabel>
+                        <FormControl>
+                          <Input {...field} data-testid="input-city" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="state"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>State</FormLabel>
+                        <FormControl>
+                          <Input {...field} data-testid="input-state" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="zip"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ZIP Code</FormLabel>
+                        <FormControl>
+                          <Input placeholder="30309" {...field} data-testid="input-zip" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+
+              {/* Contact Information */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b">
+                  <User className="w-4 h-4 text-gray-500" />
+                  <h3 className="font-medium">Contact Information</h3>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="phone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Phone (Optional)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="(404) 555-0123" {...field} data-testid="input-phone" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Business Email</FormLabel>
+                        <FormControl>
+                          <Input placeholder="info@atlantabistro.com" {...field} data-testid="input-email" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="website"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Website (Optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="https://atlantabistro.com" {...field} data-testid="input-website" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
                 />
               </div>
-            </div>
 
-            <div>
-              <label className="block text-sm font-medium mb-2">Description</label>
-              <Textarea
-                value={formData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
-                placeholder="Describe the business..."
-                rows={3}
-                data-testid="input-description"
-              />
-            </div>
+              {/* Owner Information */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b">
+                  <User className="w-4 h-4 text-gray-500" />
+                  <h3 className="font-medium">Owner Information</h3>
+                </div>
 
-            {/* Category Selection */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Category *</label>
-                <Select 
-                  value={formData.category} 
-                  onValueChange={(value) => {
-                    handleInputChange('category', value);
-                    setFormData(prev => ({ ...prev, subcategory: "" })); // Reset subcategory
-                  }}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="ownerFirstName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Owner First Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="John" {...field} data-testid="input-owner-first-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="ownerLastName"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Owner Last Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Smith" {...field} data-testid="input-owner-last-name" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="ownerEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Owner Email</FormLabel>
+                      <FormControl>
+                        <Input placeholder="john@atlantabistro.com" {...field} data-testid="input-owner-email" />
+                      </FormControl>
+                      <FormDescription>
+                        This will be used to create their business dashboard account
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Listing Configuration */}
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 pb-2 border-b">
+                  <DollarSign className="w-4 h-4 text-gray-500" />
+                  <h3 className="font-medium">Listing Configuration</h3>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="openingDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Opening Date</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} data-testid="input-opening-date" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="tier"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Listing Tier</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-tier">
+                              <SelectValue placeholder="Select tier" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="tier1">Free Tier</SelectItem>
+                            <SelectItem value="tier2">Enhanced ($9.99)</SelectItem>
+                            <SelectItem value="tier3">Featured ($29.99)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Initial Status</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-status">
+                              <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="draft">Draft</SelectItem>
+                            <SelectItem value="approved">Live/Approved</SelectItem>
+                            <SelectItem value="featured">Featured</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-sm text-gray-600">Selected Tier:</span>
+                  {getTierBadge(form.watch('tier'))}
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <div className="flex justify-end pt-4 border-t">
+                <Button 
+                  type="submit" 
+                  disabled={isSubmitting}
+                  data-testid="submit-business"
                 >
-                  <SelectTrigger data-testid="select-category">
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {mainCategories.map(category => (
-                      <SelectItem key={category} value={category}>
-                        {category}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  {isSubmitting ? 'Creating...' : 'Create Business Listing'}
+                </Button>
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Subcategory</label>
-                <Select 
-                  value={formData.subcategory} 
-                  onValueChange={(value) => handleInputChange('subcategory', value)}
-                  disabled={!formData.category}
-                >
-                  <SelectTrigger data-testid="select-subcategory">
-                    <SelectValue placeholder="Select subcategory" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableSubcategories.map(subcategory => (
-                      <SelectItem key={subcategory} value={subcategory}>
-                        {subcategory}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
 
-            {/* Address Information */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium flex items-center gap-2">
-                <MapPin className="w-4 h-4" />
-                Location Information
-              </h3>
-              <div>
-                <label className="block text-sm font-medium mb-2">Address *</label>
-                <Input
-                  value={formData.address}
-                  onChange={(e) => handleInputChange('address', e.target.value)}
-                  placeholder="123 Main Street"
-                  required
-                  data-testid="input-address"
-                />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">City</label>
-                  <Input
-                    value={formData.city}
-                    onChange={(e) => handleInputChange('city', e.target.value)}
-                    data-testid="input-city"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">State</label>
-                  <Input
-                    value={formData.state}
-                    onChange={(e) => handleInputChange('state', e.target.value)}
-                    data-testid="input-state"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">ZIP Code</label>
-                  <Input
-                    value={formData.zipCode}
-                    onChange={(e) => handleInputChange('zipCode', e.target.value)}
-                    placeholder="30309"
-                    data-testid="input-zip"
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Contact Information */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Phone</label>
-                <Input
-                  type="tel"
-                  value={formData.phone}
-                  onChange={(e) => handleInputChange('phone', e.target.value)}
-                  placeholder="(404) 555-0123"
-                  data-testid="input-phone"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Website</label>
-                <Input
-                  type="url"
-                  value={formData.website}
-                  onChange={(e) => handleInputChange('website', e.target.value)}
-                  placeholder="https://www.business.com"
-                  data-testid="input-website"
-                />
-              </div>
-            </div>
-
-            {/* Opening Date and Business Settings */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium flex items-center gap-2">
-                <Calendar className="w-4 h-4" />
-                Business Settings
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Opening Date</label>
-                  <Input
-                    type="date"
-                    value={formData.openingDate}
-                    onChange={(e) => handleInputChange('openingDate', e.target.value)}
-                    data-testid="input-opening-date"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Tier</label>
-                  <Select value={formData.tier} onValueChange={(value) => handleInputChange('tier', value)}>
-                    <SelectTrigger data-testid="select-tier">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="free">Free (Tier 1)</SelectItem>
-                      <SelectItem value="tier2">Enhanced - $9.99 (Tier 2)</SelectItem>
-                      <SelectItem value="tier3">Featured - $29.99 (Tier 3)</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Status</label>
-                  <Select value={formData.status} onValueChange={(value) => handleInputChange('status', value)}>
-                    <SelectTrigger data-testid="select-status">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="approved">Approved/Live</SelectItem>
-                      <SelectItem value="featured">Featured</SelectItem>
-                      <SelectItem value="coming_soon">Coming Soon</SelectItem>
-                      <SelectItem value="recently_opened">Recently Opened</SelectItem>
-                      <SelectItem value="pending">Pending Review</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-            </div>
-
-            {/* Social Media Links */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-medium">Social Media Links</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">Facebook</label>
-                  <Input
-                    value={formData.socialMedia.facebook}
-                    onChange={(e) => handleSocialMediaChange('facebook', e.target.value)}
-                    placeholder="https://facebook.com/business"
-                    data-testid="input-facebook"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Instagram</label>
-                  <Input
-                    value={formData.socialMedia.instagram}
-                    onChange={(e) => handleSocialMediaChange('instagram', e.target.value)}
-                    placeholder="https://instagram.com/business"
-                    data-testid="input-instagram"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">Twitter</label>
-                  <Input
-                    value={formData.socialMedia.twitter}
-                    onChange={(e) => handleSocialMediaChange('twitter', e.target.value)}
-                    placeholder="https://twitter.com/business"
-                    data-testid="input-twitter"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium mb-2">LinkedIn</label>
-                  <Input
-                    value={formData.socialMedia.linkedin}
-                    onChange={(e) => handleSocialMediaChange('linkedin', e.target.value)}
-                    placeholder="https://linkedin.com/company/business"
-                    data-testid="input-linkedin"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center pt-6 border-t">
-              <div className="text-sm text-gray-600">
-                * Required fields
-              </div>
-              <Button 
-                type="submit" 
-                disabled={createBusinessMutation.isPending}
-                className="bg-teal-600 hover:bg-teal-700"
-                data-testid="button-create-business"
-              >
-                {createBusinessMutation.isPending ? (
-                  <>Creating...</>
-                ) : (
-                  <>
-                    <Building2 className="w-4 h-4 mr-2" />
-                    Create Business
-                  </>
-                )}
-              </Button>
-            </div>
-          </form>
+      {/* Atlanta Launch Tip */}
+      <Card className="border-green-200 bg-green-50">
+        <CardHeader>
+          <CardTitle className="text-green-800">🚀 Atlanta Launch Tip</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2 text-sm text-green-700">
+            <p><strong>Free Tier Strategy:</strong> Create 15-20 Free Tier businesses to build initial content</p>
+            <p><strong>Featured Mix:</strong> Add 3-5 Featured businesses for premium showcase</p>
+            <p><strong>Diverse Categories:</strong> Spread across restaurants, services, retail, and entertainment</p>
+            <p><strong>Realistic Dates:</strong> Mix of recently opened, opening soon, and coming this month</p>
+          </div>
         </CardContent>
       </Card>
     </div>

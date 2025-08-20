@@ -39,6 +39,8 @@ import BusinessDetailPanel from "@/components/admin/business-detail-panel";
 import CategoryManagement from "@/components/admin/category-management";
 import FeaturedSlotManagement from "@/components/admin/featured-slot-management";
 import ContentManagement from "@/components/admin/content-management";
+import StatisticsManagement from "@/components/admin/statistics-management";
+import UserManagement from "@/components/admin/user-management";
 
 interface BusinessListing {
   id: string;
@@ -535,31 +537,11 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="analytics">
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Analytics & Reporting</CardTitle>
-                  <CardDescription>Platform performance metrics</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p>Analytics dashboard - coming soon</p>
-                </CardContent>
-              </Card>
-            </div>
+            <StatisticsManagement />
           </TabsContent>
 
           <TabsContent value="users">
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Owner Access & User Management</CardTitle>
-                  <CardDescription>Manage user accounts and tier access</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p>User management - coming soon</p>
-                </CardContent>
-              </Card>
-            </div>
+            <UserManagement />
           </TabsContent>
 
           <TabsContent value="content">

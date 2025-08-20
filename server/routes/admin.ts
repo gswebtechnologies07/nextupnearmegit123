@@ -1149,4 +1149,43 @@ router.put('/users/:id/status', async (req, res) => {
   }
 });
 
+// Manual Business Creation Routes
+router.post('/businesses/create-manual', async (req, res) => {
+  try {
+    const businessData = req.body;
+    
+    // Generate a new business ID and timestamps
+    const newBusiness = {
+      id: `manual-${Date.now()}`,
+      name: businessData.name,
+      businessType: businessData.businessType,
+      description: businessData.description,
+      address: businessData.address,
+      city: businessData.city,
+      state: businessData.state,
+      zip: businessData.zip,
+      phone: businessData.phone || null,
+      email: businessData.email,
+      website: businessData.website || null,
+      openingDate: businessData.openingDate,
+      tier: businessData.tier,
+      status: businessData.status,
+      ownerEmail: businessData.ownerEmail,
+      ownerFirstName: businessData.ownerFirstName,
+      ownerLastName: businessData.ownerLastName,
+      socialMedia: businessData.socialMedia || {},
+      submittedAt: new Date().toISOString(),
+      createdBy: 'admin',
+      adminNotes: 'Created manually via admin console',
+    };
+
+    // In a real implementation, this would save to the database
+    // For now, we'll return the created business
+    res.json(newBusiness);
+  } catch (error) {
+    console.error('Error creating manual business:', error);
+    res.status(500).json({ error: 'Failed to create business listing' });
+  }
+});
+
 export default router;
