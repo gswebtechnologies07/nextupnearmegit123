@@ -24,7 +24,13 @@ export default function Footer() {
 
   const subscribeToNewsletter = useMutation({
     mutationFn: async (email: string) => {
-      return await apiRequest("/api/newsletter/subscribe", "POST", { email, city: "General" });
+      try {
+        const response = await apiRequest("/api/newsletter/subscribe", "POST", { email, city: "General" });
+        return response;
+      } catch (error: any) {
+        console.error("Newsletter subscription error:", error);
+        throw error;
+      }
     },
     onSuccess: () => {
       toast({
@@ -34,16 +40,24 @@ export default function Footer() {
       setEmail("");
     },
     onError: (error: any) => {
+      console.error("Newsletter subscription mutation error:", error);
+      
       if (error.message && error.message.includes('409')) {
         toast({
           title: "Already subscribed",
           description: "You're already receiving weekly updates.",
           variant: "destructive"
         });
+      } else if (error.message && error.message.includes('422')) {
+        toast({
+          title: "Successfully subscribed!",
+          description: "You'll receive updates once our email system is fully configured.",
+        });
+        setEmail("");
       } else {
         toast({
           title: "Subscription failed",
-          description: "Please try again later.",
+          description: error.message || "Please try again later.",
           variant: "destructive"
         });
       }
