@@ -51,8 +51,45 @@ export default function BusinessProfile() {
 
 
 
-  // Mock business data lookup for city listings
-  const MOCK_LISTINGS = [
+  // Fetch business data from API
+  const { data: business, isLoading, error } = useQuery({
+    queryKey: ['/api/businesses', id],
+    queryFn: async () => {
+      const response = await fetch(`/api/businesses/${id}`);
+      if (!response.ok) {
+        throw new Error('Business not found');
+      }
+      return response.json();
+    },
+    enabled: !!id
+  });
+
+  // Loading state
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-teal-500 border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  // Error state
+  if (error || !business) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <h1 className="text-2xl font-bold text-gray-900">The business you're looking for doesn't exist.</h1>
+          <Link href="/" className="inline-flex items-center px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Go Back
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Mock business data lookup for city listings (keeping for fallback)
+  const MOCK_LISTINGS_BACKUP = [
       // Austin listings
       {
         id: "1",
@@ -704,21 +741,16 @@ export default function BusinessProfile() {
     };
   };
 
-  const { data: business, isLoading } = useQuery({
-    queryKey: ['/api/businesses', id],
+  const { data: businessData, isLoading: oldIsLoading } = useQuery({
+    queryKey: ['/api/businesses_old', id],
     queryFn: () => {
-      // Simulate API call with mock data
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          const mockBusiness = getMockBusiness(id!);
-          resolve(mockBusiness);
-        }, 300);
-      });
+      // This is disabled old mock data query
+      return null;
     },
-    enabled: !!id,
+    enabled: false, // Disabled this old query
   }) as { data: any, isLoading: boolean };
 
-  // Get navigation data
+  // Get navigation data - use real business data now
   const navigation = business ? getBusinessNavigation(id!, business.city) : null;
 
   // Handle business upgrade to tier 2 ($9.99)
