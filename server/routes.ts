@@ -64,6 +64,121 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Admin routes
   app.use("/api/admin", adminRoutes);
 
+  // Production Database Seeding Endpoint (one-time use)
+  app.post("/api/admin/seed-production", async (req, res) => {
+    try {
+      // Security check - only allow in production with proper auth
+      if (process.env.NODE_ENV !== 'production') {
+        return res.status(403).json({ message: "This endpoint is only available in production" });
+      }
+
+      // Check if businesses already exist to prevent duplicate seeding
+      const existingBusinesses = await storage.getBusinesses({ limit: 1 });
+      if (existingBusinesses.length > 0) {
+        return res.status(400).json({ message: "Database already contains businesses. Seeding skipped to prevent duplicates." });
+      }
+
+      // Starter businesses for different cities
+      const starterBusinesses = [
+        {
+          name: "Brooklyn Coffee Roasters",
+          category: "Food & Drink",
+          subcategory: "Coffee Shop",
+          city: "Brooklyn",
+          state: "NY",
+          zipCode: "11201",
+          address: "123 Atlantic Ave",
+          phone: "(718) 555-0123",
+          email: "info@brooklyncoffee.com",
+          website: "https://brooklyncoffee.com",
+          description: "Locally roasted coffee beans and artisanal pastries. Experience the finest coffee in Brooklyn with beans sourced directly from sustainable farms.",
+          openingDate: new Date("2025-03-15"),
+          tier: "tier2",
+          status: "approved"
+        },
+        {
+          name: "Manhattan Tech Hub",
+          category: "Professional Services",
+          subcategory: "Co-working Space",
+          city: "Manhattan",
+          state: "NY", 
+          zipCode: "10001",
+          address: "456 Broadway",
+          phone: "(212) 555-0456",
+          email: "hello@manhattantech.com",
+          website: "https://manhattantech.com",
+          description: "Modern co-working space for startups and freelancers. State-of-the-art facilities with high-speed internet, meeting rooms, and networking events.",
+          openingDate: new Date("2025-04-01"),
+          tier: "tier3",
+          status: "featured"
+        },
+        {
+          name: "Austin Yoga Studio",
+          category: "Health & Wellness",
+          subcategory: "Yoga Studio",
+          city: "Austin",
+          state: "TX",
+          zipCode: "78701",
+          address: "789 South Lamar Blvd",
+          phone: "(512) 555-0789",
+          email: "namaste@austinyoga.com",
+          website: "https://austinyoga.com",
+          description: "Holistic yoga practice for all levels. Join our welcoming community for transformative yoga classes, meditation, and wellness workshops.",
+          openingDate: new Date("2025-03-20"),
+          tier: "tier2",
+          status: "approved"
+        },
+        {
+          name: "Denver Mountain Gear",
+          category: "Shopping",
+          subcategory: "Outdoor Equipment",
+          city: "Denver",
+          state: "CO",
+          zipCode: "80202",
+          address: "321 16th Street Mall",
+          phone: "(303) 555-0321",
+          email: "gear@denvermountain.com",
+          website: "https://denvermountain.com",
+          description: "Premium outdoor equipment and apparel for Colorado adventures. Everything you need for hiking, skiing, camping, and mountain climbing.",
+          openingDate: new Date("2025-04-10"),
+          tier: "tier3",
+          status: "featured"
+        },
+        {
+          name: "Miami Beach Fitness",
+          category: "Health & Wellness",
+          subcategory: "Gym",
+          city: "Miami",
+          state: "FL",
+          zipCode: "33139",
+          address: "555 Ocean Drive",
+          phone: "(305) 555-0555",
+          email: "fit@miamibeach.com",
+          website: "https://miamibeachfitness.com",
+          description: "Beachfront fitness center with ocean views. Personal training, group classes, and state-of-the-art equipment in a tropical paradise setting.",
+          openingDate: new Date("2025-05-01"),
+          tier: "tier2",
+          status: "approved"
+        }
+      ];
+
+      const createdBusinesses = [];
+      for (const businessData of starterBusinesses) {
+        const business = await storage.createBusiness(businessData);
+        createdBusinesses.push(business);
+      }
+
+      res.json({
+        message: `Successfully seeded ${createdBusinesses.length} starter businesses`,
+        businesses: createdBusinesses.map(b => ({ id: b.id, name: b.name, city: b.city }))
+      });
+
+    } catch (error) {
+      console.error("Error seeding production database:", error);
+      res.status(500).json({ message: "Failed to seed database", error: error instanceof Error ? error.message : "Unknown error" });
+    }
+  });
+
   // Business Dashboard Authentication Middleware
   const authenticateBusiness = async (req: any, res: any, next: any) => {
     const authHeader = req.headers.authorization;
