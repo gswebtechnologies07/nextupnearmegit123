@@ -1,12 +1,15 @@
 import { MailService } from '@sendgrid/mail';
 
 // SendGrid email configuration
-if (!process.env.SENDGRID_API_KEY) {
-  throw new Error("SENDGRID_API_KEY environment variable must be set");
+const apiKey = process.env.SENDGRID_API_KEY;
+if (!apiKey) {
+  console.warn("SENDGRID_API_KEY environment variable not set - email functionality will be disabled");
 }
 
 const mailService = new MailService();
-mailService.setApiKey(process.env.SENDGRID_API_KEY);
+if (apiKey) {
+  mailService.setApiKey(apiKey);
+}
 
 interface EmailParams {
   to: string;
@@ -19,7 +22,7 @@ interface EmailParams {
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
     if (!process.env.SENDGRID_API_KEY) {
-      console.error('SendGrid API key is not configured');
+      console.error('SendGrid API key is not configured - skipping email send');
       return false;
     }
     
