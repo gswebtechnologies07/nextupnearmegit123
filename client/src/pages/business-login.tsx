@@ -175,12 +175,7 @@ export default function BusinessLogin() {
 
               <div className="mt-6 pt-6 border-t border-gray-200">
                 <div className="text-center text-sm text-gray-600">
-                  <p className="mb-2">Need help accessing your account?</p>
-                  <div className="space-y-1">
-                    <p><strong>Demo Credentials:</strong></p>
-                    <p>Email: joe@joespizza.com</p>
-                    <p>Password: password123</p>
-                  </div>
+                  <p>Need help accessing your account? Contact support for assistance.</p>
                 </div>
               </div>
             </CardContent>
