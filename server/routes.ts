@@ -1467,11 +1467,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(homePageCities);
     } catch (error) {
       console.error('Error fetching popular cities:', error);
-      // Fallback to hardcoded cities if database fails
-      res.json([
-        { value: "austin-tx", label: "Austin, TX" },
-        { value: "atlanta-ga", label: "Atlanta, GA" }
-      ]);
+      // Return empty array if no popular cities are found, not fallback data
+      res.json([]);
     }
   });
 

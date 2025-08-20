@@ -1364,7 +1364,7 @@ export class MemStorage implements IStorage {
       { name: "Raleigh", state: "NC", isActive: false, isLaunched: false, businessCount: 0, waitlistCount: 67 }
     ];
 
-    sampleCities.forEach(cityData => {
+    sampleCities.forEach((cityData, index) => {
       const city: City = {
         id: randomUUID(),
         name: cityData.name,
@@ -1376,7 +1376,9 @@ export class MemStorage implements IStorage {
         businessCount: cityData.businessCount,
         addedBy: "system",
         createdAt: new Date(),
-        updatedAt: new Date()
+        updatedAt: new Date(),
+        isPopular: index < 2, // Make first 2 cities (Atlanta, Austin) popular by default
+        popularOrder: index < 2 ? index + 1 : null
       };
       this.cities.set(city.id, city);
     });
@@ -2309,8 +2311,26 @@ export class DatabaseStorage implements IStorage {
     return await this.getCalculatedStats();
   }
 
-  async getCities(): Promise<any[]> {
-    return [];
+  async getCities(): Promise<City[]> {
+    try {
+      return await db.select().from(cities).orderBy(cities.name);
+    } catch (error) {
+      console.error('Error fetching cities:', error);
+      return [];
+    }
+  }
+
+  async getPopularCities(): Promise<City[]> {
+    try {
+      return await db
+        .select()
+        .from(cities)
+        .where(eq(cities.isPopular, true))
+        .orderBy(cities.popularOrder || sql`0`);
+    } catch (error) {
+      console.error('Error fetching popular cities:', error);
+      return [];
+    }
   }
 
   async createCity(city: any): Promise<any> {
