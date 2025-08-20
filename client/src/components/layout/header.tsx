@@ -71,6 +71,7 @@ export default function Header() {
                     className="py-2 text-sm rounded-lg bg-gray-50 w-full"
                     showButton={false}
                     simpleMode={true}
+                    noDefault={true}
                   />
                 </div>
               ) : (
@@ -138,6 +139,7 @@ export default function Header() {
                     className="py-2 text-sm rounded-lg bg-gray-50 w-full"
                     showButton={false}
                     simpleMode={true}
+                    noDefault={true}
                   />
                 </div>
               ) : (
