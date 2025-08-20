@@ -1134,22 +1134,35 @@ router.post('/subcategories', async (req, res) => {
       return res.status(400).json({ error: 'Subcategory name and category ID are required' });
     }
 
-    // Get the parent category name
-    const parentCategory = await db.select()
-      .from(categories)
-      .where(eq(categories.id, categoryId))
-      .limit(1);
-
-    if (parentCategory.length === 0) {
+    // Since categoryId from frontend might be a sequential number, 
+    // we need to get the category name from our data structure first
+    const { Pool } = await import('@neondatabase/serverless');
+    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    
+    const { rows: categoryData } = await pool.query(`
+      SELECT DISTINCT category
+      FROM categories 
+      WHERE is_active = true
+      ORDER BY category ASC
+    `);
+    
+    await pool.end();
+    
+    // Convert categoryId (sequential number) to actual category name
+    const categoryIndex = parseInt(categoryId) - 1;
+    
+    if (categoryIndex < 0 || categoryIndex >= categoryData.length) {
       return res.status(400).json({ error: 'Parent category not found' });
     }
+    
+    const parentCategoryName = categoryData[categoryIndex].category;
 
     // Generate a slug from the subcategory name
     const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
     // Insert the new subcategory into the database
     const result = await db.insert(categories).values({
-      category: parentCategory[0].category, // Use parent category name
+      category: parentCategoryName, // Use parent category name
       subcategory: name.trim(),
       slug: slug,
       isPopular: false,
@@ -1160,7 +1173,7 @@ router.post('/subcategories', async (req, res) => {
       id: result[0].id,
       name: name.trim(),
       categoryId,
-      categoryName: parentCategory[0].category,
+      categoryName: parentCategoryName,
       isPopular: false,
       businessCount: 0,
       isActive: true
