@@ -35,6 +35,128 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Building2, MapPin, Calendar, DollarSign, User } from 'lucide-react';
 
+// Business categories matching the project structure
+const BUSINESS_CATEGORIES = [
+  // Food & Drink
+  'Restaurants',
+  'Cafés & Coffee Shops',
+  'Juice Bars & Smoothies',
+  'Bakeries & Dessert Shops',
+  'Fast Food & Takeout',
+  'Fine Dining',
+  'Bars & Pubs',
+  'Breweries',
+  'Wineries',
+  'Food Trucks',
+  'Supermarkets & Specialty Grocers',
+  
+  // Health & Wellness
+  'Gyms & Fitness Centers',
+  'Yoga & Pilates Studios',
+  'Martial Arts & Boxing Gyms',
+  'Physical Therapy Clinics',
+  'Chiropractors',
+  'Nutritionists & Diet Centers',
+  'Spas & Wellness Centers',
+  'Meditation Centers',
+  'Holistic Health Clinics',
+  
+  // Beauty & Grooming
+  'Hair Salons',
+  'Barber Shops',
+  'Nail Salons',
+  'Day Spas',
+  'Massage Therapy',
+  'Skin Care Clinics',
+  'Cosmetic Clinics',
+  'Makeup Studios',
+  'Tanning Salons',
+  
+  // Retail & Shopping
+  'Clothing Boutiques',
+  'Shoe Stores',
+  'Jewelry Stores',
+  'Bookstores',
+  'Electronics Stores',
+  'Furniture Stores',
+  'Home Goods & Decor',
+  'Toy Stores',
+  'Sporting Goods Stores',
+  'Thrift & Vintage Shops',
+  'Shopping Malls',
+  'Pet Supply Stores',
+  'Gas Stations',
+  
+  // Events & Experiences
+  'Concerts & Live Music',
+  'Festivals & Fairs',
+  'Farmers Markets',
+  'Art Galleries & Exhibitions',
+  'Theater & Performing Arts',
+  'Sports Games & Tournaments',
+  'Pop-Up Shops',
+  'Conferences & Conventions',
+  'Networking Events',
+  'Comedy Shows',
+  'Nightclubs & Dance Venues',
+  
+  // Home & Local Services
+  'Cleaning Companies',
+  'Plumbers',
+  'Electricians',
+  'General Contractors',
+  'Moving Companies',
+  'Real Estate Offices',
+  'Storage Facilities',
+  'Landscaping & Lawn Care',
+  'Pest Control',
+  'Car Washes & Auto Detailers',
+  'Auto Repair Shops',
+  'Handyman Services',
+  
+  // Professional Services
+  'Law Firms',
+  'Accounting & Tax Services',
+  'Financial Advisors',
+  'Marketing Agencies',
+  'Business Consultants',
+  'IT & Tech Services',
+  'Printing & Copy Shops',
+  'Coworking Spaces',
+  'Staffing Agencies',
+  
+  // Kids & Education
+  'Preschools & Daycares',
+  'Tutoring Centers',
+  'Music Schools',
+  'Art Schools',
+  'Dance Schools',
+  'Martial Arts for Kids',
+  'Toy & Hobby Shops',
+  'After-School Programs',
+  'Summer Camps',
+  
+  // Pets
+  'Veterinary Clinics',
+  'Pet Groomers',
+  'Dog Daycare & Boarding',
+  'Pet Training Centers',
+  'Pet Stores & Boutiques',
+  'Animal Shelters & Adoption Centers',
+  
+  // Entertainment & Leisure
+  'Movie Theaters',
+  'Bowling Alleys',
+  'Escape Rooms',
+  'Arcades',
+  'Golf Courses & Mini Golf',
+  'Amusement Parks',
+  'Water Parks',
+  'Museums',
+  'Zoos & Aquariums',
+  'Clubs (Social or Private)',
+];
+
 // Business creation form schema
 const businessFormSchema = z.object({
   name: z.string().min(2, 'Business name must be at least 2 characters'),
@@ -181,10 +303,21 @@ export default function ManualBusinessCreation() {
                     name="businessType"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Business Type</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., Italian Restaurant" {...field} data-testid="input-business-type" />
-                        </FormControl>
+                        <FormLabel>Business Category</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger data-testid="select-business-type">
+                              <SelectValue placeholder="Select business category" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent className="max-h-[300px]">
+                            {BUSINESS_CATEGORIES.map((category) => (
+                              <SelectItem key={category} value={category}>
+                                {category}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
