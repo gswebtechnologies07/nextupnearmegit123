@@ -46,6 +46,7 @@ import StatisticsManagement from "@/components/admin/statistics-management";
 import UserManagement from "@/components/admin/user-management";
 import PaymentManagement from "@/components/admin/payment-management";
 import StaticContentManagement from "@/components/admin/static-content-management";
+import CitiesManagement from "@/components/admin/cities-management";
 
 interface BusinessListing {
   id: string;
@@ -598,7 +599,7 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="cities">
-            <PopularCitiesManagement />
+            <CitiesManagement />
           </TabsContent>
 
           <TabsContent value="analytics">

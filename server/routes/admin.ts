@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { db } from '../db';
-import { businesses, weeklyDigests, featuredAlerts, cities, insertCitySchema, staticContent } from '@shared/schema';
+import { businesses, weeklyDigests, featuredAlerts, cities, insertCitySchema, staticContent, categories, adminAccounts } from '@shared/schema';
 import { eq, and, sql, count, ilike, or, desc } from 'drizzle-orm';
 import { statusManager } from '../status-manager';
 import { sendAdminPasswordResetEmail } from '../email';
@@ -817,19 +817,115 @@ router.get('/all-cities', async (req, res) => {
   }
 });
 
-router.post('/cities/add', async (req, res) => {
+// Comprehensive City Management API Endpoints
+router.post('/cities', async (req, res) => {
   try {
-    const cityData = insertCitySchema.parse(req.body);
+    const { name, state, adminNotes } = req.body;
+    
+    if (!name || !state) {
+      return res.status(400).json({ error: 'City name and state are required' });
+    }
+    
+    // Check for duplicate city
+    const existingCity = await db
+      .select()
+      .from(cities)
+      .where(and(
+        eq(cities.name, name),
+        eq(cities.state, state)
+      ))
+      .limit(1);
+      
+    if (existingCity.length > 0) {
+      return res.status(409).json({ error: 'City already exists' });
+    }
     
     const [newCity] = await db
       .insert(cities)
-      .values(cityData)
+      .values({
+        name,
+        state,
+        isActive: true,
+        isLaunched: false,
+        isPopular: false,
+        popularOrder: 0,
+        businessCount: 0,
+        waitlistCount: 0,
+        isApproved: true,
+        approvedBy: 'admin',
+        approvedAt: new Date(),
+        submissionSource: 'manual',
+        adminNotes: adminNotes || null,
+        addedBy: 'admin'
+      })
       .returning();
     
     res.json(newCity);
   } catch (error) {
     console.error('Error adding city:', error);
     res.status(500).json({ error: 'Failed to add city' });
+  }
+});
+
+router.put('/cities/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updateData = req.body;
+    
+    // Remove fields that shouldn't be updated directly
+    const { id: _, createdAt, ...cleanData } = updateData;
+    
+    const [updatedCity] = await db
+      .update(cities)
+      .set({
+        ...cleanData,
+        updatedAt: new Date()
+      })
+      .where(eq(cities.id, id))
+      .returning();
+    
+    if (!updatedCity) {
+      return res.status(404).json({ error: 'City not found' });
+    }
+    
+    res.json(updatedCity);
+  } catch (error) {
+    console.error('Error updating city:', error);
+    res.status(500).json({ error: 'Failed to update city' });
+  }
+});
+
+router.delete('/cities/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    // Check if city has businesses
+    const cityBusinessCount = await db
+      .select({ count: count() })
+      .from(businesses)
+      .where(eq(businesses.city, 
+        sql`(SELECT name FROM ${cities} WHERE id = ${id})`
+      ));
+      
+    if (cityBusinessCount[0]?.count > 0) {
+      return res.status(409).json({ 
+        error: 'Cannot delete city with existing businesses' 
+      });
+    }
+    
+    const [deletedCity] = await db
+      .delete(cities)
+      .where(eq(cities.id, id))
+      .returning();
+    
+    if (!deletedCity) {
+      return res.status(404).json({ error: 'City not found' });
+    }
+    
+    res.json({ success: true, message: 'City deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting city:', error);
+    res.status(500).json({ error: 'Failed to delete city' });
   }
 });
 
