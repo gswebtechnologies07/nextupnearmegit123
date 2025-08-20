@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Calendar, Share2, ChevronDown, Bell, Heart } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useLocation } from "wouter";
 import { DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 import { useQuery } from "@tanstack/react-query";
@@ -119,7 +119,7 @@ const RECENTLY_OPENED = [
 ];
 
 export default function JustOpened() {
-  const [selectedCity, setSelectedCity] = useState('all'); // Start with 'all' to show all businesses
+  const [selectedCity, setSelectedCity] = useState(''); // Will be set to first popular city
   const [, setLocation] = useLocation();
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [notificationModalOpen, setNotificationModalOpen] = useState(false);
@@ -133,6 +133,13 @@ export default function JustOpened() {
     staleTime: 0, // Always fetch fresh data
     gcTime: 0, // Don't cache
   });
+
+  // Set first popular city as default when data loads
+  useEffect(() => {
+    if (popularCities.length > 0 && !selectedCity) {
+      setSelectedCity(popularCities[0].value);
+    }
+  }, [popularCities, selectedCity]);
 
   const handleShare = (business: typeof RECENTLY_OPENED[0]) => {
     setSelectedBusiness(business);

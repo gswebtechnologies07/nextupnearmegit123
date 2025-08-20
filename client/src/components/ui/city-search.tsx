@@ -198,9 +198,12 @@ export default function CitySearch({
     gcTime: 0,
   });
 
-  // Set first popular city as default when data loads
+  // Track if this is initial load to set default
+  const [hasSetDefault, setHasSetDefault] = useState(false);
+
+  // Set first popular city as default when data loads (only once)
   useEffect(() => {
-    if (popularCities.length > 0 && !selectedCity && !query) {
+    if (popularCities.length > 0 && !hasSetDefault && !query && !selectedCity) {
       const firstCity = popularCities[0];
       const cityName = firstCity.label.split(', ')[0];
       const stateCode = firstCity.label.split(', ')[1];
@@ -208,11 +211,12 @@ export default function CitySearch({
       
       setSelectedCity(defaultCity);
       setQuery(`${cityName}, ${stateCode}`);
+      setHasSetDefault(true);
       // Don't show suggestions for default selection
       setShowSuggestions(false);
       setSuggestions([]);
     }
-  }, [popularCities, selectedCity, query]);
+  }, [popularCities, hasSetDefault, query, selectedCity]);
 
   // Use both local filtering and API search for better results
   const { data: apiSuggestions } = useQuery({
@@ -317,6 +321,7 @@ export default function CitySearch({
                   setSelectedCity(null);
                   setShowSuggestions(false);
                   setSuggestions([]);
+                  setHasSetDefault(false); // Allow default to be set again if needed
                 }}
                 className="absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                 data-testid="button-clear-search"

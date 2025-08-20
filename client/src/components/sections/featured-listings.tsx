@@ -4,7 +4,7 @@ import { MapPin, Calendar, Star, Heart, Share2, Bell } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 import ShareModal from "@/components/ui/share-modal";
 import NotificationModal from "@/components/ui/notification-modal";
@@ -96,7 +96,7 @@ const FEATURED_BUSINESSES = [
 ];
 
 export default function FeaturedListings() {
-  const [selectedCity, setSelectedCity] = useState('all');
+  const [selectedCity, setSelectedCity] = useState(''); // Will be set to first popular city
   const [, setLocation] = useLocation();
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [notificationModalOpen, setNotificationModalOpen] = useState(false);
@@ -124,6 +124,13 @@ export default function FeaturedListings() {
     staleTime: 0, // Always fetch fresh data
     gcTime: 0, // Don't cache
   });
+
+  // Set first popular city as default when data loads
+  useEffect(() => {
+    if (popularCities.length > 0 && !selectedCity) {
+      setSelectedCity(popularCities[0].value);
+    }
+  }, [popularCities, selectedCity]);
 
   const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery<typeof FEATURED_BUSINESSES>({
     queryKey: ['/api/businesses/featured'],
