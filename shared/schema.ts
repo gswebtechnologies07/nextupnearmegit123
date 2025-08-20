@@ -432,6 +432,25 @@ export const insertCityWaitlistSchema = createInsertSchema(cityWaitlist).omit({
   createdAt: true,
 });
 
+export const insertEmailLogSchema = createInsertSchema(emailLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAlertConfigSchema = createInsertSchema(alertConfigs).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  lastTriggeredAt: true,
+});
+
+export const insertEmailTemplateSchema = createInsertSchema(emailTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  lastUsedAt: true,
+});
+
 export const insertAdminAccountSchema = createInsertSchema(adminAccounts).omit({
   id: true,
   createdAt: true,
@@ -461,5 +480,11 @@ export type InsertDuplicateFlag = z.infer<typeof insertDuplicateFlagSchema>;
 export type DuplicateFlag = typeof duplicateFlags.$inferSelect;
 export type InsertSubmissionRateLimit = z.infer<typeof insertSubmissionRateLimitSchema>;
 export type SubmissionRateLimit = typeof submissionRateLimit.$inferSelect;
+export type InsertEmailLog = z.infer<typeof insertEmailLogSchema>;
+export type EmailLog = typeof emailLogs.$inferSelect;
+export type InsertAlertConfig = z.infer<typeof insertAlertConfigSchema>;
+export type AlertConfig = typeof alertConfigs.$inferSelect;
+export type InsertEmailTemplate = z.infer<typeof insertEmailTemplateSchema>;
+export type EmailTemplate = typeof emailTemplates.$inferSelect;
 export type InsertAdminAccount = z.infer<typeof insertAdminAccountSchema>;
 export type AdminAccount = typeof adminAccounts.$inferSelect;
