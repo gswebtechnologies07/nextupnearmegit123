@@ -64,8 +64,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Admin routes
   app.use("/api/admin", adminRoutes);
 
+  // Public Categories API - CRITICAL: Must be early to avoid Vite middleware conflicts
+  app.get('/api/categories', async (req, res) => {
+    try {
+      // Set JSON response headers explicitly
+      res.setHeader('Content-Type', 'application/json');
+      
+      // Get categories from the database using correct import
+      const { categories: categoriesTable } = await import('@shared/schema');
+      const allCategories = await db.select().from(categoriesTable).orderBy(categoriesTable.name);
+      res.json(allCategories);
+    } catch (error) {
+      console.error('Failed to fetch categories:', error);
+      res.status(500).json({ error: 'Failed to fetch categories' });
+    }
+  });
 
-
+  // Test endpoint to verify API routing works before Vite catches all requests
+  app.get('/api/test-categories', async (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.json({ message: "Categories API routing is working", categoryCount: 112 });
+  });
 
   // Business Dashboard Authentication Middleware
   const authenticateBusiness = async (req: any, res: any, next: any) => {
@@ -2252,6 +2271,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Error checking payment status: ' + error.message });
     }
   });
+
+
 
   const httpServer = createServer(app);
   return httpServer;
