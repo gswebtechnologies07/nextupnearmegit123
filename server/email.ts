@@ -58,6 +58,95 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
   }
 }
 
+// Test email function for verifying email setup
+export async function sendTestEmail(toEmail: string): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>NextUpNearMe Email Test</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+        .content { padding: 20px; background: #f9f9f9; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 15px; border-radius: 5px; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 12px; margin-top: 20px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎉 Email System Test</h1>
+          <p>NextUpNearMe Email Service</p>
+        </div>
+        
+        <div class="content">
+          <div class="success">
+            <strong>✅ Email System Working!</strong><br>
+            Your MailerSend configuration is working correctly.
+          </div>
+          
+          <p>This is a test email to confirm your NextUpNearMe email notifications are set up properly.</p>
+          
+          <p><strong>Email Capabilities Ready:</strong></p>
+          <ul>
+            <li>Business submission confirmations</li>
+            <li>Approval notifications</li>
+            <li>Weekly performance reports</li>
+            <li>Password reset emails</li>
+            <li>Admin notifications</li>
+            <li>User alerts and notifications</li>
+          </ul>
+          
+          <p>If you're seeing this email, your email system is ready to send notifications to users and businesses!</p>
+          
+          <p><strong>Note:</strong> If you're on a MailerSend trial account, emails can only be sent to your verified email address. To send to any email, verify your domain in the MailerSend dashboard.</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Email System Test<br>
+          Generated on ${new Date().toLocaleString()}</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  const text = `
+    NextUpNearMe Email System Test
+    
+    ✅ Email System Working!
+    Your MailerSend configuration is working correctly.
+    
+    This is a test email to confirm your NextUpNearMe email notifications are set up properly.
+    
+    Email Capabilities Ready:
+    - Business submission confirmations
+    - Approval notifications  
+    - Weekly performance reports
+    - Password reset emails
+    - Admin notifications
+    - User alerts and notifications
+    
+    If you're seeing this email, your email system is ready to send notifications to users and businesses!
+    
+    Note: If you're on a MailerSend trial account, emails can only be sent to your verified email address. 
+    To send to any email, verify your domain in the MailerSend dashboard.
+    
+    Generated on ${new Date().toLocaleString()}
+  `;
+
+  return sendEmail({
+    to: toEmail,
+    from: 'hello@nextupnearme.com',
+    subject: '✅ NextUpNearMe Email System Test - Working!',
+    html,
+    text,
+  });
+}
+
 // ADMIN EMAILS
 
 // Admin Password Reset
