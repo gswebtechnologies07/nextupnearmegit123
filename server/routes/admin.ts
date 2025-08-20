@@ -769,6 +769,69 @@ router.post('/categories', async (req, res) => {
   }
 });
 
+router.post('/subcategories', async (req, res) => {
+  try {
+    const { name, categoryId } = req.body;
+    const newSubcategory = {
+      id: Date.now().toString(),
+      name,
+      categoryId,
+      categoryName: 'Category Name', // Would be looked up from DB
+      isPopular: false,
+      businessCount: 0,
+      isActive: true
+    };
+    res.json(newSubcategory);
+  } catch (error) {
+    console.error('Error creating subcategory:', error);
+    res.status(500).json({ error: 'Failed to create subcategory' });
+  }
+});
+
+router.post('/categories/:id/toggle-popular', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isPopular } = req.body;
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error toggling category popular status:', error);
+    res.status(500).json({ error: 'Failed to toggle category status' });
+  }
+});
+
+router.post('/subcategories/:id/toggle-popular', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isPopular } = req.body;
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error toggling subcategory popular status:', error);
+    res.status(500).json({ error: 'Failed to toggle subcategory status' });
+  }
+});
+
+router.post('/categories/:id/toggle-active', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error toggling category active status:', error);
+    res.status(500).json({ error: 'Failed to toggle category status' });
+  }
+});
+
+router.post('/subcategories/:id/toggle-active', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error toggling subcategory active status:', error);
+    res.status(500).json({ error: 'Failed to toggle subcategory status' });
+  }
+});
+
 // Featured Slot Management Routes
 router.get('/featured-slots', async (req, res) => {
   try {
@@ -805,6 +868,27 @@ router.post('/featured-slots/assign', async (req, res) => {
   } catch (error) {
     console.error('Error assigning slot:', error);
     res.status(500).json({ error: 'Failed to assign slot' });
+  }
+});
+
+router.post('/featured-slots/:id/release', async (req, res) => {
+  try {
+    const { id } = req.params;
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error releasing slot:', error);
+    res.status(500).json({ error: 'Failed to release slot' });
+  }
+});
+
+router.post('/featured-slots/:id/extend-hold', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { hours } = req.body;
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error extending hold:', error);
+    res.status(500).json({ error: 'Failed to extend hold' });
   }
 });
 
@@ -861,6 +945,207 @@ router.put('/content/home', async (req, res) => {
   } catch (error) {
     console.error('Error updating home content:', error);
     res.status(500).json({ error: 'Failed to update home content' });
+  }
+});
+
+router.put('/content/pages/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const content = req.body;
+    // Implement page content update logic
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error updating page content:', error);
+    res.status(500).json({ error: 'Failed to update page content' });
+  }
+});
+
+// Statistics Management Routes
+router.get('/statistics', async (req, res) => {
+  try {
+    const statistics = [
+      {
+        key: 'totalListings',
+        label: 'Total Listings',
+        value: 247,
+        isManual: false,
+        description: 'All businesses and events submitted to the platform'
+      },
+      {
+        key: 'liveListings', 
+        label: 'Live Listings',
+        value: 189,
+        isManual: false,
+        description: 'Currently active and approved listings'
+      },
+      {
+        key: 'featuredListings',
+        label: 'Featured Listings', 
+        value: 23,
+        isManual: false,
+        description: 'Tier 3 premium featured businesses'
+      },
+      {
+        key: 'totalCities',
+        label: 'Cities Covered',
+        value: 12,
+        isManual: true,
+        description: 'Cities where we have business listings'
+      },
+      {
+        key: 'launchedCities',
+        label: 'Launched Cities',
+        value: 3,
+        isManual: true,
+        description: 'Cities that are officially launched and active'
+      },
+      {
+        key: 'totalSubscribers',
+        label: 'Email Subscribers',
+        value: 1420,
+        isManual: false,
+        description: 'Users subscribed to weekly digest emails'
+      },
+      {
+        key: 'totalUsers',
+        label: 'Registered Users',
+        value: 89,
+        isManual: false,
+        description: 'Users with business dashboard accounts'
+      }
+    ];
+    res.json(statistics);
+  } catch (error) {
+    console.error('Error fetching statistics:', error);
+    res.status(500).json({ error: 'Failed to fetch statistics' });
+  }
+});
+
+router.put('/statistics/:key', async (req, res) => {
+  try {
+    const { key } = req.params;
+    const { value, isManual } = req.body;
+    // Implement statistics update logic
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error updating statistic:', error);
+    res.status(500).json({ error: 'Failed to update statistic' });
+  }
+});
+
+router.post('/statistics/:key/toggle-mode', async (req, res) => {
+  try {
+    const { key } = req.params;
+    const { isManual } = req.body;
+    // Implement mode toggle logic
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error toggling statistics mode:', error);
+    res.status(500).json({ error: 'Failed to toggle statistics mode' });
+  }
+});
+
+// User Management Routes
+router.get('/users', async (req, res) => {
+  try {
+    const { search, status, tier } = req.query;
+    
+    // Mock user data - replace with real database queries
+    let users = [
+      {
+        id: '1',
+        email: 'john@atlantabistro.com',
+        firstName: 'John',
+        lastName: 'Smith',
+        businessCount: 1,
+        tier3BusinessCount: 1,
+        hasLoginAccess: true,
+        lastLoginAt: '2025-08-19T10:30:00Z',
+        createdAt: '2025-08-15T09:00:00Z',
+        status: 'active'
+      },
+      {
+        id: '2',
+        email: 'sarah@quickcoffee.com',
+        firstName: 'Sarah',
+        lastName: 'Johnson',
+        businessCount: 1,
+        tier3BusinessCount: 0,
+        hasLoginAccess: false,
+        lastLoginAt: null,
+        createdAt: '2025-08-18T14:15:00Z',
+        status: 'active'
+      },
+      {
+        id: '3',
+        email: 'mike@newgym.com',
+        firstName: 'Mike',
+        lastName: 'Davis',
+        businessCount: 1,
+        tier3BusinessCount: 1,
+        hasLoginAccess: true,
+        lastLoginAt: '2025-08-18T16:45:00Z',
+        createdAt: '2025-08-16T11:30:00Z',
+        status: 'active'
+      }
+    ];
+
+    // Apply filters
+    if (search) {
+      const searchLower = search.toString().toLowerCase();
+      users = users.filter(user => 
+        user.email.toLowerCase().includes(searchLower) ||
+        (user.firstName && user.firstName.toLowerCase().includes(searchLower)) ||
+        (user.lastName && user.lastName.toLowerCase().includes(searchLower))
+      );
+    }
+
+    if (status && status !== 'all') {
+      users = users.filter(user => user.status === status);
+    }
+
+    if (tier && tier !== 'all') {
+      switch (tier) {
+        case 'tier3':
+          users = users.filter(user => user.tier3BusinessCount > 0);
+          break;
+        case 'with-businesses':
+          users = users.filter(user => user.businessCount > 0);
+          break;
+        case 'no-businesses':
+          users = users.filter(user => user.businessCount === 0);
+          break;
+      }
+    }
+
+    res.json(users);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ error: 'Failed to fetch users' });
+  }
+});
+
+router.post('/users/:id/toggle-login', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { hasAccess } = req.body;
+    // Implement login access toggle logic
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error toggling user login access:', error);
+    res.status(500).json({ error: 'Failed to toggle login access' });
+  }
+});
+
+router.put('/users/:id/status', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+    // Implement user status update logic
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error updating user status:', error);
+    res.status(500).json({ error: 'Failed to update user status' });
   }
 });
 
