@@ -2,6 +2,6 @@
   <!-- Background circle -->
   <circle cx="16" cy="16" r="16" fill="#00BFA6"/>
   
-  <!-- Letter N -->
-  <path d="M9 24V8H12.5L19.5 18.5V8H23V24H19.5L12.5 13.5V24H9Z" fill="white"/>
+  <!-- NUM text -->
+  <text x="16" y="20" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-size="8" font-weight="bold">NUM</text>
 </svg>
