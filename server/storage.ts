@@ -35,6 +35,7 @@ export interface IStorage {
     isFeatured?: boolean;
     isJustOpened?: boolean;
     limit?: number;
+    sortBy?: string; // "recent", "featured", "soonest", etc.
   }): Promise<Business[]>;
   createBusiness(business: InsertBusiness): Promise<Business>;
   updateBusiness(id: string, updates: Partial<Business>): Promise<Business | undefined>;
@@ -222,7 +223,13 @@ export class MemStorage implements IStorage {
     const pastDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000); // 7 days ago
     const recentlyOpened = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000); // 3 days ago
     
-    // Featured businesses
+    // Create different listDate values for testing enhanced sorting
+    const listDate1 = new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000); // 1 day ago
+    const listDate2 = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000); // 2 days ago  
+    const listDate3 = new Date(now.getTime() - 4 * 24 * 60 * 60 * 1000); // 4 days ago
+    const listDate4 = new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000); // 5 days ago
+    
+    // Featured businesses (should always appear first regardless of sort)
     this.businesses.set("1", {
       id: "1",
       name: "Joe's Pizza",
@@ -244,7 +251,7 @@ export class MemStorage implements IStorage {
       status: "approved",
       listingType: "business",
       tier: "tier3",
-      isFeatured: true,
+      isFeatured: true, // FEATURED - should appear first
       isJustOpened: false,
       isSponsored: false,
       isVerified: true,
@@ -257,7 +264,8 @@ export class MemStorage implements IStorage {
         "/images/joespizza3.jpg"
       ],
       specialOffers: "Grand opening special: 20% off all pizzas",
-      submittedAt: now,
+      submittedAt: listDate3, // Older submission
+      listDate: listDate1, // Most recent list date (should be top featured)
       expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Joe Smith",
       ownerEmail: "joe@joespizza.com",
@@ -291,17 +299,32 @@ export class MemStorage implements IStorage {
       status: "approved",
       listingType: "business",
       tier: "tier3",
-      isFeatured: true,
+      isFeatured: true, // FEATURED - should appear at top
       isJustOpened: false,
       images: [],
       specialOffers: "First month free for early members",
-      submittedAt: now,
+      submittedAt: listDate2,
+      listDate: listDate2, // Older list date than Joe's Pizza (should be 2nd featured)
       expiresAt: new Date(futureDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Sarah Johnson",
       ownerEmail: "sarah@sweatsociety.com",
       businessPassword: "hashed_business123",
       businessLoginCreated: true,
-      lastLoginAt: new Date(now.getTime() - 4 * 60 * 60 * 1000) // 4 hours ago
+      lastLoginAt: new Date(now.getTime() - 4 * 60 * 60 * 1000), // 4 hours ago
+      isSponsored: false,
+      isVerified: true,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: now,
+      categoryFlagged: false,
+      automaticTransitions: true,
+      analytics: {
+        views: 892,
+        clicks: 67,
+        follows: 18,
+        weeklyGrowth: 8.3
+      },
+      extendedVisibilityDays: 30
     });
 
     this.businesses.set("3", {
@@ -334,10 +357,12 @@ export class MemStorage implements IStorage {
     });
 
     // Recently opened businesses
+    // Non-featured business - should appear after featured businesses, sorted by listDate
     this.businesses.set("4", {
       id: "4",
       name: "Sweet Roots Café",
       description: null, // Free tier - no description
+      genericDescription: "Restaurant serving healthy meals and fresh ingredients",
       category: "Restaurant",
       address: "321 Elm Street",
       city: "Atlanta",
@@ -350,14 +375,23 @@ export class MemStorage implements IStorage {
       status: "approved",
       listingType: "business",
       tier: "free",
-      isFeatured: false,
+      isFeatured: false, // NOT FEATURED - should appear after featured businesses
       isJustOpened: true,
+      isSponsored: false,
+      isVerified: false,
+      flagCount: 0,
+      flagReasons: [],
+      lastStatusChange: pastDate,
       images: [],
       specialOffers: null, // Free tier - no special offers
       submittedAt: new Date(pastDate.getTime() - 7 * 24 * 60 * 60 * 1000),
+      listDate: listDate3, // Should be 2nd non-featured (older list date than business 3)
       expiresAt: new Date(pastDate.getTime() + 30 * 24 * 60 * 60 * 1000),
       ownerName: "Lisa Wong",
-      ownerEmail: "lisa@sweetroots.com"
+      ownerEmail: "lisa@sweetroots.com",
+      categoryFlagged: false,
+      automaticTransitions: true,
+      extendedVisibilityDays: 60
     });
 
     this.businesses.set("5", {
@@ -776,6 +810,7 @@ export class MemStorage implements IStorage {
     isFeatured?: boolean;
     isJustOpened?: boolean;
     limit?: number;
+    sortBy?: string;
   } = {}): Promise<Business[]> {
     let businesses = Array.from(this.businesses.values());
 
@@ -803,11 +838,56 @@ export class MemStorage implements IStorage {
       businesses = businesses.filter(b => b.isJustOpened === filters.isJustOpened);
     }
 
-    // Sort by featured first, then by submission date
+    // Enhanced sorting logic with featured businesses always at top priority
     businesses.sort((a, b) => {
+      // PRIORITY 1: Featured businesses always come first regardless of sort option
       if (a.isFeatured && !b.isFeatured) return -1;
       if (!a.isFeatured && b.isFeatured) return 1;
-      return new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
+      
+      // PRIORITY 2: Apply secondary sorting for non-featured or between featured
+      const sortBy = filters.sortBy || "recent";
+      
+      switch (sortBy) {
+        case "recent":
+          // Most recent list dates first (use listDate if available, fallback to submittedAt)
+          const dateA = a.listDate || a.submittedAt;
+          const dateB = b.listDate || b.submittedAt;
+          return new Date(dateB).getTime() - new Date(dateA).getTime();
+          
+        case "featured":
+          // Already handled by priority 1, so use list date as secondary
+          const featuredDateA = a.listDate || a.submittedAt;
+          const featuredDateB = b.listDate || b.submittedAt;
+          return new Date(featuredDateB).getTime() - new Date(featuredDateA).getTime();
+          
+        case "just-opened":
+          // Recently opened first, then by opening date
+          if (a.isJustOpened && !b.isJustOpened) return -1;
+          if (!a.isJustOpened && b.isJustOpened) return 1;
+          
+          // Both just opened or both not, sort by opening date (most recent first)
+          const openingA = a.openingDate ? new Date(a.openingDate) : new Date(0);
+          const openingB = b.openingDate ? new Date(b.openingDate) : new Date(0);
+          return openingB.getTime() - openingA.getTime();
+          
+        case "soonest":
+          // Soonest opening dates first (future dates only)
+          const now = new Date();
+          const soonestA = a.openingDate ? new Date(a.openingDate) : new Date("2099-12-31");
+          const soonestB = b.openingDate ? new Date(b.openingDate) : new Date("2099-12-31");
+          
+          // Only consider future dates for "soonest" sorting
+          const futureA = soonestA > now ? soonestA : new Date("2099-12-31");
+          const futureB = soonestB > now ? soonestB : new Date("2099-12-31");
+          
+          return futureA.getTime() - futureB.getTime();
+          
+        default:
+          // Fallback to most recent list date
+          const defaultDateA = a.listDate || a.submittedAt;
+          const defaultDateB = b.listDate || b.submittedAt;
+          return new Date(defaultDateB).getTime() - new Date(defaultDateA).getTime();
+      }
     });
 
     if (filters.limit) {

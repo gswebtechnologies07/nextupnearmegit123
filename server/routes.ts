@@ -187,7 +187,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("GET /api/businesses - checking database...");
       console.log("Query params:", req.query);
       
-      const { city, category, status, isFeatured, isJustOpened, limit } = req.query;
+      const { city, category, status, isFeatured, isJustOpened, limit, sortBy } = req.query;
       
       const filters = {
         city: city as string,
@@ -196,6 +196,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isFeatured: isFeatured === "true" ? true : isFeatured === "false" ? false : undefined,
         isJustOpened: isJustOpened === "true" ? true : isJustOpened === "false" ? false : undefined,
         limit: limit ? parseInt(limit as string) : undefined,
+        sortBy: sortBy as string || "recent", // Default to recent (listDate desc, featured first)
       };
 
       console.log("Applied filters:", filters);

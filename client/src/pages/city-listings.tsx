@@ -569,6 +569,11 @@ export default function CityListings() {
         params.append('city', actualCityName);
       }
       
+      // Add sorting parameter
+      if (sortBy) {
+        params.append('sortBy', sortBy);
+      }
+      
       // Debug logging
       console.log('Frontend city query:', {
         cityName,

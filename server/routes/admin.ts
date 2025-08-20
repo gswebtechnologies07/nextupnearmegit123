@@ -1,10 +1,96 @@
 import { Router } from 'express';
 import { db } from '../db';
-import { businesses, weeklyDigests, featuredAlerts, cities, insertCitySchema } from '@shared/schema';
-import { eq, and, sql, count, ilike, or } from 'drizzle-orm';
+import { businesses, weeklyDigests, featuredAlerts, cities, insertCitySchema, staticContent } from '@shared/schema';
+import { eq, and, sql, count, ilike, or, desc } from 'drizzle-orm';
 import { statusManager } from '../status-manager';
+import { sendAdminPasswordResetEmail } from '../email';
 
 const router = Router();
+
+// Admin Authentication & Password Management
+const ADMIN_CREDENTIALS = {
+  admin: 'admin123',
+  nextupnearme: 'NextUp2024!'
+};
+
+const ADMIN_EMAILS = {
+  admin: 'admin@nextupnearme.com',
+  nextupnearme: 'hello@nextupnearme.com'
+};
+
+// Admin login endpoint
+router.post('/login', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    
+    if (!username || !password) {
+      return res.status(400).json({ success: false, message: 'Username and password are required' });
+    }
+    
+    // Check credentials
+    if (ADMIN_CREDENTIALS[username as keyof typeof ADMIN_CREDENTIALS] === password) {
+      const token = `admin_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+      
+      return res.json({
+        success: true,
+        token,
+        username,
+        message: 'Login successful'
+      });
+    }
+    
+    res.status(401).json({ success: false, message: 'Invalid credentials' });
+  } catch (error) {
+    console.error('Admin login error:', error);
+    res.status(500).json({ success: false, message: 'Login failed' });
+  }
+});
+
+// Admin password reset endpoint
+router.post('/reset-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    
+    if (!email) {
+      return res.status(400).json({ success: false, message: 'Email is required' });
+    }
+    
+    // Check if email belongs to an admin
+    const adminUser = Object.entries(ADMIN_EMAILS).find(([, adminEmail]) => 
+      adminEmail.toLowerCase() === email.toLowerCase()
+    );
+    
+    if (!adminUser) {
+      // Don't reveal if email exists or not for security
+      return res.json({ 
+        success: true, 
+        message: 'If an admin account with that email exists, a reset link has been sent.' 
+      });
+    }
+    
+    const [username, adminEmail] = adminUser;
+    const resetToken = `reset_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+    const resetLink = `${req.protocol}://${req.get('host')}/admin/reset-password?token=${resetToken}`;
+    
+    // Send password reset email
+    try {
+      await sendAdminPasswordResetEmail(adminEmail, resetLink, username);
+      res.json({ 
+        success: true, 
+        message: 'Password reset instructions have been sent to your email.' 
+      });
+    } catch (emailError) {
+      console.error('Failed to send password reset email:', emailError);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Failed to send reset email. Please contact system administrator.' 
+      });
+    }
+  } catch (error) {
+    console.error('Password reset error:', error);
+    res.status(500).json({ success: false, message: 'Password reset failed' });
+  }
+});
 
 // Admin Statistics API - Real data for dashboard
 router.get('/stats', async (req, res) => {

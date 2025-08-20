@@ -155,8 +155,16 @@ export default function AdminLogin() {
           </CardContent>
         </Card>
 
-        <div className="text-center text-sm text-gray-500">
+        <div className="text-center text-sm text-gray-500 space-y-2">
           <p>Need access? Contact the system administrator.</p>
+          <Button
+            variant="link"
+            className="text-teal-600 hover:text-teal-700 p-0 h-auto font-normal"
+            onClick={() => setLocation('/admin/reset-password')}
+            data-testid="forgot-password-link"
+          >
+            Forgot your password?
+          </Button>
         </div>
       </div>
     </div>

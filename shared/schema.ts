@@ -71,6 +71,7 @@ export const businesses = pgTable("businesses", {
   images: json("images").$type<string[]>(),
   specialOffers: text("special_offers"),
   submittedAt: timestamp("submitted_at").notNull().defaultNow(),
+  listDate: timestamp("list_date").notNull().defaultNow(), // Date when listing gets posted/goes live
   expiresAt: timestamp("expires_at"),
   lastStatusChange: timestamp("last_status_change").notNull().defaultNow(),
   statusHistory: json("status_history").$type<Array<{

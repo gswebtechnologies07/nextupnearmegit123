@@ -58,6 +58,103 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
   }
 }
 
+// ADMIN EMAILS
+
+// Admin Password Reset
+export async function sendAdminPasswordResetEmail(
+  adminEmail: string,
+  resetLink: string,
+  username: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>NextUpNearMe Admin Password Reset</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f9f9f9; }
+        .button { 
+          display: inline-block; 
+          background: #00BFA6; 
+          color: white; 
+          padding: 12px 24px; 
+          text-decoration: none; 
+          border-radius: 5px; 
+          margin: 20px 0;
+        }
+        .footer { padding: 20px; text-align: center; color: #666; font-size: 12px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>NextUpNearMe Admin</h1>
+        </div>
+        
+        <div class="content">
+          <h2>Password Reset Request</h2>
+          
+          <p>Hello ${username},</p>
+          
+          <p>We received a request to reset your admin password for NextUpNearMe. If you made this request, click the button below to reset your password:</p>
+          
+          <p style="text-align: center;">
+            <a href="${resetLink}" class="button">Reset Password</a>
+          </p>
+          
+          <p>Or copy and paste this link into your browser:</p>
+          <p style="word-break: break-all; background: #fff; padding: 10px; border: 1px solid #ddd;">
+            ${resetLink}
+          </p>
+          
+          <p><strong>Security Notes:</strong></p>
+          <ul>
+            <li>This link will expire in 1 hour for security</li>
+            <li>If you didn't request this reset, you can safely ignore this email</li>
+            <li>Only use this link if you initiated the password reset</li>
+          </ul>
+          
+          <p>If you have any questions, contact the system administrator.</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin Console<br>
+          This is an automated message, please do not reply.</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  const text = `
+    NextUpNearMe Admin Password Reset
+    
+    Hello ${username},
+    
+    We received a request to reset your admin password. If you made this request, use this link to reset your password:
+    
+    ${resetLink}
+    
+    This link will expire in 1 hour for security.
+    
+    If you didn't request this reset, you can safely ignore this email.
+    
+    NextUpNearMe Admin Console
+  `;
+
+  return await sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: 'NextUpNearMe Admin Password Reset',
+    html,
+    text
+  });
+}
+
 // 1. FREE LISTING EMAILS
 
 // A. Free Listing Confirmation
