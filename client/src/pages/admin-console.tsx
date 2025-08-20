@@ -44,6 +44,7 @@ import FeaturedSlotManagement from "@/components/admin/featured-slot-management"
 import ContentManagement from "@/components/admin/content-management";
 import StatisticsManagement from "@/components/admin/statistics-management";
 import UserManagement from "@/components/admin/user-management";
+import StaticContentManagement from "@/components/admin/static-content-management";
 
 interface BusinessListing {
   id: string;
@@ -616,7 +617,7 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="content">
-            <ContentManagement />
+            <StaticContentManagement />
           </TabsContent>
 
           <TabsContent value="settings">

@@ -3,7 +3,7 @@ import { Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
 import { SOCIAL_MEDIA_LINKS } from "@shared/home-config";
@@ -11,6 +11,12 @@ import { SOCIAL_MEDIA_LINKS } from "@shared/home-config";
 export default function Footer() {
   const [email, setEmail] = useState("");
   const { toast } = useToast();
+
+  // Fetch static content from database
+  const { data: staticContent } = useQuery({
+    queryKey: ['/api/static-content'],
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+  });
 
   const subscribeToNewsletter = useMutation({
     mutationFn: async (email: string) => {
@@ -118,20 +124,20 @@ export default function Footer() {
                 </span>
               </div>
               <div className="text-sm text-slate-custom mb-4" data-testid="company-address">
-                <p>NextUpNearMe</p>
-                <p>123 Discovery Lane</p>
-                <p>Innovation City, IC 12345</p>
+                <p>{staticContent?.company?.name || 'NextUpNearMe'}</p>
+                <p>{staticContent?.company?.address_line_1 || '123 Discovery Lane'}</p>
+                <p>{staticContent?.company?.address_line_2 || 'Innovation City, IC 12345'}</p>
               </div>
               <div className="text-sm text-slate-custom space-y-1" data-testid="company-contact">
-                <p>(555) 123-4567</p>
-                <p>hello@nextupnearme.com</p>
-                <p>www.nextupnearme.com</p>
+                <p>{staticContent?.company?.phone || '(555) 123-4567'}</p>
+                <p>{staticContent?.company?.email || 'hello@nextupnearme.com'}</p>
+                <p>{staticContent?.company?.website || 'www.nextupnearme.com'}</p>
               </div>
               
               {/* Social Links */}
               <div className="flex space-x-4 mt-4" data-testid="social-links">
                 <a 
-                  href={SOCIAL_MEDIA_LINKS.facebook} 
+                  href={staticContent?.social?.facebook_url || SOCIAL_MEDIA_LINKS.facebook} 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-num-medium-gray hover:text-num-teal transition-colors" 
@@ -141,7 +147,7 @@ export default function Footer() {
                   <Facebook className="w-5 h-5" />
                 </a>
                 <a 
-                  href={SOCIAL_MEDIA_LINKS.instagram} 
+                  href={staticContent?.social?.instagram_url || SOCIAL_MEDIA_LINKS.instagram} 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-num-medium-gray hover:text-num-teal transition-colors" 
@@ -151,7 +157,7 @@ export default function Footer() {
                   <Instagram className="w-5 h-5" />
                 </a>
                 <a 
-                  href={SOCIAL_MEDIA_LINKS.youtube} 
+                  href={staticContent?.social?.youtube_url || SOCIAL_MEDIA_LINKS.youtube} 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-num-medium-gray hover:text-num-teal transition-colors" 
@@ -161,7 +167,7 @@ export default function Footer() {
                   <Youtube className="w-5 h-5" />
                 </a>
                 <a 
-                  href={SOCIAL_MEDIA_LINKS.twitter} 
+                  href={staticContent?.social?.twitter_url || SOCIAL_MEDIA_LINKS.twitter} 
                   target="_blank" 
                   rel="noopener noreferrer"
                   className="text-num-medium-gray hover:text-num-teal transition-colors" 
@@ -176,12 +182,17 @@ export default function Footer() {
             {/* Newsletter Signup */}
             <div className="max-w-md">
               <p className="text-dark-navy font-semibold mb-2" data-testid="newsletter-title">
-                Sign up to receive our weekly digest
+                {staticContent?.newsletter?.title || 'Sign up to receive our weekly digest'}
               </p>
+              {staticContent?.newsletter?.subtitle && (
+                <p className="text-sm text-slate-custom mb-3" data-testid="newsletter-subtitle">
+                  {staticContent.newsletter.subtitle}
+                </p>
+              )}
               <form onSubmit={handleSubscribe} className="flex space-x-2">
                 <Input
                   type="email"
-                  placeholder="Enter your email address"
+                  placeholder={staticContent?.newsletter?.placeholder_text || "Enter your email address"}
                   className="flex-1"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -194,7 +205,7 @@ export default function Footer() {
                   disabled={subscribeToNewsletter.isPending}
                   data-testid="button-newsletter-subscribe"
                 >
-                  {subscribeToNewsletter.isPending ? "..." : "Subscribe"}
+                  {subscribeToNewsletter.isPending ? "..." : (staticContent?.newsletter?.button_text || "Subscribe")}
                 </Button>
               </form>
               <div className="mt-4 text-right">

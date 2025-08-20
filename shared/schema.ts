@@ -222,6 +222,19 @@ export const categories = pgTable("categories", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Static content management table for footer and site-wide content
+export const staticContent = pgTable("static_content", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  section: text("section").notNull(), // 'company', 'social', 'legal', 'newsletter', 'navigation'
+  key: text("key").notNull(), // 'company_name', 'address', 'phone', 'facebook_url', etc.
+  value: text("value").notNull(), // The actual content/URL
+  displayOrder: integer("display_order").default(0), // For ordering items within sections
+  isActive: boolean("is_active").default(true),
+  updatedBy: text("updated_by").default("admin"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // City waitlist signups
 export const cityWaitlist = pgTable("city_waitlist", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -276,6 +289,15 @@ export const insertCategorySchema = createInsertSchema(categories).omit({
 
 export type Category = typeof categories.$inferSelect;
 export type InsertCategory = z.infer<typeof insertCategorySchema>;
+
+export const insertStaticContentSchema = createInsertSchema(staticContent).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type StaticContent = typeof staticContent.$inferSelect;
+export type InsertStaticContent = z.infer<typeof insertStaticContentSchema>;
 
 export const insertSubmissionRateLimitSchema = createInsertSchema(submissionRateLimit).omit({
   id: true,

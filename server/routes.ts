@@ -494,6 +494,176 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Static content management routes
+  app.get("/api/static-content", async (req, res) => {
+    try {
+      const { db } = await import('./db');
+      const { staticContent } = await import('../shared/schema');
+      const { eq } = await import('drizzle-orm');
+      
+      const content = await db.select().from(staticContent).where(eq(staticContent.isActive, true)).orderBy(staticContent.section, staticContent.displayOrder);
+      
+      // Group by section for easier frontend consumption
+      const groupedContent = content.reduce((acc, item) => {
+        if (!acc[item.section]) {
+          acc[item.section] = {};
+        }
+        acc[item.section][item.key] = item.value;
+        return acc;
+      }, {} as Record<string, Record<string, string>>);
+      
+      res.json(groupedContent);
+    } catch (error) {
+      console.error('Error fetching static content:', error);
+      res.status(500).json({ message: 'Failed to fetch static content' });
+    }
+  });
+
+  app.post("/api/admin/static-content", async (req, res) => {
+    try {
+      const authHeader = req.headers.authorization;
+      
+      if (!authHeader || !authHeader.startsWith('Bearer admin_')) {
+        return res.status(401).json({ message: 'Admin authentication required' });
+      }
+
+      const { db } = await import('./db');
+      const { staticContent } = await import('../shared/schema');
+      const { section, key, value, displayOrder } = req.body;
+      
+      if (!section || !key || !value) {
+        return res.status(400).json({ message: 'Section, key, and value are required' });
+      }
+
+      // Check if content exists, update or insert
+      const { eq, and } = await import('drizzle-orm');
+      const existingContent = await db.select().from(staticContent)
+        .where(and(eq(staticContent.section, section), eq(staticContent.key, key)))
+        .limit(1);
+
+      if (existingContent.length > 0) {
+        // Update existing
+        await db.update(staticContent).set({
+          value,
+          displayOrder: displayOrder || 0,
+          updatedAt: new Date(),
+          updatedBy: 'admin'
+        }).where(and(eq(staticContent.section, section), eq(staticContent.key, key)));
+      } else {
+        // Insert new
+        await db.insert(staticContent).values({
+          section,
+          key,
+          value,
+          displayOrder: displayOrder || 0,
+          updatedBy: 'admin'
+        });
+      }
+
+      res.json({ success: true, message: 'Content updated successfully' });
+    } catch (error) {
+      console.error('Error updating static content:', error);
+      res.status(500).json({ message: 'Failed to update content' });
+    }
+  });
+
+  app.delete("/api/admin/static-content/:id", async (req, res) => {
+    try {
+      const authHeader = req.headers.authorization;
+      
+      if (!authHeader || !authHeader.startsWith('Bearer admin_')) {
+        return res.status(401).json({ message: 'Admin authentication required' });
+      }
+
+      const { db } = await import('./db');
+      const { staticContent } = await import('../shared/schema');
+      const { eq } = await import('drizzle-orm');
+      const { id } = req.params;
+      
+      await db.update(staticContent).set({ isActive: false }).where(eq(staticContent.id, id));
+      
+      res.json({ success: true, message: 'Content deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting static content:', error);
+      res.status(500).json({ message: 'Failed to delete content' });
+    }
+  });
+
+  // Seed default static content
+  app.post("/api/admin/seed-static-content", async (req, res) => {
+    try {
+      const authHeader = req.headers.authorization;
+      
+      if (!authHeader || !authHeader.startsWith('Bearer admin_')) {
+        return res.status(401).json({ 
+          success: false, 
+          message: 'Admin authentication required' 
+        });
+      }
+
+      const { db } = await import('./db');
+      const { staticContent } = await import('../shared/schema');
+      
+      const defaultContent = [
+        // Company Information
+        { section: 'company', key: 'name', value: 'NextUpNearMe', displayOrder: 1 },
+        { section: 'company', key: 'address_line_1', value: '123 Discovery Lane', displayOrder: 2 },
+        { section: 'company', key: 'address_line_2', value: 'Innovation City, IC 12345', displayOrder: 3 },
+        { section: 'company', key: 'phone', value: '(555) 123-4567', displayOrder: 4 },
+        { section: 'company', key: 'email', value: 'hello@nextupnearme.com', displayOrder: 5 },
+        { section: 'company', key: 'website', value: 'www.nextupnearme.com', displayOrder: 6 },
+        
+        // Social Media Links
+        { section: 'social', key: 'facebook_url', value: 'https://www.facebook.com/nextupnearme', displayOrder: 1 },
+        { section: 'social', key: 'instagram_url', value: 'https://www.instagram.com/nextupnearme', displayOrder: 2 },
+        { section: 'social', key: 'youtube_url', value: 'https://www.youtube.com/@nextupnearme', displayOrder: 3 },
+        { section: 'social', key: 'twitter_url', value: 'https://www.twitter.com/nextupnearme', displayOrder: 4 },
+        { section: 'social', key: 'linkedin_url', value: 'https://www.linkedin.com/company/nextupnearme', displayOrder: 5 },
+        
+        // Legal Pages
+        { section: 'legal', key: 'privacy_policy_url', value: '/privacy-policy', displayOrder: 1 },
+        { section: 'legal', key: 'terms_of_service_url', value: '/terms-of-service', displayOrder: 2 },
+        { section: 'legal', key: 'cookie_policy_url', value: '/cookie-policy', displayOrder: 3 },
+        { section: 'legal', key: 'contact_us_url', value: '/contact', displayOrder: 4 },
+        
+        // Newsletter/Email
+        { section: 'newsletter', key: 'title', value: 'Sign up to receive our weekly digest', displayOrder: 1 },
+        { section: 'newsletter', key: 'subtitle', value: 'Get the latest updates on new businesses and events in your area', displayOrder: 2 },
+        { section: 'newsletter', key: 'button_text', value: 'Subscribe', displayOrder: 3 },
+        { section: 'newsletter', key: 'placeholder_text', value: 'Enter your email address', displayOrder: 4 },
+        
+        // About/Mission
+        { section: 'about', key: 'tagline', value: 'Discover what\'s next in your neighborhood', displayOrder: 1 },
+        { section: 'about', key: 'description', value: 'NextUpNearMe helps you discover new businesses and events coming soon to your area. Be the first to know about the next big thing in your city.', displayOrder: 2 },
+        
+        // Support
+        { section: 'support', key: 'help_center_url', value: '/help', displayOrder: 1 },
+        { section: 'support', key: 'contact_email', value: 'support@nextupnearme.com', displayOrder: 2 },
+        { section: 'support', key: 'business_support_email', value: 'business@nextupnearme.com', displayOrder: 3 }
+      ];
+
+      // Clear existing content and insert new ones
+      await db.delete(staticContent);
+      
+      for (const contentItem of defaultContent) {
+        await db.insert(staticContent).values(contentItem);
+      }
+
+      res.json({
+        success: true,
+        message: 'Default static content seeded successfully',
+        totalItems: defaultContent.length
+      });
+      
+    } catch (error) {
+      console.error('Seed static content error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Failed to seed static content' 
+      });
+    }
+  });
+
   // Admin authentication middleware
   const requireAdminAuth = (req: any, res: any, next: any) => {
     const authHeader = req.headers.authorization;
