@@ -742,7 +742,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Check if business exists and has tier 3 access
-      const business = await storage.getBusinessByEmail(email);
+      const businesses = await storage.getAllBusinesses();
+      const business = businesses.find(b => b.ownerEmail === email || b.email === email);
       
       if (!business || business.tier !== 'tier3') {
         // Always return success to prevent email enumeration
