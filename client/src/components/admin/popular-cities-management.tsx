@@ -65,6 +65,28 @@ export default function PopularCitiesManagement() {
     },
   });
 
+  // Seed cities mutation
+  const seedCitiesMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('POST', '/api/admin/seed-cities', {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/all-cities'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/popular-cities'] });
+      toast({
+        title: "Cities Added",
+        description: "Initial cities have been added to your system",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",  
+        description: error.message || "Failed to add cities",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleTogglePopular = (cityId: string, isCurrentlyPopular: boolean) => {
     togglePopularMutation.mutate({ cityId, isPopular: !isCurrentlyPopular });
   };
@@ -176,6 +198,21 @@ export default function PopularCitiesManagement() {
           <CardDescription>
             All cities in your system. Click "Make Popular" to add them to your home page.
           </CardDescription>
+          {allCities.length === 0 && (
+            <div className="mt-4">
+              <Button
+                onClick={() => seedCitiesMutation.mutate()}
+                disabled={seedCitiesMutation.isPending}
+                data-testid="seed-cities-button"
+                className="bg-teal-600 hover:bg-teal-700"
+              >
+                {seedCitiesMutation.isPending ? 'Adding Cities...' : 'Add Initial Cities'}
+              </Button>
+              <p className="text-sm text-gray-600 mt-2">
+                This will add Atlanta, Austin, Denver, Portland, Seattle, San Francisco, and New York to get you started.
+              </p>
+            </div>
+          )}
         </CardHeader>
         <CardContent>
           {nonPopularCities.length === 0 ? (
