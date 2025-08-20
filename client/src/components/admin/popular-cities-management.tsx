@@ -8,7 +8,7 @@ import { useToast } from '@/hooks/use-toast';
 import { MapPin, Star, ChevronUp, ChevronDown, Eye, EyeOff } from 'lucide-react';
 import type { City } from '@shared/schema';
 
-export default function PopularCitiesManagement() {
+export default function CitiesManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 

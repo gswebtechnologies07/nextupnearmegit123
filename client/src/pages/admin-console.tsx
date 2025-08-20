@@ -198,7 +198,7 @@ export default function AdminConsole() {
             </TabsTrigger>
             <TabsTrigger value="cities" data-testid="tab-cities">
               <MapPin className="w-4 h-4 mr-2" />
-              Popular Cities
+              Cities
             </TabsTrigger>
             <TabsTrigger value="analytics" data-testid="tab-analytics">
               <BarChart3 className="w-4 h-4 mr-2" />
