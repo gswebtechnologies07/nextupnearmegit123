@@ -1,6 +1,4 @@
 import { useState, useEffect } from "react";
-import Header from "@/components/layout/header";
-import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -163,8 +161,7 @@ export default function BusinessDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Header />
+    <div className="min-h-screen bg-gray-50">{/* No header for business dashboard */}
       
       {/* Dashboard Header */}
       <section className="bg-white border-b">
@@ -300,7 +297,16 @@ export default function BusinessDashboard() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle>Listing Details</CardTitle>
-                    <Button variant="outline" data-testid="button-edit-listing">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => {
+                        toast({
+                          title: "Coming Soon",
+                          description: "Listing edit functionality is being developed. Contact support for urgent changes.",
+                        });
+                      }}
+                      data-testid="button-edit-listing"
+                    >
                       <Edit className="w-4 h-4 mr-2" />
                       Edit Listing
                     </Button>
@@ -407,13 +413,37 @@ export default function BusinessDashboard() {
                     <div>
                       <h3 className="font-semibold text-dark-navy mb-3">Add New Photos</h3>
                       <div className="space-y-4">
-                        <ImageUpload
-                          value={uploadedImages}
-                          onChange={setUploadedImages}
-                          maxFiles={2}
-                          maxSizeMB={5}
-                          className="border-2 border-dashed border-gray-200 rounded-lg p-6"
-                        />
+                        <div className="border-2 border-dashed border-gray-200 rounded-lg p-6 text-center">
+                          <Camera className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                          <input
+                            type="file"
+                            multiple
+                            accept="image/*"
+                            onChange={(e) => {
+                              const files = Array.from(e.target.files || []);
+                              if (files.length > 2) {
+                                toast({
+                                  title: "Too Many Files",
+                                  description: "Please select up to 2 images only.",
+                                  variant: "destructive",
+                                });
+                                return;
+                              }
+                              setUploadedImages(files);
+                            }}
+                            className="block w-full text-sm text-gray-500
+                              file:mr-4 file:py-2 file:px-4
+                              file:rounded-full file:border-0
+                              file:text-sm file:font-semibold
+                              file:bg-teal-accent file:text-white
+                              hover:file:bg-teal-accent/90
+                              cursor-pointer"
+                            data-testid="input-photo-upload"
+                          />
+                          <p className="text-sm text-gray-500 mt-2">
+                            Select up to 2 photos (JPEG, PNG, WebP - Max 5MB each)
+                          </p>
+                        </div>
                         
                         {uploadedImages.length > 0 && (
                           <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
@@ -509,7 +539,6 @@ export default function BusinessDashboard() {
         </div>
       </section>
 
-      <Footer />
       <ScrollToTop />
     </div>
   );

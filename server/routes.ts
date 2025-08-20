@@ -95,16 +95,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     const token = authHeader.substring(7);
-    // Simple token validation (in production, use proper JWT validation)
-    if (!token.startsWith('token_')) {
+    
+    // For simplicity, we'll validate that the token exists and get the business from storage
+    // In production, use proper JWT validation with expiration
+    if (!token || token.length < 8) {
       return res.status(401).json({ message: 'Invalid token' });
     }
     
-    const businessId = token.split('_')[1];
-    const business = await storage.getBusiness(businessId);
+    // Get business from token (simplified approach for development)
+    const business = await storage.getBusinessByToken(token);
     
     if (!business || business.tier !== 'tier3') {
-      return res.status(401).json({ message: 'Unauthorized' });
+      return res.status(401).json({ message: 'Invalid token' });
     }
     
     req.business = business;

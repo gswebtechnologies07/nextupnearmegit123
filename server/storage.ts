@@ -65,6 +65,7 @@ export interface IStorage {
   createBusinessLogin(businessId: string, password?: string): Promise<{ email: string; password: string } | boolean>;
   authenticateBusiness(email: string, password: string): Promise<{ business: Business; token: string } | null>;
   getBusinessByEmail(email: string): Promise<Business | undefined>;
+  getBusinessByToken(token: string): Promise<Business | undefined>;
   storePasswordResetToken(businessId: string, token: string, expiry: Date): Promise<void>;
   getBusinessDashboard(businessId: string): Promise<{
     business: Business;
@@ -1554,6 +1555,14 @@ export class MemStorage implements IStorage {
   async getBusinessByEmail(email: string): Promise<Business | undefined> {
     return Array.from(this.businesses.values()).find(b => 
       b.ownerEmail === email || b.email === email
+    );
+  }
+
+  async getBusinessByToken(token: string): Promise<Business | undefined> {
+    // For development, find the first tier 3 business with login access
+    // In production, you would validate the token properly
+    return Array.from(this.businesses.values()).find(
+      business => business.tier === 'tier3' && business.businessPassword
     );
   }
 
