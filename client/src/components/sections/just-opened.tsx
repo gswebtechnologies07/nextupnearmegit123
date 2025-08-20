@@ -4,7 +4,8 @@ import { MapPin, Calendar, Share2, ChevronDown, Bell, Heart } from "lucide-react
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useMemo } from "react";
 import { useLocation } from "wouter";
-import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
+import { DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
+import { useQuery } from "@tanstack/react-query";
 import ShareModal from "@/components/ui/share-modal";
 import NotificationModal from "@/components/ui/notification-modal";
 import { FollowModal } from "@/components/ui/follow-modal";
@@ -126,6 +127,11 @@ export default function JustOpened() {
   const [selectedBusiness, setSelectedBusiness] = useState<typeof RECENTLY_OPENED[0] | null>(null);
   const [displayCount, setDisplayCount] = useState(3);
 
+  // Fetch popular cities from API
+  const { data: popularCities = [], isLoading: citiesLoading } = useQuery<{value: string, label: string}[]>({
+    queryKey: ['/api/popular-cities'],
+  });
+
   const handleShare = (business: typeof RECENTLY_OPENED[0]) => {
     setSelectedBusiness(business);
     setShareModalOpen(true);
@@ -152,7 +158,7 @@ export default function JustOpened() {
       return shuffled;
     } else {
       // Filter by specific city
-      const city = POPULAR_CITIES.find(c => c.value === selectedCity);
+      const city = popularCities.find(c => c.value === selectedCity);
       const targetCityName = city ? city.label.split(',')[0].trim() : selectedCity;
       return RECENTLY_OPENED.filter(business => 
         business.city.toLowerCase() === targetCityName.toLowerCase()
@@ -175,7 +181,7 @@ export default function JustOpened() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="just-opened-title">
-            {HOME_PAGE_COPY.justOpened.title.replace('{city}', POPULAR_CITIES.find(city => city.value === selectedCity)?.label || 'Your Area')}
+            {HOME_PAGE_COPY.justOpened.title.replace('{city}', popularCities.find(city => city.value === selectedCity)?.label || 'Your Area')}
           </h2>
           <p className="text-xl text-num-medium-gray max-w-3xl mx-auto mb-8" data-testid="just-opened-subtitle">
             {HOME_PAGE_COPY.justOpened.subtitle}
@@ -191,7 +197,7 @@ export default function JustOpened() {
                     <SelectValue placeholder="Select a city" />
                   </SelectTrigger>
                   <SelectContent>
-                    {POPULAR_CITIES.map((city) => (
+                    {popularCities.map((city) => (
                       <SelectItem key={city.value} value={city.value}>
                         {city.label}
                       </SelectItem>
@@ -206,7 +212,7 @@ export default function JustOpened() {
         {/* Debug Info */}
         {filteredBusinesses.length === 0 && (
           <div className="text-center py-8">
-            <p className="text-gray-500">No recently opened businesses found in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}.</p>
+            <p className="text-gray-500">No recently opened businesses found in {popularCities.find(city => city.value === selectedCity)?.label}.</p>
             <p className="text-sm text-gray-400 mt-2">Selected: {selectedCity} | Available cities: {RECENTLY_OPENED.map(b => b.city).join(', ')}</p>
           </div>
         )}
@@ -326,7 +332,7 @@ export default function JustOpened() {
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-opened"
           >
-            {HOME_PAGE_COPY.justOpened.viewAllButton} in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}
+            {HOME_PAGE_COPY.justOpened.viewAllButton} in {popularCities.find(city => city.value === selectedCity)?.label}
           </Button>
         </div>
 

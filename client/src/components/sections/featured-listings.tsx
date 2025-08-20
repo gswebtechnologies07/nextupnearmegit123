@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation, Link } from "wouter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useMemo } from "react";
-import { POPULAR_CITIES, DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
+import { DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
 import ShareModal from "@/components/ui/share-modal";
 import NotificationModal from "@/components/ui/notification-modal";
 import { FollowModal } from "@/components/ui/follow-modal";
@@ -118,6 +118,11 @@ export default function FeaturedListings() {
     setSelectedBusiness(business);
     setFollowModalOpen(true);
   };
+  // Fetch popular cities from API
+  const { data: popularCities = [], isLoading: citiesLoading } = useQuery<{value: string, label: string}[]>({
+    queryKey: ['/api/popular-cities'],
+  });
+
   const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery<typeof FEATURED_BUSINESSES>({
     queryKey: ['/api/businesses/featured'],
     enabled: false // Using static data for now
@@ -134,7 +139,7 @@ export default function FeaturedListings() {
       return shuffled;
     } else {
       // Filter by specific city
-      const city = POPULAR_CITIES.find(c => c.value === selectedCity);
+      const city = popularCities.find(c => c.value === selectedCity);
       const targetCityName = city ? city.label.split(',')[0].trim() : selectedCity;
       return businesses.filter(business => 
         business.city.toLowerCase() === targetCityName.toLowerCase()
@@ -165,7 +170,7 @@ export default function FeaturedListings() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8 sm:mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-num-black mb-3 sm:mb-4 leading-tight px-2" data-testid="featured-title">
-            {HOME_PAGE_COPY.featured.title.replace('{city}', POPULAR_CITIES.find(city => city.value === selectedCity)?.label || 'Your Area')}
+            {HOME_PAGE_COPY.featured.title.replace('{city}', popularCities.find(city => city.value === selectedCity)?.label || 'Your Area')}
           </h2>
           <p className="text-base sm:text-lg lg:text-xl text-num-medium-gray max-w-3xl mx-auto mb-6 sm:mb-8 px-2" data-testid="featured-subtitle">
             {HOME_PAGE_COPY.featured.subtitle}
@@ -181,7 +186,7 @@ export default function FeaturedListings() {
                     <SelectValue placeholder="Select a city" />
                   </SelectTrigger>
                   <SelectContent>
-                    {POPULAR_CITIES.map((city) => (
+                    {popularCities.map((city) => (
                       <SelectItem key={city.value} value={city.value}>
                         {city.label}
                       </SelectItem>
@@ -316,7 +321,7 @@ export default function FeaturedListings() {
             data-testid="button-view-all-featured"
           >
             <span className="sm:hidden">View All</span>
-            <span className="hidden sm:inline">{HOME_PAGE_COPY.featured.viewAllButton} Businesses in {POPULAR_CITIES.find(city => city.value === selectedCity)?.label}</span>
+            <span className="hidden sm:inline">{HOME_PAGE_COPY.featured.viewAllButton} Businesses in {popularCities.find(city => city.value === selectedCity)?.label}</span>
           </Button>
         </div>
 
