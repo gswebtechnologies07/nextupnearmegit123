@@ -13,7 +13,11 @@ export default function Footer() {
   const { toast } = useToast();
 
   // Fetch static content from database
-  const { data: staticContent } = useQuery({
+  const { data: staticContent } = useQuery<{
+    company?: { name?: string; address_line_1?: string; address_line_2?: string; phone?: string; email?: string; website?: string };
+    social?: { facebook_url?: string; instagram_url?: string; youtube_url?: string; twitter_url?: string };
+    newsletter?: { title?: string; subtitle?: string; button_text?: string; placeholder_text?: string };
+  }>({
     queryKey: ['/api/static-content'],
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
