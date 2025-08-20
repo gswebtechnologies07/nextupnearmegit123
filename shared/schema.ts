@@ -249,6 +249,59 @@ export const cityWaitlist = pgTable("city_waitlist", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Email tracking and management system
+export const emailLogs = pgTable("email_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  emailType: text("email_type").notNull(), // 'business_approval', 'weekly_digest', 'admin_notification', etc.
+  recipientEmail: text("recipient_email").notNull(),
+  recipientName: text("recipient_name"),
+  subject: text("subject").notNull(),
+  status: text("status", { 
+    enum: ["pending", "sent", "failed", "bounced", "opened", "clicked"] 
+  }).notNull().default("pending"),
+  businessId: varchar("business_id"), // Optional - if email relates to a business
+  sentAt: timestamp("sent_at"),
+  openedAt: timestamp("opened_at"),
+  clickedAt: timestamp("clicked_at"),
+  errorMessage: text("error_message"), // If failed
+  templateUsed: text("template_used"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Alert configuration system
+export const alertConfigs = pgTable("alert_configs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  alertType: text("alert_type").notNull().unique(), // 'new_business_submission', 'payment_received', etc.
+  isEnabled: boolean("is_enabled").default(true),
+  adminEmails: json("admin_emails").$type<string[]>().default([]), // Array of admin emails to notify
+  emailTemplate: text("email_template"),
+  slackWebhookUrl: text("slack_webhook_url"), // Optional Slack integration
+  cooldownMinutes: integer("cooldown_minutes").default(0), // Prevent spam - min time between alerts
+  lastTriggeredAt: timestamp("last_triggered_at"),
+  triggerCount: integer("trigger_count").default(0),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Email template management
+export const emailTemplates = pgTable("email_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  templateKey: text("template_key").notNull().unique(), // 'business_approval', 'welcome_email', etc.
+  templateName: text("template_name").notNull(),
+  subject: text("subject").notNull(),
+  htmlContent: text("html_content").notNull(),
+  textContent: text("text_content"),
+  variables: json("variables").$type<string[]>().default([]), // Available template variables
+  category: text("category").notNull(), // 'business', 'admin', 'marketing', 'system'
+  isActive: boolean("is_active").default(true),
+  lastUsedAt: timestamp("last_used_at"),
+  usageCount: integer("usage_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  createdBy: varchar("created_by"), // Admin who created the template
+});
+
 // Role-based admin accounts system
 export const adminAccounts = pgTable("admin_accounts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
