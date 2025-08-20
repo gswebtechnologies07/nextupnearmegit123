@@ -49,8 +49,6 @@ export default function BusinessProfile() {
   const [flagReason, setFlagReason] = useState("");
   const [isUpgrading, setIsUpgrading] = useState(false);
 
-
-
   // Fetch business data from API
   const { data: business, isLoading, error } = useQuery({
     queryKey: ['/api/businesses', id],
@@ -64,723 +62,14 @@ export default function BusinessProfile() {
     enabled: !!id
   });
 
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-teal-500 border-t-transparent rounded-full" />
-      </div>
-    );
-  }
-
-  // Error state
-  if (error || !business) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <h1 className="text-2xl font-bold text-gray-900">The business you're looking for doesn't exist.</h1>
-          <Link href="/" className="inline-flex items-center px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Go Back
-          </Link>
-        </div>
-      </div>
-    );
-  }
-
-  // Mock business data lookup for city listings (keeping for fallback)
-  const MOCK_LISTINGS_BACKUP = [
-      // Austin listings
-      {
-        id: "1",
-        name: "The Coffee Lab",
-        category: "Food & Drink",
-        subcategory: "Coffee Store",
-        city: "Austin",
-        state: "TX",
-        neighborhood: "Downtown",
-        openingDate: "2025-03-15",
-        image: "☕",
-        description: "Artisanal coffee roasting with locally sourced beans. We source our beans directly from small farms and roast them in-house daily. Join us for the perfect cup of coffee in a cozy, welcoming atmosphere.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "business",
-        address: "123 Main St, Austin, TX 78701",
-        phone: "(512) 555-0123",
-        email: "hello@coffeelab.com",
-        website: "https://coffeelab.com",
-        socialMedia: {
-          facebook: "https://facebook.com/coffeelab",
-          instagram: "https://instagram.com/coffeelab",
-          twitter: "",
-          linkedin: ""
-        },
-        isFeatured: true,
-        isJustOpened: false
-      },
-      {
-        id: "2", 
-        name: "Verde Fitness Studio",
-        category: "Fitness",
-        subcategory: "Yoga Studio",
-        city: "Austin",
-        state: "TX",
-        neighborhood: "East Austin",
-        openingDate: "2025-04-01",
-        image: "🏋️",
-        description: "Eco-friendly fitness studio with sustainable equipment. Our mission is to provide a healthy space for both your body and the environment. We feature solar-powered facilities and equipment made from recycled materials.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "business",
-        address: "456 East Ave, Austin, TX 78702",
-        phone: "(512) 555-0456",
-        email: "info@verdefitness.com",
-        website: "https://verdefitness.com",
-        socialMedia: {
-          facebook: "",
-          instagram: "https://instagram.com/verdefitness",
-          twitter: "https://twitter.com/verdefitness",
-          linkedin: ""
-        },
-        isFeatured: false,
-        isJustOpened: true
-      },
-      {
-        id: "3",
-        name: "Sakura Ramen Bar",
-        category: "Food & Drink", 
-        subcategory: "Restaurant",
-        city: "Austin",
-        state: "TX",
-        neighborhood: "South Austin",
-        estimatedTimeframe: "Spring 2025",
-        image: "🍜",
-        description: "Authentic Japanese ramen with house-made noodles. Experience traditional Japanese flavors with our carefully crafted broths that simmer for 24 hours and fresh noodles made daily.",
-        tier: "free",
-        status: "upcoming",
-        type: "business",
-        address: "789 South St, Austin, TX 78704",
-        phone: "(512) 555-0789",
-        email: "orders@sakuraramen.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      {
-        id: "4",
-        name: "Local Arts Festival",
-        category: "Events",
-        subcategory: "Festival",
-        city: "Austin",
-        state: "TX",
-        openingDate: "2025-03-22",
-        image: "🎨",
-        description: "Celebrating local artists and creativity. Join us for a weekend of art, music, and community celebration featuring over 50 local artists, live performances, and interactive workshops.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "event",
-        address: "Austin City Park, Austin, TX",
-        website: "https://localartsfest.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      // New York listings
-      {
-        id: "5",
-        name: "Brooklyn Artisan Bakery",
-        category: "Food & Drink",
-        subcategory: "Bakery",
-        city: "New York",
-        state: "NY",
-        neighborhood: "Brooklyn",
-        openingDate: "2025-03-10",
-        image: "🥖",
-        description: "Fresh artisan breads and pastries daily. From sourdough to croissants, everything is made from scratch using traditional techniques and the finest ingredients.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "business",
-        address: "321 Brooklyn Ave, Brooklyn, NY 11201",
-        phone: "(718) 555-0321",
-        email: "info@brooklynbakery.com",
-        website: "https://brooklynbakery.com",
-        isFeatured: false,
-        isJustOpened: true
-      },
-      {
-        id: "6",
-        name: "Manhattan Tech Hub",
-        category: "Professional Services",
-        subcategory: "Coworking Space",
-        city: "New York",
-        state: "NY",
-        neighborhood: "Manhattan",
-        openingDate: "2025-04-15",
-        image: "💻",
-        description: "Modern coworking space for tech startups. State-of-the-art facilities, high-speed internet, meeting rooms, and a collaborative environment for innovative minds.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "business",
-        address: "555 Tech St, Manhattan, NY 10001",
-        phone: "(212) 555-0555",
-        email: "hello@manhattantechhub.com",
-        website: "https://manhattantechhub.com",
-        isFeatured: true,
-        isJustOpened: true,
-        socialMedia: {
-          linkedin: "https://linkedin.com/company/manhattantechhub",
-          twitter: "https://x.com/manhattantech",
-          instagram: "https://instagram.com/manhattantechhub"
-        }
-      },
-      // Chicago listings
-      {
-        id: "7",
-        name: "Deep Dish Deluxe",
-        category: "Food & Drink",
-        subcategory: "Restaurant",
-        city: "Chicago",
-        state: "IL",
-        neighborhood: "Downtown",
-        openingDate: "2025-03-20",
-        image: "🍕",
-        description: "Authentic Chicago deep dish pizza. Experience the true taste of Chicago with our legendary deep dish pizza, made with fresh ingredients and our secret family recipe.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "business",
-        address: "444 Chicago Ave, Chicago, IL 60601",
-        phone: "(312) 555-0444",
-        email: "orders@deepdishdeluxe.com",
-        website: "https://deepdishdeluxe.com",
-        isFeatured: false,
-        isJustOpened: true
-      },
-      // San Francisco listings  
-      {
-        id: "8",
-        name: "Golden Gate Fitness",
-        category: "Fitness",
-        subcategory: "Gym",
-        city: "San Francisco",
-        state: "CA",
-        neighborhood: "Mission District",
-        openingDate: "2025-04-05",
-        image: "🏃‍♂️",
-        description: "State-of-the-art fitness facility. Premium equipment, expert trainers, and stunning views of the city. Your fitness journey starts here.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "business",
-        address: "888 Mission St, San Francisco, CA 94103",
-        phone: "(415) 555-0888",
-        email: "info@goldengatefitness.com",
-        website: "https://goldengatefitness.com",
-        isFeatured: true,
-        isJustOpened: true,
-        socialMedia: {
-          instagram: "https://instagram.com/goldengatefitness",
-          facebook: "https://facebook.com/goldengatefitness",
-          twitter: "https://x.com/goldengatefitness"
-        }
-      },
-      // Denver listings
-      {
-        id: "9",
-        name: "Mountain Brew Coffee",
-        category: "Food & Drink",
-        subcategory: "Coffee Shop",
-        city: "Denver",
-        state: "CO",
-        neighborhood: "Capitol Hill",
-        openingDate: "2025-03-15",
-        image: "☕",
-        description: "Locally roasted coffee with mountain views. Experience the perfect blend of altitude and attitude in every cup. We source our beans from high-altitude farms and roast them fresh daily.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "business",
-        address: "1234 Colfax Ave, Denver, CO 80218",
-        phone: "(303) 555-0123",
-        email: "hello@mountainbrewcoffee.com",
-        website: "https://mountainbrewcoffee.com",
-        isFeatured: false,
-        isJustOpened: true
-      },
-      {
-        id: "10",
-        name: "Rocky Mountain Gear",
-        category: "Retail & Stores",
-        subcategory: "Outdoor Store",
-        city: "Denver",
-        state: "CO",
-        neighborhood: "LoDo",
-        openingDate: "2025-04-01",
-        image: "🏔️",
-        description: "Premium outdoor and hiking equipment. Your one-stop shop for conquering Colorado's peaks. From climbing gear to camping essentials, we have everything for your next adventure.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "business",
-        address: "1650 16th St, Denver, CO 80202",
-        phone: "(303) 555-0456",
-        email: "info@rockymountaingear.com",
-        website: "https://rockymountaingear.com",
-        isFeatured: true,
-        isJustOpened: false
-      },
-      {
-        id: "11",
-        name: "Denver Food Truck Festival",
-        category: "Events",
-        subcategory: "Festival",
-        city: "Denver",
-        state: "CO",
-        neighborhood: "Downtown",
-        openingDate: "2025-03-28",
-        image: "🚚",
-        description: "Best food trucks from around Colorado. A weekend celebration of mobile culinary excellence featuring over 50 food trucks, live music, and family-friendly activities.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "event",
-        address: "Civic Center Park, Denver, CO 80202",
-        phone: "(303) 555-0789",
-        email: "info@denverfoodtruckfest.com",
-        website: "https://denverfoodtruckfest.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      // Miami listings
-      {
-        id: "12",
-        name: "Ocean Drive Bistro",
-        category: "Food & Drink",
-        subcategory: "Restaurant",
-        city: "Miami",
-        state: "FL",
-        neighborhood: "South Beach",
-        openingDate: "2025-03-25",
-        image: "🌴",
-        description: "Fresh seafood with ocean views. Indulge in the finest coastal cuisine while enjoying breathtaking views of the Atlantic Ocean. Our menu features the freshest catches and tropical flavors.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "business",
-        address: "1234 Ocean Drive, Miami Beach, FL 33139",
-        phone: "(305) 555-0123",
-        email: "reservations@oceandrivebistro.com",
-        website: "https://oceandrivebistro.com",
-        isFeatured: true,
-        isJustOpened: false
-      },
-      // Additional tier examples for Denver
-      {
-        id: "13",
-        name: "Basic Burger Joint",
-        category: "Food & Drink",
-        subcategory: "Fast Food",
-        city: "Denver",
-        state: "CO",
-        neighborhood: "Capitol Hill",
-        estimatedTimeframe: "Late Spring 2025",
-        image: "🍔",
-        description: "Classic burgers and fries. Simple, honest food at affordable prices. We focus on quality ingredients without the fancy extras.",
-        tier: "free",
-        status: "upcoming",
-        type: "business",
-        address: "2245 Colfax Ave, Denver, CO 80205",
-        phone: "(303) 555-2245",
-        email: "info@basicburgerdenver.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      {
-        id: "14",
-        name: "Denver Premium Spa",
-        category: "Health & Beauty",
-        subcategory: "Spa",
-        city: "Denver",
-        state: "CO",
-        neighborhood: "Cherry Creek",
-        openingDate: "2025-04-10",
-        image: "💆‍♀️",
-        description: "Luxury spa treatments and wellness services. Rejuvenate your mind and body with our premium treatments including massages, facials, and wellness therapies in an elegant setting.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "business",
-        address: "3000 E 1st Ave, Denver, CO 80206",
-        phone: "(303) 555-3000",
-        email: "bookings@denverpremiumspa.com",
-        website: "https://denverpremiumspa.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      {
-        id: "15",
-        name: "Mountain Peak Luxury Resort",
-        category: "Hotels & Lodging",
-        subcategory: "Resort",
-        city: "Denver",
-        state: "CO",
-        neighborhood: "Downtown",
-        openingDate: "2025-05-01",
-        image: "🏔️",
-        description: "5-star mountain resort with panoramic views. Experience unparalleled luxury with our world-class amenities, Michelin-starred dining, and breathtaking Rocky Mountain vistas. Your exclusive alpine retreat awaits.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "business",
-        address: "1500 17th St, Denver, CO 80202",
-        phone: "(303) 555-1500",
-        email: "reservations@mountainpeakresort.com",
-        website: "https://mountainpeakresort.com",
-        isFeatured: true,
-        isJustOpened: false
-      },
-      // Additional tier examples for Austin
-      {
-        id: "16",
-        name: "Simple Auto Repair",
-        category: "Automotive",
-        subcategory: "Auto Repair",
-        city: "Austin",
-        state: "TX",
-        neighborhood: "North Austin",
-        estimatedTimeframe: "Summer 2025",
-        image: "🔧",
-        description: "Basic automotive repair services. Honest, reliable car repair at fair prices. We handle routine maintenance and basic repairs to keep your vehicle running smoothly.",
-        tier: "free",
-        status: "upcoming",
-        type: "business",
-        address: "1234 N Lamar Blvd, Austin, TX 78756",
-        phone: "(512) 555-1234",
-        email: "service@simpleautoaustin.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      {
-        id: "17",
-        name: "Austin Business Center",
-        category: "Professional Services",
-        subcategory: "Office Space",
-        city: "Austin",
-        state: "TX",
-        neighborhood: "Downtown",
-        openingDate: "2025-04-20",
-        image: "🏢",
-        description: "Professional office spaces and meeting rooms. Modern workspace solutions for growing businesses. Features include high-speed internet, conference facilities, and flexible lease terms.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "business",
-        address: "500 W 2nd St, Austin, TX 78701",
-        phone: "(512) 555-0500",
-        email: "leasing@austinbusinesscenter.com",
-        website: "https://austinbusinesscenter.com",
-        isFeatured: false,
-        isJustOpened: false,
-        socialMedia: {
-          linkedin: "https://linkedin.com/company/austinbusinesscenter",
-          facebook: "https://facebook.com/austinbusinesscenter"
-        }
-      },
-      {
-        id: "18",
-        name: "Elite Country Club",
-        category: "Recreation & Entertainment",
-        subcategory: "Golf Course",
-        city: "Austin",
-        state: "TX",
-        neighborhood: "West Austin",
-        openingDate: "2025-06-01",
-        image: "⛳",
-        description: "Exclusive golf club and country club experience. Championship 18-hole golf course designed by renowned architects, luxury clubhouse, fine dining, and exclusive member amenities. By invitation only.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "business",
-        address: "12000 Bee Caves Rd, Austin, TX 78738",
-        phone: "(512) 555-1200",
-        email: "membership@elitecountryclub.com",
-        website: "https://elitecountryclub.com",
-        isFeatured: true,
-        isJustOpened: false,
-        socialMedia: {
-          instagram: "https://instagram.com/elitecountryclub",
-          linkedin: "https://linkedin.com/company/elitecountryclub",
-          facebook: "https://facebook.com/elitecountryclub"
-        }
-      },
-      // Events and Promotions Examples
-      {
-        id: "19",
-        name: "Community Yard Sale",
-        category: "Events & Experiences", 
-        subcategory: "Community Event",
-        city: "Austin",
-        state: "TX",
-        neighborhood: "East Austin",
-        openingDate: "2025-03-30",
-        image: "🏠",
-        description: "Neighborhood yard sale with local vendors. Join your neighbors for a fun community event featuring local artisans, food vendors, and great deals on household items.",
-        tier: "free",
-        status: "upcoming",
-        type: "event",
-        address: "2200 E Cesar Chavez St, Austin, TX 78702",
-        email: "info@communityyard.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      {
-        id: "20",
-        name: "Food & Wine Festival",
-        category: "Events & Experiences",
-        subcategory: "Festival", 
-        city: "Denver",
-        state: "CO",
-        neighborhood: "RiNo",
-        openingDate: "2025-04-15",
-        image: "🍷",
-        description: "Premium food and wine tasting experience. Sample exquisite wines from local vineyards paired with gourmet cuisine from Denver's top chefs in this sophisticated outdoor festival.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "event",
-        address: "3500 Walnut St, Denver, CO 80205",
-        phone: "(303) 555-3500",
-        email: "tickets@foodwinefest.com",
-        website: "https://denverfoodwinefest.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      {
-        id: "21",
-        name: "International Music Summit",
-        category: "Events & Experiences",
-        subcategory: "Concert",
-        city: "Miami",
-        state: "FL",
-        neighborhood: "South Beach",
-        openingDate: "2025-05-10",
-        image: "🎵",
-        description: "World-class music festival with top artists. Three days of incredible performances from international headliners, emerging artists, and exclusive DJ sets on the beautiful South Beach waterfront.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "event",
-        address: "1001 Ocean Drive, Miami Beach, FL 33139",
-        phone: "(305) 555-1001",
-        email: "info@musicsummit.com",
-        website: "https://internationalmusicsummit.com",
-        isFeatured: true,
-        isJustOpened: false
-      },
-      {
-        id: "22",
-        name: "Local Business Happy Hour",
-        category: "Deals & Launch Offers",
-        subcategory: "Happy Hour",
-        city: "Austin",
-        state: "TX",
-        neighborhood: "Downtown",
-        openingDate: "2025-03-25",
-        image: "🍻",
-        description: "Weekly happy hour promotion for local workers. Join us every Friday for discounted drinks and appetizers, perfect for networking with other local business professionals.",
-        tier: "free",
-        status: "upcoming",
-        type: "event",
-        address: "600 Congress Ave, Austin, TX 78701",
-        phone: "(512) 555-0600",
-        email: "events@localhappyhour.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      {
-        id: "23",
-        name: "Grand Opening Sale",
-        category: "Deals & Launch Offers", 
-        subcategory: "Grand Opening",
-        city: "Denver",
-        state: "CO",
-        neighborhood: "Capitol Hill",
-        openingDate: "2025-04-05",
-        image: "🎉",
-        description: "50% off all items during grand opening week. Celebrate our new location with incredible savings on our entire inventory, plus free refreshments and live music throughout the week.",
-        tier: "tier2",
-        status: "upcoming",
-        type: "event",
-        address: "1400 E Colfax Ave, Denver, CO 80218",
-        phone: "(303) 555-1400",
-        email: "sales@grandopening.com",
-        website: "https://grandopeningsale.com",
-        isFeatured: false,
-        isJustOpened: false
-      },
-      {
-        id: "24",
-        name: "VIP Launch Experience",
-        category: "Deals & Launch Offers",
-        subcategory: "VIP Event",
-        city: "New York",
-        state: "NY",
-        neighborhood: "Manhattan",
-        openingDate: "2025-04-20",
-        image: "✨",
-        description: "Exclusive VIP launch with celebrity appearances. An invitation-only evening featuring red carpet arrivals, premium cocktails, gourmet catering, and special performances by A-list celebrities.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "event",
-        address: "555 5th Ave, New York, NY 10017",
-        phone: "(212) 555-0555",
-        email: "vip@launchexperience.com",
-        website: "https://viplaunchexperience.com",
-        isFeatured: true,
-        isJustOpened: false
-      },
-      // Additional featured businesses from featured listings component
-      {
-        id: "18",
-        name: "Elite Country Club",
-        category: "Recreation & Entertainment",
-        subcategory: "Golf Course",
-        city: "Austin",
-        state: "TX",
-        neighborhood: "West Austin",
-        openingDate: "2025-06-01",
-        image: "⛳",
-        description: "Exclusive golf club and country club experience. Championship 18-hole golf course designed by renowned architects, luxury clubhouse, fine dining, and exclusive member amenities.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "business",
-        address: "1000 Country Club Dr, Austin, TX 78746",
-        phone: "(512) 555-1000",
-        email: "info@elitecc.com",
-        website: "https://elitecc.com",
-        isFeatured: true,
-        isJustOpened: false
-      },
-      {
-        id: "15",
-        name: "Mountain Peak Luxury Resort",
-        category: "Hotels & Lodging",
-        subcategory: "Resort",
-        city: "Denver",
-        state: "CO",
-        neighborhood: "Downtown",
-        openingDate: "2025-05-01",
-        image: "🏔️",
-        description: "5-star mountain resort with panoramic views. Experience unparalleled luxury with our world-class amenities, Michelin-starred dining, and breathtaking Rocky Mountain vistas.",
-        tier: "tier3",
-        status: "upcoming",
-        type: "business",
-        address: "200 Mountain View Dr, Denver, CO 80202",
-        phone: "(303) 555-0200",
-        email: "reservations@mountainpeak.com",
-        website: "https://mountainpeak.com",
-        isFeatured: true,
-        isJustOpened: false
-      }
-    ];
-
-  const getMockBusiness = (businessId: string) => {
-    return MOCK_LISTINGS.find(listing => listing.id === businessId);
-  };
-
-  // Get navigation helpers
-  const getBusinessNavigation = (currentBusinessId: string, currentCity?: string) => {
-    const currentBusiness = MOCK_LISTINGS.find(b => b.id === currentBusinessId);
-    
-    // Check URL parameters to determine navigation context
-    const urlParams = new URLSearchParams(window.location.search);
-    const context = urlParams.get('context');
-    
-    // Debug logging
-    console.log('DEBUG Navigation:', {
-      businessId: currentBusinessId,
-      context,
-      currentBusiness: currentBusiness?.name,
-      isJustOpened: currentBusiness?.isJustOpened,
-      totalJustOpened: MOCK_LISTINGS.filter(b => b.isJustOpened).length
-    });
-    
-    // If coming from Just Opened section (recently opened businesses)
-    if (currentBusiness?.isJustOpened || context === 'just-opened') {
-      const recentlyOpenedBusinesses = MOCK_LISTINGS.filter(business => 
-        business.isJustOpened
-      );
-      
-      const currentIndex = recentlyOpenedBusinesses.findIndex(business => business.id === currentBusinessId);
-      
-      return {
-        previousBusiness: currentIndex > 0 ? recentlyOpenedBusinesses[currentIndex - 1] : null,
-        nextBusiness: currentIndex < recentlyOpenedBusinesses.length - 1 ? recentlyOpenedBusinesses[currentIndex + 1] : null,
-        currentPosition: currentIndex + 1,
-        totalBusinesses: recentlyOpenedBusinesses.length,
-        navigationContext: "just-opened"
-      };
-    }
-    
-    // If this is a featured business (tier3), navigate through featured businesses only
-    if (currentBusiness?.tier === "tier3" || currentBusiness?.isFeatured) {
-      const featuredBusinesses = MOCK_LISTINGS.filter(business => 
-        business.tier === "tier3" || business.isFeatured
-      );
-      
-      const currentIndex = featuredBusinesses.findIndex(business => business.id === currentBusinessId);
-      
-      return {
-        previousBusiness: currentIndex > 0 ? featuredBusinesses[currentIndex - 1] : null,
-        nextBusiness: currentIndex < featuredBusinesses.length - 1 ? featuredBusinesses[currentIndex + 1] : null,
-        currentPosition: currentIndex + 1,
-        totalBusinesses: featuredBusinesses.length,
-        navigationContext: "featured"
-      };
-    }
-    
-    // Otherwise, filter businesses by city if specified
-    const cityBusinesses = currentCity 
-      ? MOCK_LISTINGS.filter(business => business.city?.toLowerCase() === currentCity.toLowerCase())
-      : MOCK_LISTINGS;
-    
-    const currentIndex = cityBusinesses.findIndex(business => business.id === currentBusinessId);
-    
-    return {
-      previousBusiness: currentIndex > 0 ? cityBusinesses[currentIndex - 1] : null,
-      nextBusiness: currentIndex < cityBusinesses.length - 1 ? cityBusinesses[currentIndex + 1] : null,
-      currentPosition: currentIndex + 1,
-      totalBusinesses: cityBusinesses.length,
-      navigationContext: "city"
-    };
-  };
-
+  // Disabled old mock data query
   const { data: businessData, isLoading: oldIsLoading } = useQuery({
     queryKey: ['/api/businesses_old', id],
     queryFn: () => {
-      // This is disabled old mock data query
       return null;
     },
-    enabled: false, // Disabled this old query
+    enabled: false,
   }) as { data: any, isLoading: boolean };
-
-  // Get navigation data - use real business data now
-  const navigation = business ? getBusinessNavigation(id!, business.city) : null;
-
-  // Handle business upgrade to tier 2 ($9.99)
-  const handleUpgrade = async () => {
-    if (!business) return;
-    
-    setIsUpgrading(true);
-    try {
-      // Create payment intent for $9.99 tier 2 upgrade
-      const response = await apiRequest("POST", "/api/create-payment-intent", {
-        businessId: business.id,
-        tier: "tier2",
-        amount: 9.99
-      });
-      
-      const { clientSecret } = await response.json();
-      
-      // Redirect to payment page with client secret
-      window.location.href = `/payment?client_secret=${clientSecret}&business_id=${business.id}&tier=tier2&amount=9.99`;
-      
-    } catch (error) {
-      console.error("Error creating payment intent:", error);
-      toast({
-        title: "Payment Error",
-        description: "Unable to start upgrade process. Please try again.",
-        variant: "destructive"
-      });
-      setIsUpgrading(false);
-    }
-  };
 
   // Generate SEO data for business profile
   const seoData = business ? 
@@ -842,683 +131,258 @@ export default function BusinessProfile() {
     },
   });
 
-
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "active_free": return "bg-green-100 text-green-800";
-      case "active_featured": return "bg-blue-100 text-blue-800";
-      case "active_basic": return "bg-purple-100 text-purple-800";
-      case "active_sponsored": return "bg-orange-100 text-orange-800";
-      case "recently_opened": return "bg-emerald-100 text-emerald-800";
-      case "under_review": return "bg-amber-100 text-amber-800";
-      case "flagged": return "bg-red-100 text-red-800";
-      default: return "bg-gray-100 text-gray-600";
-    }
-  };
-
-  const getStatusDisplayName = (status: string) => {
-    switch (status) {
-      case "active_free": return "Active";
-      case "active_featured": return "Featured";
-      case "active_basic": return "Premium";
-      case "active_sponsored": return "Sponsored";
-      case "recently_opened": return "Recently Opened";
-      case "under_review": return "Under Review";
-      case "flagged": return "Under Review";
-      default: return "Active";
-    }
-  };
-
-
-
-  const handleSetAlert = () => {
-    if (!alertEmail) {
-      toast({
-        title: "Email required",
-        description: "Please enter your email address.",
-        variant: "destructive",
+  // Handle business upgrade to tier 2 ($9.99)
+  const handleUpgrade = async () => {
+    if (!business) return;
+    
+    setIsUpgrading(true);
+    try {
+      // Create payment intent for $9.99 tier 2 upgrade
+      const response = await apiRequest("POST", "/api/create-payment-intent", {
+        businessId: business.id,
+        tier: "tier2",
+        amount: 9.99
       });
-      return;
+      
+      const { clientSecret } = await response.json();
+      
+      // Redirect to payment page with client secret
+      window.location.href = `/payment?client_secret=${clientSecret}&business_id=${business.id}&tier=tier2&amount=9.99`;
+      
+    } catch (error) {
+      console.error("Error creating payment intent:", error);
+      toast({
+        title: "Payment Error",
+        description: "Unable to start upgrade process. Please try again.",
+        variant: "destructive"
+      });
+      setIsUpgrading(false);
     }
-    alertMutation.mutate(alertEmail);
   };
 
+  // Navigation data - simplified since we're using real data now
+  const navigation = null; // Disable navigation for now as MOCK_LISTINGS is not defined
+
+  // Loading state
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Header />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2 mb-8"></div>
-            <div className="h-64 bg-gray-200 rounded mb-8"></div>
-          </div>
-        </div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="animate-spin w-8 h-8 border-4 border-teal-500 border-t-transparent rounded-full" />
       </div>
     );
   }
 
-  if (!business) {
+  // Error state
+  if (error || !business) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Header />
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">Business Not Found</h1>
-            <p className="text-gray-600 mb-8">The business you're looking for doesn't exist.</p>
-            <Link href="/">
-              <Button className="p-2">
-                <ArrowLeft className="w-4 h-4" />
-              </Button>
-            </Link>
-          </div>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <h1 className="text-2xl font-bold text-gray-900">The business you're looking for doesn't exist.</h1>
+          <Link href="/" className="inline-flex items-center px-4 py-2 bg-teal-500 text-white rounded-lg hover:bg-teal-600 transition-colors">
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Go Back
+          </Link>
         </div>
       </div>
     );
   }
 
-  const isFeatured = business.tier === "tier3" || business.isFeatured;
-  const isJustOpened = business.isJustOpened;
+  // Utility functions
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "approved": return "bg-green-100 text-green-800";
+      case "featured": return "bg-blue-100 text-blue-800";
+      case "pending": return "bg-yellow-100 text-yellow-800";
+      case "coming_soon": return "bg-purple-100 text-purple-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
 
+  const getTierDisplayName = (tier: string) => {
+    switch (tier) {
+      case "tier1":
+      case "free": return "Free";
+      case "tier2": return "Enhanced ($9.99)";
+      case "tier3": return "Featured ($29.99)";
+      default: return tier;
+    }
+  };
+
+  const getTierColor = (tier: string) => {
+    switch (tier) {
+      case "tier1":
+      case "free": return "bg-gray-100 text-gray-800";
+      case "tier2": return "bg-blue-100 text-blue-800";
+      case "tier3": return "bg-yellow-100 text-yellow-800";
+      default: return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  // Format dates
+  const formatDate = (dateString: string | Date) => {
+    if (!dateString) return "Date TBD";
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { 
+      year: 'numeric', 
+      month: 'long', 
+      day: 'numeric' 
+    });
+  };
+
+  // Business profile content starts here
   return (
-    <div className="min-h-screen bg-gray-50">
-      <SEOHead seoData={seoData} />
-      {/* Hide header on mobile for subpages to maximize screen space */}
-      <div className="hidden md:block">
-        <Header />
-      </div>
-      
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Sticky Navigation Bar */}
-        <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-gray-200 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-4 mb-6">
-          <div className="flex items-center justify-between">
-            {/* Back button - smart navigation based on business type */}
-            <Link href={
-              navigation?.navigationContext === "just-opened" 
-                ? "/"
-                : navigation?.navigationContext === "featured" 
-                  ? "/" 
-                  : business?.city 
-                    ? `/city/${business.city.toLowerCase()}` 
-                    : "/"
-            }>
-              <Button variant="outline" size="sm" className="p-2" data-testid="button-back">
-                <ArrowLeft className="w-4 h-4" />
-              </Button>
-            </Link>
+    <>
+      <SEOHead 
+        title={seoData.title}
+        description={seoData.description}
+        keywords={seoData.keywords}
+      />
+      <ScrollToTop />
 
-            {/* Previous/Next Navigation */}
-            {navigation && (
-              <div className="flex items-center space-x-3">
-                {/* Previous Button */}
-                {navigation.previousBusiness ? (
-                  <Link href={`/business/${navigation.previousBusiness.id}`}>
-                    <Button variant="outline" size="sm" className="flex items-center space-x-2">
-                      <ChevronLeft className="w-4 h-4" />
-                      <span className="hidden sm:inline">Previous</span>
-                    </Button>
-                  </Link>
-                ) : (
-                  <Button variant="outline" size="sm" disabled className="flex items-center space-x-2">
-                    <ChevronLeft className="w-4 h-4" />
-                    <span className="hidden sm:inline">Previous</span>
-                  </Button>
-                )}
-
-                {/* Position Counter */}
-                <span className="text-sm text-gray-600 px-2">
-                  {navigation.currentPosition} of {navigation.totalBusinesses}
-                </span>
-
-                {/* Next Button */}
-                {navigation.nextBusiness ? (
-                  <Link href={`/business/${navigation.nextBusiness.id}`}>
-                    <Button variant="outline" size="sm" className="flex items-center space-x-2">
-                      <span className="hidden sm:inline">Next</span>
-                      <ChevronRight className="w-4 h-4" />
-                    </Button>
-                  </Link>
-                ) : (
-                  <Button variant="outline" size="sm" disabled className="flex items-center space-x-2">
-                    <span className="hidden sm:inline">Next</span>
-                    <ChevronRight className="w-4 h-4" />
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Business Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-8">
-          <div className="p-8">
-            <div className="flex items-start justify-between mb-6">
-              <div className="flex-1">
-                <div className="flex items-center space-x-3 mb-4">
-                  <h1 className="text-3xl font-bold text-gray-900" data-testid="business-name">
-                    {business.name || 'Business Name'}
-                  </h1>
-                  {business.tier === "tier3" && (
-                    <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white font-medium">
-                      ⭐ Featured - {business.type === "event" ? "This Event Opens Soon" : "This Business Opens Soon"}
-                    </Badge>
-                  )}
-                  {business.tier === "tier2" && (
-                    <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white font-medium">
-                      Verified Listing
-                    </Badge>
-                  )}
-                  {business.tier === "free" && (
-                    <Badge variant="secondary" className="bg-gray-100 text-gray-700 font-medium">
-                      Basic Listing
-                    </Badge>
-                  )}
-                  {isJustOpened && (
-                    <Badge className="bg-green-100 text-green-800">
-                      Just Opened!
-                    </Badge>
-                  )}
-                </div>
-                
-                <div className="flex items-center space-x-4 text-gray-600 mb-4">
-                  <span className="bg-gray-100 px-3 py-1 rounded-full text-sm font-medium">
-                    {business.subcategory || business.category || 'Business'}
-                  </span>
-                  <div className="flex items-center">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    <span>{business.city || 'City'}, {business.state || 'State'}</span>
-                  </div>
-                </div>
-
-                {/* Show description only for Tier 2 and Tier 3 */}
-                {business.description && business.tier !== "free" && (
-                  <p className="text-gray-700 text-lg leading-relaxed mb-6">
-                    {business.description}
-                  </p>
-                )}
-                
-                {/* Tier 1 - Basic visibility only */}
-                {business.tier === "free" && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
-                    <div className="flex items-center space-x-2 mb-3">
-                      <Bell className="w-5 h-5 text-blue-600" />
-                      <span className="font-medium text-blue-900">Coming Soon in {business.city}</span>
-                    </div>
-                    <p className="text-blue-700 mb-4">
-                      {business.estimatedTimeframe ? `Estimated Opening: ${business.estimatedTimeframe}` : 'Opening date to be announced'}
-                    </p>
-                    <div className="bg-white rounded-lg p-4 border border-blue-200">
-                      <p className="text-sm text-gray-600 mb-2">Want to know more about this {business.type === "event" ? "event" : "business"}?</p>
-                      <p className="text-xs text-gray-500">Contact details and full description available with Basic Listing upgrade</p>
-                    </div>
-                  </div>
-                )}
-              </div>
+      <div className="min-h-screen bg-gray-50">
+        {/* Header Section */}
+        <div className="bg-white shadow-sm border-b sticky top-0 z-40">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between h-16">
+              <Link 
+                href={`/city/${business.city.toLowerCase()}`}
+                className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to {business.city} Listings
+              </Link>
               
-              <div className="flex flex-col space-y-3 ml-8">
-                {/* Tier 1 - Basic CTAs only */}
-                {business.tier === "free" && (
-                  <>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      data-testid="button-notify"
-                      onClick={() => setNotificationModalOpen(true)}
-                    >
-                      <Bell className="w-4 h-4 text-gray-600" />
-                    </Button>
-                    <Button variant="outline" data-testid="button-share" onClick={() => setShareModalOpen(true)}>
-                      <Share2 className="w-4 h-4 mr-2" />
-                      Share This Listing
-                    </Button>
-                  </>
-                )}
+              <div className="flex items-center space-x-3">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShareModalOpen(true)}
+                  className="flex items-center"
+                >
+                  <Share2 className="mr-2 h-4 w-4" />
+                  Share
+                </Button>
                 
-                {/* Tier 2 & 3 - Enhanced CTAs plus share */}
-                {business.tier !== "free" && (
-                  <>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      data-testid="button-notify"
-                      onClick={() => setNotificationModalOpen(true)}
-                    >
-                      <Bell className="w-4 h-4 text-gray-600" />
-                    </Button>
-                    {business.website && (
-                      <Button variant="outline" asChild>
-                        <a href={business.website} target="_blank" rel="noopener noreferrer">
-                          <Globe className="w-4 h-4 mr-2" />
-                          Visit Website
-                        </a>
-                      </Button>
-                    )}
-                    {business.phone && (
-                      <Button variant="outline" asChild>
-                        <a href={`tel:${business.phone}`}>
-                          <Phone className="w-4 h-4 mr-2" />
-                          Call Now
-                        </a>
-                      </Button>
-                    )}
-                    <Button variant="outline" data-testid="button-share" onClick={() => setShareModalOpen(true)}>
-                      <Share2 className="w-4 h-4 mr-2" />
-                      Share This Listing
-                    </Button>
-                  </>
-                )}
-                
-
-                
-                {/* Share Modal */}
-                <ShareModal
-                  isOpen={shareModalOpen}
-                  onClose={() => setShareModalOpen(false)}
-                  business={business}
-                />
-
-                {/* Notification Modal */}
-                <NotificationModal
-                  isOpen={notificationModalOpen}
-                  onClose={() => setNotificationModalOpen(false)}
-                  business={business}
-                />
-
-                {/* Featured highlight for Tier 3 - customer focused */}
-                {business.tier === "tier3" && (
-                  <div className="bg-gradient-to-r from-accent to-accent/80 text-white p-3 rounded-lg text-center">
-                    <p className="font-semibold text-sm">Featured Business</p>
-                    <p className="text-xs opacity-90">Opening Soon in {business.city}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Status Information */}
-            <div className="border-t pt-6 mt-6">
-              <div className="flex items-center space-x-4">
-                <Badge className={getStatusColor(business.status)}>
-                  {getStatusDisplayName(business.status)}
-                </Badge>
-                {business.isVerified && (
-                  <Badge className="bg-blue-100 text-blue-800">
-                    ✓ Verified Business
-                  </Badge>
-                )}
-                {business.isSponsored && (
-                  <Badge className="bg-orange-100 text-orange-800">
-                    Sponsored
-                  </Badge>
-                )}
+                <Button
+                  variant="outline"  
+                  size="sm"
+                  onClick={() => setFlagDialogOpen(true)}
+                  className="flex items-center text-red-600 hover:text-red-700"
+                >
+                  <Flag className="mr-2 h-4 w-4" />
+                  Report
+                </Button>
               </div>
             </div>
           </div>
         </div>
 
-
-        {/* Tier 1 - Show what's missing with upgrade prompts */}
-        {business.tier === "free" && (
-          <div className="space-y-6">
-            {/* Hidden Contact Information Section */}
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-50/90 to-blue-100/90 backdrop-blur-sm rounded-lg z-10 flex items-center justify-center">
-                <div className="text-center p-6">
-                  <Globe className="w-8 h-8 mx-auto text-blue-600 mb-3" />
-                  <h3 className="font-semibold text-blue-900 mb-2">Contact Information Hidden</h3>
-                  <p className="text-sm text-blue-700 mb-4">Unlock phone, email, website, and full address</p>
-                  <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white">
-                    Upgrade to Basic Listing
-                  </Button>
-                </div>
-              </div>
-              <Card className="opacity-30">
-                <CardHeader>
-                  <CardTitle>Contact Information</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex items-center">
-                    <MapPin className="w-5 h-5 text-gray-500 mr-3" />
-                    <span>••• Main Street, {business.city}, {business.state}</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Phone className="w-5 h-5 text-gray-500 mr-3" />
-                    <span>(•••) •••-••••</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Mail className="w-5 h-5 text-gray-500 mr-3" />
-                    <span>••••@••••••.com</span>
-                  </div>
-                  <div className="flex items-center">
-                    <Globe className="w-5 h-5 text-gray-500 mr-3" />
-                    <span>www.••••••••.com</span>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Hidden Social Media Section */}
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-50/90 to-blue-100/90 backdrop-blur-sm rounded-lg z-10 flex items-center justify-center">
-                <div className="text-center p-4">
-                  <Users className="w-6 h-6 mx-auto text-blue-600 mb-2" />
-                  <p className="text-sm text-blue-700 font-medium">Social Media Links</p>
-                  <p className="text-xs text-blue-600">Available with upgrade</p>
-                </div>
-              </div>
-              <Card className="opacity-30">
-                <CardHeader>
-                  <CardTitle>Follow Us</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <Button variant="outline" size="sm" className="w-full" disabled>
-                      <span className="text-gray-400">Facebook</span>
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full" disabled>
-                      <span className="text-gray-400">Instagram</span>
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full" disabled>
-                      <span className="text-gray-400">TikTok</span>
-                    </Button>
-                    <Button variant="outline" size="sm" className="w-full" disabled>
-                      <span className="text-gray-400">LinkedIn</span>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Hidden Map Section */}
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-50/90 to-blue-100/90 backdrop-blur-sm rounded-lg z-10 flex items-center justify-center">
-                <div className="text-center p-4">
-                  <MapPin className="w-6 h-6 mx-auto text-blue-600 mb-2" />
-                  <p className="text-sm text-blue-700 font-medium">Interactive Map</p>
-                  <p className="text-xs text-blue-600">Get directions & save location</p>
-                </div>
-              </div>
-              <Card className="opacity-30">
-                <CardHeader>
-                  <CardTitle>Location</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="bg-gray-100 rounded-lg p-8 text-center">
-                    <MapPin className="w-12 h-12 mx-auto text-gray-300 mb-4" />
-                    <p className="text-gray-400 font-medium">Map Preview</p>
-                    <p className="text-sm text-gray-400 mt-2">Full address & directions</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Business Owner Call-to-Action */}
-            <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg p-6">
-              <div className="text-center">
-                <h3 className="text-xl font-bold mb-2">💡 Is this your business?</h3>
-                <p className="mb-4 opacity-90">
-                  Customers can see your business but can't contact you directly. 
-                  Unlock your contact details to start getting customer calls and emails!
-                </p>
-                <div className="bg-white/10 rounded-lg p-4 mb-4">
-                  <p className="text-sm font-medium mb-2">🔒 Currently Hidden From Customers:</p>
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    <span>📱 Phone number</span>
-                    <span>✉️ Email address</span>
-                    <span>🌐 Website link</span>
-                    <span>📍 Full address</span>
-                  </div>
-                </div>
-                <Button 
-                  size="lg" 
-                  className="bg-white text-blue-600 hover:bg-gray-100 font-bold px-8 py-3"
-                  data-testid="button-claim-listing"
-                  onClick={handleUpgrade}
-                  disabled={isUpgrading}
-                >
-                  {isUpgrading ? "Processing..." : "Unlock this Listing Now"}
-                </Button>
-                <p className="text-xs mt-3 opacity-75">
-                  Most successful businesses upgrade within their first week
-                </p>
-              </div>
-            </div>
-
-
-          </div>
-        )}
-
-        {/* Business Details - Only show for Tier 2 and Tier 3 */}
-        {business.tier !== "free" && (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Contact Information */}
-            <div className="lg:col-span-2 space-y-8">
+            {/* Main Content */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Business Header */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Contact Information</CardTitle>
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between space-y-4 sm:space-y-0">
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-2">
+                        <CardTitle className="text-2xl font-bold text-gray-900">
+                          {business.name}
+                        </CardTitle>
+                        <Badge className={getTierColor(business.tier)}>
+                          {getTierDisplayName(business.tier)}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center space-x-2 text-gray-600">
+                        <Badge className={getStatusColor(business.status)}>
+                          {business.status.replace('_', ' ').toUpperCase()}
+                        </Badge>
+                        {business.openingDate && (
+                          <span className="flex items-center">
+                            <Calendar className="mr-1 h-4 w-4" />
+                            Opens {formatDate(business.openingDate)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
                 </CardHeader>
+                
                 <CardContent className="space-y-4">
-                  <div className="flex items-center">
-                    <MapPin className="w-5 h-5 text-gray-500 mr-3" />
-                    <span>{business.address}, {business.city}, {business.state} {business.zipCode}</span>
+                  <div className="flex items-start space-x-2">
+                    <MapPin className="h-5 w-5 text-gray-400 mt-0.5 flex-shrink-0" />
+                    <span className="text-gray-700">
+                      {business.address}, {business.city}, {business.state} {business.zipCode}
+                    </span>
                   </div>
                   
                   {business.phone && (
-                    <div className="flex items-center">
-                      <Phone className="w-5 h-5 text-gray-500 mr-3" />
-                      <a href={`tel:${business.phone}`} className="text-blue-600 hover:underline">
-                        {business.phone}
-                      </a>
+                    <div className="flex items-center space-x-2">
+                      <Phone className="h-5 w-5 text-gray-400" />
+                      <span className="text-gray-700">{business.phone}</span>
                     </div>
                   )}
                   
                   {business.email && (
-                    <div className="flex items-center">
-                      <Mail className="w-5 h-5 text-gray-500 mr-3" />
-                      <a href={`mailto:${business.email}`} className="text-blue-600 hover:underline">
-                        {business.email}
-                      </a>
+                    <div className="flex items-center space-x-2">
+                      <Mail className="h-5 w-5 text-gray-400" />
+                      <span className="text-gray-700">{business.email}</span>
                     </div>
                   )}
                   
                   {business.website && (
-                    <div className="flex items-center">
-                      <Globe className="w-5 h-5 text-gray-500 mr-3" />
+                    <div className="flex items-center space-x-2">
+                      <Globe className="h-5 w-5 text-gray-400" />
                       <a 
                         href={business.website} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="text-blue-600 hover:underline"
+                        className="text-teal-600 hover:text-teal-700 transition-colors"
                       >
-                        Visit Website
+                        {business.website}
                       </a>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-              
-              {/* Social Media Links - Tier 2 & 3 only */}
-              {/* Social Media - Only for Tier 2+ */}
-              {(business.tier === "tier2" || business.tier === "tier3") && business.socialMedia && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <Heart className="w-5 h-5" />
-                      Follow Us
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                      {business.socialMedia.facebook && (
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="w-full"
-                          asChild
-                        >
-                          <a 
-                            href={business.socialMedia.facebook} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            data-testid="link-facebook"
-                          >
-                            <SiFacebook className="w-4 h-4 mr-2 text-blue-600" />
-                            Facebook
-                          </a>
-                        </Button>
-                      )}
-                      
-                      {business.socialMedia.instagram && (
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="w-full"
-                          asChild
-                        >
-                          <a 
-                            href={business.socialMedia.instagram} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            data-testid="link-instagram"
-                          >
-                            <SiInstagram className="w-4 h-4 mr-2 text-pink-600" />
-                            Instagram
-                          </a>
-                        </Button>
-                      )}
-                      
-                      {business.socialMedia.twitter && (
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="w-full"
-                          asChild
-                        >
-                          <a 
-                            href={business.socialMedia.twitter} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            data-testid="link-twitter"
-                          >
-                            <SiX className="w-4 h-4 mr-2 text-black" />
-                            X (Twitter)
-                          </a>
-                        </Button>
-                      )}
-                      
-                      {business.socialMedia.linkedin && (
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="w-full"
-                          asChild
-                        >
-                          <a 
-                            href={business.socialMedia.linkedin} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            data-testid="link-linkedin"
-                          >
-                            <SiLinkedin className="w-4 h-4 mr-2 text-blue-700" />
-                            LinkedIn
-                          </a>
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-              
-              {/* Map Preview - Static for Tier 2, Interactive for Tier 3 */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Location</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  {(business.tier === 'tier2' || business.tier === 'tier3') ? (
-                    import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
-                      <GoogleMap
-                        address={business.address || ""}
-                        city={business.city || ""}
-                        state={business.state || ""}
-                        zipCode={business.zipCode}
-                        businessName={business.name || ""}
-                        className="w-full"
-                      />
-                    ) : (
-                      <MapFallback
-                        address={business.address || ""}
-                        city={business.city || ""}
-                        state={business.state || ""}
-                        zipCode={business.zipCode}
-                        businessName={business.name || ""}
-                        className="w-full"
-                      />
-                    )
-                  ) : (
-                    <div className="bg-gray-100 rounded-lg p-8 text-center">
-                      <div className="relative">
-                        <div className="absolute inset-0 bg-gradient-to-r from-blue-50/90 to-blue-100/90 backdrop-blur-sm rounded-lg flex items-center justify-center">
-                          <div className="text-center p-4">
-                            <MapPin className="w-8 h-8 mx-auto text-blue-600 mb-2" />
-                            <p className="text-sm text-blue-700 font-medium">Interactive Map Available</p>
-                            <p className="text-xs text-blue-600">Upgrade to Enhanced listing to view location</p>
-                          </div>
-                        </div>
-                        <div className="opacity-30">
-                          <MapPin className="w-12 h-12 mx-auto text-gray-300 mb-4" />
-                          <p className="text-gray-400 font-medium">Map Preview</p>
-                          <p className="text-sm text-gray-400 mt-2">
-                            {business.address}, {business.city}, {business.state} {business.zipCode}
-                          </p>
-                        </div>
-                      </div>
                     </div>
                   )}
                 </CardContent>
               </Card>
 
-              {/* Special Offers/Promotions - Tier 2 & 3 only */}
-              {business.specialOffers && (
+              {/* Description */}
+              {business.description && (
                 <Card>
                   <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <DollarSign className="w-5 h-5 mr-2" />
-                      Launch Promotions
-                    </CardTitle>
+                    <CardTitle>About {business.name}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
-                      <h4 className="font-semibold text-green-900 mb-2">Opening Day Special</h4>
-                      <p className="text-green-800 text-sm">{business.specialOffers}</p>
-                    </div>
-                    <div className="flex items-center text-sm text-gray-600">
-                      <Calendar className="w-4 h-4 mr-2" />
-                      <span>Valid through opening week</span>
-                    </div>
+                    <p className="text-gray-700 leading-relaxed">{business.description}</p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* Map Section - Only for Tier 2+ */}
+              {(business.tier === "tier2" || business.tier === "tier3") && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Location</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <GoogleMap 
+                      address={`${business.address}, ${business.city}, ${business.state} ${business.zipCode}`}
+                      businessName={business.name}
+                    />
                   </CardContent>
                 </Card>
               )}
               
-              {/* Photo Gallery - Tier 3 only */}
-              {business.tier === "tier3" && (
+              {/* Tier 1 Map Upgrade Prompt */}
+              {business.tier === "free" && (
                 <Card>
-                  <CardHeader>
-                    <CardTitle>Preview Gallery</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
-                        <span className="text-gray-400 text-sm">Photo 1</span>
-                      </div>
-                      <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
-                        <span className="text-gray-400 text-sm">Photo 2</span>
-                      </div>
-                      <div className="aspect-square bg-gray-100 rounded-lg flex items-center justify-center">
-                        <span className="text-gray-400 text-sm">Photo 3</span>
-                      </div>
-                    </div>
-                    <p className="text-sm text-gray-500 mt-3">Upload up to 3 preview photos</p>
+                  <CardContent className="text-center py-8">
+                    <MapFallback 
+                      businessName={business.name}
+                      onUpgrade={handleUpgrade}
+                      isUpgrading={isUpgrading}
+                    />
                   </CardContent>
                 </Card>
               )}
@@ -1526,71 +390,94 @@ export default function BusinessProfile() {
 
             {/* Sidebar */}
             <div className="space-y-6">
+              {/* Quick Actions */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="flex items-center">
-                    <Calendar className="w-5 h-5 mr-2" />
-                    Opening Details
-                  </CardTitle>
+                  <CardTitle>Quick Actions</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  {business.openingDate && (
-                    <div>
-                      <p className="text-sm font-medium text-gray-600 mb-1">
-                        {business.type === "event" ? "Event Date" : "Opening Date"}
-                      </p>
-                      <p className="text-lg font-semibold">
-                        {new Date(business.openingDate).toLocaleDateString('en-US', {
-                          weekday: 'long',
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })}
-                      </p>
-                    </div>
-                  )}
+                <CardContent className="space-y-3">
+                  <Button
+                    onClick={() => setNotificationModalOpen(true)}
+                    className="w-full flex items-center justify-center bg-teal-500 hover:bg-teal-600"
+                  >
+                    <Bell className="mr-2 h-4 w-4" />
+                    Get Notified When Open
+                  </Button>
                   
-                  <div>
-                    <p className="text-sm font-medium text-gray-600 mb-1">Status</p>
-                    <Badge 
-                      variant={business.status === 'approved' ? 'secondary' : 'default'}
-                      className="capitalize"
-                    >
-                      {business.status || 'Coming Soon'}
-                    </Badge>
-                </div>
-
-                  {business.estimatedTimeframe && (
-                    <div>
-                      <p className="text-sm font-medium text-gray-600 mb-1">Expected Opening</p>
-                      <p className="text-gray-900">{business.estimatedTimeframe}</p>
-                    </div>
-                  )}
-              </CardContent>
-            </Card>
-
-            {/* Featured Business Badge - Tier 3 only */}
-            {business.tier === "tier3" && (
-              <Card className="border-accent bg-gradient-to-br from-accent/5 to-accent/10">
-                <CardHeader>
-                  <CardTitle className="flex items-center text-accent">
-                    <Star className="w-5 h-5 mr-2" />
-                    Featured {business.type === "event" ? "Event" : "Business"}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-gray-600">
-                    This {business.type === "event" ? "event" : "business"} is featured for enhanced visibility and is highlighted across {business.city}.
-                  </p>
+                  <Button
+                    variant="outline"
+                    onClick={() => setShareModalOpen(true)}
+                    className="w-full flex items-center justify-center"
+                  >
+                    <Share2 className="mr-2 h-4 w-4" />
+                    Share This Business
+                  </Button>
                 </CardContent>
               </Card>
-            )}
+
+              {/* Business Category */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Category</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Badge variant="secondary" className="text-sm">
+                    {business.category}
+                  </Badge>
+                </CardContent>
+              </Card>
             </div>
           </div>
-        )}
+        </div>
       </div>
+
+      {/* Modals */}
+      <ShareModal 
+        isOpen={shareModalOpen} 
+        onClose={() => setShareModalOpen(false)}
+        business={business}
+      />
       
-      <ScrollToTop />
-    </div>
+      <NotificationModal 
+        isOpen={notificationModalOpen}
+        onClose={() => setNotificationModalOpen(false)}
+        business={business}
+      />
+
+      {/* Flag Dialog */}
+      <Dialog open={flagDialogOpen} onOpenChange={setFlagDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Report This Listing</DialogTitle>
+            <DialogDescription>
+              Help us maintain quality by reporting inaccurate information.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="flag-reason">Reason for reporting</Label>
+              <Input
+                id="flag-reason"
+                value={flagReason}
+                onChange={(e) => setFlagReason(e.target.value)}
+                placeholder="Please describe the issue..."
+              />
+            </div>
+            <div className="flex justify-end space-x-2">
+              <Button variant="outline" onClick={() => setFlagDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button 
+                onClick={() => flagMutation.mutate(flagReason)}
+                disabled={!flagReason.trim() || flagMutation.isPending}
+                className="bg-red-500 hover:bg-red-600"
+              >
+                {flagMutation.isPending ? "Submitting..." : "Submit Report"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
