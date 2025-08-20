@@ -1,15 +1,20 @@
-import { MailService } from '@sendgrid/mail';
+import nodemailer from 'nodemailer';
 
-// SendGrid email configuration
-const apiKey = process.env.SENDGRID_API_KEY;
-if (!apiKey) {
-  console.warn("SENDGRID_API_KEY environment variable not set - email functionality will be disabled");
+// Gmail email configuration  
+const gmailUser = process.env.GMAIL_USER;
+const gmailPass = process.env.GMAIL_APP_PASSWORD;
+
+if (!gmailUser || !gmailPass) {
+  console.warn("Gmail credentials not set - email functionality will be disabled");
 }
 
-const mailService = new MailService();
-if (apiKey) {
-  mailService.setApiKey(apiKey);
-}
+const transporter = nodemailer.createTransporter({
+  service: 'gmail',
+  auth: {
+    user: gmailUser,
+    pass: gmailPass,
+  },
+});
 
 interface EmailParams {
   to: string;
@@ -21,32 +26,32 @@ interface EmailParams {
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
-    if (!process.env.SENDGRID_API_KEY) {
-      console.error('SendGrid API key is not configured - skipping email send');
+    if (!gmailUser || !gmailPass) {
+      console.error('Gmail credentials are not configured - skipping email send');
       return false;
     }
     
-    const msg = {
+    const mailOptions = {
+      from: `"NextUpNearMe" <${params.from}>`,
       to: params.to,
-      from: `NextUpNearMe <${params.from}>`,
       subject: params.subject,
       text: params.text,
       html: params.html,
     };
     
-    await mailService.send(msg);
+    await transporter.sendMail(mailOptions);
     console.log(`Successfully sent email to ${params.to}: ${params.subject}`);
     return true;
   } catch (error) {
-    console.error('SendGrid email error:', error);
+    console.error('Gmail email error:', error);
     
-    // Check for common SendGrid errors
+    // Check for common Gmail errors
     if (error && typeof error === 'object') {
       const errorObj = error as any;
-      if (errorObj.code === 401) {
-        console.log('Authentication failed. Please check your SendGrid API key.');
-      } else if (errorObj.code === 403) {
-        console.log('Forbidden. Check if your SendGrid account is verified.');
+      if (errorObj.code === 'EAUTH') {
+        console.log('Authentication failed. Please check your Gmail credentials and ensure 2FA + App Password are set up.');
+      } else if (errorObj.code === 'ECONNECTION') {
+        console.log('Connection failed. Please check your network and Gmail SMTP settings.');
       }
     }
     
@@ -75,13 +80,13 @@ export async function sendTestEmail(toEmail: string): Promise<boolean> {
       <div class="container">
         <div class="header">
           <h1>🎉 Email System Test</h1>
-          <p>NextUpNearMe - SendGrid Email Service</p>
+          <p>NextUpNearMe - Gmail Email Service</p>
         </div>
         
         <div class="content">
           <div class="success">
             <strong>✅ Email System Working!</strong><br>
-            Your SendGrid email configuration is working correctly.
+            Your Gmail email configuration is working correctly.
           </div>
           
           <p>This is a test email to confirm your NextUpNearMe email notifications are set up properly.</p>
@@ -96,9 +101,9 @@ export async function sendTestEmail(toEmail: string): Promise<boolean> {
             <li>User alerts and notifications</li>
           </ul>
           
-          <p>If you're seeing this email, your SendGrid email system is ready to send notifications to users and businesses!</p>
+          <p>If you're seeing this email, your Gmail email system is ready to send notifications to users and businesses!</p>
           
-          <p><strong>Configuration:</strong> Using SendGrid API with full email delivery capabilities to any email address.</p>
+          <p><strong>Configuration:</strong> Using Gmail SMTP with full email delivery capabilities to any email address.</p>
         </div>
         
         <div class="footer">
@@ -114,7 +119,7 @@ export async function sendTestEmail(toEmail: string): Promise<boolean> {
     NextUpNearMe Email System Test
     
     ✅ Email System Working!
-    Your SendGrid email configuration is working correctly.
+    Your Gmail email configuration is working correctly.
     
     This is a test email to confirm your NextUpNearMe email notifications are set up properly.
     
@@ -128,7 +133,7 @@ export async function sendTestEmail(toEmail: string): Promise<boolean> {
     
     If you're seeing this email, your email system is ready to send notifications to users and businesses!
     
-    Configuration: Using SendGrid API with full email delivery capabilities to any email address.
+    Configuration: Using Gmail SMTP with full email delivery capabilities to any email address.
     
     Generated on ${new Date().toLocaleString()}
   `;
