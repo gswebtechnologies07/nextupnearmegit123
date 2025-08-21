@@ -8,7 +8,7 @@ import adminRoutes from "./routes/admin";
 import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials } from "@shared/schema";
 import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
-import { Business, cities } from "@shared/schema";
+import { Business, cities, businesses } from "@shared/schema";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
 import { 
@@ -1697,9 +1697,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertTestimonialSchema.parse(req.body);
       
+      // Try to find matching business in our database if business name provided
+      let businessId = null;
+      if (validatedData.businessName) {
+        try {
+          const [matchingBusiness] = await db.select()
+            .from(businesses)
+            .where(
+              sql`LOWER(${businesses.name}) = LOWER(${validatedData.businessName}) 
+                  AND (LOWER(${businesses.city}) = LOWER(${validatedData.city || ''}) OR ${validatedData.city || ''} = '')`
+            )
+            .limit(1);
+          
+          if (matchingBusiness) {
+            businessId = matchingBusiness.id;
+            console.log(`Linked testimonial to business: ${matchingBusiness.name} (${matchingBusiness.id})`);
+          }
+        } catch (error) {
+          console.log('Business lookup failed:', error);
+          // Continue without linking - testimonial will still be saved with business name
+        }
+      }
+      
       // Insert testimonial into database
       const [testimonial] = await db.insert(testimonials).values({
         ...validatedData,
+        businessId, // Link to actual business if found
         status: 'pending' // All testimonials start as pending for admin approval
       }).returning();
       
@@ -1707,7 +1730,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json({ 
         message: 'Your story has been submitted and will be reviewed for publication.',
-        id: testimonial.id 
+        id: testimonial.id,
+        linkedToBusiness: !!businessId
       });
     } catch (error) {
       console.error('Testimonial submission error:', error);

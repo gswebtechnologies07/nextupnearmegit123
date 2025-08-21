@@ -360,7 +360,8 @@ export const testimonials = pgTable("testimonials", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   email: text("email"),
-  businessName: text("business_name"),
+  businessId: varchar("business_id"), // FK to businesses table
+  businessName: text("business_name"), // Fallback for businesses not in our system
   city: text("city"),
   story: text("story").notNull(),
   rating: integer("rating").notNull().default(5),
