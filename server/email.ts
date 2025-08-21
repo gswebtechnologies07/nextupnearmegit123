@@ -4341,3 +4341,452 @@ export async function sendCustomerGiftCardCampaignEmail(
     html,
   });
 }
+
+// ================================
+// MISSING WORKFLOW EMAILS (7 Total)
+// ================================
+
+// Missing Email #1: Business Status Changed to "Under Review"
+export async function sendBusinessUnderReviewEmail(
+  businessEmail: string,
+  businessName: string,
+  ownerName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Your listing is under review</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .review-box { background: #fff3cd; border: 2px solid #ffc107; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>Your listing is under review</h1>
+        </div>
+        
+        <div class="content">
+          <div class="review-box">
+            <p>Hi ${ownerName},</p>
+            <p>Your listing for <strong>${businessName}</strong> is now under review by our team.</p>
+          </div>
+          
+          <p>We're reviewing your submission to ensure all information is accurate and complete. This typically takes 2-3 business days.</p>
+          
+          <p>You'll receive an email notification once your listing is approved and live on NextUpNearMe.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/business-login" class="cta">Check Status</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Your listing is under review',
+    html,
+  });
+}
+
+// Missing Email #2: Business Status Changed to "Date Pending"
+export async function sendBusinessDatePendingEmail(
+  businessEmail: string,
+  businessName: string,
+  ownerName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Opening date clarification needed</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .pending-box { background: #f8d7da; border: 2px solid #dc3545; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>Opening date clarification needed</h1>
+        </div>
+        
+        <div class="content">
+          <div class="pending-box">
+            <p>Hi ${ownerName},</p>
+            <p>We need to clarify the opening date for <strong>${businessName}</strong>.</p>
+          </div>
+          
+          <p>Your current opening date appears unclear or has passed. Please update your listing with your confirmed opening date so we can promote your business effectively.</p>
+          
+          <p>Once updated, your listing will be reactivated and visible to customers.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/business-login" class="cta">Update Opening Date</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Opening date clarification needed for your listing',
+    html,
+  });
+}
+
+// Missing Email #3: Business Listing Reactivated
+export async function sendBusinessReactivatedEmail(
+  businessEmail: string,
+  businessName: string,
+  ownerName: string,
+  newExpirationDate: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Welcome back! Your listing is reactivated</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .reactivated-box { background: #d4edda; border: 2px solid #28a745; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>Welcome back!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="reactivated-box">
+            <p>Hi ${ownerName},</p>
+            <p><strong>${businessName}</strong> is now reactivated and live on NextUpNearMe!</p>
+          </div>
+          
+          <p>Your listing is now active and visible to customers searching for new businesses in your area.</p>
+          
+          <p><strong>Your listing is active until:</strong> ${newExpirationDate}</p>
+          
+          <p>Start attracting customers and building your local presence today!</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/business-login" class="cta">View Your Dashboard</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Welcome back! Your listing is reactivated',
+    html,
+  });
+}
+
+// Missing Email #4: Payment Failed - Retry Notice
+export async function sendPaymentFailedRetryEmail(
+  businessEmail: string,
+  businessName: string,
+  ownerName: string,
+  tier: string,
+  amount: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Payment failed - Retry within 48 hours</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #dc3545; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .alert-box { background: #f8d7da; border: 2px solid #dc3545; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #dc3545; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>Payment Failed</h1>
+        </div>
+        
+        <div class="content">
+          <div class="alert-box">
+            <p>Hi ${ownerName},</p>
+            <p>Payment failed for your <strong>${tier}</strong> listing upgrade for ${businessName}.</p>
+            <p><strong>Amount: $${amount}</strong></p>
+          </div>
+          
+          <p>You have <strong>48 hours</strong> to retry your payment before your listing is downgraded to the free tier.</p>
+          
+          <p>Retry your payment now to maintain your premium features and visibility.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/business-login/payment-retry" class="cta">Retry Payment Now</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'billing@nextupnearme.com',
+    subject: 'Payment failed - Retry within 48 hours',
+    html,
+  });
+}
+
+// Missing Email #5: Tier Downgrade Warning
+export async function sendTierDowngradeWarningEmail(
+  businessEmail: string,
+  businessName: string,
+  ownerName: string,
+  currentTier: string,
+  amount: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Final Notice: Listing will be downgraded tomorrow</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #dc3545; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .urgent-box { background: #f8d7da; border: 3px solid #dc3545; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #dc3545; color: white; padding: 15px 30px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; font-weight: bold; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🚨 FINAL NOTICE</h1>
+        </div>
+        
+        <div class="content">
+          <div class="urgent-box">
+            <p>Hi ${ownerName},</p>
+            <p><strong>URGENT:</strong> Your ${businessName} listing will be downgraded from <strong>${currentTier}</strong> to <strong>Free tier</strong> in 24 hours.</p>
+            <p><strong>Amount Due: $${amount}</strong></p>
+          </div>
+          
+          <p>This is your final opportunity to process payment and maintain your premium features including:</p>
+          
+          <ul>
+            <li>Enhanced visibility and placement</li>
+            <li>Custom business description</li>
+            <li>Contact information display</li>
+            <li>Photo gallery</li>
+            <li>Performance analytics</li>
+          </ul>
+          
+          <p><strong>Act now to prevent downgrade!</strong></p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/business-login/payment-urgent" class="cta">Process Payment Now</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'billing@nextupnearme.com',
+    subject: '🚨 FINAL NOTICE: Listing downgrade in 24 hours',
+    html,
+  });
+}
+
+// Missing Email #6: City Pre-Launch Threshold Reached (Admin)
+export async function sendAdminCityThresholdReachedEmail(
+  adminEmail: string,
+  cityName: string,
+  state: string,
+  waitlistCount: number,
+  threshold: number
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>City Launch Ready: ${cityName}, ${state}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #28a745; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .launch-ready { background: #d4edda; border: 2px solid #28a745; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .stats { background: #f8f9fa; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        .cta { background: #28a745; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🚀 City Launch Ready!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="launch-ready">
+            <h3>${cityName}, ${state} is ready for launch!</h3>
+            <p>The waitlist has reached the launch threshold.</p>
+          </div>
+          
+          <div class="stats">
+            <p><strong>Waitlist Count:</strong> ${waitlistCount} signups</p>
+            <p><strong>Launch Threshold:</strong> ${threshold} signups</p>
+            <p><strong>Status:</strong> Ready for activation</p>
+          </div>
+          
+          <p>This city has sufficient interest to warrant a full launch. Review and activate when ready.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/admin/cities/launch/${cityName.toLowerCase().replace(' ', '-')}-${state.toLowerCase()}" class="cta">Launch City Now</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin Console</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `City Launch Ready: ${cityName}, ${state} (${waitlistCount} signups)`,
+    html,
+  });
+}
+
+// Missing Email #7: Business Opening Date Changed (Customer)
+export async function sendCustomerOpeningDateChangedEmail(
+  customerEmail: string,
+  firstName: string,
+  businessName: string,
+  oldDate: string,
+  newDate: string,
+  city: string,
+  businessSlug: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Opening date update for ${businessName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #ffc107; color: #333; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .update-box { background: #fff3cd; border: 2px solid #ffc107; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .date-change { background: #f8f9fa; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📅 Opening Date Update</h1>
+        </div>
+        
+        <div class="content">
+          <div class="update-box">
+            <p>Hi ${firstName},</p>
+            <p><strong>${businessName}</strong> has updated their opening date.</p>
+          </div>
+          
+          <div class="date-change">
+            <p><strong>Previous Date:</strong> ${oldDate}</p>
+            <p><strong>New Date:</strong> ${newDate}</p>
+          </div>
+          
+          <p>We'll send you another notification when they officially open. Thanks for your patience!</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/${city.toLowerCase().replace(' ', '-')}/${businessSlug}" class="cta">View Updated Listing</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `Opening date update: ${businessName}`,
+    html,
+  });
+}
