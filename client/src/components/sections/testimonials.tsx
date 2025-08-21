@@ -199,15 +199,26 @@ export default function TestimonialsSection() {
         </div>
 
         {/* Call to Action */}
-        <div className="text-center mt-12">
-          <p className="text-gray-600 mb-4">Have your own success story?</p>
-          <a 
-            href="/share-story"
-            className="inline-flex items-center px-6 py-3 bg-num-teal hover:bg-num-teal/90 text-white rounded-lg transition-colors font-medium"
-            data-testid="button-share-story"
-          >
-            Share Your Story
-          </a>
+        <div className="text-center mt-12 space-y-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a 
+              href="/testimonials"
+              className="inline-flex items-center px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors font-medium"
+              data-testid="button-view-all"
+            >
+              View All Stories
+            </a>
+            <a 
+              href="/share-story"
+              className="inline-flex items-center px-6 py-3 bg-num-teal hover:bg-num-teal/90 text-white rounded-lg transition-colors font-medium"
+              data-testid="button-share-story"
+            >
+              Share Your Story
+            </a>
+          </div>
+          <p className="text-gray-600 text-sm">
+            Read more success stories or share your own experience
+          </p>
         </div>
       </div>
     </section>

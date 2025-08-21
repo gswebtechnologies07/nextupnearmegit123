@@ -34,6 +34,7 @@ import BusinessResetPassword from "@/pages/business-reset-password";
 import BusinessDashboard from "@/pages/business-dashboard";
 import Pricing from "@/pages/pricing";
 import ShareStory from "@/pages/share-story";
+import TestimonialsPage from "@/pages/testimonials";
 import Advertising from "@/pages/advertising";
 import UpgradePayment from "@/pages/upgrade-payment";
 import UpgradeSuccess from "@/pages/upgrade-success";
@@ -71,6 +72,7 @@ function Router() {
       <Route path="/faq" component={FAQ} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/share-story" component={ShareStory} />
+      <Route path="/testimonials" component={TestimonialsPage} />
       <Route path="/advertising" component={Advertising} />
       <Route path="/upgrade-payment/:businessId/:tier" component={UpgradePayment} />
       <Route path="/upgrade-success" component={UpgradeSuccess} />
