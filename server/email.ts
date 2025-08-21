@@ -3738,3 +3738,606 @@ export async function sendCityWaitlistConfirmationEmail(
     html,
   });
 }
+
+// ================================
+// CUSTOMER EMAILS (10 Total)
+// ================================
+
+// Customer Email #1: Welcome to Next Up Near Me
+export async function sendCustomerWelcomeEmail(
+  customerEmail: string,
+  firstName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Welcome to NextUpNearMe!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .welcome-box { background: #f0fdfa; border: 2px solid #00BFA6; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎉 Welcome to NextUpNearMe!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="welcome-box">
+            <h3>Hi ${firstName}!</h3>
+            <p>Thanks for joining NextUpNearMe! You'll now be the first to know when new businesses and events launch in your city.</p>
+          </div>
+          
+          <p>Whether it's the latest coffee shop, boutique, or fitness studio—you'll never miss out again.</p>
+          
+          <p>👉 Browse today's newest openings and start planning your first visit!</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/just-opened" class="cta">See What's Opening</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: '🎉 Welcome! Discover new businesses opening near you',
+    html,
+  });
+}
+
+// Customer Email #2: Monthly Newsletter
+export async function sendCustomerMonthlyNewsletterEmail(
+  customerEmail: string,
+  firstName: string,
+  city: string,
+  businesses: Array<{ name: string; openingDate: string }>
+): Promise<boolean> {
+  const businessList = businesses.map(b => `<li>${b.name} — Opening ${b.openingDate}</li>`).join('');
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>New This Month in ${city}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .highlights { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🗓 New This Month: Businesses Opening in ${city}</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hey ${firstName},</p>
+          
+          <p>Here's your curated list of businesses opening in ${city} this month.</p>
+          
+          <div class="highlights">
+            <h3>Highlights include:</h3>
+            <ul>${businessList}</ul>
+          </div>
+          
+          <p>Be one of the first to check them out!</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/${city.toLowerCase().replace(' ', '-')}/just-opened" class="cta">Explore All Openings</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `🗓 New This Month: Businesses Opening in ${city}`,
+    html,
+  });
+}
+
+// Customer Email #3: Notify Me Confirmation
+export async function sendCustomerNotifyMeConfirmationEmail(
+  customerEmail: string,
+  businessName: string,
+  city: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Notification Set for ${businessName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .confirmation-box { background: #f0fdfa; border: 2px solid #00BFA6; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🔔 We'll remind you when ${businessName} opens!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="confirmation-box">
+            <p>Thanks for signing up to get notified about <strong>${businessName}</strong>.</p>
+          </div>
+          
+          <p>We'll send you an alert when doors officially open—so you'll be the first in line.</p>
+          
+          <p>Until then, discover other upcoming businesses in your area.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/${city.toLowerCase().replace(' ', '-')}/coming-soon" class="cta">See More Upcoming Openings</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `🔔 We'll remind you when ${businessName} opens!`,
+    html,
+  });
+}
+
+// Customer Email #4: Launch Day Alert
+export async function sendCustomerLaunchDayAlertEmail(
+  customerEmail: string,
+  firstName: string,
+  businessName: string,
+  city: string,
+  businessSlug: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>${businessName} is Opening Today!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .opening-alert { background: #fff3cd; border: 2px solid #ffc107; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎉 It's Opening Day at ${businessName}!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="opening-alert">
+            <h3>Hi ${firstName},</h3>
+            <p>Today's the big day—<strong>${businessName}</strong> is officially open in ${city}!</p>
+          </div>
+          
+          <p>Stop by and support your newest local spot. Share your experience and tag us on social media for a chance to be featured.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/${city.toLowerCase().replace(' ', '-')}/${businessSlug}" class="cta">Visit ${businessName}</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `🎉 It's Opening Day at ${businessName}!`,
+    html,
+  });
+}
+
+// Customer Email #5: Just Opened Digest (Weekly)
+export async function sendCustomerJustOpenedDigestEmail(
+  customerEmail: string,
+  firstName: string,
+  city: string,
+  openedBusinesses: Array<{ name: string; category: string }>
+): Promise<boolean> {
+  const businessList = openedBusinesses.map(b => `<li><strong>${b.name}</strong> - ${b.category}</li>`).join('');
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Just Opened This Week in ${city}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .weekly-digest { background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🚀 Just Opened This Week in ${city}</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${firstName},</p>
+          
+          <p>Here's what's new near you this week:</p>
+          
+          <div class="weekly-digest">
+            <ul>${businessList}</ul>
+          </div>
+          
+          <p>These places are waiting for their first customers. Be the first to check them out!</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/${city.toLowerCase().replace(' ', '-')}/just-opened" class="cta">See All Just Opened Listings</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `🚀 Just Opened This Week in ${city}`,
+    html,
+  });
+}
+
+// Customer Email #6: Customer Feedback Request
+export async function sendCustomerFeedbackRequestEmail(
+  customerEmail: string,
+  firstName: string,
+  businessName: string,
+  businessSlug: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>How was your visit to ${businessName}?</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .feedback-box { background: #f0fdfa; border: 2px solid #00BFA6; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>💬 How was your visit to ${businessName}?</h1>
+        </div>
+        
+        <div class="content">
+          <div class="feedback-box">
+            <p>Hi ${firstName},</p>
+            <p>You signed up to hear when <strong>${businessName}</strong> opened—and now they're live! Did you get a chance to visit yet?</p>
+          </div>
+          
+          <p>We'd love your feedback to help locals discover the best new businesses.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/review/${businessSlug}" class="cta">Leave Your Feedback</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `💬 How was your visit to ${businessName}?`,
+    html,
+  });
+}
+
+// Customer Email #7: Event Reminder
+export async function sendCustomerEventReminderEmail(
+  customerEmail: string,
+  firstName: string,
+  eventName: string,
+  city: string,
+  eventSlug: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Event Tomorrow: ${eventName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .reminder-box { background: #fff3cd; border: 2px solid #ffc107; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎟 Don't forget: ${eventName} starts tomorrow!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="reminder-box">
+            <p>Hi ${firstName},</p>
+            <p>Just a quick reminder—<strong>${eventName}</strong> kicks off tomorrow in ${city}.</p>
+          </div>
+          
+          <p>Don't miss it! Click below for details, directions, and special offers.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/${city.toLowerCase().replace(' ', '-')}/events/${eventSlug}" class="cta">View Event Details</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `🎟 Don't forget: ${eventName} starts tomorrow!`,
+    html,
+  });
+}
+
+// Customer Email #8: Event Follow-Up
+export async function sendCustomerEventFollowUpEmail(
+  customerEmail: string,
+  firstName: string,
+  eventName: string,
+  city: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Thanks for checking out ${eventName}!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .followup-box { background: #f0fdfa; border: 2px solid #00BFA6; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🙌 Thanks for checking out ${eventName}!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="followup-box">
+            <p>Hi ${firstName},</p>
+            <p>We hope you enjoyed <strong>${eventName}</strong>! Want to see more upcoming events near you?</p>
+          </div>
+          
+          <p>Keep exploring and never miss out on what's next.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/${city.toLowerCase().replace(' ', '-')}/events" class="cta">See Upcoming Events</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `🙌 Thanks for checking out ${eventName}!`,
+    html,
+  });
+}
+
+// Customer Email #9: City Launch Alert
+export async function sendCustomerCityLaunchAlertEmail(
+  customerEmail: string,
+  firstName: string,
+  cityName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>We've just launched in ${cityName}!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .launch-box { background: #d4edda; border: 2px solid #28a745; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🌆 We've just launched in ${cityName}!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="launch-box">
+            <p>Hi ${firstName},</p>
+            <p>Exciting news—NextUpNearMe is now live in <strong>${cityName}</strong>!</p>
+          </div>
+          
+          <p>Start exploring upcoming businesses, local events, and new openings in your area today.</p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/${cityName.toLowerCase().replace(' ', '-')}" class="cta">See What's Coming in ${cityName}</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `🌆 We've just launched in ${cityName}!`,
+    html,
+  });
+}
+
+// Customer Email #10: Win a Gift Card Campaign
+export async function sendCustomerGiftCardCampaignEmail(
+  customerEmail: string,
+  firstName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Enter to Win $25 Gift Card</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .campaign-box { background: #fff3cd; border: 2px solid #ffc107; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .challenge-steps { background: #f8f9fa; padding: 15px; border-radius: 6px; margin: 15px 0; }
+        .cta { background: #00BFA6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 20px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎁 Enter to Win $25 Just by Visiting New Businesses</h1>
+        </div>
+        
+        <div class="content">
+          <div class="campaign-box">
+            <p>Hi ${firstName},</p>
+            <p>Love discovering new businesses? Take part in our Opening Day Challenge:</p>
+          </div>
+          
+          <div class="challenge-steps">
+            <ul>
+              <li>Visit a new business</li>
+              <li>Post a photo with the owner</li>
+              <li>Tag @NextUpNearMe</li>
+            </ul>
+          </div>
+          
+          <p><strong>You could win a $25 gift card!</strong></p>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/opening-day-challenge" class="cta">Join the Challenge</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: customerEmail,
+    from: 'hello@nextupnearme.com',
+    subject: '🎁 Enter to Win $25 Just by Visiting New Businesses',
+    html,
+  });
+}

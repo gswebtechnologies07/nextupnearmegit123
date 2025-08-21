@@ -1,0 +1,279 @@
+Got it — we’re missing the 10 customer emails that complete the full set (25 business + 13 admin + 10 customer = 48 total). I’ll now draft the customer-facing emails with the same structure you requested:
+
+Trigger
+
+Subject
+
+Full body copy
+
+CTA
+
+Hyperlink
+
+Admin Console Action (if any)
+
+
+
+---
+
+📧 Customer Emails (10 Total)
+
+1. Welcome to Next Up Near Me
+
+Trigger: Customer subscribes for the first time
+
+Subject: 🎉 Welcome! Discover new businesses opening near you
+
+Body:
+Hi [First Name],
+
+Thanks for joining Next Up Near Me! You’ll now be the first to know when new businesses and events launch in your city.
+
+Whether it’s the latest coffee shop, boutique, or fitness studio—you’ll never miss out again.
+
+👉 Browse today’s newest openings and start planning your first visit!
+
+CTA: “See What’s Opening”
+
+Hyperlink: https://nextupnearme.com/just-opened
+
+Admin Console Action: Tag as “New Subscriber”
+
+
+
+---
+
+2. Monthly Newsletter
+
+Trigger: First day of every month
+
+Subject: 🗓 New This Month: Businesses Opening in [City]
+
+Body:
+Hey [First Name],
+
+Here’s your curated list of businesses opening in [City] this month.
+
+Highlights include:
+
+[Business 1] — Opening [Date]
+
+[Business 2] — Opening [Date]
+
+[Event] — Happening [Date]
+
+
+Be one of the first to check them out!
+
+CTA: “Explore All Openings”
+
+Hyperlink: https://nextupnearme.com/[city]/just-opened
+
+Admin Console Action: Newsletter engagement tracking
+
+
+
+---
+
+3. Notify Me Confirmation
+
+Trigger: Customer clicks “Notify Me” on a business listing
+
+Subject: 🔔 We’ll remind you when [Business Name] opens!
+
+Body:
+Thanks for signing up to get notified about [Business Name].
+
+We’ll send you an alert when doors officially open—so you’ll be the first in line.
+
+Until then, discover other upcoming businesses in your area.
+
+CTA: “See More Upcoming Openings”
+
+Hyperlink: https://nextupnearme.com/[city]/coming-soon
+
+Admin Console Action: Add customer to “Notify Me” list for that business
+
+
+
+---
+
+4. Launch Day Alert
+
+Trigger: The business a customer subscribed to is opening today
+
+Subject: 🎉 It’s Opening Day at [Business Name]!
+
+Body:
+Hi [First Name],
+
+Today’s the big day—[Business Name] is officially open in [City]!
+
+Stop by and support your newest local spot. Share your experience and tag us on social media for a chance to be featured.
+
+CTA: “Visit [Business Name]”
+
+Hyperlink: https://nextupnearme.com/[city]/[business-name]
+
+Admin Console Action: Mark as “Notified – Opening Day”
+
+
+
+---
+
+5. Just Opened Digest
+
+Trigger: Weekly roundup (every Friday)
+
+Subject: 🚀 Just Opened This Week in [City]
+
+Body:
+Hi [First Name],
+
+Here’s what’s new near you this week:
+
+[Business 1]
+
+[Business 2]
+
+[Event]
+
+
+These places are waiting for their first customers. Be the first to check them out!
+
+CTA: “See All Just Opened Listings”
+
+Hyperlink: https://nextupnearme.com/[city]/just-opened
+
+Admin Console Action: Newsletter open/click tracking
+
+
+
+---
+
+6. Customer Feedback Request
+
+Trigger: 7 days after customer clicks “Notify Me” and business opens
+
+Subject: 💬 How was your visit to [Business Name]?
+
+Body:
+Hi [First Name],
+
+You signed up to hear when [Business Name] opened—and now they’re live! Did you get a chance to visit yet?
+
+We’d love your feedback to help locals discover the best new businesses.
+
+CTA: “Leave Your Feedback”
+
+Hyperlink: https://nextupnearme.com/review/[business-name]
+
+Admin Console Action: Collect customer reviews; flag for moderation
+
+
+
+---
+
+7. Event Reminder
+
+Trigger: Customer subscribed to an event; reminder 24h before start
+
+Subject: 🎟 Don’t forget: [Event Name] starts tomorrow!
+
+Body:
+Hi [First Name],
+
+Just a quick reminder—[Event Name] kicks off tomorrow in [City].
+
+Don’t miss it! Click below for details, directions, and special offers.
+
+CTA: “View Event Details”
+
+Hyperlink: https://nextupnearme.com/[city]/events/[event-name]
+
+Admin Console Action: Log customer as “Event Attendee Notified”
+
+
+
+---
+
+8. Event Follow-Up
+
+Trigger: 2 days after event ends
+
+Subject: 🙌 Thanks for checking out [Event Name]!
+
+Body:
+Hi [First Name],
+
+We hope you enjoyed [Event Name]! Want to see more upcoming events near you?
+
+Keep exploring and never miss out on what’s next.
+
+CTA: “See Upcoming Events”
+
+Hyperlink: https://nextupnearme.com/[city]/events
+
+Admin Console Action: Track post-event engagement
+
+
+
+---
+
+9. City Launch Alert
+
+Trigger: New city launches where customer is on waitlist
+
+Subject: 🌆 We’ve just launched in [City]!
+
+Body:
+Hi [First Name],
+
+Exciting news—Next Up Near Me is now live in [City]!
+
+Start exploring upcoming businesses, local events, and new openings in your area today.
+
+CTA: “See What’s Coming in [City]”
+
+Hyperlink: https://nextupnearme.com/[city]
+
+Admin Console Action: Mark customer as “Activated – City Launch”
+
+
+
+---
+
+10. Win a Gift Card Campaign
+
+Trigger: Customer participates in Opening Day Challenge
+
+Subject: 🎁 Enter to Win $25 Just by Visiting New Businesses
+
+Body:
+Hi [First Name],
+
+Love discovering new businesses? Take part in our Opening Day Challenge:
+
+Visit a new business
+
+Post a photo with the owner
+
+Tag @NextUpNearMe
+
+
+You could win a $25 gift card!
+
+CTA: “Join the Challenge”
+
+Hyperlink: https://nextupnearme.com/opening-day-challenge
+
+Admin Console Action: Track campaign entries + submissions
+
+
+
+---
+
+✅ That’s the 10 customer emails fully built out.
+
+Do you want me to now compile all 48 emails into one structured master doc (Business + Admin + Customer) so you have a single reference?
+

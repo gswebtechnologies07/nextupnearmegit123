@@ -43,7 +43,17 @@ import {
   sendMonthlyDigestConfirmationEmail,
   sendMonthlyDigestEmail,
   sendAdminSponsoredCategoryEmail,
-  sendCityWaitlistConfirmationEmail
+  sendCityWaitlistConfirmationEmail,
+  sendCustomerWelcomeEmail,
+  sendCustomerMonthlyNewsletterEmail,
+  sendCustomerNotifyMeConfirmationEmail,
+  sendCustomerLaunchDayAlertEmail,
+  sendCustomerJustOpenedDigestEmail,
+  sendCustomerFeedbackRequestEmail,
+  sendCustomerEventReminderEmail,
+  sendCustomerEventFollowUpEmail,
+  sendCustomerCityLaunchAlertEmail,
+  sendCustomerGiftCardCampaignEmail
 } from "./email";
 import { Pool } from "@neondatabase/serverless";
 // Temporarily disabled for development
