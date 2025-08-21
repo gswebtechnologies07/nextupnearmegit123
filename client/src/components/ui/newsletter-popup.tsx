@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { X, Mail } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
@@ -8,7 +9,9 @@ import { useToast } from "@/hooks/use-toast";
 
 export default function NewsletterPopup() {
   const [isVisible, setIsVisible] = useState(false);
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [city, setCity] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
   const { toast } = useToast();
@@ -36,13 +39,14 @@ export default function NewsletterPopup() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || isSubmitting) return;
+    if (!name.trim() || !email.trim() || !city.trim() || isSubmitting) return;
 
     setIsSubmitting(true);
     try {
-      await apiRequest("POST", "/api/weekly-digest", { 
+      await apiRequest("POST", "/api/monthly-digest", { 
+        name: name.trim(),
         email: email.trim(),
-        city: "",
+        city: city.trim(),
         source: "popup"
       });
       
@@ -53,7 +57,9 @@ export default function NewsletterPopup() {
       
       localStorage.setItem('newsletter-subscribed', 'true');
       setIsVisible(false);
+      setName("");
       setEmail("");
+      setCity("");
     } catch (error: any) {
       console.error("Newsletter signup error:", error);
       toast({
@@ -94,19 +100,52 @@ export default function NewsletterPopup() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-3">
-            <Input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="text-sm border-gray-300 focus:border-num-teal"
-              data-testid="input-popup-email"
-              required
-            />
-            <div className="flex gap-2">
+            <div>
+              <Label htmlFor="popup-name" className="text-xs text-gray-700">Your Name</Label>
+              <Input
+                id="popup-name"
+                type="text"
+                placeholder="Enter your name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="text-sm border-gray-300 focus:border-num-teal mt-1"
+                data-testid="input-popup-name"
+                required
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="popup-email" className="text-xs text-gray-700">Email Address</Label>
+              <Input
+                id="popup-email"
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="text-sm border-gray-300 focus:border-num-teal mt-1"
+                data-testid="input-popup-email"
+                required
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="popup-city" className="text-xs text-gray-700">Your City</Label>
+              <Input
+                id="popup-city"
+                type="text"
+                placeholder="Enter your city"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="text-sm border-gray-300 focus:border-num-teal mt-1"
+                data-testid="input-popup-city"
+                required
+              />
+            </div>
+            
+            <div className="flex gap-2 pt-2">
               <Button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !name || !email || !city}
                 className="bg-num-teal hover:bg-num-dark-teal text-white text-sm px-4 py-2 flex-1"
                 data-testid="button-popup-subscribe"
               >

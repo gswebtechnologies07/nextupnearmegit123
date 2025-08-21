@@ -1249,11 +1249,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertMonthlyDigestSchema.parse(req.body);
       console.log('Validated data:', validatedData);
       
-      // Check if already subscribed (email only check for simplified version)
-      const existing = await storage.getMonthlyDigestByEmail(validatedData.email);
+      // Check if already subscribed
+      const existing = await storage.getMonthlyDigestByEmail(validatedData.email, validatedData.city);
       console.log('Existing subscription check:', existing);
       if (existing) {
-        return res.status(409).json({ message: "Already subscribed to monthly newsletter" });
+        return res.status(409).json({ message: "Already subscribed to monthly newsletter for this city" });
       }
 
       console.log('Creating monthly digest subscription...');
@@ -1266,7 +1266,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         await sendMonthlyDigestConfirmationEmail(
           validatedData.email,
           validatedData.name || "Subscriber",
-          validatedData.city || "your area"
+          validatedData.city
         );
         console.log(`Sent monthly newsletter confirmation email to ${validatedData.email}`);
       } catch (emailError) {

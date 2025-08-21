@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Bell, CheckCircle, X } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { Bell, CheckCircle, MapPin, X } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -20,15 +20,31 @@ interface NewsletterModalProps {
 export default function NewsletterModal({ 
   open, 
   onOpenChange, 
-  title = "Get Your Monthly Newsletter",
-  description = "Free. No spam. Unsubscribe anytime."
+  title = "Be the First to Know",
+  description = "Get free monthly updates about new businesses and events in your city."
 }: NewsletterModalProps) {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [city, setCity] = useState("");
   const [isSuccess, setIsSuccess] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const { toast } = useToast();
 
+  // Fetch city suggestions
+  const { data: locationSuggestions = [] } = useQuery({
+    queryKey: ['/api/search/locations', city],
+    enabled: city.length >= 2,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+  });
+
+  // Filter and limit suggestions
+  const suggestions = useMemo(() => {
+    if (!city || city.length < 2) return [];
+    return locationSuggestions.slice(0, 5);
+  }, [locationSuggestions, city]);
+
   const subscribeToNewsletter = useMutation({
-    mutationFn: async (data: { email: string }) => {
+    mutationFn: async (data: { name: string; email: string; city: string }) => {
       const response = await apiRequest("POST", "/api/monthly-digest", data);
       return response.json();
     },
@@ -50,14 +66,16 @@ export default function NewsletterModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
-      subscribeToNewsletter.mutate({ email });
+    if (name && email && city) {
+      subscribeToNewsletter.mutate({ name, email, city });
     }
   };
 
   const handleClose = () => {
     setIsSuccess(false);
+    setName("");
     setEmail("");
+    setCity("");
     onOpenChange(false);
   };
 
@@ -87,39 +105,90 @@ export default function NewsletterModal({
               </DialogDescription>
             </DialogHeader>
             
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="email" className="text-base font-medium">Your Email</Label>
+                <Label htmlFor="name">Name</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Enter your name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  data-testid="input-newsletter-name"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="email">Email Address</Label>
                 <Input
                   id="email"
                   type="email"
-                  placeholder="your.email@example.com"
+                  placeholder="Enter your email address"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="mt-2 h-12 text-base"
                   data-testid="input-newsletter-email"
                 />
               </div>
               
-              <Button
-                type="submit"
-                className="w-full h-12 bg-primary hover:bg-primary/90 text-base font-medium"
-                disabled={subscribeToNewsletter.isPending || !email}
-                data-testid="button-newsletter-subscribe"
-              >
-                {subscribeToNewsletter.isPending ? "Subscribing..." : "Subscribe"}
-              </Button>
+              <div className="relative">
+                <Label htmlFor="city">Preferred City</Label>
+                <Input
+                  id="city"
+                  type="text"
+                  placeholder="Enter your city"
+                  value={city}
+                  onChange={(e) => {
+                    setCity(e.target.value);
+                    setShowSuggestions(true);
+                  }}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                  required
+                  data-testid="input-newsletter-city"
+                />
+                
+                {/* City Suggestions */}
+                {showSuggestions && suggestions.length > 0 && (
+                  <div className="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto">
+                    {suggestions.map((suggestion: any, index: number) => (
+                      <button
+                        key={index}
+                        type="button"
+                        className="w-full px-3 py-2 text-left hover:bg-gray-100 flex items-center"
+                        onClick={() => {
+                          setCity(suggestion.formatted_address || suggestion.description || suggestion.place_name);
+                          setShowSuggestions(false);
+                        }}
+                      >
+                        <MapPin size={16} className="text-gray-400 mr-2 flex-shrink-0" />
+                        <span className="text-sm">
+                          {suggestion.formatted_address || suggestion.description || suggestion.place_name}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
               
-              <div className="text-center">
+              <div className="flex flex-col sm:flex-row gap-3 pt-4">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   onClick={handleClose}
-                  className="text-gray-500 hover:text-gray-700"
+                  className="w-full sm:flex-1 order-2 sm:order-1"
                   data-testid="button-newsletter-cancel"
                 >
-                  Maybe later
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="w-full sm:flex-1 bg-primary hover:bg-primary/90 order-1 sm:order-2"
+                  disabled={subscribeToNewsletter.isPending || !name || !email || !city}
+                  data-testid="button-newsletter-subscribe"
+                >
+                  {subscribeToNewsletter.isPending ? "Subscribing..." : "Get Notified"}
                 </Button>
               </div>
             </form>
@@ -131,7 +200,7 @@ export default function NewsletterModal({
               You're all set!
             </DialogTitle>
             <DialogDescription>
-              Welcome to NextUpNearMe! You'll receive your first monthly newsletter with exciting new businesses and events in your area.
+              Welcome to NextUpNearMe! You'll receive your first weekly digest soon with exciting new businesses and events in {city}.
             </DialogDescription>
             <Button
               onClick={handleClose}
