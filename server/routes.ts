@@ -5,7 +5,7 @@ import { pool } from "./db";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
 import adminRoutes from "./routes/admin";
-import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema } from "@shared/schema";
+import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials } from "@shared/schema";
 import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
 import { Business, cities } from "@shared/schema";
@@ -1689,6 +1689,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Contact form error:', error);
       res.status(500).json({ error: 'Failed to send message' });
+    }
+  });
+
+  // Testimonials API Routes
+  app.post('/api/testimonials', async (req, res) => {
+    try {
+      const validatedData = insertTestimonialSchema.parse(req.body);
+      
+      // Insert testimonial into database
+      const [testimonial] = await db.insert(testimonials).values({
+        ...validatedData,
+        status: 'pending' // All testimonials start as pending for admin approval
+      }).returning();
+      
+      console.log(`New testimonial submitted: ${validatedData.name} (${validatedData.userType})`);
+      
+      res.status(201).json({ 
+        message: 'Your story has been submitted and will be reviewed for publication.',
+        id: testimonial.id 
+      });
+    } catch (error) {
+      console.error('Testimonial submission error:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid testimonial data", errors: error.errors });
+      }
+      res.status(500).json({ error: 'Failed to submit testimonial' });
+    }
+  });
+
+  // Get approved testimonials for display
+  app.get('/api/testimonials', async (req, res) => {
+    try {
+      const { userType, limit = '6', random = 'true' } = req.query;
+      const limitNum = parseInt(limit as string) || 6;
+      
+      let query = db.select().from(testimonials)
+        .where(eq(testimonials.status, 'approved'));
+      
+      // Filter by user type if specified
+      if (userType && (userType === 'customer' || userType === 'business')) {
+        query = query.where(eq(testimonials.userType, userType as string));
+      }
+      
+      let results = await query;
+      
+      // Randomize results if requested
+      if (random === 'true') {
+        results = results.sort(() => Math.random() - 0.5);
+      }
+      
+      // Limit results
+      results = results.slice(0, limitNum);
+      
+      res.json(results);
+    } catch (error) {
+      console.error('Error fetching testimonials:', error);
+      res.status(500).json({ error: 'Failed to fetch testimonials' });
     }
   });
 

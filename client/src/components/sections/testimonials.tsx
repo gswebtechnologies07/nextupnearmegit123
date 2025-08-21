@@ -1,144 +1,215 @@
-const customerTestimonials = [
-  {
-    initial: "T",
-    name: "Taylor J.",
-    role: "Local Explorer",
-    quote: "I found three new spots last weekend thanks to NextUpNearMe. The coffee store I discovered is now my favorite morning spot!",
-    bgColor: "from-blue-50 to-indigo-50",
-    avatarColor: "bg-primary-blue"
-  },
-  {
-    initial: "M",
-    name: "Marcus J.",
-    role: "Atlanta",
-    quote: "I found 3 new coffee stores before they even opened thanks to NextUpNearMe!",
-    bgColor: "from-green-50 to-emerald-50",
-    avatarColor: "bg-accent-lime text-dark-navy"
-  },
-  {
-    initial: "L",
-    name: "Laura M.",
-    role: "Charlotte",
-    quote: "I love checking the site every week to see what's launching near me.",
-    bgColor: "from-purple-50 to-pink-50",
-    avatarColor: "bg-purple-500"
-  }
-];
+import { useQuery } from "@tanstack/react-query";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Star, Users, Building, Quote } from "lucide-react";
 
-const businessTestimonials = [
-  {
-    businessName: "Joe's Pizza",
-    location: "Atlanta",
-    quote: "We listed before launch and had a line on opening day.",
-    image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100",
-    listingType: "Featured Listing"
-  },
-  {
-    businessName: "Sweet Roots Café",
-    location: "Business Owner",
-    quote: "Listing our opening brought in new customers before we even launched.",
-    image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&h=100",
-    listingType: "Free Listing"
-  }
-];
+interface Testimonial {
+  id: string;
+  name: string;
+  businessName: string | null;
+  city: string | null;
+  story: string;
+  rating: number;
+  userType: "customer" | "business";
+}
 
-export default function Testimonials() {
+export default function TestimonialsSection() {
+  const { data: testimonials = [], isLoading } = useQuery<Testimonial[]>({
+    queryKey: ['/api/testimonials'],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  if (isLoading) {
+    return (
+      <section className="py-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-black mb-4">
+              Success Stories
+            </h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Real experiences from our community
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }, (_, i) => (
+              <Card key={i} className="border-2 border-gray-100">
+                <CardHeader>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-10 h-10 bg-gray-200 animate-pulse rounded-full"></div>
+                      <div>
+                        <div className="h-4 bg-gray-200 animate-pulse rounded w-20"></div>
+                        <div className="h-3 bg-gray-200 animate-pulse rounded w-16 mt-1"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="h-4 bg-gray-200 animate-pulse rounded w-24"></div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <div className="h-3 bg-gray-200 animate-pulse rounded"></div>
+                    <div className="h-3 bg-gray-200 animate-pulse rounded"></div>
+                    <div className="h-3 bg-gray-200 animate-pulse rounded w-3/4"></div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (testimonials.length === 0) {
+    return null;
+  }
+
+  // Split testimonials by type
+  const customerStories = testimonials.filter(t => t.userType === "customer").slice(0, 3);
+  const businessStories = testimonials.filter(t => t.userType === "business").slice(0, 3);
+
   return (
-    <>
-      {/* Customer Testimonials */}
-      <section className="py-16 bg-white" data-testid="customer-testimonials-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-dark-navy mb-4" data-testid="customer-testimonials-title">
-              What locals are saying
-            </h2>
-            <p className="text-xl text-slate-custom" data-testid="customer-testimonials-description">
-              Real stories from people discovering new favorites
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8" data-testid="customer-testimonials-grid">
-            {customerTestimonials.map((testimonial, index) => (
-              <div 
-                key={index}
-                className={`bg-gradient-to-br ${testimonial.bgColor} p-6 rounded-xl`}
-                data-testid={`customer-testimonial-${index}`}
-              >
-                <div className="flex items-center mb-4">
-                  <div className={`w-12 h-12 ${testimonial.avatarColor} rounded-full flex items-center justify-center text-white font-bold`}>
-                    {testimonial.initial}
-                  </div>
-                  <div className="ml-4">
-                    <h4 className="font-semibold text-dark-navy" data-testid={`customer-name-${index}`}>
-                      {testimonial.name}
-                    </h4>
-                    <p className="text-slate-500 text-sm" data-testid={`customer-role-${index}`}>
-                      {testimonial.role}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-slate-custom italic" data-testid={`customer-quote-${index}`}>
-                  "{testimonial.quote}"
-                </p>
-              </div>
-            ))}
-          </div>
+    <section className="py-16" data-testid="testimonials-section">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold text-black mb-4" data-testid="testimonials-title">
+            Success Stories
+          </h2>
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+            Real experiences from customers and businesses who found success with NextUpNearMe
+          </p>
         </div>
-      </section>
 
-      {/* Business Testimonials */}
-      <section className="py-16 bg-gray-50" data-testid="business-testimonials-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-dark-navy mb-4" data-testid="business-testimonials-title">
-              Success stories from businesses
-            </h2>
-            <p className="text-xl text-slate-custom" data-testid="business-testimonials-description">
-              See how NextUpNearMe helped local businesses launch strong
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 gap-8" data-testid="business-testimonials-grid">
-            {businessTestimonials.map((testimonial, index) => (
-              <div 
-                key={index}
-                className="bg-white p-8 rounded-xl shadow-lg"
-                data-testid={`business-testimonial-${index}`}
-              >
-                <div className="flex items-center mb-6">
-                  <img 
-                    src={testimonial.image}
-                    alt={testimonial.businessName}
-                    className="w-16 h-16 rounded-full object-cover"
-                    data-testid={`business-image-${index}`}
-                  />
-                  <div className="ml-4">
-                    <h4 className="font-bold text-dark-navy text-lg" data-testid={`business-name-${index}`}>
-                      {testimonial.businessName}
-                    </h4>
-                    <p className="text-slate-500" data-testid={`business-location-${index}`}>
-                      {testimonial.location}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-slate-custom text-lg italic mb-4" data-testid={`business-quote-${index}`}>
-                  "{testimonial.quote}"
-                </p>
-                <div className="flex items-center">
-                  <div className="flex text-amber-custom" data-testid={`business-rating-${index}`}>
-                    {[...Array(5)].map((_, i) => (
-                      <span key={i}>⭐</span>
-                    ))}
-                  </div>
-                  <span className="ml-2 text-slate-500 text-sm" data-testid={`business-listing-type-${index}`}>
-                    {testimonial.listingType}
-                  </span>
+        <div className="space-y-12">
+          {/* Customer Stories */}
+          {customerStories.length > 0 && (
+            <div>
+              <div className="flex items-center justify-center mb-8">
+                <div className="flex items-center space-x-2">
+                  <Users className="text-blue-600" size={24} />
+                  <h3 className="text-2xl font-bold text-black">Customer Discoveries</h3>
                 </div>
               </div>
-            ))}
-          </div>
+              
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {customerStories.map((testimonial, index) => (
+                  <Card 
+                    key={testimonial.id} 
+                    className="border-2 border-blue-100 hover:border-blue-300 transition-colors relative"
+                    data-testid={`customer-testimonial-${index}`}
+                  >
+                    <Quote 
+                      className="absolute top-4 right-4 text-blue-200" 
+                      size={20} 
+                    />
+                    <CardHeader>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                            <Users className="text-blue-600" size={20} />
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-black">{testimonial.name}</h4>
+                            {testimonial.city && (
+                              <p className="text-sm text-gray-500">{testimonial.city}</p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex">
+                          {Array.from({ length: testimonial.rating }, (_, i) => (
+                            <Star key={i} size={16} className="text-yellow-400 fill-current" />
+                          ))}
+                        </div>
+                      </div>
+                      {testimonial.businessName && (
+                        <Badge variant="outline" className="text-xs w-fit bg-blue-50 text-blue-700 border-blue-200">
+                          Found: {testimonial.businessName}
+                        </Badge>
+                      )}
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-gray-700 leading-relaxed">
+                        "{testimonial.story.length > 150 ? testimonial.story.substring(0, 150) + '...' : testimonial.story}"
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Business Stories */}
+          {businessStories.length > 0 && (
+            <div>
+              <div className="flex items-center justify-center mb-8">
+                <div className="flex items-center space-x-2">
+                  <Building className="text-green-600" size={24} />
+                  <h3 className="text-2xl font-bold text-black">Business Success</h3>
+                </div>
+              </div>
+              
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {businessStories.map((testimonial, index) => (
+                  <Card 
+                    key={testimonial.id} 
+                    className="border-2 border-green-100 hover:border-green-300 transition-colors relative"
+                    data-testid={`business-testimonial-${index}`}
+                  >
+                    <Quote 
+                      className="absolute top-4 right-4 text-green-200" 
+                      size={20} 
+                    />
+                    <CardHeader>
+                      <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                            <Building className="text-green-600" size={20} />
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-black">{testimonial.name}</h4>
+                            {testimonial.city && (
+                              <p className="text-sm text-gray-500">{testimonial.city}</p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex">
+                          {Array.from({ length: testimonial.rating }, (_, i) => (
+                            <Star key={i} size={16} className="text-yellow-400 fill-current" />
+                          ))}
+                        </div>
+                      </div>
+                      {testimonial.businessName && (
+                        <Badge variant="outline" className="text-xs w-fit bg-green-50 text-green-700 border-green-200">
+                          Business: {testimonial.businessName}
+                        </Badge>
+                      )}
+                    </CardHeader>
+                    <CardContent>
+                      <p className="text-sm text-gray-700 leading-relaxed">
+                        "{testimonial.story.length > 150 ? testimonial.story.substring(0, 150) + '...' : testimonial.story}"
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
-      </section>
-    </>
+
+        {/* Call to Action */}
+        <div className="text-center mt-12">
+          <p className="text-gray-600 mb-4">Have your own success story?</p>
+          <a 
+            href="/share-story"
+            className="inline-flex items-center px-6 py-3 bg-num-teal hover:bg-num-teal/90 text-white rounded-lg transition-colors font-medium"
+            data-testid="button-share-story"
+          >
+            Share Your Story
+          </a>
+        </div>
+      </div>
+    </section>
   );
 }

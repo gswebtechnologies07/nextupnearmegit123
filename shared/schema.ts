@@ -355,6 +355,25 @@ export const adminAccounts = pgTable("admin_accounts", {
   createdBy: varchar("created_by"), // ID of admin who created this account
 });
 
+// Customer and business testimonials/success stories
+export const testimonials = pgTable("testimonials", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  email: text("email"),
+  businessName: text("business_name"),
+  city: text("city"),
+  story: text("story").notNull(),
+  rating: integer("rating").notNull().default(5),
+  userType: text("user_type", { enum: ["customer", "business"] }).notNull().default("customer"),
+  status: text("status", { enum: ["pending", "approved", "rejected"] }).notNull().default("pending"),
+  canContact: boolean("can_contact").notNull().default(false),
+  isDisplayed: boolean("is_displayed").notNull().default(false), // Whether to show on homepage
+  displayOrder: integer("display_order"), // For ordering testimonials
+  submittedAt: timestamp("submitted_at").notNull().defaultNow(),
+  approvedAt: timestamp("approved_at"),
+  approvedBy: varchar("approved_by"), // Admin who approved
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -460,6 +479,14 @@ export const insertAdminAccountSchema = createInsertSchema(adminAccounts).omit({
   lastLoginAt: true,
 });
 
+export const insertTestimonialSchema = createInsertSchema(testimonials).omit({
+  id: true,
+  submittedAt: true,
+  approvedAt: true,
+  approvedBy: true,
+  status: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertBusiness = z.infer<typeof insertBusinessSchema>;
@@ -490,3 +517,5 @@ export type InsertEmailTemplate = z.infer<typeof insertEmailTemplateSchema>;
 export type EmailTemplate = typeof emailTemplates.$inferSelect;
 export type InsertAdminAccount = z.infer<typeof insertAdminAccountSchema>;
 export type AdminAccount = typeof adminAccounts.$inferSelect;
+export type InsertTestimonial = z.infer<typeof insertTestimonialSchema>;
+export type Testimonial = typeof testimonials.$inferSelect;
