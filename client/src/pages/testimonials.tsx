@@ -47,6 +47,15 @@ const testimonialSchema = z.object({
   story: z.string().min(50, "Please share at least 50 characters about your experience"),
   userType: z.enum(["customer", "business"]),
   canContact: z.boolean().default(false),
+}).refine((data) => {
+  // Business owners must provide business name
+  if (data.userType === "business" && (!data.businessName || data.businessName.trim() === "")) {
+    return false;
+  }
+  return true;
+}, {
+  message: "Business name is required for business owners",
+  path: ["businessName"],
 });
 
 type TestimonialFormData = z.infer<typeof testimonialSchema>;
@@ -542,7 +551,7 @@ export default function TestimonialsPage() {
                                 <FormLabel>
                                   {form.watch("userType") === "customer" 
                                     ? "Business You Found (Optional)" 
-                                    : "Your Business Name (Optional)"
+                                    : "Your Business Name *"
                                   }
                                 </FormLabel>
                                 <FormControl>
