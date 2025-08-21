@@ -45,7 +45,7 @@ export default function MonthlyDigest() {
     retry: false
   });
 
-  const subscriberCount = (platformStats?.monthlySubscribers || platformStats?.weeklyDigestSubscribers || 43291).toLocaleString();
+  const subscriberCount = ((platformStats as any)?.monthlySubscribers || (platformStats as any)?.weeklyDigestSubscribers || 43291).toLocaleString();
 
   const subscribeToDigest = useMutation({
     mutationFn: async (data: { name: string; email: string; city: string }) => {
@@ -253,15 +253,15 @@ export default function MonthlyDigest() {
         {/* Stats */}
         <div className="grid md:grid-cols-3 gap-8 mt-16 text-center">
           <div data-testid="stat-subscribers">
-            <div className="text-3xl font-bold text-num-teal">{FORMATTED_STATS.weeklySubscribers}+</div>
+            <div className="text-3xl font-bold text-num-teal">{subscriberCount}+</div>
             <div className="text-num-medium-gray">Active Subscribers</div>
           </div>
           <div data-testid="stat-businesses">
-            <div className="text-3xl font-bold text-num-teal">{FORMATTED_STATS.totalListings}</div>
+            <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.featuredBusinesses || 2847).toLocaleString()}</div>
             <div className="text-num-medium-gray">Businesses Featured</div>
           </div>
           <div data-testid="stat-cities">
-            <div className="text-3xl font-bold text-num-teal">{FORMATTED_STATS.totalCities}</div>
+            <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.totalCities || 156).toLocaleString()}</div>
             <div className="text-num-medium-gray">Cities Covered</div>
           </div>
         </div>
