@@ -4083,7 +4083,7 @@ export async function sendCustomerFeedbackRequestEmail(
           <p>We'd love your feedback to help locals discover the best new businesses.</p>
           
           <div style="text-align: center;">
-            <a href="https://nextupnearme.com/review/${businessSlug}" class="cta">Leave Your Feedback</a>
+            <a href="https://nextupnearme.com/testimonials" class="cta">Share Your Experience</a>
           </div>
         </div>
         
