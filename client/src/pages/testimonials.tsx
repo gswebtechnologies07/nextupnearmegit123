@@ -53,10 +53,14 @@ const testimonialSchema = z.object({
   if (data.userType === "business" && (!data.businessName || data.businessName.trim() === "")) {
     return false;
   }
+  // Customers must provide city/location
+  if (data.userType === "customer" && (!data.city || data.city.trim() === "")) {
+    return false;
+  }
   return true;
 }, {
-  message: "Business name is required for business owners",
-  path: ["businessName"],
+  message: "Location is required for customers, business name is required for business owners",
+  path: ["city", "businessName"],
 });
 
 type TestimonialFormData = z.infer<typeof testimonialSchema>;
@@ -173,6 +177,15 @@ export default function TestimonialsPage() {
       toast({
         title: "Cannot Preview",
         description: "Please enter your business name to see a preview.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.userType === "customer" && !formData.city) {
+      toast({
+        title: "Cannot Preview",
+        description: "Please enter your city/location to see a preview.",
         variant: "destructive",
       });
       return;
@@ -561,14 +574,22 @@ export default function TestimonialsPage() {
                             name="city"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>City (Optional)</FormLabel>
+                                <FormLabel>
+                                  {form.watch("userType") === "customer" ? "City/Location *" : "City (Optional)"}
+                                </FormLabel>
                                 <FormControl>
                                   <Input 
                                     {...field} 
-                                    placeholder="Atlanta, GA"
+                                    placeholder={form.watch("userType") === "customer" ? "Atlanta, GA" : "Your business city"}
                                     data-testid="input-city"
                                   />
                                 </FormControl>
+                                <FormDescription>
+                                  {form.watch("userType") === "customer" 
+                                    ? "Required - shows your location on the testimonial"
+                                    : "Optional - helps verify your business listing"
+                                  }
+                                </FormDescription>
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -796,8 +817,11 @@ export default function TestimonialsPage() {
                       )}
                       
                       <h4 className="font-semibold text-lg">{previewData.name}</h4>
-                      {previewData.userType === 'customer' && previewData.businessName && (
-                        <p className="text-sm text-gray-600">About {previewData.businessName}</p>
+                      {previewData.userType === 'customer' && (
+                        <div className="text-sm text-gray-600">
+                          {previewData.city && <p>From {previewData.city}</p>}
+                          {previewData.businessName && <p>About {previewData.businessName}</p>}
+                        </div>
                       )}
                     </div>
                   </div>
