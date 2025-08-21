@@ -796,7 +796,7 @@ export default function CityListings() {
                         setLocation(`/coming-soon`);
                       }
                     }}
-                    placeholder="Enter City or ZIP code to browse new businesses and events coming soon near you"
+                    placeholder="Enter City to search"
                     buttonText="Search"
                     className="w-full"
                     noDefault={true}
