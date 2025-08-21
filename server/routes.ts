@@ -21,6 +21,21 @@ function generateBusinessTestimonialTemplate(businessInfo: any, userStory: strin
   const selectedTemplate = templates[Math.floor(Math.random() * templates.length)];
   return selectedTemplate;
 }
+
+// Template generation for customer testimonials
+function generateCustomerTestimonialTemplate(customerInfo: any, userStory: string): string {
+  const templates = [
+    `"I discovered ${customerInfo.businessName || 'an amazing new business'} through NextUpNearMe${customerInfo.city ? ` while exploring what's new in ${customerInfo.city}` : ''}. ${userStory} NextUpNearMe has become my go-to resource for finding the newest and most exciting businesses before they become crowded with everyone else."`,
+    
+    `"NextUpNearMe helped me find ${customerInfo.businessName || 'a fantastic local spot'}${customerInfo.city ? ` in ${customerInfo.city}` : ''} that I never would have known about otherwise. ${userStory} I love being able to discover and support new businesses in my community through this platform."`,
+    
+    `"As someone who loves discovering new places, NextUpNearMe has been incredible for finding ${customerInfo.businessName || 'hidden gems'}${customerInfo.city ? ` around ${customerInfo.city}` : ''}. ${userStory} It's such a great feeling to be one of the first customers and watch these businesses grow and succeed."`
+  ];
+  
+  // Randomly select a template for variety
+  const selectedTemplate = templates[Math.floor(Math.random() * templates.length)];
+  return selectedTemplate;
+}
 import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
 import { Business, cities, businesses } from "@shared/schema";
@@ -1716,7 +1731,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let businessId = null;
       let templatedStory = validatedData.story;
       
-      if (validatedData.businessName && validatedData.userType === 'business') {
+      if (validatedData.userType === 'business' && validatedData.businessName) {
         try {
           const [matchingBusiness] = await db.select()
             .from(businesses)
@@ -1747,6 +1762,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.log('Business lookup failed:', error);
           // Continue without linking - testimonial will still be saved with business name
         }
+      } else if (validatedData.userType === 'customer') {
+        // Generate templated story for customer testimonials
+        const customerInfo = {
+          businessName: validatedData.businessName,
+          city: validatedData.city
+        };
+        
+        templatedStory = generateCustomerTestimonialTemplate(customerInfo, validatedData.story);
       }
       
       // Insert testimonial into database
