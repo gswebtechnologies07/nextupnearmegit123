@@ -140,7 +140,7 @@ export function CategoryAutocomplete({ value, onChange, placeholder = "e.g., Hai
               <div className="space-y-2">
                 <p>"{searchValue}" is not in our category list.</p>
                 <p className="text-xs text-gray-400">
-                  This will be flagged for admin review to add as a new category.
+                  You can still use this business type - it will be flagged for admin review to add as a new category.
                 </p>
               </div>
             </div>
