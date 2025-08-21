@@ -607,19 +607,18 @@ export default function TestimonialsPage() {
                         </p>
                         {form.watch("userType") === "business" && (
                           <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-4">
-                            <h4 className="font-medium text-blue-800 mb-2">📝 Template Preview</h4>
+                            <h4 className="font-medium text-blue-800 mb-2">📝 How It Works</h4>
                             <p className="text-sm text-blue-700">
-                              Your story will be formatted into a professional testimonial that includes your business details 
-                              from our directory. Just share your experience - we'll handle the formatting!
+                              We'll add your business information (name, category, location, tier) above your testimonial. 
+                              Your story will remain exactly as you write it.
                             </p>
                           </div>
                         )}
                         {form.watch("userType") === "customer" && (
                           <div className="bg-green-50 border border-green-200 rounded-lg p-4 mt-4">
-                            <h4 className="font-medium text-green-800 mb-2">📝 Template Preview</h4>
+                            <h4 className="font-medium text-green-800 mb-2">📝 How It Works</h4>
                             <p className="text-sm text-green-700">
-                              Your story will be formatted into a professional testimonial that highlights your discovery experience. 
-                              Just share what happened - we'll create the full story!
+                              Your story will be published exactly as you write it. Share your authentic experience discovering new businesses!
                             </p>
                           </div>
                         )}
@@ -646,8 +645,8 @@ export default function TestimonialsPage() {
                               </FormControl>
                               <FormDescription>
                                 {form.watch("userType") === "customer"
-                                  ? "Minimum 50 characters. Focus on your discovery experience - we'll add NextUpNearMe context automatically."
-                                  : "Minimum 50 characters. Focus on how NextUpNearMe helped your business - we'll add your business details automatically."
+                                  ? "Minimum 50 characters. Share your authentic experience in your own words."
+                                  : "Minimum 50 characters. Share your experience in your own words - your business details will be added above."
                                 }
                               </FormDescription>
                               <FormMessage />

@@ -7,34 +7,19 @@ import placesRouter from "./routes/places";
 import adminRoutes from "./routes/admin";
 import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials } from "@shared/schema";
 
-// Template generation for business testimonials
-function generateBusinessTestimonialTemplate(businessInfo: any, userStory: string): string {
-  const templates = [
-    `"As the owner of ${businessInfo.name}, a ${businessInfo.category.toLowerCase()} in ${businessInfo.city}, ${businessInfo.state}, I wanted to share our experience with NextUpNearMe. ${userStory} We're proud to be a ${businessInfo.tier} listing and grateful for the visibility NextUpNearMe has given us since we ${businessInfo.openingDate !== 'Coming Soon' ? `opened on ${businessInfo.openingDate}` : 'began preparing to open'}."`,
+// Add business context to testimonials without changing the user's story
+function addBusinessContext(businessInfo: any, userStory: string, userType: string): string {
+  if (userType === 'business') {
+    // Add business profile information before their story
+    const contextIntro = `${businessInfo.name} - ${businessInfo.category} in ${businessInfo.city}, ${businessInfo.state}`;
+    const tierInfo = businessInfo.tier === 'tier3' ? 'Featured' : businessInfo.tier === 'tier2' ? 'Enhanced' : 'Free';
+    const dateInfo = businessInfo.openingDate !== 'Coming Soon' ? ` | Opened: ${businessInfo.openingDate}` : ' | Opening Soon';
     
-    `"NextUpNearMe has been instrumental for our ${businessInfo.category.toLowerCase()}, ${businessInfo.name}, located in ${businessInfo.city}, ${businessInfo.state}. ${userStory} Being featured as a ${businessInfo.tier} listing has really helped us connect with our community ${businessInfo.openingDate !== 'Coming Soon' ? `since our opening on ${businessInfo.openingDate}` : 'even before we officially open'}."`,
-    
-    `"I'm the owner of ${businessInfo.name} in ${businessInfo.city}, ${businessInfo.state}, and I can't recommend NextUpNearMe enough for new businesses. ${userStory} The platform helped us build anticipation ${businessInfo.openingDate !== 'Coming Soon' ? `before our ${businessInfo.openingDate} opening` : 'for our upcoming launch'}, and we continue to benefit from our ${businessInfo.tier} listing status."`
-  ];
-  
-  // Randomly select a template for variety
-  const selectedTemplate = templates[Math.floor(Math.random() * templates.length)];
-  return selectedTemplate;
-}
-
-// Template generation for customer testimonials
-function generateCustomerTestimonialTemplate(customerInfo: any, userStory: string): string {
-  const templates = [
-    `"I discovered ${customerInfo.businessName || 'an amazing new business'} through NextUpNearMe${customerInfo.city ? ` while exploring what's new in ${customerInfo.city}` : ''}. ${userStory} NextUpNearMe has become my go-to resource for finding the newest and most exciting businesses before they become crowded with everyone else."`,
-    
-    `"NextUpNearMe helped me find ${customerInfo.businessName || 'a fantastic local spot'}${customerInfo.city ? ` in ${customerInfo.city}` : ''} that I never would have known about otherwise. ${userStory} I love being able to discover and support new businesses in my community through this platform."`,
-    
-    `"As someone who loves discovering new places, NextUpNearMe has been incredible for finding ${customerInfo.businessName || 'hidden gems'}${customerInfo.city ? ` around ${customerInfo.city}` : ''}. ${userStory} It's such a great feeling to be one of the first customers and watch these businesses grow and succeed."`
-  ];
-  
-  // Randomly select a template for variety
-  const selectedTemplate = templates[Math.floor(Math.random() * templates.length)];
-  return selectedTemplate;
+    return `${contextIntro} (${tierInfo} Listing${dateInfo})\n\n"${userStory}"`;
+  } else {
+    // For customers, just return their story as-is
+    return `"${userStory}"`;
+  }
 }
 import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
@@ -1756,20 +1741,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
               openingDate: matchingBusiness.openingDate ? new Date(matchingBusiness.openingDate).toLocaleDateString() : 'Coming Soon'
             };
             
-            templatedStory = generateBusinessTestimonialTemplate(businessInfo, validatedData.story);
+            templatedStory = addBusinessContext(businessInfo, validatedData.story, 'business');
           }
         } catch (error) {
           console.log('Business lookup failed:', error);
           // Continue without linking - testimonial will still be saved with business name
         }
       } else if (validatedData.userType === 'customer') {
-        // Generate templated story for customer testimonials
-        const customerInfo = {
-          businessName: validatedData.businessName,
-          city: validatedData.city
-        };
-        
-        templatedStory = generateCustomerTestimonialTemplate(customerInfo, validatedData.story);
+        // For customers, keep their story exactly as written
+        templatedStory = addBusinessContext({}, validatedData.story, 'customer');
       }
       
       // Insert testimonial into database
