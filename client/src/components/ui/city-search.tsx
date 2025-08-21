@@ -100,7 +100,6 @@ const FALLBACK_POPULAR_CITIES = [
   { name: "Fresno", state: "CA", country: "USA" },
   { name: "Sacramento", state: "CA", country: "USA" },
   { name: "Kansas City", state: "MO", country: "USA" },
-  { name: "Atlanta", state: "GA", country: "USA" },
   { name: "Colorado Springs", state: "CO", country: "USA" },
   { name: "Raleigh", state: "NC", country: "USA" },
   { name: "Miami", state: "FL", country: "USA" },
