@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/form";
 import { Star, Users, Building, Quote, Filter, MessageCircle, Heart, CheckCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
@@ -65,6 +66,8 @@ export default function TestimonialsPage() {
   const [activeFilter, setActiveFilter] = useState<"all" | "customer" | "business">("all");
   const [activeTab, setActiveTab] = useState("view");
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewData, setPreviewData] = useState<any>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -152,6 +155,41 @@ export default function TestimonialsPage() {
 
   const customerTestimonials = filteredTestimonials.filter(t => t.userType === "customer");
   const businessTestimonials = filteredTestimonials.filter(t => t.userType === "business");
+
+  const handlePreview = () => {
+    const formData = form.getValues();
+    
+    // Validate required fields for preview
+    if (!formData.name || !formData.story || formData.story.length < 50) {
+      toast({
+        title: "Cannot Preview",
+        description: "Please fill in your name and story (at least 50 characters) to see a preview.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (formData.userType === "business" && !formData.businessName) {
+      toast({
+        title: "Cannot Preview",
+        description: "Please enter your business name to see a preview.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Generate preview data
+    const preview = {
+      name: formData.name,
+      businessName: formData.businessName,
+      city: formData.city,
+      story: formData.story,
+      userType: formData.userType,
+    };
+
+    setPreviewData(preview);
+    setShowPreview(true);
+  };
 
   const testimonialCard = (testimonial: Testimonial, index: number, isCustomer: boolean) => (
     <Card 
@@ -683,14 +721,25 @@ export default function TestimonialsPage() {
                           )}
                         />
 
-                        <Button 
-                          type="submit" 
-                          className="w-full bg-num-teal hover:bg-num-teal/90"
-                          disabled={submitTestimonialMutation.isPending}
-                          data-testid="button-submit-story"
-                        >
-                          {submitTestimonialMutation.isPending ? "Submitting..." : "Share Your Story"}
-                        </Button>
+                        <div className="flex space-x-4">
+                          <Button 
+                            type="button"
+                            variant="outline"
+                            onClick={handlePreview}
+                            className="flex-1"
+                            data-testid="button-preview-story"
+                          >
+                            Preview
+                          </Button>
+                          <Button 
+                            type="submit" 
+                            className="flex-1 bg-num-teal hover:bg-num-teal/90"
+                            disabled={submitTestimonialMutation.isPending}
+                            data-testid="button-submit-story"
+                          >
+                            {submitTestimonialMutation.isPending ? "Submitting..." : "Share Your Story"}
+                          </Button>
+                        </div>
                       </CardContent>
                     </Card>
                   </form>
@@ -703,6 +752,77 @@ export default function TestimonialsPage() {
       
       <Footer />
       <ScrollToTop />
+
+      {/* Preview Modal */}
+      <Dialog open={showPreview} onOpenChange={setShowPreview}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Testimonial Preview</DialogTitle>
+            <p className="text-sm text-gray-600">
+              This is how your testimonial will appear on our website:
+            </p>
+          </DialogHeader>
+          
+          {previewData && (
+            <div className="mt-4">
+              <Card className={`border-2 ${previewData.userType === 'customer' ? 'border-blue-100' : 'border-green-100'} relative`}>
+                <Quote 
+                  className={`absolute top-4 right-4 ${previewData.userType === 'customer' ? 'text-blue-200' : 'text-green-200'}`} 
+                  size={40} 
+                />
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex-1">
+                      <div className="flex items-center space-x-2 mb-2">
+                        <Badge 
+                          variant="secondary" 
+                          className={`${previewData.userType === 'customer' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}`}
+                        >
+                          {previewData.userType === 'customer' ? (
+                            <><Users size={12} className="mr-1" /> Customer</>
+                          ) : (
+                            <><Building size={12} className="mr-1" /> Business Owner</>
+                          )}
+                        </Badge>
+                      </div>
+                      
+                      {/* Business context for business owners */}
+                      {previewData.userType === 'business' && previewData.businessName && (
+                        <div className="text-sm font-medium text-num-teal mb-2">
+                          {previewData.businessName}
+                          {previewData.city && ` - ${previewData.city}`}
+                          <div className="text-xs text-gray-500">(Enhanced Listing | Opening Soon)</div>
+                        </div>
+                      )}
+                      
+                      <h4 className="font-semibold text-lg">{previewData.name}</h4>
+                      {previewData.userType === 'customer' && previewData.businessName && (
+                        <p className="text-sm text-gray-600">About {previewData.businessName}</p>
+                      )}
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <blockquote className="text-gray-700 italic leading-relaxed">
+                    "{previewData.story}"
+                  </blockquote>
+                  <div className="mt-4 flex items-center space-x-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+              
+              <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-sm text-yellow-800">
+                  <strong>Note:</strong> Your testimonial will be reviewed for publication and may include additional business details if you're a business owner with a listing in our directory.
+                </p>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
