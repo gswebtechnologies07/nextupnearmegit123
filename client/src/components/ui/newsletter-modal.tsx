@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Bell, CheckCircle, MapPin } from "lucide-react";
+import { Bell, CheckCircle, MapPin, X } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -81,13 +81,24 @@ export default function NewsletterModal({
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-md" data-testid="newsletter-modal">
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto" data-testid="newsletter-modal">
         {!isSuccess ? (
           <>
             <DialogHeader>
-              <div className="flex items-center space-x-2 mb-2">
-                <Bell className="text-primary" size={24} />
-                <DialogTitle className="text-xl">{title}</DialogTitle>
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center space-x-2">
+                  <Bell className="text-primary" size={24} />
+                  <DialogTitle className="text-xl">{title}</DialogTitle>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleClose}
+                  className="h-6 w-6 p-0 hover:bg-gray-100"
+                  data-testid="button-newsletter-close-x"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
               </div>
               <DialogDescription>
                 {description}
@@ -161,23 +172,23 @@ export default function NewsletterModal({
                 )}
               </div>
               
-              <div className="flex space-x-3 pt-4">
+              <div className="flex flex-col sm:flex-row gap-3 pt-4">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={handleClose}
-                  className="flex-1"
+                  className="w-full sm:flex-1 order-2 sm:order-1"
                   data-testid="button-newsletter-cancel"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
-                  className="flex-1 bg-primary hover:bg-primary/90"
+                  className="w-full sm:flex-1 bg-primary hover:bg-primary/90 order-1 sm:order-2"
                   disabled={subscribeToNewsletter.isPending || !name || !email || !city}
                   data-testid="button-newsletter-subscribe"
                 >
-                  {subscribeToNewsletter.isPending ? "Subscribing..." : "Get Notified"}
+                  {subscribeToNewsletter.isPending ? "Subscribing..." : "Subscribe"}
                 </Button>
               </div>
             </form>
