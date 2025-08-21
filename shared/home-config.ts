@@ -115,11 +115,11 @@ export const DEFAULT_CITY = POPULAR_CITIES[0]?.value || "austin";
 // Update any text that appears on the home page
 export const HOME_PAGE_COPY: HomePageCopy = {
   hero: {
-    title: "Find new businesses and events coming soon near you",
-    subtitle: "Be the first to discover new restaurants, stores, and events opening in your area. Get notified before they launch and never miss the next big thing in your city.",
-    searchPlaceholder: "Enter City or ZIP code to browse new businesses and events coming soon near you",
+    title: "👉 Discover What's Opening Near You — For Free",
+    subtitle: "Explore upcoming businesses and events in your city. Browse restaurants, shops, and local happenings before they launch. Stay ahead with free updates and never miss the next big thing.",
+    searchPlaceholder: "Search your city",
     weeklyDigestButton: "Get Free Monthly Updates",
-    learnMoreButton: "Learn How It Works"
+    learnMoreButton: "How It Works"
   },
   categories: {
     title: "Explore by Category",
