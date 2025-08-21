@@ -132,10 +132,7 @@ export default function Footer() {
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-6 lg:space-y-0">
             {/* Company Info */}
             <div>
-              <div className="flex items-center space-x-2 mb-4" data-testid="footer-logo">
-                <div className="bg-num-black text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg">
-                  NUM
-                </div>
+              <div className="mb-4" data-testid="footer-logo">
                 <span className="text-lg font-bold text-num-black">
                   NextUp<span className="text-num-teal">NearMe</span>
                 </span>
