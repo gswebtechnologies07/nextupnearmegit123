@@ -1,31 +1,16 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Users, MapPin, Building, Calendar } from "lucide-react";
-import { useLocation } from "wouter";
+import PageBackNav from "@/components/ui/page-back-nav";
+import { Users, MapPin, Building, Calendar } from "lucide-react";
 import { FORMATTED_STATS } from "@shared/stats-config";
 
 export default function About() {
-  const [, setLocation] = useLocation();
-
   return (
     <div className="min-h-screen bg-white text-slate-custom">
       <Header />
       
       {/* Back Button */}
-      <div className="bg-gray-50 py-4">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Button
-            variant="ghost"
-            onClick={() => setLocation('/')}
-            className="flex items-center space-x-2 text-slate-custom hover:text-primary"
-            data-testid="button-back-home"
-          >
-            <ArrowLeft size={20} />
-            <span>Back to Home</span>
-          </Button>
-        </div>
-      </div>
+      <PageBackNav />
 
       {/* Hero Section */}
       <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">

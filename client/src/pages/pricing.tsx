@@ -1,6 +1,7 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import TierComparison from "@/components/tier-comparison";
+import PageBackNav from "@/components/ui/page-back-nav";
 import { useLocation } from "wouter";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 
@@ -15,6 +16,9 @@ export default function Pricing() {
   return (
     <div className="min-h-screen bg-white text-slate-custom">
       <Header />
+      
+      {/* Back Navigation */}
+      <PageBackNav />
       
       {/* Hero Section */}
       <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">

@@ -1,6 +1,7 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import SEOHead from "@/components/layout/seo-head";
+import PageBackNav from "@/components/ui/page-back-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -89,6 +90,9 @@ export default function Advertising() {
     <div className="min-h-screen bg-white text-num-black">
       <SEOHead seoData={seoData} />
       <Header />
+      
+      {/* Back Navigation */}
+      <PageBackNav />
       
       {/* Hero Section */}
       <section className="bg-num-black text-white py-20">

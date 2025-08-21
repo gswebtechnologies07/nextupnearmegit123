@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { Mail, Phone, MapPin, Clock } from "lucide-react";
+import PageBackNav from "@/components/ui/page-back-nav";
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -57,6 +58,9 @@ export default function Contact() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      {/* Back Navigation */}
+      <PageBackNav />
+      
       {/* Header */}
       <div className="bg-num-black text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

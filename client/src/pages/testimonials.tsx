@@ -7,6 +7,7 @@ import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import SEOHead from "@/components/layout/seo-head";
+import PageBackNav from "@/components/ui/page-back-nav";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -325,6 +326,9 @@ export default function TestimonialsPage() {
         canonical: "/testimonials"
       }} />
       <Header />
+      
+      {/* Back Navigation */}
+      <PageBackNav />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         {/* Main Header */}

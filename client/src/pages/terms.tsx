@@ -1,6 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "wouter";
-import { ArrowLeft } from "lucide-react";
+import PageBackNav from "@/components/ui/page-back-nav";
 
 export default function Terms() {
   useEffect(() => {
@@ -10,16 +9,9 @@ export default function Terms() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
+      <PageBackNav />
       <div className="bg-gray-50 border-b">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <Link 
-            href="/" 
-            className="inline-flex items-center text-num-teal hover:text-num-dark-teal font-medium mb-4"
-            data-testid="link-back-home"
-          >
-            <ArrowLeft size={20} className="mr-2" />
-            Back to Home
-          </Link>
           <h1 className="text-3xl font-bold text-num-black">Terms & Conditions</h1>
           <p className="text-num-medium-gray mt-2">Last updated: {new Date().toLocaleDateString()}</p>
         </div>
