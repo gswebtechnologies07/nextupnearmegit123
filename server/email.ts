@@ -1824,3 +1824,1852 @@ export async function sendContactFormConfirmationEmail(
     html,
   });
 }
+
+// ================================
+// ADDITIONAL BUSINESS EMAILS (11-25)
+// ================================
+
+// 11. Listing Denied (Verification Failed)
+export async function sendListingDeniedEmail(
+  businessEmail: string,
+  businessName: string,
+  denialReason: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Action Required: Your Listing Couldn't Be Approved</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #dc2626; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .issues { background: #fef2f2; border: 1px solid #dc2626; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>⚠️ Listing Review Required</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hello ${businessName},</p>
+          
+          <p>Thank you for submitting your business to NextUpNearMe. Unfortunately, we could not approve your listing due to incomplete or inaccurate information.</p>
+          
+          <div class="issues">
+            <h4>Issue Identified:</h4>
+            <p>${denialReason}</p>
+            
+            <h4>👉 Common issues to check:</h4>
+            <ul>
+              <li>Incorrect or missing opening date</li>
+              <li>Incomplete address</li>
+              <li>Missing business type or description</li>
+            </ul>
+          </div>
+          
+          <p>Once corrected, resubmit for approval and our team will review again.</p>
+          
+          <a href="https://nextupnearme.com/list-business" class="button">Update My Listing</a>
+          
+          <p>If you have questions about this review, please contact our support team.</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Connecting communities with new businesses</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Action Required: Your Listing Couldn\'t Be Approved',
+    html,
+  });
+}
+
+// 12. Listing Expiring Soon (Business)
+export async function sendListingExpiringSoonEmail(
+  businessEmail: string,
+  businessName: string,
+  daysUntilExpiry: number
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Your Free Listing is Expiring Soon — Don't Lose Visibility</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f59e0b; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .warning { background: #fef3c7; border: 1px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .upgrade-box { background: #e0f2fe; border: 2px solid #0369a1; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #0369a1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>⏰ Don't Lose Your Visibility</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${businessName},</p>
+          
+          <div class="warning">
+            <p><strong>⚠️ Your free listing is set to expire in ${daysUntilExpiry} days.</strong></p>
+            <p>Businesses stay visible for 30 days after their opening date.</p>
+          </div>
+          
+          <p>To continue reaching customers in your city:</p>
+          <ul>
+            <li>Upgrade to Enhanced for extended visibility</li>
+            <li>Add your business to the Recently Opened section</li>
+          </ul>
+          
+          <div class="upgrade-box">
+            <h4 style="color: #0369a1;">🚀 Keep Growing - Upgrade to Enhanced $9.99</h4>
+            <p>✅ Show your phone, email & website to customers<br>
+            ✅ Full address with interactive map<br>
+            ✅ Social media links<br>
+            ✅ Launch promotions & special offers</p>
+            <a href="https://nextupnearme.com/list-business?upgrade=basic" class="button">Upgrade to Enhanced - $9.99</a>
+          </div>
+          
+          <p>Don't lose your spot — keep your audience growing!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Your Free Listing is Expiring Soon — Don\'t Lose Visibility',
+    html,
+  });
+}
+
+// 13. Listing Expired (Business Archive Notice)
+export async function sendListingExpiredEmail(
+  businessEmail: string,
+  businessName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Your Business Listing Has Expired</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #6b7280; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .archived-notice { background: #f3f4f6; border: 1px solid #6b7280; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .reactivate-box { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📁 Listing Archived</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hello ${businessName},</p>
+          
+          <div class="archived-notice">
+            <p><strong>Your free listing has now expired and is archived.</strong></p>
+            <p>Your business information is preserved but no longer appears in active search results.</p>
+          </div>
+          
+          <p>But good news — you can still:</p>
+          <ul>
+            <li>Upgrade to Featured for renewed visibility</li>
+            <li>Appear in the "Recently Opened" section</li>
+            <li>Add new locations or promotions anytime</li>
+          </ul>
+          
+          <div class="reactivate-box">
+            <h4 style="color: #059669;">🎯 Reactivate Your Listing</h4>
+            <p>Keep your business in front of local customers with enhanced visibility and customer contact features.</p>
+            <a href="https://nextupnearme.com/renew" class="button">Reactivate My Listing</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Your Business Listing Has Expired',
+    html,
+  });
+}
+
+// 14. Featured Slot Claimed Confirmation
+export async function sendFeaturedSlotClaimedEmail(
+  businessEmail: string,
+  businessName: string,
+  dashboardUrl: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>You've Secured Your Featured Spot!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #059669; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .celebration { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .perks { background: #fffbeb; border: 1px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎉 Featured Status Secured!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="celebration">
+            <h2>Congratulations ${businessName}! 🎉</h2>
+            <p>Your Featured Listing is now live and prioritized in search results for your business type.</p>
+          </div>
+          
+          <div class="perks">
+            <h4>Perks you now enjoy:</h4>
+            <ul>
+              <li><strong>Priority placement</strong> within your subcategory</li>
+              <li><strong>City-wide spotlight</strong> on your Opening Day</li>
+              <li><strong>Exclusive insights</strong> in your dashboard</li>
+              <li><strong>Enhanced visibility</strong> for 30 days</li>
+            </ul>
+          </div>
+          
+          <a href="${dashboardUrl}" class="button">View My Featured Listing</a>
+          
+          <p>Thank you for choosing NextUpNearMe — we're excited to showcase your launch!</p>
+        </div>
+        
+        <div class="footer">
+          <p>The NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'You\'ve Secured Your Featured Spot!',
+    html,
+  });
+}
+
+// 15. Featured Slot Waitlist Confirmation
+export async function sendFeaturedSlotWaitlistEmail(
+  businessEmail: string,
+  businessName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>You're on the Priority Notification List</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #3b82f6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .waitlist-info { background: #eff6ff; border: 2px solid #3b82f6; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📋 Priority List Confirmed</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${businessName},</p>
+          
+          <p>All Featured slots in your city are currently filled. You've been added to our Priority Notification List.</p>
+          
+          <div class="waitlist-info">
+            <h4>What happens next:</h4>
+            <ul>
+              <li><strong>Immediate notification</strong> when a slot opens</li>
+              <li><strong>15-minute priority window</strong> to claim before it's released to others</li>
+              <li><strong>First in line</strong> for the next available Featured spot</li>
+            </ul>
+          </div>
+          
+          <p>As soon as a slot opens, we'll alert you immediately. You'll have a short time window to claim before it's released to others.</p>
+          
+          <a href="https://nextupnearme.com/waitlist" class="button">Manage My Preferences</a>
+          
+          <p>Thanks for your patience — you're next in line!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'You\'re on the Priority Notification List',
+    html,
+  });
+}
+
+// 16. Featured Slot Available (Waitlist Alert)
+export async function sendFeaturedSlotAvailableEmail(
+  businessEmail: string,
+  businessName: string,
+  cityName: string,
+  category: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>🚨 Featured Slot Now Open — Claim Yours Fast</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #dc2626; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .urgent { background: #fef2f2; border: 2px solid #dc2626; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .benefits { background: #f0fdf4; border: 1px solid #059669; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #dc2626; color: white; padding: 15px 30px; text-decoration: none; border-radius: 6px; margin: 10px 0; font-weight: bold; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🚨 Featured Slot Available!</h1>
+        </div>
+        
+        <div class="content">
+          <p>Good news ${businessName}!</p>
+          
+          <div class="urgent">
+            <h3>⏰ URGENT: Limited Time Offer</h3>
+            <p><strong>A Featured slot just opened in ${category} for ${cityName}.</strong></p>
+            <p>As a waitlisted business, you have priority access to claim it now.</p>
+            <p><strong>Act quickly — this spot is only held for 15 minutes.</strong></p>
+          </div>
+          
+          <div class="benefits">
+            <h4>Click below to secure your slot:</h4>
+            <ul>
+              <li><strong>Exclusive placement</strong> in your subcategory</li>
+              <li><strong>City-wide opening day blast</strong></li>
+              <li><strong>Increased local visibility</strong></li>
+            </ul>
+          </div>
+          
+          <div style="text-align: center;">
+            <a href="https://nextupnearme.com/upgrade" class="button">Claim My Slot Now</a>
+          </div>
+          
+          <p style="text-align: center; color: #dc2626; font-weight: bold;">Timer expires in 15 minutes!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: '🚨 Featured Slot Now Open — Claim Yours Fast',
+    html,
+  });
+}
+
+// 17. Payment Confirmation (Featured Upgrade)
+export async function sendPaymentConfirmationEmail(
+  businessEmail: string,
+  businessName: string,
+  amount: number,
+  dashboardUrl: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Payment Received — Your Featured Listing is Active</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #059669; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .confirmation { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .benefits { background: #fffbeb; border: 1px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>✅ Payment Confirmed</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hello ${businessName},</p>
+          
+          <div class="confirmation">
+            <h3>Payment Successfully Processed</h3>
+            <p><strong>Amount: $${amount.toFixed(2)}</strong></p>
+            <p>Your Featured Listing is now live and fully active!</p>
+          </div>
+          
+          <div class="benefits">
+            <h4>You'll receive:</h4>
+            <ul>
+              <li><strong>Dashboard performance report</strong></li>
+              <li><strong>City-wide blast</strong> on your opening day</li>
+              <li><strong>Premium placement</strong> in your business type</li>
+            </ul>
+          </div>
+          
+          <a href="${dashboardUrl}" class="button">View My Dashboard</a>
+          
+          <p>Thank you for your payment. We're excited to help showcase your business launch!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Payment Received — Your Featured Listing is Active',
+    html,
+  });
+}
+
+// 18. Payment Failed / Retry Request
+export async function sendPaymentFailedEmail(
+  businessEmail: string,
+  businessName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>⚠️ Action Required: Payment Failed</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #dc2626; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .warning { background: #fef2f2; border: 2px solid #dc2626; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>⚠️ Payment Issue</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${businessName},</p>
+          
+          <div class="warning">
+            <h4>Payment Could Not Be Processed</h4>
+            <p>We attempted to process your Featured Listing upgrade, but the payment did not go through.</p>
+            <p><strong>Please update your payment details to secure your slot.</strong></p>
+            <p>If left unresolved, your slot will be released to the next business on the waitlist.</p>
+          </div>
+          
+          <p>Common payment issues:</p>
+          <ul>
+            <li>Insufficient funds</li>
+            <li>Expired card</li>
+            <li>Incorrect billing information</li>
+            <li>Bank security hold</li>
+          </ul>
+          
+          <a href="https://nextupnearme.com/billing" class="button">Retry Payment</a>
+          
+          <p>Thank you for your prompt attention!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: '⚠️ Action Required: Payment Failed',
+    html,
+  });
+}
+
+// 19. Opening Day Spotlight Email (Featured)
+export async function sendOpeningDaySpotlightEmail(
+  businessEmail: string,
+  businessName: string,
+  cityName: string,
+  dashboardUrl: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Today's the Big Day — ${businessName} Opens in ${cityName}!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f59e0b; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .celebration { background: #fffbeb; border: 2px solid #f59e0b; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .spotlight { background: #fef3c7; border: 1px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #f59e0b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎉 It's Opening Day!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="celebration">
+            <h2>Congratulations, ${businessName}!</h2>
+            <p><strong>Today is your official Opening Day, and your business is being blasted city-wide to our ${cityName} audience.</strong></p>
+          </div>
+          
+          <div class="spotlight">
+            <h4>🚀 Your Opening Day Spotlight:</h4>
+            <ul>
+              <li>Featured prominently on our homepage</li>
+              <li>Highlighted in city-wide email alerts</li>
+              <li>Priority placement in all search results</li>
+              <li>Social media feature (if applicable)</li>
+            </ul>
+          </div>
+          
+          <p>You'll see increased clicks, visibility, and customer engagement today. Keep an eye on your dashboard for real-time performance data.</p>
+          
+          <a href="${dashboardUrl}" class="button">View My Spotlight</a>
+          
+          <p>Wishing you a successful launch day!</p>
+        </div>
+        
+        <div class="footer">
+          <p>The NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `Today's the Big Day — ${businessName} Opens in ${cityName}!`,
+    html,
+  });
+}
+
+// 20. Featured Listing Expiring Soon
+export async function sendFeaturedListingExpiringSoonEmail(
+  businessEmail: string,
+  businessName: string,
+  daysUntilExpiry: number
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Your Featured Listing Ends in ${daysUntilExpiry} Days</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f59e0b; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .expiry-warning { background: #fef3c7; border: 2px solid #f59e0b; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .renew-box { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>⏰ Featured Status Ending Soon</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${businessName},</p>
+          
+          <div class="expiry-warning">
+            <h3>Your Featured Listing expires in ${daysUntilExpiry} days</h3>
+            <p>Don't lose your premium visibility and exclusive placement!</p>
+          </div>
+          
+          <div class="renew-box">
+            <h4 style="color: #059669;">🎯 Renew Your Featured Status</h4>
+            <p>Keep enjoying:</p>
+            <ul>
+              <li>Exclusive top placement in your category</li>
+              <li>Enhanced visibility to local customers</li>
+              <li>Priority in all search results</li>
+              <li>Business dashboard with analytics</li>
+            </ul>
+            <a href="https://nextupnearme.com/renew" class="button">Renew My Featured Listing</a>
+          </div>
+          
+          <p>Don't lose your premium visibility — renew now to stay in the spotlight!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `Your Featured Listing Ends in ${daysUntilExpiry} Days`,
+    html,
+  });
+}
+
+// 21. Featured Listing Expired
+export async function sendFeaturedListingExpiredEmail(
+  businessEmail: string,
+  businessName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Your Featured Listing Has Ended</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #6b7280; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .expired-notice { background: #f3f4f6; border: 1px solid #6b7280; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .renew-box { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📁 Featured Period Complete</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hello ${businessName},</p>
+          
+          <div class="expired-notice">
+            <h3>Your Featured Listing has now expired</h3>
+            <p>Your business is now back to standard listing visibility.</p>
+          </div>
+          
+          <div class="renew-box">
+            <h4 style="color: #059669;">🚀 Continue Your Success</h4>
+            <p>Easily renew to regain your premium placement and keep driving visibility:</p>
+            <ul>
+              <li>Exclusive top positioning</li>
+              <li>Priority in customer searches</li>
+              <li>Enhanced business dashboard</li>
+              <li>Continued local prominence</li>
+            </ul>
+            <a href="https://nextupnearme.com/renew" class="button">Renew My Featured Listing</a>
+          </div>
+          
+          <p>Don't worry — you can easily renew to regain your premium placement and keep driving visibility.</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Your Featured Listing Has Ended',
+    html,
+  });
+}
+
+// 22. Recently Opened Tag Notification
+export async function sendRecentlyOpenedTagEmail(
+  businessEmail: string,
+  businessName: string,
+  dashboardUrl: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Your Business is Now Tagged 'Recently Opened'</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #10b981; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .tag-notification { background: #d1fae5; border: 2px solid #10b981; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .benefits { background: #f0fdf4; border: 1px solid #059669; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #10b981; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎉 Congratulations on Opening!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="tag-notification">
+            <h3>🏷️ You're Now "Recently Opened"</h3>
+            <p><strong>${businessName} has officially opened!</strong></p>
+            <p>Your listing is now highlighted with a Recently Opened tag for the next 30 days.</p>
+          </div>
+          
+          <div class="benefits">
+            <h4>Special visibility benefits:</h4>
+            <ul>
+              <li><strong>Fresh & New Badge:</strong> Customers see your business flagged as recently opened</li>
+              <li><strong>Priority in "Just Opened" searches</strong></li>
+              <li><strong>Enhanced local discovery</strong></li>
+              <li><strong>30-day spotlight period</strong></li>
+            </ul>
+          </div>
+          
+          <a href="${dashboardUrl}" class="button">View My Listing</a>
+          
+          <p>Wishing you a successful start and many happy customers!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Your Business is Now Tagged \'Recently Opened\'',
+    html,
+  });
+}
+
+// 23. Customer Reported Incorrect Info
+export async function sendCustomerReportedInfoEmail(
+  businessEmail: string,
+  businessName: string,
+  reportReason: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Customer Feedback: Please Review Your Listing</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f59e0b; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .report-info { background: #fef3c7; border: 1px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .action-required { background: #eff6ff; border: 2px solid #3b82f6; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📝 Customer Feedback Received</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${businessName},</p>
+          
+          <div class="report-info">
+            <h4>⚠️ Customer Report</h4>
+            <p>A customer has reported that your listing information may not be correct.</p>
+            <p><strong>Reported Issue:</strong> ${reportReason}</p>
+          </div>
+          
+          <div class="action-required">
+            <h4>Please Review Your Information</h4>
+            <p>To maintain trust with customers and keep your business visible:</p>
+            <ul>
+              <li>Log in to review your listing details</li>
+              <li>Verify all information is current and accurate</li>
+              <li>Update any outdated details</li>
+              <li>Confirm your opening date and hours</li>
+            </ul>
+          </div>
+          
+          <a href="https://nextupnearme.com/list-business" class="button">Review My Listing</a>
+          
+          <p>Accurate info helps build trust with customers and keeps your business visible. Thank you for keeping your listing up to date!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Customer Feedback: Please Review Your Listing',
+    html,
+  });
+}
+
+// 24. Performance Report (End of Featured Period)
+export async function sendFeaturedPerformanceReportEmail(
+  businessEmail: string,
+  businessName: string,
+  stats: {
+    views: number;
+    clicks: number;
+    favorites: number;
+    shares: number;
+  }
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Your Featured Performance Report</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #6366f1; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .stat-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-number { font-size: 2em; font-weight: bold; color: #6366f1; margin: 0; }
+        .stat-label { color: #64748b; font-size: 0.9em; margin: 5px 0 0 0; }
+        .summary { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .renew-box { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📊 Your Featured Performance</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${businessName},</p>
+          
+          <div class="summary">
+            <h3>📈 Your 30-day Featured Listing has ended. Here's how it performed:</h3>
+          </div>
+          
+          <div class="stats-grid">
+            <div class="stat-card">
+              <p class="stat-number">${stats.views.toLocaleString()}</p>
+              <p class="stat-label">Profile Views</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-number">${stats.clicks.toLocaleString()}</p>
+              <p class="stat-label">Click-Throughs</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-number">${stats.favorites.toLocaleString()}</p>
+              <p class="stat-label">Favorites</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-number">${stats.shares.toLocaleString()}</p>
+              <p class="stat-label">Shares</p>
+            </div>
+          </div>
+          
+          <div class="renew-box">
+            <h4 style="color: #059669;">🚀 Ready to Keep Growing?</h4>
+            <p>Your Featured performance shows customer interest in your business. Renew today to continue this visibility and keep attracting new customers.</p>
+            <a href="https://nextupnearme.com/renew" class="button">Renew My Featured Listing</a>
+          </div>
+          
+          <p>Thank you for being a Featured business. We hope these results help your business continue to grow!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Your Featured Performance Report',
+    html,
+  });
+}
+
+// 25. Newsletter Subscription (Business-Facing)
+export async function sendBusinessNewsletterSubscriptionEmail(
+  businessEmail: string,
+  businessName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>You're Subscribed to Our Business Newsletter</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #6366f1; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .welcome { background: #eef2ff; border: 2px solid #6366f1; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .newsletter-content { background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #6366f1; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📧 Welcome to Our Newsletter</h1>
+        </div>
+        
+        <div class="content">
+          <div class="welcome">
+            <h3>Hi ${businessName}!</h3>
+            <p><strong>Thanks for subscribing to the NextUpNearMe Business Newsletter.</strong></p>
+          </div>
+          
+          <div class="newsletter-content">
+            <h4>Each month, you'll get:</h4>
+            <ul>
+              <li><strong>Tips to maximize your listing:</strong> Best practices for visibility and engagement</li>
+              <li><strong>Updates on new features:</strong> First access to new tools and capabilities</li>
+              <li><strong>Local sponsorship opportunities:</strong> Featured placement and marketing options</li>
+              <li><strong>Success stories:</strong> Learn from other local businesses</li>
+            </ul>
+          </div>
+          
+          <p>We're excited to share growth strategies and help your business succeed in your local market!</p>
+          
+          <a href="https://nextupnearme.com/resources" class="button">Explore Business Resources</a>
+          
+          <p>Your first newsletter will arrive at the beginning of next month. Welcome to the NextUpNearMe business community!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: businessEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'You\'re Subscribed to Our Business Newsletter',
+    html,
+  });
+}
+
+// ================================
+// ADMIN EMAILS (1-13)
+// ================================
+
+// 1. New Free Listing Submitted
+export async function sendAdminNewFreeListingEmail(
+  adminEmail: string,
+  businessName: string,
+  cityName: string,
+  category: string,
+  listingId: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/listings/pending/${listingId}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>New Free Listing Pending Review: ${businessName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #3b82f6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .listing-info { background: #eff6ff; border: 2px solid #3b82f6; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #3b82f6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📋 New Listing Review Required</h1>
+        </div>
+        
+        <div class="content">
+          <p>A new free listing has been submitted to the platform and is awaiting your review.</p>
+          
+          <div class="listing-info">
+            <h4>Listing Details:</h4>
+            <p><strong>Business:</strong> ${businessName}</p>
+            <p><strong>City:</strong> ${cityName}</p>
+            <p><strong>Category:</strong> ${category}</p>
+            <p><strong>Listing ID:</strong> ${listingId}</p>
+          </div>
+          
+          <p>Please log into the Admin Console to review, approve, or reject this listing.</p>
+          
+          <a href="${adminConsoleUrl}" class="button">Review Listing</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `New Free Listing Pending Review: ${businessName}`,
+    html,
+  });
+}
+
+// 2. New Featured Listing Purchase
+export async function sendAdminNewFeaturedListingEmail(
+  adminEmail: string,
+  businessName: string,
+  cityName: string,
+  category: string,
+  subcategory: string,
+  listingId: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/listings/featured/${listingId}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>New Featured Listing: ${businessName} (Auto-Published)</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #059669; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .featured-info { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>⭐ New Featured Listing</h1>
+        </div>
+        
+        <div class="content">
+          <p>${businessName} has purchased a featured slot and their listing is now live. Please review to ensure compliance and accuracy.</p>
+          
+          <div class="featured-info">
+            <h4>Featured Slot Details:</h4>
+            <p><strong>Business:</strong> ${businessName}</p>
+            <p><strong>Featured Slot:</strong> ${cityName} / ${category} / ${subcategory}</p>
+            <p><strong>Status:</strong> Auto-published, marked Under Review</p>
+          </div>
+          
+          <a href="${adminConsoleUrl}" class="button">Verify Featured Listing</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `New Featured Listing: ${businessName} (Auto-Published)`,
+    html,
+  });
+}
+
+// 3. Slot Waitlist Join
+export async function sendAdminWaitlistJoinEmail(
+  adminEmail: string,
+  businessName: string,
+  cityName: string,
+  category: string,
+  subcategory: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/waitlist/${cityName}/${category}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>New Waitlist Join: ${businessName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f59e0b; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .waitlist-info { background: #fef3c7; border: 2px solid #f59e0b; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #f59e0b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📋 New Waitlist Member</h1>
+        </div>
+        
+        <div class="content">
+          <p>${businessName} has joined the featured waitlist for:</p>
+          
+          <div class="waitlist-info">
+            <h4>Waitlist Details:</h4>
+            <p><strong>Business:</strong> ${businessName}</p>
+            <p><strong>City:</strong> ${cityName}</p>
+            <p><strong>Category/Subcategory:</strong> ${category} / ${subcategory}</p>
+          </div>
+          
+          <p>Monitor slot availability and system alerts for waitlist management.</p>
+          
+          <a href="${adminConsoleUrl}" class="button">View Waitlist</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `New Waitlist Join: ${businessName}`,
+    html,
+  });
+}
+
+// 4. Slot Availability Release
+export async function sendAdminSlotAvailableEmail(
+  adminEmail: string,
+  cityName: string,
+  category: string,
+  subcategory: string,
+  nextBusinessName: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/slots/open/${cityName}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Featured Slot Now Available in ${cityName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #10b981; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .slot-info { background: #d1fae5; border: 2px solid #10b981; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #10b981; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎯 Featured Slot Available</h1>
+        </div>
+        
+        <div class="content">
+          <p>A slot has opened up in ${cityName} for ${category} / ${subcategory}.</p>
+          
+          <div class="slot-info">
+            <h4>Available Slot:</h4>
+            <p><strong>City:</strong> ${cityName}</p>
+            <p><strong>Category:</strong> ${category} / ${subcategory}</p>
+            <p><strong>Next Waitlist Business:</strong> ${nextBusinessName}</p>
+          </div>
+          
+          <p>The system has sent an alert to the waitlist.</p>
+          
+          <a href="${adminConsoleUrl}" class="button">View Available Slot</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `Featured Slot Now Available in ${cityName}`,
+    html,
+  });
+}
+
+// 5. Listing Flagged by Customer
+export async function sendAdminListingFlaggedEmail(
+  adminEmail: string,
+  businessName: string,
+  flagReason: string,
+  listingId: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/listings/flagged/${listingId}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Flagged Listing Requires Review: ${businessName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #dc2626; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .flag-info { background: #fef2f2; border: 2px solid #dc2626; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🚨 Listing Flagged</h1>
+        </div>
+        
+        <div class="content">
+          <p>A customer has reported this listing for review. Please investigate and update if necessary.</p>
+          
+          <div class="flag-info">
+            <h4>Flag Details:</h4>
+            <p><strong>Business:</strong> ${businessName}</p>
+            <p><strong>Reported Issue:</strong> ${flagReason}</p>
+            <p><strong>Listing ID:</strong> ${listingId}</p>
+          </div>
+          
+          <p>Please review and update if necessary.</p>
+          
+          <a href="${adminConsoleUrl}" class="button">Review Flagged Listing</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `Flagged Listing Requires Review: ${businessName}`,
+    html,
+  });
+}
+
+// 6. Abandoned Submission
+export async function sendAdminAbandonedSubmissionEmail(
+  adminEmail: string,
+  businessName: string,
+  cityName: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/submissions/abandoned`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Business Submission Abandoned: ${businessName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #6b7280; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .abandoned-info { background: #f3f4f6; border: 2px solid #6b7280; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #6b7280; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📝 Abandoned Submission</h1>
+        </div>
+        
+        <div class="content">
+          <p>A business has abandoned their listing form.</p>
+          
+          <div class="abandoned-info">
+            <h4>Abandoned Details:</h4>
+            <p><strong>Business Name:</strong> ${businessName}</p>
+            <p><strong>City:</strong> ${cityName}</p>
+          </div>
+          
+          <p>Consider reaching out or triggering automated reminder campaigns.</p>
+          
+          <a href="${adminConsoleUrl}" class="button">View Abandoned Submissions</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `Business Submission Abandoned: ${businessName}`,
+    html,
+  });
+}
+
+// 7. City Pre-Launch Interest
+export async function sendAdminCityPreLaunchEmail(
+  adminEmail: string,
+  cityName: string,
+  newSignups: number,
+  totalSignups: number
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/cities/prelaunch/${cityName}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>New Pre-Launch Signups in ${cityName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #8b5cf6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .signup-info { background: #f3e8ff; border: 2px solid #8b5cf6; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #8b5cf6; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🚀 Pre-Launch Interest</h1>
+        </div>
+        
+        <div class="content">
+          <p>${newSignups} new users signed up for launch notifications in ${cityName}.</p>
+          
+          <div class="signup-info">
+            <h4>Signup Summary:</h4>
+            <p><strong>New Signups:</strong> ${newSignups}</p>
+            <p><strong>Total Interest:</strong> ${totalSignups}</p>
+            <p><strong>City:</strong> ${cityName}</p>
+          </div>
+          
+          <a href="${adminConsoleUrl}" class="button">View Pre-Launch Signups</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `New Pre-Launch Signups in ${cityName}`,
+    html,
+  });
+}
+
+// 8. City Launch Threshold Reached
+export async function sendAdminCityLaunchThresholdEmail(
+  adminEmail: string,
+  cityName: string,
+  totalSignups: number
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/cities/manage/${cityName}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Launch Ready: ${cityName} Has Reached Threshold</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #059669; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .launch-ready { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎯 Launch Threshold Reached!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="launch-ready">
+            <h3>${cityName} now has enough interest (${totalSignups} signups) to launch.</h3>
+            <p>Please mark the city as launched in the Admin Console and trigger the launch campaign.</p>
+          </div>
+          
+          <a href="${adminConsoleUrl}" class="button">Mark City Launched</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `Launch Ready: ${cityName} Has Reached Threshold`,
+    html,
+  });
+}
+
+// 9. Sponsored Category Purchase
+export async function sendAdminSponsoredCategoryEmail(
+  adminEmail: string,
+  businessName: string,
+  category: string,
+  startDate: string,
+  endDate: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/sponsorships/${category}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>New Category Sponsorship: ${businessName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f59e0b; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .sponsorship-info { background: #fef3c7; border: 2px solid #f59e0b; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #f59e0b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>💰 New Category Sponsorship</h1>
+        </div>
+        
+        <div class="content">
+          <p>${businessName} has purchased sponsorship for: ${category}.</p>
+          
+          <div class="sponsorship-info">
+            <h4>Sponsorship Details:</h4>
+            <p><strong>Business:</strong> ${businessName}</p>
+            <p><strong>Category:</strong> ${category}</p>
+            <p><strong>Start Date:</strong> ${startDate}</p>
+            <p><strong>End Date:</strong> ${endDate}</p>
+          </div>
+          
+          <a href="${adminConsoleUrl}" class="button">Review Sponsorship</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `New Category Sponsorship: ${businessName}`,
+    html,
+  });
+}
+
+// 10. Sponsorship Renewal Reminder
+export async function sendAdminSponsorshipRenewalEmail(
+  adminEmail: string,
+  businessName: string,
+  endDate: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/sponsorships/expiring`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Sponsorship Expiring Soon: ${businessName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #f59e0b; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .expiry-warning { background: #fef3c7; border: 2px solid #f59e0b; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #f59e0b; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>⏰ Sponsorship Expiring</h1>
+        </div>
+        
+        <div class="content">
+          <div class="expiry-warning">
+            <h4>Sponsorship Renewal Required</h4>
+            <p><strong>Business:</strong> ${businessName}</p>
+            <p><strong>Expiration Date:</strong> ${endDate}</p>
+            <p>The category sponsorship by ${businessName} will expire on ${endDate}.</p>
+          </div>
+          
+          <p>Consider outreach to confirm renewal.</p>
+          
+          <a href="${adminConsoleUrl}" class="button">View Expiring Sponsorships</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `Sponsorship Expiring Soon: ${businessName}`,
+    html,
+  });
+}
+
+// 11. AI Assistant Flow Alert
+export async function sendAdminAIFlowErrorEmail(
+  adminEmail: string,
+  flowName: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/ai/logs/${flowName}`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>AI Assistant Flow Error: ${flowName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #dc2626; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .error-info { background: #fef2f2; border: 2px solid #dc2626; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #dc2626; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🤖 AI Assistant Error</h1>
+        </div>
+        
+        <div class="content">
+          <div class="error-info">
+            <h4>Flow Error Detected</h4>
+            <p>The AI Assistant encountered an error in the <strong>${flowName}</strong> workflow.</p>
+            <p>Logs available for review in the Admin Console.</p>
+          </div>
+          
+          <a href="${adminConsoleUrl}" class="button">Review Flow Logs</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `AI Assistant Flow Error: ${flowName}`,
+    html,
+  });
+}
+
+// 12. Revenue Report Ready
+export async function sendAdminRevenueReportEmail(
+  adminEmail: string,
+  dateRange: string,
+  featuredAmount: number,
+  sponsorshipsAmount: number,
+  otherAmount: number
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/reports/revenue`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Weekly Revenue Report – ${dateRange}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #059669; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .revenue-breakdown { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .revenue-item { display: flex; justify-content: space-between; margin: 10px 0; padding: 8px 0; border-bottom: 1px solid #d1fae5; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📊 Weekly Revenue Report</h1>
+          <p>${dateRange}</p>
+        </div>
+        
+        <div class="content">
+          <p>Your revenue breakdown is ready:</p>
+          
+          <div class="revenue-breakdown">
+            <h4>Revenue Summary:</h4>
+            <div class="revenue-item">
+              <span><strong>Featured Listings:</strong></span>
+              <span><strong>$${featuredAmount.toFixed(2)}</strong></span>
+            </div>
+            <div class="revenue-item">
+              <span><strong>Sponsorships:</strong></span>
+              <span><strong>$${sponsorshipsAmount.toFixed(2)}</strong></span>
+            </div>
+            <div class="revenue-item">
+              <span><strong>Upsells/Other:</strong></span>
+              <span><strong>$${otherAmount.toFixed(2)}</strong></span>
+            </div>
+            <div class="revenue-item" style="border-top: 2px solid #059669; border-bottom: none; font-size: 1.2em;">
+              <span><strong>Total Revenue:</strong></span>
+              <span><strong>$${(featuredAmount + sponsorshipsAmount + otherAmount).toFixed(2)}</strong></span>
+            </div>
+          </div>
+          
+          <p>Download full CSV or view analytics dashboard.</p>
+          
+          <a href="${adminConsoleUrl}" class="button">View Revenue Report</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `Weekly Revenue Report – ${dateRange}`,
+    html,
+  });
+}
+
+// 13. Listing Expiration Alert
+export async function sendAdminListingExpirationEmail(
+  adminEmail: string,
+  businessName: string,
+  listingId: string
+): Promise<boolean> {
+  const adminConsoleUrl = `https://nextupnearme.com/admin/listings/archived`;
+  
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Listing Expired: ${businessName}</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #6b7280; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .expiration-info { background: #f3f4f6; border: 2px solid #6b7280; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #6b7280; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>📁 Listing Archived</h1>
+        </div>
+        
+        <div class="content">
+          <div class="expiration-info">
+            <h4>Business Listing Expired</h4>
+            <p><strong>Business:</strong> ${businessName}</p>
+            <p><strong>Listing ID:</strong> ${listingId}</p>
+            <p>${businessName} has been moved to Archived.</p>
+          </div>
+          
+          <p>Archived listings remain SEO-visible with "Archived" status.</p>
+          
+          <a href="${adminConsoleUrl}" class="button">Review Archived Listings</a>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Admin System</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: adminEmail,
+    from: 'admin@nextupnearme.com',
+    subject: `Listing Expired: ${businessName}`,
+    html,
+  });
+}

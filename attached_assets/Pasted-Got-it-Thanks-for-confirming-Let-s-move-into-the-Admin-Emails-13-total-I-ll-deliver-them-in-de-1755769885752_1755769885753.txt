@@ -1,0 +1,295 @@
+Got it ✅ Thanks for confirming. Let’s move into the Admin Emails (13 total).
+I’ll deliver them in detail with Trigger, Subject, Full Body Copy, CTA, Hyperlink, and Admin Console Action just like the business ones.
+
+
+---
+
+📧 Admin Emails (13 Total)
+
+1. New Free Listing Submission
+
+Trigger: A new free listing is submitted.
+
+Subject: New Free Listing Submitted – Review Required
+
+Body Copy:
+A new free listing has just been submitted and requires your approval before going live.
+Business Name: {{BusinessName}}
+City/Category: {{City}}, {{Category}}
+Please log in to review details and approve/reject this listing.
+
+CTA: Review Listing
+
+Hyperlink: Admin Console – Pending Listings
+
+Admin Console Action: Open listing details → Approve / Reject.
+
+
+
+---
+
+2. New Featured Listing Submission
+
+Trigger: A business completes payment for a featured listing.
+
+Subject: New Featured Listing Submitted – Auto-Published
+
+Body Copy:
+A new featured listing has been submitted and automatically published.
+Please review for compliance and accuracy.
+Business Name: {{BusinessName}}
+Opening Date: {{OpeningDate}}
+
+CTA: Review Listing
+
+Hyperlink: Admin Console – Featured Listings
+
+Admin Console Action: Verify → Mark as “Reviewed” or Flag.
+
+
+
+---
+
+3. Payment Received – Featured Listing
+
+Trigger: A business pays for a featured listing.
+
+Subject: Payment Received – Featured Listing
+
+Body Copy:
+Payment has been successfully processed for a featured listing.
+Business Name: {{BusinessName}}
+Amount: $29.00
+Please confirm in the Admin Console.
+
+CTA: View Payment
+
+Hyperlink: Admin Console – Payments
+
+Admin Console Action: Update finance dashboard.
+
+
+
+---
+
+4. Reported Inaccurate Info
+
+Trigger: A customer flags inaccurate info on a listing.
+
+Subject: Action Required – Reported Listing Inaccuracy
+
+Body Copy:
+A customer has reported incorrect information.
+Business: {{BusinessName}}
+Issue Type: {{ReportedType}}
+Please investigate and mark as reviewed.
+
+CTA: View Report
+
+Hyperlink: Admin Console – Reports
+
+Admin Console Action: Review report → Approve / Reject correction.
+
+
+
+---
+
+5. Flagged Duplicate Submission
+
+Trigger: System detects a possible duplicate listing.
+
+Subject: Duplicate Alert – Possible Match Detected
+
+Body Copy:
+The following listing may be a duplicate:
+Submitted: {{BusinessName}} – {{Address}}
+Possible Match: {{ExistingBusiness}}
+Please review and confirm.
+
+CTA: Review Duplicate
+
+Hyperlink: Admin Console – Duplicate Checks
+
+Admin Console Action: Merge / Delete / Approve.
+
+
+
+---
+
+6. Pending Approval Backlog
+
+Trigger: Daily reminder if pending approvals > 20.
+
+Subject: Reminder: {{Count}} Listings Awaiting Approval
+
+Body Copy:
+You currently have {{Count}} listings pending review.
+Please clear the backlog to ensure timely publishing.
+
+CTA: Go to Pending
+
+Hyperlink: Admin Console – Pending Listings
+
+Admin Console Action: Bulk review & approve.
+
+
+
+---
+
+7. City Launch Threshold Met
+
+Trigger: Pre-launch signups in a city reach threshold.
+
+Subject: City Launch Threshold Reached – {{CityName}}
+
+Body Copy:
+Pre-launch signups for {{CityName}} have passed {{Threshold}}.
+This city is now ready for activation.
+
+CTA: Mark City as Launched
+
+Hyperlink: Admin Console – Pre-Launch Cities
+
+Admin Console Action: Flip city to “Active” status.
+
+
+
+---
+
+8. Sponsorship Request Submitted
+
+Trigger: Business requests sponsorship.
+
+Subject: New Sponsorship Request – {{CityName}}
+
+Body Copy:
+A new sponsorship request was submitted.
+Sponsor: {{BusinessName}}
+City/Category: {{City}}, {{Category}}
+Please review and approve terms.
+
+CTA: Review Sponsorship
+
+Hyperlink: Admin Console – Sponsorships
+
+Admin Console Action: Approve / Reject sponsorship.
+
+
+
+---
+
+9. Listing About to Expire
+
+Trigger: Business listing is 2 days from expiring.
+
+Subject: Reminder: {{BusinessName}} Listing Expiring Soon
+
+Body Copy:
+The listing for {{BusinessName}} will expire in 2 days.
+Ensure reminders have been sent to the business owner.
+
+CTA: View Expiring Listings
+
+Hyperlink: Admin Console – Expiring Listings
+
+Admin Console Action: Confirm upsell email sent.
+
+
+
+---
+
+10. Featured Spot Availability
+
+Trigger: Featured slot opens in a city/subcategory.
+
+Subject: Featured Slot Available – {{City}} / {{Subcategory}}
+
+Body Copy:
+A featured slot has opened.
+System has notified businesses on the waitlist.
+Please monitor for upgrades.
+
+CTA: View Waitlist
+
+Hyperlink: Admin Console – Featured Slots
+
+Admin Console Action: Track slot reservations.
+
+
+
+---
+
+11. Abuse/Spam Flag
+
+Trigger: Customer flags a listing for abuse/spam.
+
+Subject: Urgent: Listing Flagged as Spam/Abuse
+
+Body Copy:
+A listing has been flagged.
+Business: {{BusinessName}}
+Please review immediately and take action.
+
+CTA: View Flagged Listing
+
+Hyperlink: Admin Console – Reports
+
+Admin Console Action: Suspend / Keep live.
+
+
+
+---
+
+12. Monthly Performance Summary
+
+Trigger: End of month reporting.
+
+Subject: Monthly Platform Report – {{Month}}
+
+Body Copy:
+Here’s the monthly performance report:
+
+New Listings: {{Count}}
+
+Featured Upgrades: {{Count}}
+
+Revenue: ${{Amount}}
+Log in for full breakdown.
+
+
+CTA: View Report
+
+Hyperlink: Admin Console – Reports Dashboard
+
+Admin Console Action: Export CSV / Share internally.
+
+
+
+---
+
+13. System Error / Payment Failure
+
+Trigger: Payment or system error occurs.
+
+Subject: System Alert – Payment Failure Detected
+
+Body Copy:
+A payment failure occurred during checkout.
+Business: {{BusinessName}}
+Error Code: {{Code}}
+Please investigate and contact support if needed.
+
+CTA: View Error
+
+Hyperlink: Admin Console – System Logs
+
+Admin Console Action: Retry / Mark resolved.
+
+
+
+---
+
+✅ That’s all 13 Admin Emails.
+
+Do you want me to now deliver the 10 Customer Emails (to complete the full 48 set) or would you like me to package everything into one Master Email Document (grouped by Business / Admin / Customer) for easier copy-paste and review?
+

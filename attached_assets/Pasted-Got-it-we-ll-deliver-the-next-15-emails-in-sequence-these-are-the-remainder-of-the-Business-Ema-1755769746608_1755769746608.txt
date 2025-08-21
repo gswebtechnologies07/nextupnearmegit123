@@ -1,0 +1,497 @@
+Got it ✅ — we’ll deliver the next 15 emails in sequence (these are the remainder of the Business Emails group, since the first 10 are already done).
+
+I’ll expand each with:
+
+Trigger
+
+Subject Line
+
+Full Body Copy
+
+CTA Button/Link
+
+Hyperlink (example URL)
+
+Admin Console Action (if applicable)
+
+
+
+---
+
+📩 Business Emails (11–25)
+
+
+---
+
+11. Listing Denied (Verification Failed)
+
+Trigger: Admin rejects a submitted listing due to incorrect or unverifiable info.
+
+Subject: “Action Required: Your Listing Couldn’t Be Approved”
+
+Body:
+Hello [Business Name],
+
+Thank you for submitting your business to Opening Near Me. Unfortunately, we could not approve your listing due to incomplete or inaccurate information.
+
+Please review and update your details so we can verify your opening.
+
+👉 Common issues:
+
+Incorrect or missing opening date
+
+Incomplete address
+
+Missing business type or description
+
+
+Once corrected, resubmit for approval and our team will review again.
+
+Best,
+The Opening Near Me Team
+
+CTA: “Update My Listing”
+
+Hyperlink: https://openingnearme.com/listing/edit
+
+Admin Console Action: “Listing → Denied → Notes Added → Awaiting Resubmission”
+
+
+
+---
+
+12. Listing Expiring Soon (Business)
+
+Trigger: 25 days after opening date, free listing about to expire.
+
+Subject: “Your Free Listing is Expiring Soon — Don’t Lose Visibility”
+
+Body:
+Hi [Business Name],
+
+Your free listing is set to expire in 5 days. Businesses stay visible for 30 days after their opening date.
+
+To continue reaching customers in your city:
+
+Upgrade to Featured for extended visibility
+
+Add your business to the Recently Opened section
+
+
+Don’t lose your spot — keep your audience growing!
+
+Cheers,
+Opening Near Me Team
+
+CTA: “Renew My Visibility”
+
+Hyperlink: https://openingnearme.com/renew
+
+Admin Console Action: “Listing → Expiring Soon → Renewal Option Pending”
+
+
+
+---
+
+13. Listing Expired (Business Archive Notice)
+
+Trigger: 30 days after opening date, listing auto-archived.
+
+Subject: “Your Business Listing Has Expired”
+
+Body:
+Hello [Business Name],
+
+Your free listing has now expired and is archived.
+
+But good news — you can still:
+
+Upgrade to Featured for renewed visibility
+
+Appear in the “Recently Opened” section
+
+Add new locations or promotions anytime
+
+
+Keep your business in front of local customers!
+
+Best,
+Opening Near Me Team
+
+CTA: “Reactivate My Listing”
+
+Hyperlink: https://openingnearme.com/renew
+
+Admin Console Action: “Listing → Archived → Awaiting Reactivation”
+
+
+
+---
+
+14. Featured Slot Claimed Confirmation
+
+Trigger: Business successfully claims a Featured slot.
+
+Subject: “You’ve Secured Your Featured Spot!”
+
+Body:
+Congratulations [Business Name]! 🎉
+
+Your Featured Listing is now live and prioritized in search results for your business type.
+
+Perks you now enjoy:
+
+Priority placement within your subcategory
+
+City-wide spotlight on your Opening Day
+
+Exclusive insights in your dashboard
+
+
+Thank you for choosing Opening Near Me — we’re excited to showcase your launch!
+
+Best,
+The Opening Near Me Team
+
+CTA: “View My Featured Listing”
+
+Hyperlink: https://openingnearme.com/dashboard
+
+Admin Console Action: “Featured Slot → Active”
+
+
+
+---
+
+15. Featured Slot Waitlist Confirmation
+
+Trigger: Business attempts upgrade but no slots available.
+
+Subject: “You’re on the Priority Notification List”
+
+Body:
+Hi [Business Name],
+
+All Featured slots in your city are currently filled. You’ve been added to our Priority Notification List.
+
+As soon as a slot opens, we’ll alert you immediately. You’ll have a short time window to claim before it’s released to others.
+
+Thanks for your patience — you’re next in line!
+
+Best,
+The Opening Near Me Team
+
+CTA: “Manage My Preferences”
+
+Hyperlink: https://openingnearme.com/waitlist
+
+Admin Console Action: “Featured Slot → Waitlist Added”
+
+
+
+---
+
+16. Featured Slot Available (Waitlist Alert)
+
+Trigger: A Featured slot becomes available.
+
+Subject: “🚨 Featured Slot Now Open — Claim Yours Fast”
+
+Body:
+Good news [Business Name]!
+
+A Featured slot just opened in your business type for [City]. As a waitlisted business, you have priority access to claim it now.
+
+Act quickly — this spot is only held for 15 minutes.
+
+Click below to secure your slot:
+
+Exclusive placement in your subcategory
+
+City-wide opening day blast
+
+Increased local visibility
+
+
+Best,
+The Opening Near Me Team
+
+CTA: “Claim My Slot Now”
+
+Hyperlink: https://openingnearme.com/upgrade
+
+Admin Console Action: “Waitlist → Slot Released → Timer Started”
+
+
+
+---
+
+17. Payment Confirmation (Featured Upgrade)
+
+Trigger: Payment successfully processed.
+
+Subject: “Payment Received — Your Featured Listing is Active”
+
+Body:
+Hello [Business Name],
+
+Thank you for your payment of $29. Your Featured Listing is now live and fully active!
+
+You’ll receive:
+
+A dashboard performance report
+
+City-wide blast on your opening day
+
+Premium placement in your business type
+
+
+Best,
+The Opening Near Me Team
+
+CTA: “View My Dashboard”
+
+Hyperlink: https://openingnearme.com/dashboard
+
+Admin Console Action: “Payment → Completed → Featured Active”
+
+
+
+---
+
+18. Payment Failed / Retry Request
+
+Trigger: Payment for upgrade fails.
+
+Subject: “⚠️ Action Required: Payment Failed”
+
+Body:
+Hi [Business Name],
+
+We attempted to process your Featured Listing upgrade, but the payment did not go through.
+
+Please update your payment details to secure your slot. If left unresolved, your slot will be released.
+
+Thank you for your prompt attention!
+
+Best,
+Opening Near Me Team
+
+CTA: “Retry Payment”
+
+Hyperlink: https://openingnearme.com/billing
+
+Admin Console Action: “Payment → Failed → Retry Pending”
+
+
+
+---
+
+19. Opening Day Spotlight Email (Featured)
+
+Trigger: On opening day for a Featured business.
+
+Subject: “Today’s the Big Day — [Business Name] Opens in [City]!”
+
+Body:
+🎉 Congratulations, [Business Name]!
+
+Today is your official Opening Day, and your business is being blasted city-wide to our audience.
+
+You’ll see increased clicks, visibility, and customer engagement today. Keep an eye on your dashboard for real-time performance data.
+
+Wishing you a successful launch day!
+
+Best,
+The Opening Near Me Team
+
+CTA: “View My Spotlight”
+
+Hyperlink: https://openingnearme.com/city/featured
+
+Admin Console Action: “Featured → Opening Day Blast Triggered”
+
+
+
+---
+
+20. Featured Listing Expiring Soon
+
+Trigger: 25 days after Featured upgrade.
+
+Subject: “Your Featured Listing Ends in 5 Days”
+
+Body:
+Hi [Business Name],
+
+Your 30-day Featured Listing will expire in 5 days.
+
+Don’t lose your premium visibility — renew now to stay in the spotlight!
+
+Best,
+Opening Near Me Team
+
+CTA: “Renew My Featured Listing”
+
+Hyperlink: https://openingnearme.com/renew
+
+Admin Console Action: “Featured → Expiring Soon → Renewal Pending”
+
+
+
+---
+
+21. Featured Listing Expired
+
+Trigger: 30 days after Featured upgrade.
+
+Subject: “Your Featured Listing Has Ended”
+
+Body:
+Hello [Business Name],
+
+Your Featured Listing has now expired.
+
+Don’t worry — you can easily renew to regain your premium placement and keep driving visibility.
+
+Best,
+Opening Near Me Team
+
+CTA: “Renew My Featured Listing”
+
+Hyperlink: https://openingnearme.com/renew
+
+Admin Console Action: “Featured → Archived → Awaiting Renewal”
+
+
+
+---
+
+22. Recently Opened Tag Notification
+
+Trigger: 1 day after business opens.
+
+Subject: “Your Business is Now Tagged ‘Recently Opened’”
+
+Body:
+Congrats [Business Name]!
+
+You’ve officially opened, and your listing is now highlighted with a Recently Opened tag for the next 30 days.
+
+Customers will see your business flagged as fresh and new in searches.
+
+Wishing you a successful start!
+
+Best,
+Opening Near Me Team
+
+CTA: “View My Listing”
+
+Hyperlink: https://openingnearme.com/dashboard
+
+Admin Console Action: “Tag → Recently Opened Applied”
+
+
+
+---
+
+23. Customer Reported Incorrect Info
+
+Trigger: A customer flags inaccurate info (e.g., wrong opening date).
+
+Subject: “Customer Feedback: Please Review Your Listing”
+
+Body:
+Hi [Business Name],
+
+A customer reported that your listing information may not be correct.
+
+Please log in to review and confirm your details. Accurate info helps build trust with customers and keeps your business visible.
+
+Best,
+Opening Near Me Team
+
+CTA: “Review My Listing”
+
+Hyperlink: https://openingnearme.com/listing/edit
+
+Admin Console Action: “Report Flagged → Pending Business Review”
+
+
+
+---
+
+24. Performance Report (End of Featured Period)
+
+Trigger: Featured listing expires; system sends engagement summary.
+
+Subject: “Your Featured Performance Report”
+
+Body:
+Hi [Business Name],
+
+Your 30-day Featured Listing has ended. Here’s how it performed:
+
+Views: [X]
+
+Clicks: [X]
+
+Favorites: [X]
+
+Shares: [X]
+
+
+Ready to keep growing? Renew today to continue visibility.
+
+Best,
+Opening Near Me Team
+
+CTA: “Renew My Featured Listing”
+
+Hyperlink: https://openingnearme.com/renew
+
+Admin Console Action: “Featured → End Report Sent”
+
+
+
+---
+
+25. Newsletter Subscription (Business-Facing)
+
+Trigger: Business subscribes to monthly newsletter.
+
+Subject: “You’re Subscribed to Our Business Newsletter”
+
+Body:
+Hi [Business Name],
+
+Thanks for subscribing to the Opening Near Me Business Newsletter.
+
+Each month, you’ll get:
+
+Tips to maximize your listing
+
+Updates on new features
+
+Local sponsorship opportunities
+
+
+We’re excited to share growth strategies with you!
+
+Best,
+Opening Near Me Team
+
+CTA: “Explore Business Resources”
+
+Hyperlink: https://openingnearme.com/resources
+
+Admin Console Action: “Newsletter → Subscription Confirmed”
+
+
+
+---
+
+✅ That completes the 25 Business Emails.
+
+Do you want me to move next into the 13 Admin Emails or the 10 Customer Emails?
+
