@@ -183,7 +183,7 @@ const LISTING_TYPE_OPTIONS = [
 ];
 
 export default function BrowseCategories() {
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All Categories");
   const [selectedSubcategory, setSelectedSubcategory] = useState("All Subcategories");
@@ -229,6 +229,19 @@ export default function BrowseCategories() {
 
   // Get URL parameters for selected category
   useEffect(() => {
+    // First check for path parameter (e.g., /categories/food-drink)
+    const pathMatch = location.match(/^\/categories\/(.+)$/);
+    if (pathMatch) {
+      const categorySlug = pathMatch[1];
+      const category = CATEGORIES.find(cat => cat.id === categorySlug);
+      if (category) {
+        setSelectedCategory(category.name);
+        setSelectedSubcategory("All Subcategories");
+        return;
+      }
+    }
+    
+    // Fallback to query parameter (e.g., /categories?category=food-drink)
     const urlParams = new URLSearchParams(window.location.search);
     const categoryParam = urlParams.get('category');
     if (categoryParam) {
@@ -238,7 +251,7 @@ export default function BrowseCategories() {
         setSelectedSubcategory("All Subcategories");
       }
     }
-  }, []);
+  }, [location]);
 
   const handleCategoryClick = (categoryId: string) => {
     const category = CATEGORIES.find(cat => cat.id === categoryId);

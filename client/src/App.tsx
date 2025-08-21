@@ -53,6 +53,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/categories" component={BrowseCategories} />
+      <Route path="/categories/:categorySlug" component={BrowseCategories} />
       <Route path="/browse-categories" component={BrowseCategories} />
       <Route path="/about" component={About} />
       <Route path="/contact" component={Contact} />
