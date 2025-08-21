@@ -113,12 +113,14 @@ export default function Header() {
           {/* Mobile menu button */}
           <div className="md:hidden">
             <Button
-              variant="ghost"
-              size="icon"
+              variant="outline"
+              size="sm"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              data-testid="button-mobile-menu"
+              className="px-3 py-1 text-sm font-medium border-2 border-num-black text-num-black hover:bg-num-black hover:text-white"
+              aria-label="Toggle menu"
+              data-testid="mobile-menu-toggle"
             >
-              {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              Menu
             </Button>
           </div>
         </div>

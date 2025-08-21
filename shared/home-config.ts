@@ -115,7 +115,7 @@ export const DEFAULT_CITY = POPULAR_CITIES[0]?.value || "austin";
 // Update any text that appears on the home page
 export const HOME_PAGE_COPY: HomePageCopy = {
   hero: {
-    title: "👉 Discover What's Opening Near You — For Free",
+    title: "Discover What's Opening Near You — For Free",
     subtitle: "Explore upcoming businesses and events in your city. Browse restaurants, shops, and local happenings before they launch. Stay ahead with free updates and never miss the next big thing.",
     searchPlaceholder: "Search your city",
     weeklyDigestButton: "Get Free Monthly Updates",

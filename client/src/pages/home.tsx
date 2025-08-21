@@ -23,37 +23,36 @@ export default function Home() {
       <Header />
       <Hero />
       
-      {/* Stats Band */}
-      <section className="bg-num-light-gray py-6 sm:py-8 border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <p className="text-num-medium-gray text-sm sm:text-base lg:text-lg">
-              <span className="font-semibold text-num-black">{FORMATTED_STATS.totalListings}</span> new businesses & events listed
-              <span className="hidden sm:inline"> • </span>
-              <br className="sm:hidden" />
-              <span className="font-semibold text-num-black sm:ml-2">{FORMATTED_STATS.totalCities}</span> cities
-              <span className="hidden sm:inline"> • </span>
-              <br className="sm:hidden" />
-              <span className="font-semibold text-num-black sm:ml-2">{FORMATTED_STATS.weeklySubscribers}</span> people getting monthly updates
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Market Opportunity CTA */}
-      <section className="bg-white py-8 sm:py-12 border-b border-gray-100">
+      {/* Combined Stats & Market Opportunity */}
+      <section className="bg-num-light-gray py-8 sm:py-12 border-b border-gray-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="space-y-4">
-            <p className="text-num-medium-gray text-base sm:text-lg">
-              Over <span className="font-bold text-num-black">5 million new businesses</span> opened in the US in 2023
-              <span className="block text-sm text-num-medium-gray mt-1">(US Census Bureau)</span>
-            </p>
-            <h3 className="text-xl sm:text-2xl font-bold text-num-black">
-              Stay ahead of the openings in your city
-            </h3>
-            <p className="text-num-medium-gray text-base sm:text-lg">
-              Search your city today — it's always free
-            </p>
+          <div className="space-y-6">
+            {/* Platform Stats */}
+            <div className="text-center">
+              <p className="text-num-medium-gray text-sm sm:text-base">
+                <span className="font-semibold text-num-black">{FORMATTED_STATS.totalListings}</span> new businesses & events listed
+                <span className="hidden sm:inline"> • </span>
+                <br className="sm:hidden" />
+                <span className="font-semibold text-num-black sm:ml-2">{FORMATTED_STATS.totalCities}</span> cities
+                <span className="hidden sm:inline"> • </span>
+                <br className="sm:hidden" />
+                <span className="font-semibold text-num-black sm:ml-2">{FORMATTED_STATS.weeklySubscribers}</span> people getting monthly updates
+              </p>
+            </div>
+
+            {/* Market Opportunity Script */}
+            <div className="space-y-3 max-w-2xl mx-auto">
+              <p className="text-xs sm:text-sm text-num-medium-gray italic font-light leading-relaxed">
+                Over <span className="font-medium text-num-black not-italic">5 million new businesses</span> opened in the US in 2023. 
+                <span className="block text-xs text-gray-400 mt-1 not-italic">(US Census Bureau)</span>
+              </p>
+              <h3 className="text-lg sm:text-xl font-bold text-num-black">
+                Stay ahead of the openings in your city
+              </h3>
+              <p className="text-sm sm:text-base text-num-medium-gray">
+                Search your city today — it's always free
+              </p>
+            </div>
           </div>
         </div>
       </section>
