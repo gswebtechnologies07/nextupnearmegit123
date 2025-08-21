@@ -42,7 +42,7 @@ interface Testimonial {
 
 const testimonialSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Invalid email address").optional().or(z.literal("")),
+  email: z.string().email("Valid email address is required"),
   businessName: z.string().optional().or(z.literal("")),
   city: z.string().optional().or(z.literal("")),
   story: z.string().min(50, "Please share at least 50 characters about your experience"),
@@ -164,10 +164,10 @@ export default function TestimonialsPage() {
     const formData = form.getValues();
     
     // Validate required fields for preview
-    if (!formData.name || !formData.story || formData.story.length < 50) {
+    if (!formData.name || !formData.email || !formData.story || formData.story.length < 50) {
       toast({
         title: "Cannot Preview",
-        description: "Please fill in your name and story (at least 50 characters) to see a preview.",
+        description: "Please fill in your name, email, and story (at least 50 characters) to see a preview.",
         variant: "destructive",
       });
       return;
@@ -602,7 +602,7 @@ export default function TestimonialsPage() {
                             name="email"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Email (Optional)</FormLabel>
+                                <FormLabel>Email *</FormLabel>
                                 <FormControl>
                                   <Input 
                                     {...field} 
@@ -612,7 +612,7 @@ export default function TestimonialsPage() {
                                   />
                                 </FormControl>
                                 <FormDescription>
-                                  We may reach out to feature your story
+                                  Required - you'll receive a confirmation email with a preview of your testimonial
                                 </FormDescription>
                                 <FormMessage />
                               </FormItem>
@@ -669,7 +669,7 @@ export default function TestimonialsPage() {
                             <h4 className="font-medium text-blue-800 mb-2">📝 How It Works</h4>
                             <p className="text-sm text-blue-700">
                               We'll add your business information (name, category, location, tier) above your testimonial. 
-                              Your story will remain exactly as you write it.
+                              Your story will remain exactly as you write it. You'll receive a confirmation email showing the final result!
                             </p>
                           </div>
                         )}
@@ -677,7 +677,7 @@ export default function TestimonialsPage() {
                           <div className="bg-green-50 border border-green-200 rounded-lg p-4 mt-4">
                             <h4 className="font-medium text-green-800 mb-2">📝 How It Works</h4>
                             <p className="text-sm text-green-700">
-                              Your story will be published exactly as you write it. Share your authentic experience discovering new businesses!
+                              Your story will be published exactly as you write it. You'll receive a confirmation email showing exactly how your testimonial will appear on our website!
                             </p>
                           </div>
                         )}
