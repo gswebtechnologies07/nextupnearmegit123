@@ -2418,6 +2418,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Category Statistics Management Routes
+  app.get("/api/admin/category-stats", async (req, res) => {
+    try {
+      const stats = await storage.getCategoryStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching category stats:", error);
+      res.status(500).json({ message: "Failed to fetch category statistics" });
+    }
+  });
+
+  app.post("/api/admin/category-stats", async (req, res) => {
+    try {
+      const { insertCategoryStatsSchema } = await import("@shared/schema");
+      const validatedData = insertCategoryStatsSchema.parse(req.body);
+      const newStats = await storage.createCategoryStats(validatedData);
+      res.json(newStats);
+    } catch (error: any) {
+      console.error("Error creating category stats:", error);
+      if (error.code === '23505') { // Unique constraint violation
+        res.status(409).json({ message: "Category ID already exists" });
+      } else {
+        res.status(500).json({ message: error.message || "Failed to create category statistics" });
+      }
+    }
+  });
+
+  app.put("/api/admin/category-stats/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updatedStats = await storage.updateCategoryStats(id, req.body);
+      res.json(updatedStats);
+    } catch (error: any) {
+      console.error("Error updating category stats:", error);
+      res.status(500).json({ message: error.message || "Failed to update category statistics" });
+    }
+  });
+
+  app.delete("/api/admin/category-stats/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteCategoryStats(id);
+      res.json({ message: "Category statistics deleted successfully" });
+    } catch (error: any) {
+      console.error("Error deleting category stats:", error);
+      res.status(500).json({ message: error.message || "Failed to delete category statistics" });
+    }
+  });
+
   // Individual Statistics Management Routes
   app.get('/api/admin/statistics', async (req, res) => {
     try {

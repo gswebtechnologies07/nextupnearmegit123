@@ -10,8 +10,6 @@ import Home from "@/pages/home";
 import BrowseCategories from "@/pages/browse-categories";
 import About from "@/pages/about";
 import Contact from "@/pages/contact";
-import Privacy from "@/pages/privacy";
-import Terms from "@/pages/terms";
 import ListBusiness from "@/pages/list-business";
 
 import SearchPage from "@/pages/search";
@@ -37,6 +35,8 @@ import Pricing from "@/pages/pricing";
 
 import TestimonialsPage from "@/pages/testimonials";
 import Advertising from "@/pages/advertising";
+import Privacy from "@/pages/privacy";
+import Terms from "@/pages/terms";
 import UpgradePayment from "@/pages/upgrade-payment";
 import UpgradeSuccess from "@/pages/upgrade-success";
 

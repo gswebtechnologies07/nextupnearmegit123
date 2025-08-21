@@ -117,6 +117,17 @@ export const monthlyDigests = pgTable("monthly_digests", {
   lastSent: timestamp("last_sent"), // Track when last monthly digest was sent
 });
 
+// Category statistics management
+export const categoryStats = pgTable("category_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  categoryId: text("category_id").notNull().unique(), // e.g. 'food-drink'
+  categoryName: text("category_name").notNull(), // e.g. 'Food & Drink'
+  listingCount: integer("listing_count").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
 export const featuredAlerts = pgTable("featured_alerts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").notNull(),
@@ -520,3 +531,12 @@ export type InsertAdminAccount = z.infer<typeof insertAdminAccountSchema>;
 export type AdminAccount = typeof adminAccounts.$inferSelect;
 export type InsertTestimonial = z.infer<typeof insertTestimonialSchema>;
 export type Testimonial = typeof testimonials.$inferSelect;
+
+export const insertCategoryStatsSchema = createInsertSchema(categoryStats).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertCategoryStats = z.infer<typeof insertCategoryStatsSchema>;
+export type CategoryStats = typeof categoryStats.$inferSelect;

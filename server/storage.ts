@@ -18,7 +18,9 @@ import {
   type CityWaitlist,
   type InsertCityWaitlist,
   type AdminAccount,
-  type InsertAdminAccount
+  type InsertAdminAccount,
+  type CategoryStats,
+  type InsertCategoryStats
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -34,6 +36,7 @@ import {
   cityWaitlist,
   adminAccounts,
   categories,
+  categoryStats,
   users
 } from "@shared/schema";
 
@@ -143,6 +146,13 @@ export interface IStorage {
   getCityByName(name: string, state?: string): Promise<City | undefined>;
   createCity(city: InsertCity): Promise<City>;
   updateCity(id: string, updates: Partial<InsertCity>): Promise<City | undefined>;
+  
+  // Category Statistics Management
+  getCategoryStats(): Promise<CategoryStats[]>;
+  getCategoryStatsById(id: string): Promise<CategoryStats | undefined>;
+  createCategoryStats(data: InsertCategoryStats): Promise<CategoryStats>;
+  updateCategoryStats(id: string, data: Partial<InsertCategoryStats>): Promise<CategoryStats>;
+  deleteCategoryStats(id: string): Promise<void>;
   launchCity(id: string): Promise<{ city: City; emailsSent: number }>;
   getPopularCities(): Promise<City[]>;
   
@@ -2475,6 +2485,37 @@ export class DatabaseStorage implements IStorage {
     // Use raw SQL query to avoid import issues
     const result = await db.execute(sql`SELECT * FROM categories ORDER BY name ASC`);
     return result as Category[];
+  }
+
+  // Category Statistics Management
+  async getCategoryStats(): Promise<CategoryStats[]> {
+    return await db.select().from(categoryStats).orderBy(categoryStats.categoryName);
+  }
+
+  async getCategoryStatsById(id: string): Promise<CategoryStats | undefined> {
+    const [stats] = await db.select().from(categoryStats).where(eq(categoryStats.id, id));
+    return stats;
+  }
+
+  async createCategoryStats(data: InsertCategoryStats): Promise<CategoryStats> {
+    const [newStats] = await db.insert(categoryStats).values({
+      ...data,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    }).returning();
+    return newStats;
+  }
+
+  async updateCategoryStats(id: string, data: Partial<InsertCategoryStats>): Promise<CategoryStats> {
+    const [updatedStats] = await db.update(categoryStats)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(categoryStats.id, id))
+      .returning();
+    return updatedStats;
+  }
+
+  async deleteCategoryStats(id: string): Promise<void> {
+    await db.delete(categoryStats).where(eq(categoryStats.id, id));
   }
 }
 
