@@ -118,7 +118,7 @@ export const HOME_PAGE_COPY: HomePageCopy = {
     title: "Find new businesses and events coming soon near you",
     subtitle: "Be the first to discover new restaurants, stores, and events opening in your area. Get notified before they launch and never miss the next big thing in your city.",
     searchPlaceholder: "Enter City or ZIP code to browse new businesses and events coming soon near you",
-    weeklyDigestButton: "Get Monthly Newsletter",
+    weeklyDigestButton: "Get Free Monthly Updates",
     learnMoreButton: "Learn How It Works"
   },
   categories: {

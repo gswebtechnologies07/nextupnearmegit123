@@ -1217,15 +1217,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     validateBusinessEmail,
     async (req, res) => {
     try {
+      console.log('Monthly digest request body:', req.body);
       const validatedData = insertMonthlyDigestSchema.parse(req.body);
+      console.log('Validated data:', validatedData);
       
       // Check if already subscribed
       const existing = await storage.getMonthlyDigestByEmail(validatedData.email, validatedData.city);
+      console.log('Existing subscription check:', existing);
       if (existing) {
         return res.status(409).json({ message: "Already subscribed to monthly newsletter for this city" });
       }
 
+      console.log('Creating monthly digest subscription...');
       const digest = await storage.createMonthlyDigest(validatedData);
+      console.log('Created digest:', digest);
       
       // Send confirmation email
       try {
@@ -1243,6 +1248,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json(digest);
     } catch (error) {
+      console.error('Monthly digest subscription error:', error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid digest data", errors: error.errors });
       }

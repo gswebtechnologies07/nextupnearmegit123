@@ -92,8 +92,8 @@ export default function Hero() {
       <NewsletterModal
         open={showNewsletterModal}
         onOpenChange={setShowNewsletterModal}
-        title="Get Weekly Updates"
-        description="Never miss new businesses and events in your city. Get our weekly digest delivered to your inbox."
+        title="Get Free Monthly Updates"
+        description="Never miss new businesses and events in your city. Get our monthly newsletter delivered to your inbox on the 1st of each month."
       />
     </section>
   );

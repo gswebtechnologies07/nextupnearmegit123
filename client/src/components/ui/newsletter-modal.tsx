@@ -21,7 +21,7 @@ export default function NewsletterModal({
   open, 
   onOpenChange, 
   title = "Be the First to Know",
-  description = "Get weekly updates about new businesses and events in your city."
+  description = "Get free monthly updates about new businesses and events in your city."
 }: NewsletterModalProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -45,14 +45,14 @@ export default function NewsletterModal({
 
   const subscribeToNewsletter = useMutation({
     mutationFn: async (data: { name: string; email: string; city: string }) => {
-      const response = await apiRequest("POST", "/api/weekly-digest", data);
+      const response = await apiRequest("POST", "/api/monthly-digest", data);
       return response.json();
     },
     onSuccess: () => {
       setIsSuccess(true);
       toast({
         title: "Successfully subscribed!",
-        description: "You'll receive weekly updates about new businesses in your area.",
+        description: "You'll receive monthly updates about new businesses in your area on the 1st of each month.",
       });
     },
     onError: () => {
