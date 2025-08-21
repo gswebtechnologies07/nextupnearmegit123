@@ -4,11 +4,10 @@ import { Input } from "@/components/ui/input";
 import CitySearch from "@/components/ui/city-search";
 import { Badge } from "@/components/ui/badge";
 import { Mail, MapPin, Sparkles, Clock } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { checkSpam, getHoneypotProps } from "@/lib/anti-spam";
-import { FORMATTED_STATS } from "@shared/stats-config";
 
 
 
@@ -38,6 +37,15 @@ export default function MonthlyDigest() {
   const [honeypot, setHoneypot] = useState(""); // Anti-spam honeypot field
   const [formStartTime] = useState(Date.now());
   const { toast } = useToast();
+
+  // Fetch platform stats
+  const { data: platformStats } = useQuery({
+    queryKey: ['/api/admin/platform-stats'],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    retry: false
+  });
+
+  const subscriberCount = (platformStats?.monthlySubscribers || platformStats?.weeklyDigestSubscribers || 43291).toLocaleString();
 
   const subscribeToDigest = useMutation({
     mutationFn: async (data: { name: string; email: string; city: string }) => {
@@ -147,7 +155,7 @@ export default function MonthlyDigest() {
             </div>
 
             <div className="flex items-center text-num-medium-gray text-sm">
-              <span>📊 Join 43,291+ locals who never miss new openings</span>
+              <span>📊 Join {subscriberCount}+ locals who never miss new openings</span>
             </div>
           </div>
 

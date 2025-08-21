@@ -20,6 +20,7 @@ import {
   Share2
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 
 const FEATURES = [
   {
@@ -148,6 +149,21 @@ const TIERS = [
 
 export default function HowItWorks() {
   const [, setLocation] = useLocation();
+  
+  // Fetch platform stats
+  const { data: platformStats } = useQuery({
+    queryKey: ['/api/admin/platform-stats'],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    retry: false
+  });
+
+  // Format stats for display with fallbacks
+  const formatNumber = (num: number | undefined) => (num || 0).toLocaleString();
+  const stats = {
+    featuredBusinesses: formatNumber(platformStats?.featuredBusinesses || 2847),
+    totalCities: formatNumber(platformStats?.totalCities || 156),
+    monthlySubscribers: formatNumber(platformStats?.monthlySubscribers || 43291)
+  };
 
   // SEO Meta Tags
   useEffect(() => {
@@ -554,16 +570,16 @@ export default function HowItWorks() {
 
           <div className="grid md:grid-cols-4 gap-8 text-center">
             <div>
-              <div className="text-4xl md:text-5xl font-bold mb-2">2,847</div>
-              <p className="text-primary-light">Upcoming Businesses</p>
+              <div className="text-4xl md:text-5xl font-bold mb-2">{stats.featuredBusinesses}</div>
+              <p className="text-primary-light">Businesses Featured</p>
             </div>
             <div>
-              <div className="text-4xl md:text-5xl font-bold mb-2">156</div>
+              <div className="text-4xl md:text-5xl font-bold mb-2">{stats.totalCities}</div>
               <p className="text-primary-light">Cities Covered</p>
             </div>
             <div>
-              <div className="text-4xl md:text-5xl font-bold mb-2">43,291</div>
-              <p className="text-primary-light">Active Followers</p>
+              <div className="text-4xl md:text-5xl font-bold mb-2">{stats.monthlySubscribers}</div>
+              <p className="text-primary-light">Active Subscribers</p>
             </div>
             <div>
               <div className="text-4xl md:text-5xl font-bold mb-2">98%</div>
