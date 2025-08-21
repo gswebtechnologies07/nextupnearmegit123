@@ -41,7 +41,8 @@ import {
   sendBusinessPasswordResetEmail,
   sendTestEmail,
   sendMonthlyDigestConfirmationEmail,
-  sendMonthlyDigestEmail
+  sendMonthlyDigestEmail,
+  sendAdminSponsoredCategoryEmail
 } from "./email";
 import { Pool } from "@neondatabase/serverless";
 // Temporarily disabled for development
@@ -2438,6 +2439,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: false, 
         message: 'Error sending test email: ' + error.message 
       });
+    }
+  });
+
+  // Test admin sponsorship email endpoint
+  app.post('/api/test-admin-sponsorship-email', async (req, res) => {
+    try {
+      const { businessName, category, startDate, endDate } = req.body;
+      
+      if (!businessName || !category) {
+        return res.status(400).json({ error: 'Missing required fields: businessName and category' });
+      }
+      
+      // Use a test admin email (you can change this to your actual admin email)
+      const adminEmail = process.env.GMAIL_USER || 'admin@nextupnearme.com';
+      
+      const result = await sendAdminSponsoredCategoryEmail(
+        adminEmail,
+        businessName,
+        category,
+        startDate || new Date().toISOString().split('T')[0],
+        endDate || new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+      );
+      
+      if (result) {
+        res.json({ 
+          success: true, 
+          message: `Admin sponsorship notification sent successfully for ${businessName}!`,
+          details: {
+            adminEmail,
+            businessName,
+            category,
+            startDate: startDate || 'today',
+            endDate: endDate || '90 days from now'
+          }
+        });
+      } else {
+        res.status(500).json({ error: 'Failed to send admin sponsorship email' });
+      }
+    } catch (error: any) {
+      console.error('Admin sponsorship email error:', error);
+      res.status(500).json({ error: 'Server error', details: error.message });
     }
   });
 

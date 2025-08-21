@@ -1,0 +1,196 @@
+Perfect — let’s continue with the Admin Emails set.
+We’re aiming for 13 total in this group. Below I’ll deliver the first 7 admin emails (to keep things structured and easy to review). Each includes:
+
+Trigger
+
+Subject Line
+
+Full Body Copy
+
+CTA + Hyperlink
+
+Admin Console Action
+
+
+
+---
+
+📩 Admin Emails (1–7 of 13)
+
+
+---
+
+1. New Free Listing Pending Approval
+
+Trigger: A business submits a free listing.
+
+Subject: "New Free Listing Awaiting Review – [Business Name]"
+
+Body:
+Hello Admin,
+A new free listing has been submitted and requires your approval.
+
+Business: [Business Name]
+City: [City]
+Category: [Category]
+Opening Date: [Date]
+
+Please review the details to ensure accuracy and compliance with our guidelines.
+
+CTA: [Review Listing]
+
+Admin Console Action: Approve, Edit, or Reject listing.
+
+
+
+---
+
+2. New Featured Listing Purchase
+
+Trigger: A business upgrades to Featured.
+
+Subject: "Featured Listing Purchased – [Business Name]"
+
+Body:
+Hello Admin,
+A business has just upgraded to a Featured Listing.
+
+Business: [Business Name]
+City: [City]
+Subcategory: [Subcategory]
+Payment: $29 (or updated tier pricing)
+
+This listing is automatically published as Featured but requires backend review.
+
+CTA: [Review Featured Listing]
+
+Admin Console Action: Verify, Flag, or Revert to Free.
+
+
+
+---
+
+3. Reported Listing – Needs Review
+
+Trigger: A customer reports a listing (e.g., incorrect opening date).
+
+Subject: "Flagged Listing for Review – [Business Name]"
+
+Body:
+Hello Admin,
+A listing has been reported by a customer. Please review.
+
+Business: [Business Name]
+Report Type: [Already Open / Not Open / Incorrect Info]
+City: [City]
+Reported On: [Date]
+
+Ensure this listing remains accurate for customers.
+
+CTA: [Review Reported Listing]
+
+Admin Console Action: Mark as Reviewed, Edit Info, or Contact Business.
+
+
+
+---
+
+4. Duplicate Listing Alert
+
+Trigger: System flags a potential duplicate.
+
+Subject: "Possible Duplicate – [Business Name]"
+
+Body:
+Hello Admin,
+The system detected a potential duplicate submission.
+
+Submitted: [Business Name, Address]
+Possible Match: [Existing Listing Name]
+
+Please confirm whether these are the same, an expansion, or a relocation.
+
+CTA: [Resolve Duplicate]
+
+Admin Console Action: Merge, Delete, or Approve Both.
+
+
+
+---
+
+5. City Launch – Pre-Launch Signups
+
+Trigger: A city is marked as launched.
+
+Subject: "City Launch – [City] Now Active"
+
+Body:
+Hello Admin,
+[City] has been marked as launched.
+
+Pre-Launch Signups: [Count]
+Pending Listings: [Count]
+
+Be sure to trigger the Pre-Launch Notification Emails for users and businesses.
+
+CTA: [Send Launch Emails]
+
+Admin Console Action: Confirm Launch Notifications Sent.
+
+
+
+---
+
+6. Featured Slot Availability Alert
+
+Trigger: A Featured slot opens in a subcategory.
+
+Subject: "Featured Slot Now Available – [City] / [Subcategory]"
+
+Body:
+Hello Admin,
+A Featured slot has opened up.
+
+City: [City]
+Subcategory: [Subcategory]
+Available Slots: 1
+
+The system will notify businesses on the waitlist. Monitor the claim activity.
+
+CTA: [View Slot Status]
+
+Admin Console Action: Monitor reservations, Release slot if needed.
+
+
+
+---
+
+7. Monthly Revenue Report
+
+Trigger: First of each month.
+
+Subject: "Monthly Revenue Report – [Month]"
+
+Body:
+Hello Admin,
+Here’s the summary of revenue generated in [Month].
+
+Featured Listings: [Count] – $[Revenue]
+Sponsored Listings: [Count] – $[Revenue]
+Category Sponsorships: [Count] – $[Revenue]
+Email Sponsorships: [Count] – $[Revenue]
+
+Download full report for analysis.
+
+CTA: [View Report]
+
+Admin Console Action: Export to CSV/PDF, Share with Finance.
+
+
+
+---
+
+✅ That’s 7 of the 13 Admin Emails.
+
+Would you like me to deliver the remaining 6 Admin emails now (covering listing expirations, abandoned reviews, city sponsor reports, etc.), or do you want me to pause so you can review these first?
+

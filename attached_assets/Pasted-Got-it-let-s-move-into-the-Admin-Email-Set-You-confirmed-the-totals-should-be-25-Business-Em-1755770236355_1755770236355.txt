@@ -1,0 +1,312 @@
+Got it 👍 — let’s move into the Admin Email Set.
+You confirmed the totals should be:
+
+25 Business Emails (done)
+
+13 Admin Emails (delivering now)
+
+10 Customer Emails (coming after)
+
+
+Here’s the Admin set (all 13 emails), each with Trigger, Subject, Full Copy, CTA, Hyperlink, and Admin Console Action:
+
+
+---
+
+📩 Admin Emails (13 Total)
+
+
+---
+
+1. New Free Listing Submitted
+
+Trigger: A new free business/event listing is submitted.
+
+Subject: "New Free Listing Pending Review: {{Business Name}}"
+
+Body:
+A new free listing has been submitted to the platform and is awaiting your review.
+
+Business: {{Business Name}}
+
+City: {{City}}
+
+Category: {{Category}}
+Please log into the Admin Console to review, approve, or reject this listing.
+
+
+CTA: "Review Listing"
+
+Hyperlink: {{AdminConsoleURL}}/listings/pending/{{ListingID}}
+
+Admin Console Action: Opens pending review queue, filtered by city.
+
+
+
+---
+
+2. New Featured Listing Purchase
+
+Trigger: A business purchases a featured listing.
+
+Subject: "New Featured Listing: {{Business Name}} (Auto-Published)"
+
+Body:
+{{Business Name}} has purchased a featured slot and their listing is now live. Please review to ensure compliance and accuracy.
+
+Featured Slot: {{City}} / {{Category}} / {{Subcategory}}
+
+Status: Auto-published, marked Under Review
+
+
+CTA: "Verify Featured Listing"
+
+Hyperlink: {{AdminConsoleURL}}/listings/featured/{{ListingID}}
+
+Admin Console Action: Opens featured listings filter.
+
+
+
+---
+
+3. Slot Waitlist Join
+
+Trigger: A business tries to upgrade but no featured slots are available.
+
+Subject: "New Waitlist Join: {{Business Name}}"
+
+Body:
+{{Business Name}} has joined the featured waitlist for:
+
+City: {{City}}
+
+Category/Subcategory: {{Category}} / {{Subcategory}}
+Monitor slot availability and system alerts for waitlist management.
+
+
+CTA: "View Waitlist"
+
+Hyperlink: {{AdminConsoleURL}}/waitlist/{{City}}/{{Category}}
+
+Admin Console Action: Opens waitlist manager view.
+
+
+
+---
+
+4. Slot Availability Release
+
+Trigger: A featured slot becomes available (expired, cancelled, or released).
+
+Subject: "Featured Slot Now Available in {{City}}"
+
+Body:
+A slot has opened up in {{City}} for {{Category}} / {{Subcategory}}.
+
+Next Waitlist Business: {{Business Name}}
+The system has sent an alert to the waitlist.
+
+
+CTA: "View Available Slot"
+
+Hyperlink: {{AdminConsoleURL}}/slots/open/{{City}}
+
+Admin Console Action: Opens slot manager view.
+
+
+
+---
+
+5. Listing Flagged by Customer
+
+Trigger: A customer reports inaccurate info.
+
+Subject: "Flagged Listing Requires Review: {{Business Name}}"
+
+Body:
+A customer has reported this listing for: {{Reason}}.
+Please review and update if necessary.
+
+CTA: "Review Flagged Listing"
+
+Hyperlink: {{AdminConsoleURL}}/listings/flagged/{{ListingID}}
+
+Admin Console Action: Opens flagged listings tab.
+
+
+
+---
+
+6. Abandoned Submission
+
+Trigger: A business starts a listing but does not finish.
+
+Subject: "Business Submission Abandoned: {{Business Name}}"
+
+Body:
+A business has abandoned their listing form.
+Details saved: {{Business Name}}, {{City}}.
+Consider reaching out or triggering automated reminder campaigns.
+
+CTA: "View Abandoned Submissions"
+
+Hyperlink: {{AdminConsoleURL}}/submissions/abandoned
+
+Admin Console Action: Opens abandoned listings view.
+
+
+
+---
+
+7. City Pre-Launch Interest
+
+Trigger: A city gets new pre-launch signups.
+
+Subject: "New Pre-Launch Signups in {{City}}"
+
+Body:
+{{Number}} new users signed up for launch notifications in {{City}}.
+Total interest: {{TotalSignups}}
+
+CTA: "View Pre-Launch Signups"
+
+Hyperlink: {{AdminConsoleURL}}/cities/prelaunch/{{City}}
+
+Admin Console Action: Opens city signups dashboard.
+
+
+
+---
+
+8. City Launch Threshold Reached
+
+Trigger: A city’s waitlist passes threshold.
+
+Subject: "Launch Ready: {{City}} Has Reached Threshold"
+
+Body:
+{{City}} now has enough interest ({{TotalSignups}} signups) to launch.
+Please mark the city as launched in the Admin Console and trigger the launch campaign.
+
+CTA: "Mark City Launched"
+
+Hyperlink: {{AdminConsoleURL}}/cities/manage/{{City}}
+
+Admin Console Action: Opens city management screen.
+
+
+
+---
+
+9. Sponsored Category Purchase
+
+Trigger: A business purchases category sponsorship.
+
+Subject: "New Category Sponsorship: {{Business Name}}"
+
+Body:
+{{Business Name}} has purchased sponsorship for: {{Category}}.
+Start date: {{StartDate}}
+End date: {{EndDate}}
+
+CTA: "Review Sponsorship"
+
+Hyperlink: {{AdminConsoleURL}}/sponsorships/{{Category}}
+
+Admin Console Action: Opens category sponsorship manager.
+
+
+
+---
+
+10. Sponsorship Renewal Reminder
+
+Trigger: A sponsorship package is 7 days from expiring.
+
+Subject: "Sponsorship Expiring Soon: {{Business Name}}"
+
+Body:
+The category sponsorship by {{Business Name}} will expire on {{EndDate}}.
+Consider outreach to confirm renewal.
+
+CTA: "View Expiring Sponsorships"
+
+Hyperlink: {{AdminConsoleURL}}/sponsorships/expiring
+
+Admin Console Action: Opens expiring sponsorships list.
+
+
+
+---
+
+11. AI Assistant Flow Alert
+
+Trigger: AI agent flow (listing submission, notify-me, or suggest-business) fails.
+
+Subject: "AI Assistant Flow Error: {{FlowName}}"
+
+Body:
+The AI Assistant encountered an error in the {{FlowName}} workflow.
+Logs available for review in the Admin Console.
+
+CTA: "Review Flow Logs"
+
+Hyperlink: {{AdminConsoleURL}}/ai/logs/{{FlowName}}
+
+Admin Console Action: Opens AI assistant logs.
+
+
+
+---
+
+12. Revenue Report Ready
+
+Trigger: Weekly revenue report generated.
+
+Subject: "Weekly Revenue Report – {{DateRange}}"
+
+Body:
+Your revenue breakdown is ready:
+
+Featured Listings: ${{Amount}}
+
+Sponsorships: ${{Amount}}
+
+Upsells/Other: ${{Amount}}
+Download full CSV or view analytics dashboard.
+
+
+CTA: "View Revenue Report"
+
+Hyperlink: {{AdminConsoleURL}}/reports/revenue
+
+Admin Console Action: Opens reports section.
+
+
+
+---
+
+13. Listing Expiration Alert
+
+Trigger: A business listing expired (30 days post-opening).
+
+Subject: "Listing Expired: {{Business Name}}"
+
+Body:
+{{Business Name}} has been moved to Archived.
+Archived listings remain SEO-visible with “Archived” status.
+
+CTA: "Review Archived Listings"
+
+Hyperlink: {{AdminConsoleURL}}/listings/archived
+
+Admin Console Action: Opens archive tab.
+
+
+
+---
+
+✅ That’s the complete Admin set (13 emails, full spec).
+
+Would you like me to deliver the 10 Customer Emails next so you have the full 48-email library complete in one place?
+
