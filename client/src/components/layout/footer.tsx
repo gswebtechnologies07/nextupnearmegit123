@@ -81,49 +81,48 @@ export default function Footer() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-8 sm:mb-12">
           {/* Navigation */}
           <div data-testid="footer-navigation">
-            <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 text-num-black">Navigation</h3>
+            <h3 className="text-sm font-semibold mb-3 text-num-black">Navigation</h3>
             <ul className="space-y-2">
-              <li><Link href="/" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-homepage">Homepage</Link></li>
-              <li><Link href="/city/austin" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-browse-city">Browse by City</Link></li>
-              <li><Link href="/city/austin" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-browse-category">Browse by Category</Link></li>
-              <li><Link href="/city/austin" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-events-promotions">Events & Promotions</Link></li>
-              <li><Link href="/city/austin?filter=recently_opened" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-just-opened">Just Opened</Link></li>
-              <li><Link href="/faq" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm sm:text-base" data-testid="link-faq">FAQ</Link></li>
+              <li><Link href="/" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-homepage">Homepage</Link></li>
+              <li><Link href="/categories" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-browse-city">Browse by City</Link></li>
+              <li><Link href="/categories" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-browse-category">Browse by Category</Link></li>
+              <li><Link href="/city/all?filter=events" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-events-promotions">Events & Promotions</Link></li>
+              <li><Link href="/city/all?filter=just-opened" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-just-opened">Just Opened</Link></li>
+              <li><Link href="/faq" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-faq">FAQ</Link></li>
             </ul>
           </div>
           
           {/* Businesses */}
           <div data-testid="footer-businesses">
-            <h3 className="text-lg font-semibold mb-4 text-dark-navy">Businesses</h3>
+            <h3 className="text-sm font-semibold mb-3 text-num-black">Businesses</h3>
             <ul className="space-y-2">
-              <li><Link href="/list-business" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-list-business">List Your Business or Event</Link></li>
-              <li><Link href="/business/login" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-business-login">Business Dashboard Login</Link></li>
-              <li><Link href="/list-business" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-why-list">Why List With Us</Link></li>
-              <li><Link href="/list-business" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-featured-listings-info">Featured Listings Info</Link></li>
-              <li><Link href="/admin" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-contact-us">Contact Admin</Link></li>
+              <li><Link href="/list-business" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-list-business">List Your Business or Event</Link></li>
+              <li><Link href="/business/login" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-business-login">Business Dashboard Login</Link></li>
+              <li><Link href="/how-it-works" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-why-list">Why List With Us</Link></li>
+              <li><Link href="/pricing" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-featured-listings-info">Featured Listings Info</Link></li>
+              <li><Link href="/contact" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-contact-us">Contact Admin</Link></li>
             </ul>
           </div>
           
           {/* Resources */}
           <div data-testid="footer-resources">
-            <h3 className="text-lg font-semibold mb-4 text-dark-navy">Resources</h3>
+            <h3 className="text-sm font-semibold mb-3 text-num-black">Resources</h3>
             <ul className="space-y-2">
-              <li><Link href="/advertising" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-advertising">Advertising / Sponsorships</Link></li>
-              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-about">About Us</Link></li>
-              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-privacy-policy">Privacy Policy</Link></li>
-              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-terms-conditions">Terms & Conditions</Link></li>
-              <li><Link href="/" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-cookie-policy">Cookie Policy</Link></li>
+              <li><Link href="/advertising" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-advertising">Advertising / Sponsorships</Link></li>
+              <li><Link href="/about" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-about">About Us</Link></li>
+              <li><Link href="/privacy" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-privacy-policy">Privacy Policy</Link></li>
+              <li><Link href="/terms" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-terms-conditions">Terms & Conditions</Link></li>
             </ul>
           </div>
           
           {/* Popular Categories */}
           <div data-testid="footer-popular-categories">
-            <h3 className="text-lg font-semibold mb-4 text-dark-navy">Popular Categories</h3>
+            <h3 className="text-sm font-semibold mb-3 text-num-black">Popular Categories</h3>
             <ul className="space-y-2">
-              <li><Link href="/city/austin?category=Food & Dining" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-food-drink">Food & Drink</Link></li>
-              <li><Link href="/city/austin?category=Retail" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-retail-stores">Retail & Stores</Link></li>
-              <li><Link href="/city/austin?category=Health & Wellness" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-health-wellness">Health & Wellness</Link></li>
-              <li><Link href="/city/austin?category=Beauty" className="text-slate-custom hover:text-primary-blue transition-colors" data-testid="link-beauty-grooming">Beauty & Grooming</Link></li>
+              <li><Link href="/categories/food-drink" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-food-drink">Food & Drink</Link></li>
+              <li><Link href="/categories/retail" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-retail-stores">Retail & Stores</Link></li>
+              <li><Link href="/categories/health" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-health-wellness">Health & Wellness</Link></li>
+              <li><Link href="/categories/services" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-services">Services</Link></li>
             </ul>
           </div>
         </div>
@@ -137,16 +136,16 @@ export default function Footer() {
                 <div className="bg-num-black text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-lg">
                   NUM
                 </div>
-                <span className="text-xl font-bold text-dark-navy">
+                <span className="text-lg font-bold text-num-black">
                   NextUp<span className="text-num-teal">NearMe</span>
                 </span>
               </div>
-              <div className="text-sm text-slate-custom mb-4" data-testid="company-address">
+              <div className="text-xs text-num-medium-gray mb-4" data-testid="company-address">
                 <p>{staticContent?.company?.name || 'NextUpNearMe'}</p>
                 <p>{staticContent?.company?.address_line_1 || '123 Discovery Lane'}</p>
                 <p>{staticContent?.company?.address_line_2 || 'Innovation City, IC 12345'}</p>
               </div>
-              <div className="text-sm text-slate-custom space-y-1" data-testid="company-contact">
+              <div className="text-xs text-num-medium-gray space-y-1" data-testid="company-contact">
                 <p>{staticContent?.company?.phone || '(555) 123-4567'}</p>
                 <p>{staticContent?.company?.email || 'hello@nextupnearme.com'}</p>
                 <p>{staticContent?.company?.website || 'www.nextupnearme.com'}</p>
@@ -199,11 +198,11 @@ export default function Footer() {
             
             {/* Newsletter Signup */}
             <div className="max-w-md">
-              <p className="text-dark-navy font-semibold mb-2" data-testid="newsletter-title">
-                {staticContent?.newsletter?.title || 'Sign up to receive our weekly digest'}
+              <p className="text-sm font-semibold mb-2 text-num-black" data-testid="newsletter-title">
+                {staticContent?.newsletter?.title || 'Sign up to receive our monthly digest'}
               </p>
               {staticContent?.newsletter?.subtitle && (
-                <p className="text-sm text-slate-custom mb-3" data-testid="newsletter-subtitle">
+                <p className="text-xs text-num-medium-gray mb-3" data-testid="newsletter-subtitle">
                   {staticContent.newsletter.subtitle}
                 </p>
               )}
@@ -211,7 +210,7 @@ export default function Footer() {
                 <Input
                   type="email"
                   placeholder={staticContent?.newsletter?.placeholder_text || "Enter your email address"}
-                  className="flex-1"
+                  className="flex-1 text-sm"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -219,17 +218,17 @@ export default function Footer() {
                 />
                 <Button 
                   type="submit"
-                  className="bg-dark-navy hover:bg-gray-700 text-white px-6"
+                  className="bg-num-black hover:bg-gray-700 text-white px-4 text-sm"
                   disabled={subscribeToNewsletter.isPending}
                   data-testid="button-newsletter-subscribe"
                 >
                   {subscribeToNewsletter.isPending ? "..." : (staticContent?.newsletter?.button_text || "Subscribe")}
                 </Button>
               </form>
-              <div className="mt-4 text-right">
+              <div className="mt-3 text-right">
                 <button 
                   onClick={scrollToTop}
-                  className="text-xs text-slate-400 hover:text-slate-600 transition-colors cursor-pointer" 
+                  className="text-xs text-num-medium-gray hover:text-num-black transition-colors cursor-pointer" 
                   data-testid="link-back-to-top"
                 >
                   ↑ Back to Top
@@ -240,10 +239,10 @@ export default function Footer() {
           
           {/* Bottom Text */}
           <div className="mt-8 pt-6 border-t border-gray-200">
-            <p className="text-sm text-slate-custom" data-testid="footer-description">
-              Opening Near Me helps you discover new businesses and events opening in your city.
+            <p className="text-xs text-num-medium-gray" data-testid="footer-description">
+              NextUpNearMe helps you discover new businesses and events opening in your city.
             </p>
-            <p className="text-sm text-slate-custom mt-2" data-testid="footer-tagline">
+            <p className="text-xs text-num-medium-gray mt-2" data-testid="footer-tagline">
               Be the first to know about exciting restaurants, stores, services, and activities before
               they officially launch.
             </p>
