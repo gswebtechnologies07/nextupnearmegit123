@@ -10,11 +10,11 @@ const FAQ_ITEMS = [
   },
   {
     question: "Is it free to use NextUpNearMe?",
-    answer: "Yes! Browsing businesses and subscribing to weekly updates is completely free. Business owners can also create a basic listing for free. We offer paid upgrades for enhanced visibility and premium features."
+    answer: "Yes! Browsing businesses and subscribing to monthly updates is completely free. Business owners can also create a basic listing for free. We offer paid upgrades for enhanced visibility and premium features."
   },
   {
     question: "How do I know when a business actually opens?",
-    answer: "Business owners update their opening dates as they get closer to launch. You'll receive notifications through our weekly digest, and businesses often share grand opening specials and events through their listings."
+    answer: "Business owners update their opening dates as they get closer to launch. You'll receive notifications through our monthly digest, and businesses often share grand opening specials and events through their listings."
   },
   {
     question: "Can I list my business if I'm not opening soon?",
@@ -25,12 +25,12 @@ const FAQ_ITEMS = [
     answer: "We welcome all types of local businesses: restaurants, retail stores, services, fitness centers, entertainment venues, and more. We also feature events like grand openings, pop-ups, and community celebrations."
   },
   {
-    question: "How often do you send the weekly digest?",
-    answer: "Our weekly digest is sent every Friday and includes the latest business openings, upcoming events, and entrepreneur spotlights in your selected city. You can unsubscribe anytime."
+    question: "How often do you send the monthly digest?",
+    answer: "Our monthly digest is sent on the 1st of each month and includes the latest business openings, upcoming events, and entrepreneur spotlights in your selected city. You can unsubscribe anytime."
   },
   {
     question: "Can I follow businesses in multiple cities?",
-    answer: "Currently, you can subscribe to weekly updates for one city, but you can browse and discover businesses in any city on our platform. We're working on multi-city subscriptions for frequent travelers."
+    answer: "Currently, you can subscribe to monthly updates for one city, but you can browse and discover businesses in any city on our platform. We're working on multi-city subscriptions for frequent travelers."
   },
   {
     question: "What's the difference between the listing tiers?",

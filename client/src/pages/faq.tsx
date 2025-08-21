@@ -31,7 +31,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "how-does-it-work",
     question: "How does NextUpNearMe work?",
-    answer: "Simply enter your city or ZIP code to see what's opening near you. Browse by category, check out featured listings, or sign up for our weekly digest to get updates delivered to your inbox every Friday. Business owners can also list their upcoming openings to build excitement before launch.",
+    answer: "Simply enter your city or ZIP code to see what's opening near you. Browse by category, check out featured listings, or sign up for our monthly digest to get updates delivered to your inbox on the 1st of each month. Business owners can also list their upcoming openings to build excitement before launch.",
     category: "general",
     popular: true
   },
@@ -43,15 +43,15 @@ const FAQ_DATA: FAQItem[] = [
   },
   {
     id: "weekly-digest",
-    question: "What's included in the weekly digest?",
-    answer: "Our weekly digest, sent every Friday, includes the latest businesses and events opening in your city, featured listings, recently opened spots, upcoming events, and special promotions. It's your go-to source for discovering what's new in your neighborhood.",
+    question: "What's included in the monthly digest?",
+    answer: "Our monthly digest, sent on the 1st of each month, includes the latest businesses and events opening in your city, featured listings, recently opened spots, upcoming events, and special promotions. It's your go-to source for discovering what's new in your neighborhood.",
     category: "general",
     popular: true
   },
   {
     id: "free-to-use",
     question: "Is NextUpNearMe free to use?",
-    answer: "Yes! NextUpNearMe is completely free for users. You can browse listings, sign up for our weekly digest, and discover new businesses and events at no cost. We make money through business listing fees and featured placements.",
+    answer: "Yes! NextUpNearMe is completely free for users. You can browse listings, sign up for our monthly digest, and discover new businesses and events at no cost. We make money through business listing fees and featured placements.",
     category: "general"
   },
 
@@ -84,7 +84,7 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "featured-benefits",
     question: "What are the benefits of a featured listing?",
-    answer: "Featured listings appear at the top of category searches, get a special badge, and receive priority placement in our weekly digest. Featured spots are based on availability, not subscription - only one business per subcategory can be featured at a time, ensuring maximum visibility. You get a dashboard to manage your listing.",
+    answer: "Featured listings appear at the top of category searches, get a special badge, and receive priority placement in our monthly digest. Featured spots are based on availability, not subscription - only one business per subcategory can be featured at a time, ensuring maximum visibility. You get a dashboard to manage your listing.",
     category: "businesses"
   },
 
