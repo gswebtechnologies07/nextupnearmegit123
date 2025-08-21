@@ -596,7 +596,7 @@ router.get('/flagged-categories', async (req, res) => {
   }
 });
 
-router.get('/category-stats', async (req, res) => {
+router.get('/category-management-stats', async (req, res) => {
   try {
     const totalFlagged = await db
       .select({ count: count() })
@@ -623,8 +623,8 @@ router.get('/category-stats', async (req, res) => {
       rejectedToday: 0 // Would need rejected status tracking
     });
   } catch (error) {
-    console.error('Error fetching category stats:', error);
-    res.status(500).json({ error: 'Failed to fetch category statistics' });
+    console.error('Error fetching category management stats:', error);
+    res.status(500).json({ error: 'Failed to fetch category management statistics' });
   }
 });
 
