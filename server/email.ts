@@ -3959,7 +3959,7 @@ export async function sendCustomerLaunchDayAlertEmail(
             <p>Today's the big day—<strong>${businessName}</strong> is officially open in ${city}!</p>
           </div>
           
-          <p>Stop by and support your newest local spot. Share your experience and tag us on social media for a chance to be featured.</p>
+          <p>Stop by and support your newest local spot. After your visit, <a href="https://nextupnearme.com/testimonials" style="color: #00BFA6; text-decoration: underline;">share your experience</a> and tag us on social media for a chance to be featured.</p>
           
           <div style="text-align: center;">
             <a href="https://nextupnearme.com/${city.toLowerCase().replace(' ', '-')}/${businessSlug}" class="cta">Visit ${businessName}</a>
