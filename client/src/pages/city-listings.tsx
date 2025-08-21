@@ -749,7 +749,7 @@ export default function CityListings() {
               <Button
                 variant="ghost"
                 onClick={() => setLocation('/')}
-                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-gray-600 hover:text-gray-800"
+                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-num-black hover:text-gray-700"
                 data-testid="button-back-home"
               >
                 <ArrowLeft size={20} />

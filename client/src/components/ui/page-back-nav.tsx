@@ -25,7 +25,7 @@ export default function PageBackNav({
         <Button
           variant="ghost"
           onClick={handleClick}
-          className="flex items-center space-x-2 text-num-teal hover:text-num-dark-teal font-medium"
+          className="flex items-center space-x-2 text-num-black hover:text-gray-700 font-medium"
           data-testid="button-back-nav"
         >
           <ArrowLeft size={20} />

@@ -246,7 +246,7 @@ export default function BusinessProfile() {
             <div className="flex items-center justify-between h-16">
               <Link 
                 href={`/city/${business.city.toLowerCase()}`}
-                className="flex items-center text-gray-600 hover:text-gray-900 transition-colors"
+                className="flex items-center text-num-black hover:text-gray-700 transition-colors"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to {business.city} Listings
