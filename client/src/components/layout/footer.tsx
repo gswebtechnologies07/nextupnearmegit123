@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
-import { SOCIAL_MEDIA_LINKS } from "@shared/home-config";
+import { SOCIAL_MEDIA_LINKS, HOME_PAGE_CATEGORIES } from "@shared/home-config";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -119,10 +119,17 @@ export default function Footer() {
           <div data-testid="footer-popular-categories">
             <h3 className="text-sm font-semibold mb-3 text-num-black">Popular Categories</h3>
             <ul className="space-y-2">
-              <li><Link href="/categories/food-drink" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-food-drink">Food & Drink</Link></li>
-              <li><Link href="/categories/retail" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-retail-stores">Retail & Stores</Link></li>
-              <li><Link href="/categories/health" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-health-wellness">Health & Wellness</Link></li>
-              <li><Link href="/categories/services" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-services">Services</Link></li>
+              {HOME_PAGE_CATEGORIES.map((category) => (
+                <li key={category.id}>
+                  <Link 
+                    href={`/categories/${category.id}`} 
+                    className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" 
+                    data-testid={`link-${category.id}`}
+                  >
+                    {category.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
