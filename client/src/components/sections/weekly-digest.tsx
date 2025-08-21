@@ -15,22 +15,22 @@ import { FORMATTED_STATS } from "@shared/stats-config";
 const SAMPLE_DIGEST_ITEMS = [
   {
     type: "new-business",
-    title: "3 New Restaurants Opening This Week",
+    title: "5 New Restaurants Opening This Month",
     preview: "Including a Vietnamese pho spot and artisanal pizza place..."
   },
   {
     type: "events",
-    title: "Grand Opening Celebrations",
+    title: "Monthly Grand Opening Events",
     preview: "Don't miss opening day specials and ribbon cuttings..."
   },
   {
     type: "spotlight",
-    title: "Entrepreneur Spotlight: Local Baker",
+    title: "Monthly Entrepreneur Spotlight",
     preview: "Meet Sarah who's bringing French pastries to downtown..."
   }
 ];
 
-export default function WeeklyDigest() {
+export default function MonthlyDigest() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [city, setCity] = useState("");
@@ -41,13 +41,13 @@ export default function WeeklyDigest() {
 
   const subscribeToDigest = useMutation({
     mutationFn: async (data: { name: string; email: string; city: string }) => {
-      const response = await apiRequest("POST", "/api/weekly-digest", data);
+      const response = await apiRequest("POST", "/api/monthly-digest", data);
       return response.json();
     },
     onSuccess: () => {
       toast({
         title: "Successfully subscribed!",
-        description: "You'll receive your first digest this Friday.",
+        description: "You'll receive your first newsletter on the 1st of next month.",
       });
       setName("");
       setEmail("");
@@ -57,7 +57,7 @@ export default function WeeklyDigest() {
       if (error.message.includes('409')) {
         toast({
           title: "Already subscribed",
-          description: "You're already receiving weekly updates for this city.",
+          description: "You're already receiving monthly updates for this city.",
           variant: "destructive"
         });
       } else {
@@ -108,16 +108,16 @@ export default function WeeklyDigest() {
   };
 
   return (
-    <section className="py-16 text-num-black" data-testid="weekly-digest-section">
+    <section className="py-16 text-num-black" data-testid="monthly-digest-section">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left Side - Content */}
           <div>
             <div className="flex items-center mb-4">
               <Mail className="mr-3" size={32} />
-              <Badge className="bg-num-teal text-white hover:bg-num-teal/90" data-testid="weekly-badge">
+              <Badge className="bg-num-teal text-white hover:bg-num-teal/90" data-testid="monthly-badge">
                 <Clock size={14} className="mr-1" />
-                Every Friday
+                1st of Every Month
               </Badge>
             </div>
             
@@ -125,7 +125,7 @@ export default function WeeklyDigest() {
               Never Miss What's Next
             </h2>
             <p className="text-xl text-num-medium-gray mb-6" data-testid="digest-subtitle">
-              Get our weekly digest delivered to your inbox every Friday, featuring the latest businesses and events in your city.
+              Get our monthly newsletter delivered to your inbox on the 1st of every month, featuring the latest businesses and events in your city.
             </p>
 
             {/* What's Included */}
@@ -155,7 +155,7 @@ export default function WeeklyDigest() {
           <div className="bg-num-light-gray rounded-2xl p-8 text-num-medium-gray border border-gray-200">
             <div className="text-center mb-6">
               <h3 className="text-2xl font-bold text-num-black mb-2" data-testid="signup-title">
-                Get Your Weekly Digest
+                Get Your Monthly Newsletter
               </h3>
               <p className="text-num-medium-gray">Free. No spam. Unsubscribe anytime.</p>
             </div>
@@ -227,7 +227,7 @@ export default function WeeklyDigest() {
                 ) : (
                   <>
                     <span className="sm:hidden">Subscribe</span>
-                    <span className="hidden sm:inline">Get Weekly Updates</span>
+                    <span className="hidden sm:inline">Get Monthly Newsletter</span>
                   </>
                 )}
               </Button>

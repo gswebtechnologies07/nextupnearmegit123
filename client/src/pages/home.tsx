@@ -7,7 +7,7 @@ import Categories from "@/components/sections/categories";
 import JustOpened from "@/components/sections/just-opened";
 import FeaturedSpotlight from "@/components/sections/featured-spotlight";
 import HowItWorks from "@/components/sections/how-it-works";
-import WeeklyDigest from "@/components/sections/weekly-digest";
+import MonthlyDigest from "@/components/sections/weekly-digest";
 import FAQ from "@/components/sections/faq";
 
 import ScrollToTop from "@/components/ui/scroll-to-top";
@@ -34,7 +34,7 @@ export default function Home() {
               <span className="font-semibold text-num-black sm:ml-2">{FORMATTED_STATS.totalCities}</span> cities
               <span className="hidden sm:inline"> • </span>
               <br className="sm:hidden" />
-              <span className="font-semibold text-num-black sm:ml-2">{FORMATTED_STATS.weeklySubscribers}</span> people getting weekly updates
+              <span className="font-semibold text-num-black sm:ml-2">{FORMATTED_STATS.weeklySubscribers}</span> people getting monthly updates
             </p>
           </div>
         </div>
@@ -45,7 +45,7 @@ export default function Home() {
       <div className="bg-white"><JustOpened /></div>
       <div className="bg-num-light-gray"><FeaturedSpotlight /></div>
       <div className="bg-white"><HowItWorks /></div>
-      <div className="bg-num-light-gray"><WeeklyDigest /></div>
+      <div className="bg-num-light-gray"><MonthlyDigest /></div>
       <div className="bg-white"><FAQ /></div>
       <Footer />
       <ScrollToTop />
