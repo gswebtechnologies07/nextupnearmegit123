@@ -1797,7 +1797,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all testimonials for admin (includes pending, approved, rejected)
   app.get("/api/admin/testimonials", async (req, res) => {
     try {
-      const allTestimonials = await storage.getAllTestimonials();
+      const allTestimonials = await db.select().from(testimonials)
+        .orderBy(desc(testimonials.submittedAt));
       res.json(allTestimonials);
     } catch (error) {
       console.error("Error fetching admin testimonials:", error);
@@ -1816,7 +1817,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid status. Must be 'approved' or 'rejected'" });
       }
 
-      const updatedTestimonial = await storage.updateTestimonialStatus(id, status, adminUsername, adminNotes);
+      const [updatedTestimonial] = await db
+        .update(testimonials)
+        .set({
+          status,
+          approvedBy: adminUsername,
+          approvedAt: new Date(),
+          // Add admin notes if provided (would need to add this field to schema)
+        })
+        .where(eq(testimonials.id, id))
+        .returning();
       
       if (!updatedTestimonial) {
         return res.status(404).json({ message: "Testimonial not found" });
