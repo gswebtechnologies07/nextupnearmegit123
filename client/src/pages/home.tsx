@@ -31,16 +31,16 @@ export default function Home() {
             {/* Platform Stats - Clean Grid Layout */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
-                <div className="text-2xl sm:text-3xl font-bold text-num-black">{FORMATTED_STATS.totalListings}</div>
-                <div className="text-sm sm:text-base text-num-medium-gray mt-1">New Businesses Listed</div>
+                <div className="text-3xl sm:text-4xl font-bold text-num-black">{FORMATTED_STATS.totalListings}</div>
+                <div className="text-base sm:text-lg text-num-medium-gray mt-2">New Businesses Listed</div>
               </div>
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
-                <div className="text-2xl sm:text-3xl font-bold text-num-black">{FORMATTED_STATS.totalCities}</div>
-                <div className="text-sm sm:text-base text-num-medium-gray mt-1">Cities Covered</div>
+                <div className="text-3xl sm:text-4xl font-bold text-num-black">{FORMATTED_STATS.totalCities}</div>
+                <div className="text-base sm:text-lg text-num-medium-gray mt-2">Cities Covered</div>
               </div>
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
-                <div className="text-2xl sm:text-3xl font-bold text-num-black">{FORMATTED_STATS.weeklySubscribers}</div>
-                <div className="text-sm sm:text-base text-num-medium-gray mt-1">Monthly Subscribers</div>
+                <div className="text-3xl sm:text-4xl font-bold text-num-black">{FORMATTED_STATS.weeklySubscribers}</div>
+                <div className="text-base sm:text-lg text-num-medium-gray mt-2">Monthly Subscribers</div>
               </div>
             </div>
 
