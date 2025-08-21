@@ -117,16 +117,7 @@ export const monthlyDigests = pgTable("monthly_digests", {
   lastSent: timestamp("last_sent"), // Track when last monthly digest was sent
 });
 
-// Category statistics management
-export const categoryStats = pgTable("category_stats", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  categoryId: text("category_id").notNull().unique(), // e.g. 'food-drink'
-  categoryName: text("category_name").notNull(), // e.g. 'Food & Drink'
-  listingCount: integer("listing_count").notNull().default(0),
-  isActive: boolean("is_active").notNull().default(true),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+
 
 export const featuredAlerts = pgTable("featured_alerts", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -193,6 +184,17 @@ export const platformStats = pgTable("platform_stats", {
   pendingApprovals: integer("pending_approvals").notNull().default(0),
   activeBusinessUsers: integer("active_business_users").notNull().default(0),
   isManualMode: boolean("is_manual_mode").notNull().default(true), // Switch between manual/automated stats
+  lastUpdated: timestamp("last_updated").notNull().defaultNow(),
+  updatedBy: text("updated_by").default("admin"), // Track who updated the stats
+});
+
+// Category statistics management table
+export const categoryStats = pgTable("category_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  categoryId: text("category_id").notNull().unique(), // e.g., 'food-drink', 'retail', etc.
+  categoryName: text("category_name").notNull(), // e.g., 'Food & Drink'
+  listingCount: integer("listing_count").notNull().default(0),
+  isManualMode: boolean("is_manual_mode").notNull().default(true), // Switch between manual/automated counts
   lastUpdated: timestamp("last_updated").notNull().defaultNow(),
   updatedBy: text("updated_by").default("admin"), // Track who updated the stats
 });

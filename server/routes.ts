@@ -2467,6 +2467,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/admin/category-stats/generate", async (req, res) => {
+    try {
+      const automatedStats = await storage.generateAutomatedCategoryStats();
+      res.json(automatedStats);
+    } catch (error: any) {
+      console.error("Error generating automated category stats:", error);
+      res.status(500).json({ message: error.message || "Failed to generate automated category statistics" });
+    }
+  });
+
   // Individual Statistics Management Routes
   app.get('/api/admin/statistics', async (req, res) => {
     try {

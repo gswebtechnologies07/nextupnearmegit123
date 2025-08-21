@@ -243,7 +243,7 @@ export default function AdminConsole() {
 
       <div className="container mx-auto py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-10 mb-8">
+          <TabsList className="grid w-full grid-cols-11 mb-8">
             <TabsTrigger value="submissions" data-testid="tab-submissions">
               <Clock className="w-4 h-4 mr-2" />
               Submissions
@@ -283,6 +283,10 @@ export default function AdminConsole() {
             <TabsTrigger value="emails" data-testid="tab-emails">
               <Mail className="w-4 h-4 mr-2" />
               Email & Alerts
+            </TabsTrigger>
+            <TabsTrigger value="stats" data-testid="tab-stats">
+              <Database className="w-4 h-4 mr-2" />
+              Stats
             </TabsTrigger>
             <TabsTrigger value="settings" data-testid="tab-settings">
               <Settings className="w-4 h-4 mr-2" />
@@ -621,10 +625,7 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="categories">
-            <div className="space-y-6">
-              <CategoryManagement />
-              <CategoryStatisticsManagement />
-            </div>
+            <CategoryManagement />
           </TabsContent>
 
           <TabsContent value="content">
@@ -633,6 +634,13 @@ export default function AdminConsole() {
 
           <TabsContent value="emails">
             <EmailAlertsManagement />
+          </TabsContent>
+
+          <TabsContent value="stats">
+            <div className="space-y-6">
+              <StatisticsManagement />
+              <CategoryStatisticsManagement />
+            </div>
           </TabsContent>
 
           <TabsContent value="settings">

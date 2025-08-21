@@ -2517,6 +2517,46 @@ export class DatabaseStorage implements IStorage {
   async deleteCategoryStats(id: string): Promise<void> {
     await db.delete(categoryStats).where(eq(categoryStats.id, id));
   }
+
+  async generateAutomatedCategoryStats(): Promise<CategoryStats[]> {
+    const { ALL_CATEGORIES } = await import("@shared/home-config");
+    const updatedStats: CategoryStats[] = [];
+
+    for (const category of ALL_CATEGORIES) {
+      // Get actual count from businesses table
+      const [countResult] = await db
+        .select({ count: sql<number>`count(*)` })
+        .from(businessTable)
+        .where(eq(businessTable.category, category.name));
+      
+      const actualCount = countResult?.count || 0;
+
+      // Check if category stat already exists
+      const existingStat = await this.getCategoryStatsById(category.id);
+      
+      if (existingStat) {
+        // Update existing stat with automatic mode and actual count
+        const updated = await this.updateCategoryStats(existingStat.id, {
+          listingCount: actualCount,
+          isManualMode: false,
+          updatedBy: 'system'
+        });
+        updatedStats.push(updated);
+      } else {
+        // Create new stat with actual count
+        const created = await this.createCategoryStats({
+          categoryId: category.id,
+          categoryName: category.name,
+          listingCount: actualCount,
+          isManualMode: false,
+          updatedBy: 'system'
+        });
+        updatedStats.push(created);
+      }
+    }
+
+    return updatedStats;
+  }
 }
 
 export const storage = new DatabaseStorage();
