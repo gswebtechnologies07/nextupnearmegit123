@@ -137,7 +137,7 @@ const LISTING_TIERS = [
       "Featured badge and placement",
       "Homepage spotlight",
       "Newsletter inclusion",
-      "Available based on subcategory availability",
+      "**Available based on subcategory availability**",
       "Advanced dashboard",
       "Add 2 additional photos (5 photos total)"
     ],
@@ -334,7 +334,13 @@ export default function HowItWorksFull() {
                     {tier.features.map((feature, featureIndex) => (
                       <li key={featureIndex} className="flex items-start space-x-2">
                         <CheckCircle size={16} className="text-green-500 mt-0.5 flex-shrink-0" />
-                        <span className="text-sm text-slate-custom">{feature}</span>
+                        <span className="text-sm text-slate-custom">
+                          {feature.includes("Available based on subcategory availability") ? (
+                            <strong>{feature.replace("**", "").replace("**", "")}</strong>
+                          ) : (
+                            feature
+                          )}
+                        </span>
                       </li>
                     ))}
                   </ul>
