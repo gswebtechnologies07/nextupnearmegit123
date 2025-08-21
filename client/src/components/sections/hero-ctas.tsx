@@ -1,11 +1,7 @@
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, Search } from "lucide-react";
-import NewsletterModal from "@/components/ui/newsletter-modal";
 
 export default function HeroCTAs() {
-  const [showNewsletterModal, setShowNewsletterModal] = useState(false);
-
   const handleListBusiness = () => {
     window.location.href = "/list-business";
   };
@@ -19,10 +15,6 @@ export default function HeroCTAs() {
         heroSection.scrollIntoView({ behavior: 'smooth' });
       }
     }, 100);
-  };
-
-  const handleWeeklyDigest = () => {
-    setShowNewsletterModal(true);
   };
 
   const scrollToHowItWorks = () => {
@@ -58,19 +50,11 @@ export default function HeroCTAs() {
           </div>
 
           {/* Secondary CTAs */}
-          <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-            <Button
-              onClick={handleWeeklyDigest}
-              variant="outline"
-              className="border-2 border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-3 text-sm font-medium rounded-xl w-full sm:w-auto max-w-xs"
-              data-testid="button-monthly-updates"
-            >
-              Get Free Monthly Updates
-            </Button>
+          <div className="flex justify-center">
             <Button
               onClick={scrollToHowItWorks}
               variant="ghost" 
-              className="text-gray-600 hover:text-gray-800 hover:bg-gray-50 px-6 py-3 text-sm font-medium rounded-xl w-full sm:w-auto max-w-xs"
+              className="text-gray-600 hover:text-gray-800 hover:bg-gray-50 px-6 py-3 text-sm font-medium rounded-xl"
               data-testid="button-how-it-works-cta"
             >
               How It Works
@@ -78,14 +62,6 @@ export default function HeroCTAs() {
           </div>
         </div>
       </div>
-
-      {/* Newsletter Modal */}
-      <NewsletterModal
-        open={showNewsletterModal}
-        onOpenChange={setShowNewsletterModal}
-        title="Get Free Monthly Updates"
-        description="Never miss new businesses and events in your city. Get our monthly newsletter delivered to your inbox on the 1st of each month."
-      />
     </section>
   );
 }

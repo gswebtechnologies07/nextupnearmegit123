@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import CookieConsent from "@/components/ui/cookie-consent";
+import NewsletterPopup from "@/components/ui/newsletter-popup";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import BrowseCategories from "@/pages/browse-categories";
@@ -88,6 +89,7 @@ function App() {
         <Toaster />
         <Router />
         <CookieConsent />
+        <NewsletterPopup />
       </TooltipProvider>
     </QueryClientProvider>
   );
