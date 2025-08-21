@@ -1295,7 +1295,7 @@ export class MemStorage implements IStorage {
       id: randomUUID(),
       totalListings: 2847,
       totalCities: 156,
-      weeklySubscribers: 43291,
+      monthlySubscribers: 43291,
       featuredBusinesses: 420,
       recentlyOpened: 180,
       pendingApprovals: 23,
@@ -1329,7 +1329,7 @@ export class MemStorage implements IStorage {
     const totalListings = this.businesses.size;
     const cities = new Set(Array.from(this.businesses.values()).map(b => b.city));
     const totalCities = cities.size;
-    const weeklySubscribers = this.monthlyDigests.size;
+    const monthlySubscribers = this.monthlyDigests.size;
     const featuredBusinesses = Array.from(this.businesses.values()).filter(b => b.isFeatured).length;
     const recentlyOpened = Array.from(this.businesses.values()).filter(b => b.isJustOpened).length;
     const pendingApprovals = Array.from(this.businesses.values()).filter(b => b.status === 'pending').length;
@@ -1341,7 +1341,7 @@ export class MemStorage implements IStorage {
       id: this.platformStats?.id || randomUUID(),
       totalListings,
       totalCities,
-      weeklySubscribers,
+      monthlySubscribers,
       featuredBusinesses,
       recentlyOpened,
       pendingApprovals,

@@ -13,10 +13,25 @@ import TestimonialsSection from "@/components/sections/testimonials";
 
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
-import { FORMATTED_STATS } from "@shared/stats-config";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Home() {
   const seoData = SEOTemplates.homepage();
+  
+  // Fetch live platform stats
+  const { data: platformStats } = useQuery({
+    queryKey: ['/api/admin/platform-stats'],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    retry: false
+  });
+
+  // Format stats for display with fallbacks
+  const formatNumber = (num: number | undefined) => (num || 0).toLocaleString();
+  const stats = {
+    totalListings: formatNumber(platformStats?.totalListings),
+    totalCities: formatNumber(platformStats?.totalCities), 
+    monthlySubscribers: formatNumber(platformStats?.monthlySubscribers)
+  };
   
   return (
     <div className="min-h-screen bg-white text-num-black relative">
@@ -31,15 +46,15 @@ export default function Home() {
             {/* Platform Stats - Clean Grid Layout */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
-                <div className="text-xl sm:text-2xl font-bold text-num-black">{FORMATTED_STATS.totalListings}</div>
+                <div className="text-xl sm:text-2xl font-bold text-num-black">{stats.totalListings}</div>
                 <div className="text-sm sm:text-base text-num-medium-gray mt-1">New Businesses Listed</div>
               </div>
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
-                <div className="text-xl sm:text-2xl font-bold text-num-black">{FORMATTED_STATS.totalCities}</div>
+                <div className="text-xl sm:text-2xl font-bold text-num-black">{stats.totalCities}</div>
                 <div className="text-sm sm:text-base text-num-medium-gray mt-1">Cities Covered</div>
               </div>
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
-                <div className="text-xl sm:text-2xl font-bold text-num-black">{FORMATTED_STATS.weeklySubscribers}</div>
+                <div className="text-xl sm:text-2xl font-bold text-num-black">{stats.monthlySubscribers}</div>
                 <div className="text-sm sm:text-base text-num-medium-gray mt-1">Monthly Subscribers</div>
               </div>
             </div>
