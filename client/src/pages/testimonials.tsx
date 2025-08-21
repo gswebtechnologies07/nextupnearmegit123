@@ -605,6 +605,15 @@ export default function TestimonialsPage() {
                             : "Share how NextUpNearMe helped your business succeed"
                           }
                         </p>
+                        {form.watch("userType") === "business" && (
+                          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-4">
+                            <h4 className="font-medium text-blue-800 mb-2">📝 Template Preview</h4>
+                            <p className="text-sm text-blue-700">
+                              Your story will be formatted into a professional testimonial that includes your business details 
+                              from our directory. Just share your experience - we'll handle the formatting!
+                            </p>
+                          </div>
+                        )}
                       </CardHeader>
                       <CardContent>
                         <FormField
@@ -627,7 +636,10 @@ export default function TestimonialsPage() {
                                 />
                               </FormControl>
                               <FormDescription>
-                                Minimum 50 characters. Share what made your experience special!
+                                {form.watch("userType") === "customer"
+                                  ? "Minimum 50 characters. Share what made your experience special!"
+                                  : "Minimum 50 characters. Focus on how NextUpNearMe helped your business - we'll add your business details automatically."
+                                }
                               </FormDescription>
                               <FormMessage />
                             </FormItem>

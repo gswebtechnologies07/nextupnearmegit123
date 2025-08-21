@@ -6,6 +6,21 @@ import { storage } from "./storage";
 import placesRouter from "./routes/places";
 import adminRoutes from "./routes/admin";
 import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials } from "@shared/schema";
+
+// Template generation for business testimonials
+function generateBusinessTestimonialTemplate(businessInfo: any, userStory: string): string {
+  const templates = [
+    `"As the owner of ${businessInfo.name}, a ${businessInfo.category.toLowerCase()} in ${businessInfo.city}, ${businessInfo.state}, I wanted to share our experience with NextUpNearMe. ${userStory} We're proud to be a ${businessInfo.tier} listing and grateful for the visibility NextUpNearMe has given us since we ${businessInfo.openingDate !== 'Coming Soon' ? `opened on ${businessInfo.openingDate}` : 'began preparing to open'}."`,
+    
+    `"NextUpNearMe has been instrumental for our ${businessInfo.category.toLowerCase()}, ${businessInfo.name}, located in ${businessInfo.city}, ${businessInfo.state}. ${userStory} Being featured as a ${businessInfo.tier} listing has really helped us connect with our community ${businessInfo.openingDate !== 'Coming Soon' ? `since our opening on ${businessInfo.openingDate}` : 'even before we officially open'}."`,
+    
+    `"I'm the owner of ${businessInfo.name} in ${businessInfo.city}, ${businessInfo.state}, and I can't recommend NextUpNearMe enough for new businesses. ${userStory} The platform helped us build anticipation ${businessInfo.openingDate !== 'Coming Soon' ? `before our ${businessInfo.openingDate} opening` : 'for our upcoming launch'}, and we continue to benefit from our ${businessInfo.tier} listing status."`
+  ];
+  
+  // Randomly select a template for variety
+  const selectedTemplate = templates[Math.floor(Math.random() * templates.length)];
+  return selectedTemplate;
+}
 import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
 import { Business, cities, businesses } from "@shared/schema";
@@ -1699,7 +1714,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Try to find matching business in our database if business name provided
       let businessId = null;
-      if (validatedData.businessName) {
+      let templatedStory = validatedData.story;
+      
+      if (validatedData.businessName && validatedData.userType === 'business') {
         try {
           const [matchingBusiness] = await db.select()
             .from(businesses)
@@ -1713,6 +1730,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (matchingBusiness) {
             businessId = matchingBusiness.id;
             console.log(`Linked testimonial to business: ${matchingBusiness.name} (${matchingBusiness.id})`);
+            
+            // Generate templated story for business testimonials
+            const businessInfo = {
+              name: matchingBusiness.name,
+              category: matchingBusiness.category,
+              city: matchingBusiness.city,
+              state: matchingBusiness.state,
+              tier: matchingBusiness.tier === 'tier3' ? 'Featured' : matchingBusiness.tier === 'tier2' ? 'Enhanced' : 'Free',
+              openingDate: matchingBusiness.openingDate ? new Date(matchingBusiness.openingDate).toLocaleDateString() : 'Coming Soon'
+            };
+            
+            templatedStory = generateBusinessTestimonialTemplate(businessInfo, validatedData.story);
           }
         } catch (error) {
           console.log('Business lookup failed:', error);
@@ -1723,6 +1752,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Insert testimonial into database
       const [testimonial] = await db.insert(testimonials).values({
         ...validatedData,
+        story: templatedStory, // Use templated story for businesses
         businessId, // Link to actual business if found
         status: 'pending' // All testimonials start as pending for admin approval
       }).returning();
