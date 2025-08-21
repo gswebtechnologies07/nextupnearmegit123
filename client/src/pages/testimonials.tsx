@@ -105,7 +105,7 @@ export default function TestimonialsPage() {
       };
       return apiRequest("POST", "/api/testimonials", cleanedData);
     },
-    onSuccess: () => {
+    onSuccess: (data: any) => {
       setIsSubmitted(true);
       form.reset();
       // Refresh testimonials list
@@ -115,10 +115,27 @@ export default function TestimonialsPage() {
         setActiveTab("view");
         setIsSubmitted(false);
       }, 3000);
-      toast({
-        title: "Story Submitted!",
-        description: "Thank you for sharing your experience. Your story will appear shortly.",
-      });
+      
+      // Show different messages based on whether business was linked
+      const isBusinessOwner = form.getValues("userType") === "business";
+      const wasLinked = data?.linkedToBusiness;
+      
+      if (isBusinessOwner && wasLinked) {
+        toast({
+          title: "Story Submitted & Business Linked!",
+          description: "Your testimonial has been connected to your business profile. It will appear after review.",
+        });
+      } else if (isBusinessOwner && !wasLinked) {
+        toast({
+          title: "Story Submitted!",
+          description: "Your business wasn't found in our directory, but your story will still be reviewed for publication.",
+        });
+      } else {
+        toast({
+          title: "Story Submitted!",
+          description: "Thank you for sharing your experience. Your story will appear after review.",
+        });
+      }
     },
     onError: (error: any) => {
       toast({
@@ -565,6 +582,11 @@ export default function TestimonialsPage() {
                                     data-testid="input-business-name"
                                   />
                                 </FormControl>
+                                {form.watch("userType") === "business" && (
+                                  <FormDescription>
+                                    We'll link your testimonial to your business profile if found in our directory
+                                  </FormDescription>
+                                )}
                                 <FormMessage />
                               </FormItem>
                             )}
