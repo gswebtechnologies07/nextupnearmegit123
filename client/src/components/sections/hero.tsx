@@ -1,19 +1,10 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { MapPin, Search, ArrowDown } from "lucide-react";
+
 import { useLocation } from "wouter";
-import { useToast } from "@/hooks/use-toast";
 import CitySearch from "@/components/ui/city-search";
-import NewsletterModal from "@/components/ui/newsletter-modal";
 import { HOME_PAGE_COPY } from "@shared/home-config";
 
 export default function Hero() {
-  const [searchLocation, setSearchLocation] = useState("");
-  const [email, setEmail] = useState("");
-  const [showNewsletterModal, setShowNewsletterModal] = useState(false);
   const [, setLocation] = useLocation();
-  const { toast } = useToast();
 
   const handleCitySelect = (city: { name: string; state: string; country: string }) => {
     console.log("Selected city:", city);
@@ -30,17 +21,6 @@ export default function Hero() {
       // Store the searched city name for the coming soon page
       localStorage.setItem('searchedCityName', city.name);
       setLocation(`/coming-soon`);
-    }
-  };
-
-  const handleWeeklyDigest = () => {
-    setShowNewsletterModal(true);
-  };
-
-  const scrollToHowItWorks = () => {
-    const element = document.getElementById('how-it-works');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
@@ -66,35 +46,11 @@ export default function Hero() {
             />
           </div>
           
-          {/* Hero CTAs */}
-          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center px-4 sm:px-2" data-testid="hero-cta-buttons">
-            <Button
-              onClick={handleWeeklyDigest}
-              className="bg-num-teal hover:bg-num-dark-teal text-white px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base lg:text-lg font-semibold rounded-xl w-full sm:w-auto max-w-xs sm:max-w-none"
-              data-testid="button-weekly-digest"
-            >
-              {HOME_PAGE_COPY.hero.weeklyDigestButton}
-            </Button>
-            <Button
-              variant="outline"
-              onClick={scrollToHowItWorks}
-              className="border-2 border-white text-white hover:bg-white hover:text-num-black px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base lg:text-lg font-semibold rounded-xl bg-transparent w-full sm:w-auto max-w-xs sm:max-w-none"
-              data-testid="button-how-it-works"
-            >
-              <ArrowDown size={16} className="mr-1 sm:mr-2" />
-              {HOME_PAGE_COPY.hero.learnMoreButton}
-            </Button>
-          </div>
+
         </div>
       </div>
 
-      {/* Newsletter Modal */}
-      <NewsletterModal
-        open={showNewsletterModal}
-        onOpenChange={setShowNewsletterModal}
-        title="Get Free Monthly Updates"
-        description="Never miss new businesses and events in your city. Get our monthly newsletter delivered to your inbox on the 1st of each month."
-      />
+
     </section>
   );
 }

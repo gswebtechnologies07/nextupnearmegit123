@@ -10,6 +10,7 @@ import HowItWorks from "@/components/sections/how-it-works";
 import MonthlyDigest from "@/components/sections/weekly-digest";
 import FAQ from "@/components/sections/faq";
 import TestimonialsSection from "@/components/sections/testimonials";
+import HeroCTAs from "@/components/sections/hero-ctas";
 
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
@@ -57,6 +58,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <HeroCTAs />
 
       <div className="bg-white"><FeaturedListings /></div>
       <div className="bg-num-light-gray"><Categories /></div>
