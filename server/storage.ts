@@ -5,8 +5,8 @@ import {
   type InsertBusiness, 
   type Notification, 
   type InsertNotification, 
-  type WeeklyDigest, 
-  type InsertWeeklyDigest,
+  type MonthlyDigest, 
+  type InsertMonthlyDigest,
   type FeaturedAlert,
   type InsertFeaturedAlert,
   type StatusTransition,
@@ -26,7 +26,7 @@ import { eq, desc, count, sql } from "drizzle-orm";
 import {
   businesses,
   notifications,
-  weeklyDigests,
+  monthlyDigests,
   featuredAlerts,
   statusTransitions,
   platformStats,
@@ -115,11 +115,11 @@ export interface IStorage {
   getNotificationsByEmail(email: string): Promise<Notification[]>;
   deleteNotification(id: string): Promise<boolean>;
   
-  // Weekly Digests
-  createWeeklyDigest(digest: InsertWeeklyDigest): Promise<WeeklyDigest>;
-  getWeeklyDigestsByCity(city: string): Promise<WeeklyDigest[]>;
-  getWeeklyDigestByEmail(email: string, city: string): Promise<WeeklyDigest | undefined>;
-  getWeeklyDigestByEmailAndCity(email: string, city: string): Promise<WeeklyDigest | undefined>;
+  // Monthly Digests
+  createMonthlyDigest(digest: InsertMonthlyDigest): Promise<MonthlyDigest>;
+  getMonthlyDigestsByCity(city: string): Promise<MonthlyDigest[]>;
+  getMonthlyDigestByEmail(email: string, city: string): Promise<MonthlyDigest | undefined>;
+  getMonthlyDigestByEmailAndCity(email: string, city: string): Promise<MonthlyDigest | undefined>;
   
   // Featured Alerts
   createFeaturedAlert(alert: InsertFeaturedAlert): Promise<FeaturedAlert>;
@@ -169,7 +169,7 @@ export class MemStorage implements IStorage {
   private users: Map<string, User>;
   private businesses: Map<string, Business>;
   private notifications: Map<string, Notification>;
-  private weeklyDigests: Map<string, WeeklyDigest>;
+  private monthlyDigests: Map<string, MonthlyDigest>;
   private featuredAlerts: Map<string, FeaturedAlert>;
   private statusTransitions: Map<string, StatusTransition>;
   private platformStats: PlatformStats | null;
@@ -194,7 +194,7 @@ export class MemStorage implements IStorage {
     this.users = new Map();
     this.businesses = new Map();
     this.notifications = new Map();
-    this.weeklyDigests = new Map();
+    this.monthlyDigests = new Map();
     this.featuredAlerts = new Map();
     this.statusTransitions = new Map();
     this.platformStats = null;
@@ -1196,32 +1196,32 @@ export class MemStorage implements IStorage {
     );
   }
 
-  async createWeeklyDigest(insertWeeklyDigest: InsertWeeklyDigest): Promise<WeeklyDigest> {
+  async createMonthlyDigest(insertMonthlyDigest: InsertMonthlyDigest): Promise<MonthlyDigest> {
     const id = randomUUID();
-    const digest: WeeklyDigest = {
-      ...insertWeeklyDigest,
+    const digest: MonthlyDigest = {
+      ...insertMonthlyDigest,
       id,
-      isActive: insertWeeklyDigest.isActive ?? true,
+      isActive: insertMonthlyDigest.isActive ?? true,
       createdAt: new Date(),
     };
-    this.weeklyDigests.set(id, digest);
+    this.monthlyDigests.set(id, digest);
     return digest;
   }
 
-  async getWeeklyDigestsByCity(city: string): Promise<WeeklyDigest[]> {
-    return Array.from(this.weeklyDigests.values()).filter(
+  async getMonthlyDigestsByCity(city: string): Promise<MonthlyDigest[]> {
+    return Array.from(this.monthlyDigests.values()).filter(
       d => d.city.toLowerCase() === city.toLowerCase() && d.isActive
     );
   }
 
-  async getWeeklyDigestByEmail(email: string, city: string): Promise<WeeklyDigest | undefined> {
-    return Array.from(this.weeklyDigests.values()).find(
+  async getMonthlyDigestByEmail(email: string, city: string): Promise<MonthlyDigest | undefined> {
+    return Array.from(this.monthlyDigests.values()).find(
       d => d.email === email && d.city.toLowerCase() === city.toLowerCase() && d.isActive
     );
   }
 
-  async getWeeklyDigestByEmailAndCity(email: string, city: string): Promise<WeeklyDigest | undefined> {
-    return this.getWeeklyDigestByEmail(email, city);
+  async getMonthlyDigestByEmailAndCity(email: string, city: string): Promise<MonthlyDigest | undefined> {
+    return this.getMonthlyDigestByEmail(email, city);
   }
 
   async deleteNotification(id: string): Promise<boolean> {
@@ -1328,7 +1328,7 @@ export class MemStorage implements IStorage {
     const totalListings = this.businesses.size;
     const cities = new Set(Array.from(this.businesses.values()).map(b => b.city));
     const totalCities = cities.size;
-    const weeklySubscribers = this.weeklyDigests.size;
+    const weeklySubscribers = this.monthlyDigests.size;
     const featuredBusinesses = Array.from(this.businesses.values()).filter(b => b.isFeatured).length;
     const recentlyOpened = Array.from(this.businesses.values()).filter(b => b.isJustOpened).length;
     const pendingApprovals = Array.from(this.businesses.values()).filter(b => b.status === 'pending').length;
@@ -1886,7 +1886,7 @@ export class MemStorage implements IStorage {
   async getCalculatedStats(): Promise<PlatformStats> {
     const totalListings = this.businesses.size;
     const activeCities = new Set(Array.from(this.businesses.values()).map(b => b.city)).size;
-    const weeklyDigestSubscribers = this.weeklyDigests.size;
+    const weeklyDigestSubscribers = this.monthlyDigests.size;
     const totalBusinessesOpened = Array.from(this.businesses.values()).filter(
       b => b.status === "approved" || b.status === "recently-opened" || b.status === "open-today"
     ).length;
@@ -1910,7 +1910,7 @@ import { db } from "./db";
 import { eq, and, desc, asc, ilike, or, sql } from "drizzle-orm";
 import { 
   businesses as businessTable, 
-  weeklyDigests as weeklyDigestsTable,
+  monthlyDigests as monthlyDigestsTable,
   platformStats as platformStatsTable,
   users as usersTable
 } from "@shared/schema";
@@ -1995,9 +1995,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Weekly digest operations
-  async createWeeklyDigest(digest: Omit<WeeklyDigest, 'id' | 'subscribedAt'>): Promise<WeeklyDigest> {
+  async createMonthlyDigest(digest: Omit<MonthlyDigest, 'id' | 'subscribedAt'>): Promise<MonthlyDigest> {
     const [newDigest] = await db
-      .insert(weeklyDigestsTable)
+      .insert(monthlyDigestsTable)
       .values({
         ...digest,
         subscribedAt: new Date()
@@ -2006,8 +2006,8 @@ export class DatabaseStorage implements IStorage {
     return newDigest;
   }
 
-  async getWeeklyDigests(): Promise<WeeklyDigest[]> {
-    return await db.select().from(weeklyDigestsTable);
+  async getMonthlyDigests(): Promise<MonthlyDigest[]> {
+    return await db.select().from(monthlyDigestsTable);
   }
 
   // Platform stats operations
@@ -2044,7 +2044,7 @@ export class DatabaseStorage implements IStorage {
   async getCalculatedStats(): Promise<PlatformStats> {
     const totalListings = await db.select({ count: sql<number>`count(*)` }).from(businessTable);
     const activeCitiesQuery = await db.selectDistinct({ city: businessTable.city }).from(businessTable);
-    const weeklyDigestSubscribers = await db.select({ count: sql<number>`count(*)` }).from(weeklyDigestsTable);
+    const weeklyDigestSubscribers = await db.select({ count: sql<number>`count(*)` }).from(monthlyDigestsTable);
     const totalBusinessesOpened = await db.select({ count: sql<number>`count(*)` })
       .from(businessTable)
       .where(or(
@@ -2240,11 +2240,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   // Weekly digest operations with email lookup
-  async getWeeklyDigestByEmail(email: string, city: string): Promise<any> {
-    const digests = await db.select().from(weeklyDigestsTable)
+  async getMonthlyDigestByEmail(email: string, city: string): Promise<any> {
+    const digests = await db.select().from(monthlyDigestsTable)
       .where(and(
-        eq(weeklyDigestsTable.email, email),
-        ilike(weeklyDigestsTable.city, `%${city}%`)
+        eq(monthlyDigestsTable.email, email),
+        ilike(monthlyDigestsTable.city, `%${city}%`)
       ));
     return digests[0];
   }

@@ -5,7 +5,7 @@ import { pool } from "./db";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
 import adminRoutes from "./routes/admin";
-import { insertBusinessSchema, insertNotificationSchema, insertWeeklyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema } from "@shared/schema";
+import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema } from "@shared/schema";
 import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
 import { Business, cities } from "@shared/schema";
@@ -39,7 +39,9 @@ import {
   sendContactFormEmail,
   sendContactFormConfirmationEmail,
   sendBusinessPasswordResetEmail,
-  sendTestEmail
+  sendTestEmail,
+  sendMonthlyDigestConfirmationEmail,
+  sendMonthlyDigestEmail
 } from "./email";
 import { Pool } from "@neondatabase/serverless";
 // Temporarily disabled for development
@@ -653,7 +655,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { section: 'legal', key: 'contact_us_url', value: '/contact', displayOrder: 4 },
         
         // Newsletter/Email
-        { section: 'newsletter', key: 'title', value: 'Sign up to receive our weekly digest', displayOrder: 1 },
+        { section: 'newsletter', key: 'title', value: 'Sign up to receive our monthly newsletter', displayOrder: 1 },
         { section: 'newsletter', key: 'subtitle', value: 'Get the latest updates on new businesses and events in your area', displayOrder: 2 },
         { section: 'newsletter', key: 'button_text', value: 'Subscribe', displayOrder: 3 },
         { section: 'newsletter', key: 'placeholder_text', value: 'Enter your email address', displayOrder: 4 },
@@ -1208,34 +1210,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create weekly digest subscription with anti-spam protection
-  app.post("/api/weekly-digest", 
+  // Create monthly newsletter subscription with anti-spam protection
+  app.post("/api/monthly-digest", 
     newsletterAntiSpam,
     honeypotProtection,
     validateBusinessEmail,
     async (req, res) => {
     try {
-      const validatedData = insertWeeklyDigestSchema.parse(req.body);
+      const validatedData = insertMonthlyDigestSchema.parse(req.body);
       
       // Check if already subscribed
-      const existing = await storage.getWeeklyDigestByEmail(validatedData.email, validatedData.city);
+      const existing = await storage.getMonthlyDigestByEmail(validatedData.email, validatedData.city);
       if (existing) {
-        return res.status(409).json({ message: "Already subscribed to weekly digest for this city" });
+        return res.status(409).json({ message: "Already subscribed to monthly newsletter for this city" });
       }
 
-      const digest = await storage.createWeeklyDigest(validatedData);
+      const digest = await storage.createMonthlyDigest(validatedData);
       
       // Send confirmation email
       try {
-        const { sendWeeklyDigestConfirmationEmail } = await import("./email");
-        await sendWeeklyDigestConfirmationEmail(
+        const { sendMonthlyDigestConfirmationEmail } = await import("./email");
+        await sendMonthlyDigestConfirmationEmail(
           validatedData.email,
           validatedData.name || "Subscriber",
           validatedData.city
         );
-        console.log(`Sent weekly digest confirmation email to ${validatedData.email}`);
+        console.log(`Sent monthly newsletter confirmation email to ${validatedData.email}`);
       } catch (emailError) {
-        console.error('Failed to send weekly digest confirmation email:', emailError);
+        console.error('Failed to send monthly newsletter confirmation email:', emailError);
         // Don't fail the subscription creation if email fails
       }
       
@@ -1244,7 +1246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid digest data", errors: error.errors });
       }
-      res.status(500).json({ message: "Failed to create weekly digest subscription" });
+      res.status(500).json({ message: "Failed to create monthly newsletter subscription" });
     }
   });
 
@@ -1252,7 +1254,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/newsletter/subscribe", async (req, res) => {
     try {
       const { email, city, name } = req.body;
-      const validatedData = insertWeeklyDigestSchema.parse({
+      const validatedData = insertMonthlyDigestSchema.parse({
         name: name || "Subscriber",
         email,
         city: city || "Unknown",
@@ -1260,17 +1262,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       // Check if already subscribed
-      const existing = await storage.getWeeklyDigestByEmail(validatedData.email, validatedData.city);
+      const existing = await storage.getMonthlyDigestByEmail(validatedData.email, validatedData.city);
       if (existing) {
-        return res.status(409).json({ message: "Already subscribed to weekly digest for this city" });
+        return res.status(409).json({ message: "Already subscribed to monthly newsletter for this city" });
       }
 
-      const digest = await storage.createWeeklyDigest(validatedData);
+      const digest = await storage.createMonthlyDigest(validatedData);
       
       // Send confirmation email
       try {
-        const { sendWeeklyDigestConfirmationEmail } = await import("./email");
-        await sendWeeklyDigestConfirmationEmail(
+        const { sendMonthlyDigestConfirmationEmail } = await import("./email");
+        await sendMonthlyDigestConfirmationEmail(
           validatedData.email,
           validatedData.name || "Subscriber",
           validatedData.city
@@ -2433,7 +2435,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test monthly newsletter endpoint
+  app.post("/api/test-monthly-newsletter", async (req, res) => {
+    try {
+      const { email, city } = req.body;
+      
+      // Get sample businesses for the city
+      const businesses = await storage.getBusinesses({
+        city: city || "Atlanta GA",
+        status: "approved",
+        limit: 5
+      });
+      
+      // Format businesses for email
+      const emailBusinesses = businesses.map(b => ({
+        name: b.name,
+        category: b.category,
+        description: b.description || b.genericDescription || `New ${b.category.toLowerCase()} opening soon`,
+        openingDate: b.openingDate ? new Date(b.openingDate).toLocaleDateString() : "Coming Soon",
+        tier: b.tier
+      }));
 
+      // Sample events
+      const events = [
+        {
+          name: "Grand Opening Celebration",
+          description: "Join us for special discounts and refreshments",
+          eventDate: new Date().toLocaleDateString()
+        }
+      ];
+
+      const monthYear = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+      
+      const success = await sendMonthlyDigestEmail(
+        email || "test@example.com",
+        city || "Atlanta GA", 
+        monthYear,
+        emailBusinesses,
+        events
+      );
+      
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: `Monthly newsletter sent to ${email}`,
+          data: {
+            businessCount: emailBusinesses.length,
+            eventCount: events.length,
+            city: city || "Atlanta GA",
+            monthYear
+          }
+        });
+      } else {
+        res.status(500).json({ success: false, message: "Failed to send monthly newsletter" });
+      }
+    } catch (error) {
+      console.error("Monthly newsletter test error:", error);
+      res.status(500).json({ success: false, message: "Failed to send monthly newsletter" });
+    }
+  });
 
   const httpServer = createServer(app);
   return httpServer;

@@ -661,8 +661,8 @@ export async function sendAdminNotificationEmail(
   });
 }
 
-// Weekly digest confirmation email
-export async function sendWeeklyDigestConfirmationEmail(
+// Monthly digest confirmation email
+export async function sendMonthlyDigestConfirmationEmail(
   subscriberEmail: string,
   subscriberName: string,
   cityName: string
@@ -672,7 +672,7 @@ export async function sendWeeklyDigestConfirmationEmail(
     <html>
     <head>
       <meta charset="utf-8">
-      <title>Welcome to NextUpNearMe Weekly Digest!</title>
+      <title>Welcome to NextUpNearMe Monthly Newsletter!</title>
       <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
@@ -687,25 +687,26 @@ export async function sendWeeklyDigestConfirmationEmail(
       <div class="container">
         <div class="header">
           <h1>🎉 Welcome to NextUpNearMe!</h1>
-          <p>You're now subscribed to our weekly digest</p>
+          <p>You're now subscribed to our monthly newsletter</p>
         </div>
         
         <div class="content">
           <p>Hi ${subscriberName},</p>
           
-          <p>Thank you for subscribing to the NextUpNearMe weekly digest for <strong>${cityName}</strong>!</p>
+          <p>Thank you for subscribing to the NextUpNearMe monthly newsletter for <strong>${cityName}</strong>!</p>
           
           <div class="highlight">
-            <h3>What to expect:</h3>
+            <h3>What to expect each month:</h3>
             <ul>
               <li>📍 New businesses opening in ${cityName}</li>
-              <li>🎉 Exciting events and promotions</li>
+              <li>🎉 Monthly events and special promotions</li>
               <li>🏪 Business relocations and expansions</li>
               <li>⭐ Featured business spotlights</li>
+              <li>📈 Monthly city growth highlights</li>
             </ul>
           </div>
           
-          <p>Your weekly digest will be delivered every Monday morning, keeping you informed about all the new and exciting things happening in your community.</p>
+          <p>Your monthly newsletter will be delivered on the 1st of every month, keeping you informed about all the new and exciting things happening in your community.</p>
           
           <p>In the meantime, feel free to explore what's already opening near you:</p>
           
@@ -725,28 +726,43 @@ export async function sendWeeklyDigestConfirmationEmail(
   return sendEmail({
     to: subscriberEmail,
     from: 'hello@nextupnearme.com',
-    subject: `Welcome to NextUpNearMe - ${cityName} Weekly Digest`,
+    subject: `Welcome to NextUpNearMe - ${cityName} Monthly Newsletter`,
     html,
   });
 }
 
 // Newsletter digest email
-export async function sendWeeklyDigestEmail(
+export async function sendMonthlyDigestEmail(
   subscriberEmail: string,
   cityName: string,
+  monthYear: string,
   businesses: Array<{
     name: string;
     category: string;
     description: string;
     openingDate?: string;
+    tier: string;
+  }>,
+  events: Array<{
+    name: string;
+    description: string;
+    eventDate: string;
   }>
 ): Promise<boolean> {
   const businessList = businesses.map(business => `
     <div style="border-bottom: 1px solid #e5e7eb; padding: 15px 0;">
-      <h3 style="margin: 0 0 5px 0; color: #1e40af;">${business.name}</h3>
+      <h3 style="margin: 0 0 5px 0; color: #1e40af;">${business.name} ${business.tier === 'tier3' ? '⭐' : ''}</h3>
       <p style="margin: 0 0 5px 0; font-weight: bold; color: #059669;">${business.category}</p>
       <p style="margin: 0; color: #666;">${business.description}</p>
       ${business.openingDate ? `<p style="margin: 5px 0 0 0; font-size: 0.9em; color: #666;">Opening: ${business.openingDate}</p>` : ''}
+    </div>
+  `).join('');
+
+  const eventList = events.map(event => `
+    <div style="border-bottom: 1px solid #e5e7eb; padding: 15px 0;">
+      <h3 style="margin: 0 0 5px 0; color: #e91e63;">${event.name}</h3>
+      <p style="margin: 0; color: #666;">${event.description}</p>
+      <p style="margin: 5px 0 0 0; font-size: 0.9em; color: #666;">Event Date: ${event.eventDate}</p>
     </div>
   `).join('');
 
@@ -755,32 +771,59 @@ export async function sendWeeklyDigestEmail(
     <html>
     <head>
       <meta charset="utf-8">
-      <title>What's Opening Near You in ${cityName}</title>
+      <title>What's Opening This Month in ${cityName}</title>
       <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-        .header { background: #1e40af; color: white; padding: 20px; text-align: center; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .section { margin: 30px 0; }
+        .section h2 { color: #1e40af; border-bottom: 2px solid #00BFA6; padding-bottom: 10px; }
         .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+        .stats { background: #f8fafc; padding: 15px; border-radius: 8px; margin: 20px 0; }
       </style>
     </head>
     <body>
       <div class="container">
         <div class="header">
-          <h1>What's Opening Near You</h1>
-          <p>Your weekly digest for ${cityName}</p>
+          <h1>What's Opening This Month</h1>
+          <p>Your ${monthYear} newsletter for ${cityName}</p>
         </div>
         
-        <p>Here are the newest businesses and events coming to your area:</p>
+        <p>Hello! Here's what's new and exciting in ${cityName} this month:</p>
         
-        <div>
-          ${businessList}
+        <div class="stats">
+          <p><strong>This Month's Highlights:</strong></p>
+          <ul>
+            <li>${businesses.length} new businesses opening</li>
+            <li>${events.length} special events happening</li>
+            <li>⭐ Featured businesses marked with star</li>
+          </ul>
         </div>
+        
+        ${businesses.length > 0 ? `
+        <div class="section">
+          <h2>🏪 New Businesses Opening</h2>
+          <div>
+            ${businessList}
+          </div>
+        </div>
+        ` : ''}
+        
+        ${events.length > 0 ? `
+        <div class="section">
+          <h2>🎉 Special Events This Month</h2>
+          <div>
+            ${eventList}
+          </div>
+        </div>
+        ` : ''}
         
         <p>Don't miss out on these exciting new additions to your community!</p>
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
           <p><a href="#">Unsubscribe</a> | <a href="#">Update Preferences</a></p>
+          <p>This newsletter is sent on the 1st of every month</p>
         </div>
       </div>
     </body>
@@ -790,7 +833,7 @@ export async function sendWeeklyDigestEmail(
   return sendEmail({
     to: subscriberEmail,
     from: 'hello@nextupnearme.com',
-    subject: `What's Opening Near You in ${cityName}`,
+    subject: `What's Opening This Month in ${cityName} - ${monthYear}`,
     html,
   });
 }

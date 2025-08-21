@@ -107,13 +107,14 @@ export const notifications = pgTable("notifications", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const weeklyDigests = pgTable("weekly_digests", {
+export const monthlyDigests = pgTable("monthly_digests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   email: text("email").notNull(),
   city: text("city").notNull(),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+  lastSent: timestamp("last_sent"), // Track when last monthly digest was sent
 });
 
 export const featuredAlerts = pgTable("featured_alerts", {
@@ -175,7 +176,7 @@ export const platformStats = pgTable("platform_stats", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   totalListings: integer("total_listings").notNull().default(0),
   totalCities: integer("total_cities").notNull().default(0),
-  weeklySubscribers: integer("weekly_subscribers").notNull().default(0),
+  monthlySubscribers: integer("monthly_subscribers").notNull().default(0),
   featuredBusinesses: integer("featured_businesses").notNull().default(0),
   recentlyOpened: integer("recently_opened").notNull().default(0),
   pendingApprovals: integer("pending_approvals").notNull().default(0),
@@ -372,9 +373,10 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
   createdAt: true,
 });
 
-export const insertWeeklyDigestSchema = createInsertSchema(weeklyDigests).omit({
+export const insertMonthlyDigestSchema = createInsertSchema(monthlyDigests).omit({
   id: true,
   createdAt: true,
+  lastSent: true,
 });
 
 export const insertFeaturedAlertSchema = createInsertSchema(featuredAlerts).omit({
@@ -464,8 +466,8 @@ export type InsertBusiness = z.infer<typeof insertBusinessSchema>;
 export type Business = typeof businesses.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Notification = typeof notifications.$inferSelect;
-export type InsertWeeklyDigest = z.infer<typeof insertWeeklyDigestSchema>;
-export type WeeklyDigest = typeof weeklyDigests.$inferSelect;
+export type InsertMonthlyDigest = z.infer<typeof insertMonthlyDigestSchema>;
+export type MonthlyDigest = typeof monthlyDigests.$inferSelect;
 export type InsertFeaturedAlert = z.infer<typeof insertFeaturedAlertSchema>;
 export type FeaturedAlert = typeof featuredAlerts.$inferSelect;
 export type InsertStatusTransition = z.infer<typeof insertStatusTransitionSchema>;

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { db } from '../db';
 import { 
   businesses, 
-  weeklyDigests, 
+  monthlyDigests, 
   featuredAlerts, 
   cities, 
   insertCitySchema, 
@@ -252,7 +252,7 @@ router.get('/stats', async (req, res) => {
 
     // Get total counts
     const totalListings = await db.select({ count: count() }).from(businesses);
-    const weeklySubscribers = await db.select({ count: count() }).from(weeklyDigests);
+    const weeklySubscribers = await db.select({ count: count() }).from(monthlyDigests);
     
     // Get unique cities count
     const uniqueCities = await db
