@@ -10,7 +10,6 @@ import HowItWorks from "@/components/sections/how-it-works";
 import MonthlyDigest from "@/components/sections/weekly-digest";
 import FAQ from "@/components/sections/faq";
 import TestimonialsSection from "@/components/sections/testimonials";
-import HeroCTAs from "@/components/sections/hero-ctas";
 
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
@@ -51,15 +50,37 @@ export default function Home() {
               <h3 className="text-lg sm:text-xl font-bold text-num-black">
                 Stay ahead of the openings in your city
               </h3>
-              <p className="text-sm sm:text-base text-num-medium-gray">
+              <p className="text-sm sm:text-base text-num-medium-gray mb-8">
                 Search your city today — it's always free
               </p>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center max-w-2xl mx-auto">
+              <a
+                href="/list-business"
+                className="bg-num-teal hover:bg-num-dark-teal text-white px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
+                data-testid="button-list-business"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                List New Business or Event for Free
+              </a>
+              <a
+                href="/city-search"
+                className="border-2 border-num-teal text-num-teal hover:bg-num-teal hover:text-white px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
+                data-testid="button-browse-businesses"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                Browse Businesses or Events for Free
+              </a>
             </div>
           </div>
         </div>
       </section>
-
-      <HeroCTAs />
 
       <div className="bg-white"><FeaturedListings /></div>
       <div className="bg-num-light-gray"><Categories /></div>
