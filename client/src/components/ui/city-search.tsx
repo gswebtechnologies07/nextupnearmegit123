@@ -180,7 +180,7 @@ interface CitySearchProps {
 
 export default function CitySearch({ 
   onCitySelect, 
-  placeholder = "Enter city or ZIP code to browse new businesses and events near you",
+  placeholder = "Enter City to search",
   className = "",
   showButton = true,
   buttonText = "Search",
