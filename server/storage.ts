@@ -66,6 +66,7 @@ export interface IStorage {
   authenticateBusiness(email: string, password: string): Promise<{ business: Business; token: string } | null>;
   getBusinessByEmail(email: string): Promise<Business | undefined>;
   getBusinessByToken(token: string): Promise<Business | undefined>;
+  getAllBusinesses(): Promise<Business[]>;
   storePasswordResetToken(businessId: string, token: string, expiry: Date): Promise<void>;
   getBusinessDashboard(businessId: string): Promise<{
     business: Business;

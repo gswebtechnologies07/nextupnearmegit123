@@ -3673,3 +3673,68 @@ export async function sendAdminListingExpirationEmail(
     html,
   });
 }
+
+// ================================
+// ADDITIONAL EMAIL FUNCTIONS
+// ================================
+
+// City Waitlist Confirmation Email
+export async function sendCityWaitlistConfirmationEmail(
+  userEmail: string,
+  userName: string,
+  cityName: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>You're on the ${cityName} Launch List!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .confirmation-box { background: #f0fdfa; border: 2px solid #00BFA6; padding: 20px; margin: 20px 0; border-radius: 8px; text-align: center; }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>Welcome to the ${cityName} Launch List!</h1>
+        </div>
+        
+        <div class="content">
+          <div class="confirmation-box">
+            <h3>You're in, ${userName}!</h3>
+            <p>You'll be the first to know when NextUpNearMe launches in ${cityName}.</p>
+          </div>
+          
+          <p>We're gathering interest from local residents and businesses. Once we have enough signups, we'll officially launch ${cityName} and send you immediate access.</p>
+          
+          <p>What to expect:</p>
+          <ul>
+            <li>Launch notification email when ${cityName} goes live</li>
+            <li>Early access to new and upcoming businesses</li>
+            <li>Monthly updates on what's opening in your area</li>
+          </ul>
+          
+          <p>Thank you for helping us grow the NextUpNearMe community!</p>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe - Discover what's next in your city</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: userEmail,
+    from: 'hello@nextupnearme.com',
+    subject: `You're on the ${cityName} Launch List!`,
+    html,
+  });
+}

@@ -42,7 +42,8 @@ import {
   sendTestEmail,
   sendMonthlyDigestConfirmationEmail,
   sendMonthlyDigestEmail,
-  sendAdminSponsoredCategoryEmail
+  sendAdminSponsoredCategoryEmail,
+  sendCityWaitlistConfirmationEmail
 } from "./email";
 import { Pool } from "@neondatabase/serverless";
 // Temporarily disabled for development
@@ -2301,7 +2302,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Send confirmation email
       try {
-        const { sendCityWaitlistConfirmationEmail } = await import("./email");
         await sendCityWaitlistConfirmationEmail(
           validatedData.email,
           validatedData.name || "Friend",
