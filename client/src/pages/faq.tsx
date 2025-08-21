@@ -2,7 +2,7 @@ import { useState } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import SEOHead from "@/components/layout/seo-head";
-import PageBackNav from "@/components/ui/page-back-nav";
+import InlineHeaderNav from "@/components/ui/inline-header-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -211,8 +211,11 @@ export default function FAQ() {
       <SEOHead seoData={seoData} />
       <Header />
       
-      {/* Back Navigation */}
-      <PageBackNav />
+      {/* Header with Inline Navigation */}
+      <InlineHeaderNav 
+        title="Frequently Asked Questions" 
+        subtitle="Find answers to common questions about NextUpNearMe, from discovering new businesses to listing your own upcoming opening."
+      />
       
       {/* Hero Section */}
       <section className="py-16 bg-gradient-to-br from-primary-blue to-blue-600 text-white">
@@ -222,12 +225,6 @@ export default function FAQ() {
               <HelpCircle size={48} />
             </div>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-6" data-testid="faq-title">
-            Frequently Asked Questions
-          </h1>
-          <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto" data-testid="faq-subtitle">
-            Find answers to common questions about NextUpNearMe, from discovering new businesses to listing your own upcoming opening.
-          </p>
           
           {/* Search */}
           <div className="relative max-w-md mx-auto">

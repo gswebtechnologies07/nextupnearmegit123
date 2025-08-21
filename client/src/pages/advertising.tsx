@@ -1,7 +1,7 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import SEOHead from "@/components/layout/seo-head";
-import PageBackNav from "@/components/ui/page-back-nav";
+import InlineHeaderNav from "@/components/ui/inline-header-nav";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -91,17 +91,16 @@ export default function Advertising() {
       <SEOHead seoData={seoData} />
       <Header />
       
-      {/* Back Navigation */}
-      <PageBackNav />
+      {/* Header with Inline Navigation */}
+      <InlineHeaderNav 
+        title="Advertise with NextUpNearMe" 
+        subtitle="Reach millions of users actively discovering new businesses and events in their cities."
+      />
       
       {/* Hero Section */}
       <section className="bg-num-black text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="advertising-hero-title">
-            Advertise with NextUpNearMe
-          </h1>
           <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto" data-testid="advertising-hero-description">
-            Reach millions of users actively discovering new businesses and events in their cities. 
             Connect with engaged audiences ready to explore what's opening next.
           </p>
           <Button 

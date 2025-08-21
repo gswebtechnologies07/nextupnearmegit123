@@ -1,7 +1,7 @@
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import TierComparison from "@/components/tier-comparison";
-import PageBackNav from "@/components/ui/page-back-nav";
+import InlineHeaderNav from "@/components/ui/inline-header-nav";
 import { useLocation } from "wouter";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 
@@ -17,18 +17,15 @@ export default function Pricing() {
     <div className="min-h-screen bg-white text-slate-custom">
       <Header />
       
-      {/* Back Navigation */}
-      <PageBackNav />
+      {/* Header with Inline Navigation */}
+      <InlineHeaderNav 
+        title="Simple, Transparent Pricing" 
+        subtitle="Choose the perfect tier for your business listing needs"
+      />
       
       {/* Hero Section */}
       <section className="py-16 bg-gradient-to-br from-primary/10 to-accent/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl font-bold text-dark-navy mb-4" data-testid="pricing-title">
-            Simple, Transparent Pricing
-          </h1>
-          <p className="text-xl text-slate-custom mb-8">
-            Choose the perfect tier for your business listing needs
-          </p>
           <p className="text-lg text-gray-600">
             Get discovered by locals before you even open your doors
           </p>

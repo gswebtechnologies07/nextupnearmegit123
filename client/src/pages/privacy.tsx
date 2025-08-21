@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import PageBackNav from "@/components/ui/page-back-nav";
+import InlineHeaderNav from "@/components/ui/inline-header-nav";
 
 export default function Privacy() {
   useEffect(() => {
@@ -9,13 +9,10 @@ export default function Privacy() {
   return (
     <div className="min-h-screen bg-white">
       {/* Header */}
-      <PageBackNav />
-      <div className="bg-gray-50 border-b">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <h1 className="text-3xl font-bold text-num-black">Privacy Policy</h1>
-          <p className="text-num-medium-gray mt-2">Last updated: {new Date().toLocaleDateString()}</p>
-        </div>
-      </div>
+      <InlineHeaderNav 
+        title="Privacy Policy" 
+        subtitle={`Last updated: ${new Date().toLocaleDateString()}`}
+      />
 
       {/* Content */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">

@@ -7,7 +7,7 @@ import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import SEOHead from "@/components/layout/seo-head";
-import PageBackNav from "@/components/ui/page-back-nav";
+import InlineHeaderNav from "@/components/ui/inline-header-nav";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -327,19 +327,13 @@ export default function TestimonialsPage() {
       }} />
       <Header />
       
-      {/* Back Navigation */}
-      <PageBackNav />
+      {/* Header with Inline Navigation */}
+      <InlineHeaderNav 
+        title="Success Stories" 
+        subtitle="Real experiences from customers who discovered amazing new businesses and business owners who grew their community with NextUpNearMe"
+      />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        {/* Main Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-black mb-4" data-testid="page-title">
-            Success Stories
-          </h1>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
-            Real experiences from customers who discovered amazing new businesses and business owners who grew their community with NextUpNearMe
-          </p>
-        </div>
 
         {/* Main Tabs - View Stories vs Share Story */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
