@@ -194,9 +194,9 @@ export default function HowItWorksFull() {
                 List Your Business
               </Button>
             </Link>
-            <Link href="/city/austin">
+            <Link href="/city-search">
               <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary-blue" data-testid="button-browse-city-cta">
-                Browse Austin
+                Browse Your City
               </Button>
             </Link>
           </div>
