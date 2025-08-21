@@ -1779,7 +1779,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       res.status(201).json({ 
-        message: 'Your story has been submitted and will be reviewed for publication.',
+        message: 'Your story has been submitted and will be reviewed by our team before publication. You\'ll receive a confirmation email showing how your testimonial will appear once approved.',
         id: testimonial.id,
         linkedToBusiness: !!businessId
       });
@@ -1789,6 +1789,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Invalid testimonial data", errors: error.errors });
       }
       res.status(500).json({ error: 'Failed to submit testimonial' });
+    }
+  });
+
+
+
+  // Get all testimonials for admin (includes pending, approved, rejected)
+  app.get("/api/admin/testimonials", async (req, res) => {
+    try {
+      const allTestimonials = await storage.getAllTestimonials();
+      res.json(allTestimonials);
+    } catch (error) {
+      console.error("Error fetching admin testimonials:", error);
+      res.status(500).json({ message: "Failed to fetch admin testimonials" });
+    }
+  });
+
+  // Approve/reject testimonial
+  app.patch("/api/admin/testimonials/:id/status", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status, adminNotes } = req.body;
+      const adminUsername = "admin"; // TODO: Get from authenticated session
+      
+      if (!["approved", "rejected"].includes(status)) {
+        return res.status(400).json({ message: "Invalid status. Must be 'approved' or 'rejected'" });
+      }
+
+      const updatedTestimonial = await storage.updateTestimonialStatus(id, status, adminUsername, adminNotes);
+      
+      if (!updatedTestimonial) {
+        return res.status(404).json({ message: "Testimonial not found" });
+      }
+
+      res.json(updatedTestimonial);
+    } catch (error) {
+      console.error("Error updating testimonial status:", error);
+      res.status(500).json({ message: "Failed to update testimonial status" });
     }
   });
 

@@ -1904,6 +1904,55 @@ export class MemStorage implements IStorage {
       lastUpdated: new Date()
     };
   }
+
+  // === TESTIMONIAL METHODS ===
+  
+  // Get all testimonials (admin only)
+  getAllTestimonials(): Testimonial[] {
+    return Array.from(this.testimonials.values())
+      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+  }
+
+  // Get only approved testimonials (public)
+  getApprovedTestimonials(): Testimonial[] {
+    return Array.from(this.testimonials.values())
+      .filter(testimonial => testimonial.status === "approved")
+      .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime());
+  }
+
+  // Update testimonial status (approve/reject)
+  updateTestimonialStatus(id: string, status: "approved" | "rejected", reviewedBy: string, adminNotes?: string): Testimonial | null {
+    const testimonial = this.testimonials.get(id);
+    if (!testimonial) {
+      return null;
+    }
+
+    const updatedTestimonial = {
+      ...testimonial,
+      status,
+      approvedBy: reviewedBy,
+      approvedAt: new Date().toISOString(),
+      adminNotes: adminNotes || null
+    };
+
+    this.testimonials.set(id, updatedTestimonial);
+    return updatedTestimonial;
+  }
+
+  // Create testimonial (always starts as pending)
+  createTestimonial(testimonial: Omit<Testimonial, 'id' | 'submittedAt' | 'status' | 'approvedAt' | 'approvedBy'>): Testimonial {
+    const id = randomUUID();
+    const newTestimonial: Testimonial = {
+      ...testimonial,
+      id,
+      status: "pending",
+      submittedAt: new Date().toISOString(),
+      approvedAt: null,
+      approvedBy: null
+    };
+    this.testimonials.set(id, newTestimonial);
+    return newTestimonial;
+  }
 }
 
 // Import database instance

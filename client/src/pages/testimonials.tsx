@@ -130,17 +130,17 @@ export default function TestimonialsPage() {
       if (isBusinessOwner && wasLinked) {
         toast({
           title: "Story Submitted & Business Linked!",
-          description: "Your testimonial has been connected to your business profile. It will appear after review.",
+          description: "Your testimonial has been connected to your business profile. It will be reviewed by our team before publication. Check your email for a preview!",
         });
       } else if (isBusinessOwner && !wasLinked) {
         toast({
           title: "Story Submitted!",
-          description: "Your business wasn't found in our directory, but your story will still be reviewed for publication.",
+          description: "Your business wasn't found in our directory, but your story will still be reviewed by our team before publication. Check your email for a preview!",
         });
       } else {
         toast({
           title: "Story Submitted!",
-          description: "Thank you for sharing your experience. Your story will appear after review.",
+          description: "Thank you for sharing your experience. Your story will be reviewed by our team before publication. Check your email for a preview!",
         });
       }
     },
