@@ -71,7 +71,7 @@ export default function Home() {
                     List New Business or Event for Free
                   </a>
                   <a
-                    href="/city-search"
+                    href="/city/all"
                     className="border-2 border-num-teal text-num-teal hover:bg-num-teal hover:text-white px-8 py-4 text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
                     data-testid="button-browse-businesses"
                   >
