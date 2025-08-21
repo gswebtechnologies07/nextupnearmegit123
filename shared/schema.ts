@@ -109,9 +109,9 @@ export const notifications = pgTable("notifications", {
 
 export const monthlyDigests = pgTable("monthly_digests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  name: text("name").notNull(),
+  name: text("name"), // Optional - simplified subscription
   email: text("email").notNull(),
-  city: text("city").notNull(),
+  city: text("city"), // Optional - simplified subscription  
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   lastSent: timestamp("last_sent"), // Track when last monthly digest was sent
