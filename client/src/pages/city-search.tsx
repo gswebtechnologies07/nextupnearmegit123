@@ -72,7 +72,7 @@ export default function CitySearchPage() {
       business.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
       business.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase()));
     
-    const matchesCategory = !categoryFilter || business.category === categoryFilter;
+    const matchesCategory = !categoryFilter || categoryFilter === "all" || business.category === categoryFilter;
     
     return matchesSearch && matchesCategory;
   });
@@ -140,7 +140,7 @@ export default function CitySearchPage() {
                 <SelectValue placeholder="All Categories" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">All Categories</SelectItem>
+                <SelectItem value="all">All Categories</SelectItem>
                 <SelectItem value="Coffee Store">Coffee Store</SelectItem>
                 <SelectItem value="Restaurant">Restaurant</SelectItem>
                 <SelectItem value="Fitness Studio">Fitness Studio</SelectItem>

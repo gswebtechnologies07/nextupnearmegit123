@@ -25,58 +25,63 @@ export default function Home() {
       <Hero />
       
       {/* Combined Stats & Market Opportunity */}
-      <section className="bg-num-light-gray py-8 sm:py-12 border-b border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="space-y-6">
-            {/* Platform Stats */}
-            <div className="text-center">
-              <p className="text-num-medium-gray text-sm sm:text-base">
-                <span className="font-semibold text-num-black">{FORMATTED_STATS.totalListings}</span> new businesses & events listed
-                <span className="hidden sm:inline"> • </span>
-                <br className="sm:hidden" />
-                <span className="font-semibold text-num-black sm:ml-2">{FORMATTED_STATS.totalCities}</span> cities
-                <span className="hidden sm:inline"> • </span>
-                <br className="sm:hidden" />
-                <span className="font-semibold text-num-black sm:ml-2">{FORMATTED_STATS.weeklySubscribers}</span> people getting monthly updates
-              </p>
+      <section className="bg-num-light-gray py-10 sm:py-16 border-b border-gray-100">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="space-y-8">
+            {/* Platform Stats - Clean Grid Layout */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+              <div className="bg-white/60 rounded-lg p-4 sm:p-6">
+                <div className="text-2xl sm:text-3xl font-bold text-num-black">{FORMATTED_STATS.totalListings}</div>
+                <div className="text-sm sm:text-base text-num-medium-gray mt-1">New Businesses Listed</div>
+              </div>
+              <div className="bg-white/60 rounded-lg p-4 sm:p-6">
+                <div className="text-2xl sm:text-3xl font-bold text-num-black">{FORMATTED_STATS.totalCities}</div>
+                <div className="text-sm sm:text-base text-num-medium-gray mt-1">Cities Covered</div>
+              </div>
+              <div className="bg-white/60 rounded-lg p-4 sm:p-6">
+                <div className="text-2xl sm:text-3xl font-bold text-num-black">{FORMATTED_STATS.weeklySubscribers}</div>
+                <div className="text-sm sm:text-base text-num-medium-gray mt-1">Monthly Subscribers</div>
+              </div>
             </div>
 
             {/* Market Opportunity Script */}
-            <div className="space-y-3 max-w-2xl mx-auto">
-              <p className="text-xs sm:text-sm text-num-medium-gray italic font-light leading-relaxed">
-                Over <span className="font-medium text-num-black not-italic">5 million new businesses</span> opened in the US in 2023. 
-                <span className="block text-xs text-gray-400 mt-1 not-italic">(US Census Bureau)</span>
-              </p>
-              <h3 className="text-lg sm:text-xl font-bold text-num-black">
-                Stay ahead of the openings in your city
-              </h3>
-              <p className="text-sm sm:text-base text-num-medium-gray mb-8">
-                Search your city today — it's always free
-              </p>
-            </div>
+            <div className="text-center space-y-4 max-w-3xl mx-auto">
+              <div className="bg-white/80 rounded-xl p-6 sm:p-8">
+                <p className="text-sm sm:text-base text-num-medium-gray italic font-light leading-relaxed mb-4">
+                  Over <span className="font-semibold text-num-black not-italic">5 million new businesses</span> opened in the US in 2023
+                  <span className="block text-xs text-gray-500 mt-2 not-italic">(US Census Bureau)</span>
+                </p>
+                <h3 className="text-xl sm:text-2xl font-bold text-num-black mb-3">
+                  Stay ahead of the openings in your city
+                </h3>
+                <p className="text-base sm:text-lg text-num-medium-gray mb-6">
+                  Search your city today — it's always free
+                </p>
 
-            {/* Action Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center max-w-2xl mx-auto">
-              <a
-                href="/list-business"
-                className="bg-num-teal hover:bg-num-dark-teal text-white px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
-                data-testid="button-list-business"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                </svg>
-                List New Business or Event for Free
-              </a>
-              <a
-                href="/city-search"
-                className="border-2 border-num-teal text-num-teal hover:bg-num-teal hover:text-white px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
-                data-testid="button-browse-businesses"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-                Browse Businesses or Events for Free
-              </a>
+                {/* Action Buttons */}
+                <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                  <a
+                    href="/list-business"
+                    className="bg-num-teal hover:bg-num-dark-teal text-white px-8 py-4 text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
+                    data-testid="button-list-business"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                    List New Business or Event for Free
+                  </a>
+                  <a
+                    href="/city-search"
+                    className="border-2 border-num-teal text-num-teal hover:bg-num-teal hover:text-white px-8 py-4 text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
+                    data-testid="button-browse-businesses"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    Browse Businesses or Events for Free
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
