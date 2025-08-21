@@ -70,6 +70,141 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
   }
 }
 
+// Testimonial confirmation email
+export async function sendTestimonialConfirmationEmail(
+  userEmail: string,
+  userName: string,
+  userType: string,
+  testimonialContent: string,
+  businessName?: string
+): Promise<boolean> {
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Thank You for Your Testimonial!</title>
+      <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #00BFA6; color: white; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+        .content { padding: 20px; background: #fff; }
+        .preview-box { 
+          background: #f8f9fa; 
+          border: 2px solid #e9ecef; 
+          border-radius: 8px; 
+          padding: 20px; 
+          margin: 20px 0;
+          position: relative;
+        }
+        .preview-label {
+          position: absolute;
+          top: -12px;
+          left: 15px;
+          background: #00BFA6;
+          color: white;
+          padding: 4px 12px;
+          border-radius: 4px;
+          font-size: 12px;
+          font-weight: bold;
+        }
+        .business-info {
+          font-weight: bold;
+          color: #00BFA6;
+          margin-bottom: 10px;
+          line-height: 1.4;
+        }
+        .testimonial-text {
+          font-style: italic;
+          color: #333;
+          line-height: 1.6;
+          font-size: 16px;
+        }
+        .user-badge {
+          display: inline-block;
+          background: ${userType === 'business' ? '#e3f2fd' : '#e8f5e8'};
+          color: ${userType === 'business' ? '#1976d2' : '#2e7d32'};
+          padding: 4px 12px;
+          border-radius: 20px;
+          font-size: 12px;
+          font-weight: bold;
+          margin-bottom: 15px;
+        }
+        .next-steps {
+          background: #fff3cd;
+          border: 1px solid #ffc107;
+          border-radius: 8px;
+          padding: 15px;
+          margin: 20px 0;
+        }
+        .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; }
+        .button { 
+          display: inline-block; 
+          background: #00BFA6; 
+          color: white; 
+          padding: 12px 24px; 
+          text-decoration: none; 
+          border-radius: 6px; 
+          margin: 10px 0;
+          font-weight: bold;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>🎉 Thank You for Your Testimonial!</h1>
+        </div>
+        
+        <div class="content">
+          <p>Hi ${userName},</p>
+          
+          <p>Thank you for sharing your ${userType === 'business' ? 'business experience' : 'discovery story'} with NextUpNearMe! Your testimonial has been received and will be reviewed for publication.</p>
+          
+          <div class="preview-box">
+            <div class="preview-label">Preview - How It Will Appear</div>
+            <div class="user-badge">${userType === 'business' ? '🏢 Business Owner' : '👤 Customer'}</div>
+            ${businessName && userType === 'business' ? `<div class="business-info">${businessName}</div>` : ''}
+            <div class="testimonial-text">"${testimonialContent}"</div>
+            <div style="margin-top: 15px; font-size: 14px; color: #666;">
+              <strong>- ${userName}</strong>${businessName && userType === 'customer' ? ` (about ${businessName})` : ''}
+            </div>
+          </div>
+          
+          <div class="next-steps">
+            <h4 style="margin-top: 0; color: #856404;">⏳ What Happens Next?</h4>
+            <ul style="margin-bottom: 0;">
+              <li>Our team will review your testimonial for publication</li>
+              <li>Once approved, it will appear on our testimonials page</li>
+              <li>You'll receive another email when it goes live</li>
+              <li>Reviews typically take 1-2 business days</li>
+            </ul>
+          </div>
+          
+          <p>We appreciate you taking the time to share your experience and help others discover what makes NextUpNearMe special!</p>
+          
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="https://nextupnearme.com/testimonials" class="button">View All Testimonials</a>
+          </div>
+        </div>
+        
+        <div class="footer">
+          <p>NextUpNearMe Team<br>
+          <small>Discover what's next in your city</small></p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return sendEmail({
+    to: userEmail,
+    from: 'hello@nextupnearme.com',
+    subject: 'Thank You for Your NextUpNearMe Testimonial!',
+    html,
+  });
+}
+
 // Test email function for verifying email setup
 export async function sendTestEmail(toEmail: string): Promise<boolean> {
   const html = `

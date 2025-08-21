@@ -43,6 +43,7 @@ import {
   sendAdminNotificationEmail, 
   sendBusinessAccountCreatedEmail, 
   sendWeeklyPerformanceEmail,
+  sendTestimonialConfirmationEmail,
   sendFreeListingConfirmationEmail,
   sendFreeListingApprovalEmail,
   sendFeaturedListingConfirmationEmail,
@@ -1761,6 +1762,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }).returning();
       
       console.log(`New testimonial submitted: ${validatedData.name} (${validatedData.userType})`);
+      
+      // Send confirmation email with preview
+      try {
+        await sendTestimonialConfirmationEmail(
+          validatedData.email,
+          validatedData.name,
+          validatedData.userType,
+          templatedStory || validatedData.story,
+          validatedData.businessName
+        );
+        console.log(`Testimonial confirmation email sent to ${validatedData.email}`);
+      } catch (emailError) {
+        console.error('Failed to send testimonial confirmation email:', emailError);
+        // Continue - don't fail the submission if email fails
+      }
       
       res.status(201).json({ 
         message: 'Your story has been submitted and will be reviewed for publication.',
