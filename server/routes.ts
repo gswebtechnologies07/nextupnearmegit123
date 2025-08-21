@@ -1705,7 +1705,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             .from(businesses)
             .where(
               sql`LOWER(${businesses.name}) = LOWER(${validatedData.businessName}) 
-                  AND (LOWER(${businesses.city}) = LOWER(${validatedData.city || ''}) OR ${validatedData.city || ''} = '')`
+                  AND (LOWER(${businesses.city}) = LOWER(${validatedData.city || ''}) OR ${validatedData.city || ''} = '')
+                  AND ${businesses.status} != 'deleted'`
             )
             .limit(1);
           
