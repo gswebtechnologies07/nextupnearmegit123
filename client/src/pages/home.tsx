@@ -5,7 +5,7 @@ import Hero from "@/components/sections/hero";
 import FeaturedListings from "@/components/sections/featured-listings";
 import Categories from "@/components/sections/categories";
 import JustOpened from "@/components/sections/just-opened";
-import FeaturedSpotlight from "@/components/sections/featured-spotlight";
+
 import HowItWorks from "@/components/sections/how-it-works";
 import MonthlyDigest from "@/components/sections/weekly-digest";
 import FAQ from "@/components/sections/faq";
@@ -61,11 +61,10 @@ export default function Home() {
       <div className="bg-white"><FeaturedListings /></div>
       <div className="bg-num-light-gray"><Categories /></div>
       <div className="bg-white"><JustOpened /></div>
-      <div className="bg-num-light-gray"><FeaturedSpotlight /></div>
-      <div className="bg-white"><HowItWorks /></div>
       <div className="bg-num-light-gray"><TestimonialsSection /></div>
-      <div className="bg-white"><MonthlyDigest /></div>
-      <div className="bg-num-light-gray"><FAQ /></div>
+      <div className="bg-white"><HowItWorks /></div>
+      <div className="bg-num-light-gray"><MonthlyDigest /></div>
+      <div className="bg-white"><FAQ /></div>
       <Footer />
       <ScrollToTop />
     </div>
