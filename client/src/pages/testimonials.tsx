@@ -1,13 +1,32 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import SEOHead from "@/components/layout/seo-head";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Star, Users, Building, Quote, Filter } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Star, Users, Building, Quote, Filter, MessageCircle, Heart, CheckCircle } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import ScrollToTop from "@/components/ui/scroll-to-top";
 
 interface Testimonial {
   id: string;
@@ -20,12 +39,85 @@ interface Testimonial {
   submittedAt: string;
 }
 
+const testimonialSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address").optional().or(z.literal("")),
+  businessName: z.string().optional().or(z.literal("")),
+  city: z.string().optional().or(z.literal("")),
+  story: z.string().min(50, "Please share at least 50 characters about your experience"),
+  userType: z.enum(["customer", "business"]),
+  canContact: z.boolean().default(false),
+});
+
+type TestimonialFormData = z.infer<typeof testimonialSchema>;
+
 export default function TestimonialsPage() {
+  const [location] = useLocation();
   const [activeFilter, setActiveFilter] = useState<"all" | "customer" | "business">("all");
+  const [activeTab, setActiveTab] = useState("view");
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Auto-switch to share tab if user visits /share-story
+  useEffect(() => {
+    if (location === "/share-story") {
+      setActiveTab("share");
+    }
+  }, [location]);
+
+  // Form setup for submission
+  const form = useForm<TestimonialFormData>({
+    resolver: zodResolver(testimonialSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      businessName: "",
+      city: "",
+      story: "",
+      userType: "customer",
+      canContact: false,
+    },
+  });
 
   const { data: allTestimonials = [], isLoading } = useQuery<Testimonial[]>({
     queryKey: ['/api/testimonials', { limit: 50, random: false }],
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  const submitTestimonialMutation = useMutation({
+    mutationFn: async (data: TestimonialFormData) => {
+      // Clean up empty strings to null for optional fields
+      const cleanedData = {
+        ...data,
+        email: data.email || undefined,
+        businessName: data.businessName || undefined,
+        city: data.city || undefined,
+      };
+      return apiRequest("POST", "/api/testimonials", cleanedData);
+    },
+    onSuccess: () => {
+      setIsSubmitted(true);
+      form.reset();
+      // Refresh testimonials list
+      queryClient.invalidateQueries({ queryKey: ['/api/testimonials'] });
+      // Switch to view tab to show new testimonial
+      setTimeout(() => {
+        setActiveTab("view");
+        setIsSubmitted(false);
+      }, 3000);
+      toast({
+        title: "Story Submitted!",
+        description: "Thank you for sharing your experience. Your story will appear shortly.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Submission Failed",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    },
   });
 
   const filteredTestimonials = allTestimonials.filter(testimonial => 
@@ -34,56 +126,6 @@ export default function TestimonialsPage() {
 
   const customerTestimonials = filteredTestimonials.filter(t => t.userType === "customer");
   const businessTestimonials = filteredTestimonials.filter(t => t.userType === "business");
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-white text-black">
-        <SEOHead seoData={{
-          title: "Success Stories & Testimonials | NextUpNearMe",
-          description: "Read real success stories from customers who discovered new businesses and business owners who grew with NextUpNearMe.",
-          canonical: "/testimonials"
-        }} />
-        <Header />
-        
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold text-black mb-4">
-              Success Stories
-            </h1>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Loading testimonials...
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 9 }, (_, i) => (
-              <Card key={i} className="border-2 border-gray-100">
-                <CardHeader>
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="w-10 h-10 bg-gray-200 animate-pulse rounded-full"></div>
-                    <div>
-                      <div className="h-4 bg-gray-200 animate-pulse rounded w-20"></div>
-                      <div className="h-3 bg-gray-200 animate-pulse rounded w-16 mt-1"></div>
-                    </div>
-                  </div>
-                  <div className="h-4 bg-gray-200 animate-pulse rounded w-24"></div>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-2">
-                    <div className="h-3 bg-gray-200 animate-pulse rounded"></div>
-                    <div className="h-3 bg-gray-200 animate-pulse rounded"></div>
-                    <div className="h-3 bg-gray-200 animate-pulse rounded w-3/4"></div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </main>
-        
-        <Footer />
-      </div>
-    );
-  }
 
   const testimonialCard = (testimonial: Testimonial, index: number, isCustomer: boolean) => (
     <Card 
@@ -143,16 +185,72 @@ export default function TestimonialsPage() {
     </Card>
   );
 
+  const onSubmit = (data: TestimonialFormData) => {
+    submitTestimonialMutation.mutate(data);
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-white text-black">
+        <SEOHead seoData={{
+          title: "Success Stories & Share Your Story | NextUpNearMe",
+          description: "Read real success stories from customers and business owners, or share your own experience with NextUpNearMe.",
+          canonical: "/testimonials"
+        }} />
+        <Header />
+        
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold text-black mb-4">
+              Success Stories
+            </h1>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              Loading testimonials...
+            </p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 9 }, (_, i) => (
+              <Card key={i} className="border-2 border-gray-100">
+                <CardHeader>
+                  <div className="flex items-center space-x-2 mb-2">
+                    <div className="w-10 h-10 bg-gray-200 animate-pulse rounded-full"></div>
+                    <div>
+                      <div className="h-4 bg-gray-200 animate-pulse rounded w-20"></div>
+                      <div className="h-3 bg-gray-200 animate-pulse rounded w-16 mt-1"></div>
+                    </div>
+                  </div>
+                  <div className="h-4 bg-gray-200 animate-pulse rounded w-24"></div>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-2">
+                    <div className="h-3 bg-gray-200 animate-pulse rounded"></div>
+                    <div className="h-3 bg-gray-200 animate-pulse rounded"></div>
+                    <div className="h-3 bg-gray-200 animate-pulse rounded w-3/4"></div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </main>
+        
+        <Footer />
+        <ScrollToTop />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-white text-black">
       <SEOHead seoData={{
-        title: "Success Stories & Testimonials | NextUpNearMe",
-        description: "Read real success stories from customers who discovered new businesses and business owners who grew with NextUpNearMe. See how our platform helps connect communities with new local experiences.",
+        title: "Success Stories & Share Your Story | NextUpNearMe", 
+        description: "Read real success stories from customers and business owners, or share your own experience with NextUpNearMe.",
         canonical: "/testimonials"
       }} />
       <Header />
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        {/* Main Header */}
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-black mb-4" data-testid="page-title">
             Success Stories
@@ -160,138 +258,400 @@ export default function TestimonialsPage() {
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
             Real experiences from customers who discovered amazing new businesses and business owners who grew their community with NextUpNearMe
           </p>
-          
-          <div className="flex items-center justify-center text-sm text-gray-500 mb-8">
-            <span className="font-medium">{allTestimonials.length}</span>
-            <span className="ml-1">success stories shared</span>
-          </div>
         </div>
 
-        <Tabs value={activeFilter} onValueChange={(value: string) => setActiveFilter(value as "all" | "customer" | "business")} className="mb-8">
-          <TabsList className="grid w-full max-w-md mx-auto grid-cols-3">
-            <TabsTrigger value="all" data-testid="filter-all">
-              <Filter className="w-4 h-4 mr-2" />
-              All Stories ({allTestimonials.length})
+        {/* Main Tabs - View Stories vs Share Story */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full max-w-md mx-auto grid-cols-2 mb-8">
+            <TabsTrigger value="view" data-testid="tab-view-stories">
+              <Quote className="w-4 h-4 mr-2" />
+              Read Stories ({allTestimonials.length})
             </TabsTrigger>
-            <TabsTrigger value="customer" data-testid="filter-customer">
-              <Users className="w-4 h-4 mr-2" />
-              Customers ({customerTestimonials.length})
-            </TabsTrigger>
-            <TabsTrigger value="business" data-testid="filter-business">
-              <Building className="w-4 h-4 mr-2" />
-              Businesses ({businessTestimonials.length})
+            <TabsTrigger value="share" data-testid="tab-share-story">
+              <MessageCircle className="w-4 h-4 mr-2" />
+              Share Your Story
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="all" className="mt-8">
-            {filteredTestimonials.length === 0 ? (
-              <div className="text-center py-12">
-                <p className="text-gray-500 mb-4">No testimonials found.</p>
-                <Button asChild>
-                  <a href="/share-story">Be the first to share your story</a>
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-12">
-                {/* Customer Stories */}
-                {customerTestimonials.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-center mb-8">
-                      <div className="flex items-center space-x-2">
-                        <Users className="text-blue-600" size={24} />
-                        <h2 className="text-2xl font-bold text-black">Customer Discoveries</h2>
-                        <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
-                          {customerTestimonials.length} stories
-                        </Badge>
-                      </div>
+          {/* View Stories Tab */}
+          <TabsContent value="view">
+            <div className="mb-8">
+              <Tabs value={activeFilter} onValueChange={(value: string) => setActiveFilter(value as "all" | "customer" | "business")}>
+                <TabsList className="grid w-full max-w-lg mx-auto grid-cols-3">
+                  <TabsTrigger value="all" data-testid="filter-all">
+                    <Filter className="w-4 h-4 mr-2" />
+                    All ({allTestimonials.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="customer" data-testid="filter-customer">
+                    <Users className="w-4 h-4 mr-2" />
+                    Customers ({customerTestimonials.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="business" data-testid="filter-business">
+                    <Building className="w-4 h-4 mr-2" />
+                    Businesses ({businessTestimonials.length})
+                  </TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="all" className="mt-8">
+                  {filteredTestimonials.length === 0 ? (
+                    <div className="text-center py-12">
+                      <p className="text-gray-500 mb-4">No testimonials found.</p>
+                      <Button onClick={() => setActiveTab("share")}>
+                        Be the first to share your story
+                      </Button>
                     </div>
-                    
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                  ) : (
+                    <div className="space-y-12">
+                      {/* Customer Stories */}
+                      {customerTestimonials.length > 0 && (
+                        <div>
+                          <div className="flex items-center justify-center mb-8">
+                            <div className="flex items-center space-x-2">
+                              <Users className="text-blue-600" size={24} />
+                              <h2 className="text-2xl font-bold text-black">Customer Discoveries</h2>
+                              <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200">
+                                {customerTestimonials.length} stories
+                              </Badge>
+                            </div>
+                          </div>
+                          
+                          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                            {customerTestimonials.map((testimonial, index) => 
+                              testimonialCard(testimonial, index, true)
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Business Stories */}
+                      {businessTestimonials.length > 0 && (
+                        <div>
+                          <div className="flex items-center justify-center mb-8">
+                            <div className="flex items-center space-x-2">
+                              <Building className="text-green-600" size={24} />
+                              <h2 className="text-2xl font-bold text-black">Business Success</h2>
+                              <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
+                                {businessTestimonials.length} stories
+                              </Badge>
+                            </div>
+                          </div>
+                          
+                          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {businessTestimonials.map((testimonial, index) => 
+                              testimonialCard(testimonial, index, false)
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </TabsContent>
+
+                <TabsContent value="customer" className="mt-8">
+                  {customerTestimonials.length === 0 ? (
+                    <div className="text-center py-12">
+                      <p className="text-gray-500 mb-4">No customer stories yet.</p>
+                      <Button onClick={() => setActiveTab("share")}>
+                        Share your discovery story
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {customerTestimonials.map((testimonial, index) => 
                         testimonialCard(testimonial, index, true)
                       )}
                     </div>
-                  </div>
-                )}
+                  )}
+                </TabsContent>
 
-                {/* Business Stories */}
-                {businessTestimonials.length > 0 && (
-                  <div>
-                    <div className="flex items-center justify-center mb-8">
-                      <div className="flex items-center space-x-2">
-                        <Building className="text-green-600" size={24} />
-                        <h2 className="text-2xl font-bold text-black">Business Success</h2>
-                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200">
-                          {businessTestimonials.length} stories
-                        </Badge>
-                      </div>
+                <TabsContent value="business" className="mt-8">
+                  {businessTestimonials.length === 0 ? (
+                    <div className="text-center py-12">
+                      <p className="text-gray-500 mb-4">No business stories yet.</p>
+                      <Button onClick={() => setActiveTab("share")}>
+                        Share your success story
+                      </Button>
                     </div>
-                    
+                  ) : (
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                       {businessTestimonials.map((testimonial, index) => 
                         testimonialCard(testimonial, index, false)
                       )}
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
+                  )}
+                </TabsContent>
+              </Tabs>
+            </div>
           </TabsContent>
 
-          <TabsContent value="customer" className="mt-8">
-            {customerTestimonials.length === 0 ? (
-              <div className="text-center py-12">
-                <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500 mb-4">No customer stories yet.</p>
-                <Button asChild>
-                  <a href="/share-story">Share your discovery story</a>
-                </Button>
+          {/* Share Story Tab */}
+          <TabsContent value="share">
+            <div className="max-w-4xl mx-auto">
+              {/* Hero Section */}
+              <div className="text-center mb-12 py-16 bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl text-white">
+                <Heart className="w-16 h-16 mx-auto mb-6 text-num-teal" />
+                <h2 className="text-3xl md:text-4xl font-bold mb-4">
+                  Share Your Success Story
+                </h2>
+                <p className="text-xl max-w-2xl mx-auto leading-relaxed">
+                  Whether you discovered an amazing new business through NextUpNearMe or you're a business owner who found success on our platform, we'd love to hear your story.
+                </p>
               </div>
-            ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {customerTestimonials.map((testimonial, index) => 
-                  testimonialCard(testimonial, index, true)
-                )}
-              </div>
-            )}
-          </TabsContent>
 
-          <TabsContent value="business" className="mt-8">
-            {businessTestimonials.length === 0 ? (
-              <div className="text-center py-12">
-                <Building className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <p className="text-gray-500 mb-4">No business success stories yet.</p>
-                <Button asChild>
-                  <a href="/share-story">Share your business success</a>
-                </Button>
-              </div>
-            ) : (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {businessTestimonials.map((testimonial, index) => 
-                  testimonialCard(testimonial, index, false)
-                )}
-              </div>
-            )}
+              {isSubmitted ? (
+                <Card className="max-w-2xl mx-auto border-green-200 bg-green-50">
+                  <CardHeader className="text-center">
+                    <CheckCircle className="w-16 h-16 mx-auto text-green-600 mb-4" />
+                    <h3 className="text-2xl font-bold text-green-800">Thank You!</h3>
+                    <p className="text-green-700">
+                      Your story has been submitted successfully. We'll review it and it will appear on our success stories page soon.
+                    </p>
+                  </CardHeader>
+                </Card>
+              ) : (
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                    {/* User Type Selection */}
+                    <Card>
+                      <CardHeader>
+                        <h3 className="text-xl font-semibold">Tell us about yourself</h3>
+                      </CardHeader>
+                      <CardContent>
+                        <FormField
+                          control={form.control}
+                          name="userType"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>I am a...</FormLabel>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div 
+                                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                                    field.value === "customer" 
+                                      ? "border-blue-500 bg-blue-50" 
+                                      : "border-gray-200 hover:border-blue-300"
+                                  }`}
+                                  onClick={() => field.onChange("customer")}
+                                  data-testid="user-type-customer"
+                                >
+                                  <div className="flex items-center space-x-3">
+                                    <Users className="text-blue-600" size={24} />
+                                    <div>
+                                      <h4 className="font-semibold text-black">Customer</h4>
+                                      <p className="text-sm text-gray-600">I discovered a great new business</p>
+                                    </div>
+                                  </div>
+                                </div>
+                                
+                                <div 
+                                  className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                                    field.value === "business" 
+                                      ? "border-green-500 bg-green-50" 
+                                      : "border-gray-200 hover:border-green-300"
+                                  }`}
+                                  onClick={() => field.onChange("business")}
+                                  data-testid="user-type-business"
+                                >
+                                  <div className="flex items-center space-x-3">
+                                    <Building className="text-green-600" size={24} />
+                                    <div>
+                                      <h4 className="font-semibold text-black">Business Owner</h4>
+                                      <p className="text-sm text-gray-600">I found success with NextUpNearMe</p>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </CardContent>
+                    </Card>
+
+                    {/* Personal Information */}
+                    <Card>
+                      <CardHeader>
+                        <h3 className="text-xl font-semibold">Your Information</h3>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <FormField
+                            control={form.control}
+                            name="name"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Your Name *</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    {...field} 
+                                    placeholder="John Doe"
+                                    data-testid="input-name"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={form.control}
+                            name="city"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>City (Optional)</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    {...field} 
+                                    placeholder="Atlanta, GA"
+                                    data-testid="input-city"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <FormField
+                            control={form.control}
+                            name="email"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Email (Optional)</FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    {...field} 
+                                    type="email" 
+                                    placeholder="john@example.com"
+                                    data-testid="input-email"
+                                  />
+                                </FormControl>
+                                <FormDescription>
+                                  We may reach out to feature your story
+                                </FormDescription>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={form.control}
+                            name="businessName"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>
+                                  {form.watch("userType") === "customer" 
+                                    ? "Business You Found (Optional)" 
+                                    : "Your Business Name (Optional)"
+                                  }
+                                </FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    {...field} 
+                                    placeholder={
+                                      form.watch("userType") === "customer"
+                                        ? "Amazing Local Cafe"
+                                        : "Your Business Name"
+                                    }
+                                    data-testid="input-business-name"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Story */}
+                    <Card>
+                      <CardHeader>
+                        <h3 className="text-xl font-semibold">Your Story</h3>
+                        <p className="text-gray-600">
+                          {form.watch("userType") === "customer"
+                            ? "Tell us about your experience discovering a new business through NextUpNearMe"
+                            : "Share how NextUpNearMe helped your business succeed"
+                          }
+                        </p>
+                      </CardHeader>
+                      <CardContent>
+                        <FormField
+                          control={form.control}
+                          name="story"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Your Experience *</FormLabel>
+                              <FormControl>
+                                <Textarea 
+                                  {...field} 
+                                  rows={6}
+                                  placeholder={
+                                    form.watch("userType") === "customer"
+                                      ? "I discovered this amazing coffee shop through NextUpNearMe before it even opened. The owner was so excited to meet early customers, and now it's become my regular spot..."
+                                      : "NextUpNearMe helped us connect with our community before we even opened our doors. We had 50 customers sign up for updates, and our opening day was incredible..."
+                                  }
+                                  className="resize-none"
+                                  data-testid="textarea-story"
+                                />
+                              </FormControl>
+                              <FormDescription>
+                                Minimum 50 characters. Share what made your experience special!
+                              </FormDescription>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </CardContent>
+                    </Card>
+
+                    {/* Submit */}
+                    <Card>
+                      <CardContent className="pt-6">
+                        <FormField
+                          control={form.control}
+                          name="canContact"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0 mb-6">
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                  data-testid="checkbox-can-contact"
+                                />
+                              </FormControl>
+                              <div className="space-y-1 leading-none">
+                                <FormLabel>
+                                  I'm open to being contacted about my story
+                                </FormLabel>
+                                <FormDescription>
+                                  We may reach out to feature your story in our marketing materials or newsletter
+                                </FormDescription>
+                              </div>
+                            </FormItem>
+                          )}
+                        />
+
+                        <Button 
+                          type="submit" 
+                          className="w-full bg-num-teal hover:bg-num-teal/90"
+                          disabled={submitTestimonialMutation.isPending}
+                          data-testid="button-submit-story"
+                        >
+                          {submitTestimonialMutation.isPending ? "Submitting..." : "Share Your Story"}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </form>
+                </Form>
+              )}
+            </div>
           </TabsContent>
         </Tabs>
-
-        {/* Call to Action */}
-        <div className="text-center mt-16 bg-gray-50 rounded-lg p-8">
-          <h3 className="text-2xl font-bold text-black mb-4">
-            Share Your Success Story
-          </h3>
-          <p className="text-gray-600 mb-6 max-w-2xl mx-auto">
-            Whether you're a customer who discovered an amazing new business or a business owner who grew with NextUpNearMe, we'd love to hear from you.
-          </p>
-          <Button asChild size="lg">
-            <a href="/share-story" data-testid="button-share-story">
-              Tell Your Story
-            </a>
-          </Button>
-        </div>
       </main>
       
       <Footer />
+      <ScrollToTop />
     </div>
   );
 }
