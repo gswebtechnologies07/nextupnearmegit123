@@ -1945,6 +1945,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await sendContactFormConfirmationEmail(name, email, subject);
       
       console.log(`Contact form submission: ${name} (${email}) - ${subject}`);
+      console.log(`[DEBUG] Contact form email details:`, { name, email, subject, message: message.substring(0, 100) });
       
       res.status(201).json({ 
         message: 'Message sent successfully',
