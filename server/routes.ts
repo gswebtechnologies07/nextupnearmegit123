@@ -226,27 +226,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Stripe webhook for payment completion
   app.post("/api/stripe-webhook", express.raw({ type: 'application/json' }), async (req, res) => {
+    console.log('[STRIPE WEBHOOK] Received webhook request');
+    
+    if (!process.env.STRIPE_WEBHOOK_SECRET) {
+      console.error('[STRIPE WEBHOOK] STRIPE_WEBHOOK_SECRET not configured');
+      return res.status(500).send('Webhook not configured');
+    }
+    
     const sig = req.headers['stripe-signature'];
     let event;
     
     try {
       event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
+      console.log('[STRIPE WEBHOOK] Signature verified successfully');
     } catch (err: any) {
-      console.error('Webhook signature verification failed:', err.message);
+      console.error('[STRIPE WEBHOOK] Signature verification failed:', err.message);
       return res.status(400).send(`Webhook Error: ${err.message}`);
     }
     
     // Handle the payment_intent.succeeded event
     if (event.type === 'payment_intent.succeeded') {
       const paymentIntent = event.data.object;
+      console.log('[STRIPE WEBHOOK] Processing payment_intent.succeeded:', paymentIntent.id);
+      
       const { businessId, tier } = paymentIntent.metadata;
+      console.log('[STRIPE WEBHOOK] Business metadata:', { businessId, tier });
       
       try {
         // Update business tier
         const updatedBusiness = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
         
         if (updatedBusiness) {
-          console.log(`Business ${businessId} upgraded to ${tier}`);
+          console.log(`[STRIPE WEBHOOK] Business ${businessId} upgraded to ${tier}`);
           
           // Send confirmation email based on tier
           if (tier === 'tier2') {
@@ -281,11 +292,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           );
         }
       } catch (error) {
-        console.error('Error processing payment webhook:', error);
+        console.error('[STRIPE WEBHOOK] Error processing payment:', error);
         return res.status(500).send('Error processing payment');
       }
+    } else {
+      console.log('[STRIPE WEBHOOK] Unhandled event type:', event.type);
     }
     
+    console.log('[STRIPE WEBHOOK] Webhook processed successfully');
     res.json({ received: true });
   });
 
