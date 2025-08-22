@@ -1,80 +1,26 @@
-# Quick Account Access - NextUpNearMe
+# Admin Console Quick Access
 
-## Admin Console Access
+## Testing the Fix
 
-### Current Admin Credentials
-Access the admin console at: `/admin`
+The admin authentication issue has been resolved by updating the API request functions to automatically include admin tokens. Here's how to test:
 
-**Option 1:**
-- Username: `admin`  
-- Password: `admin123`
+### Step 1: Access Admin Console
+1. Go to: https://nextupnearme.com/admin/login
+2. Login with: `nextupnearme` / `NextUp2024!`
 
-**Option 2:**
-- Username: `nextupnearme`
-- Password: `NextUp2024!`
+### Step 2: Test Company Information Update
+1. Navigate to "Company Information" tab
+2. Try saving any changes - should work without 401 error
+3. All admin functions should now work properly
 
-### Admin Features Available:
-- Business listings management
-- User account oversight
-- Static content management
-- Analytics and reporting
-- City launch management
-- Featured business controls
+### What Was Fixed
+- Updated `client/src/lib/queryClient.ts` to automatically include `Authorization: Bearer {admin_token}` headers
+- All admin API calls now authenticate properly
+- Both POST requests (apiRequest) and GET requests (query function) include admin tokens
 
----
+### If Issues Persist
+1. Clear browser cache and localStorage
+2. Log out and log back in to refresh the admin token
+3. Check browser console for any remaining authentication errors
 
-## Business Dashboard Access
-
-### Pre-configured Business Accounts
-Access business dashboard at: `/business/dashboard`
-
-**Tier 3 (Featured) Business Accounts:**
-
-1. **Joe's Pizza**
-   - Email: `joe@joespizza.com`
-   - Password: `business123`
-   - Business ID: `1`
-
-2. **Sweat Society**  
-   - Email: `sarah@sweatsociety.com`
-   - Password: `business123`
-   - Business ID: `2`
-
-3. **Brew & Bites Café**
-   - Email: `mike@brewandbites.com` 
-   - Password: `business123`
-   - Business ID: `3`
-
-### Business Dashboard Features (Tier 3 Only):
-- View analytics and performance metrics
-- Update business information
-- Manage photos and content
-- View customer engagement data
-- Access to premium features
-
----
-
-## Quick Login URLs
-
-- **Admin Console:** `yoursite.com/admin`
-- **Business Login:** `yoursite.com/business/login`
-- **Business Dashboard:** `yoursite.com/business/dashboard`
-
----
-
-## Creating New Accounts
-
-### New Admin Account:
-Currently hardcoded in `server/routes.ts` and `server/routes/admin.ts`. To add new admin:
-1. Update `ADMIN_CREDENTIALS` object
-2. Add email to `ADMIN_EMAILS` object
-
-### New Business Account:
-1. Submit business through `/list-business` form
-2. Set tier to "tier3" for dashboard access
-3. System auto-creates login credentials
-4. Business password defaults to "business123"
-
----
-
-*Last Updated: August 20, 2025*
+The fix ensures all admin routes automatically receive proper authentication headers without manual configuration for each API call.
