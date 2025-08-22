@@ -103,6 +103,7 @@ const FALLBACK_POPULAR_CITIES = [
   { name: "Colorado Springs", state: "CO", country: "USA" },
   { name: "Raleigh", state: "NC", country: "USA" },
   { name: "Miami", state: "FL", country: "USA" },
+  { name: "Atlanta", state: "GA", country: "USA" },
   { name: "Virginia Beach", state: "VA", country: "USA" },
   { name: "Omaha", state: "NE", country: "USA" },
   { name: "Oakland", state: "CA", country: "USA" },
