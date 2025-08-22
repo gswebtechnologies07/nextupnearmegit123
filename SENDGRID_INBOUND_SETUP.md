@@ -5,18 +5,30 @@ SendGrid Inbound Parse allows NextUpNearMe to receive emails sent to your domain
 
 ## 🚀 Quick Setup Guide
 
-### Step 1: DNS Configuration (GoDaddy)
+### Step 1: Resolve DNS Conflicts
 
-Add this MX record to your `nextupnearme.com` DNS:
+**Issue**: Your domain has both MailerSend and SendGrid DNS records, causing conflicts.
 
-**New MX Record:**
+**Solution**: Update the conflicting CNAME records in GoDaddy:
+
+**Update These Records:**
+1. **Delete or Update**: `em5423.nextupnearme.com` → Change to use SendGrid value
+2. **Delete or Update**: `s1._domainkey.nextupnearme.com` → Change to use SendGrid value  
+3. **Delete or Update**: `s2._domainkey.nextupnearme.com` → Change to use SendGrid value
+
+**Use SendGrid Values Instead:**
+From your SendGrid error messages, use these exact values:
+- `em5423.nextupnearme.com` → `u55392008.wl009.sendgrid.net`
+- `s1._domainkey.nextupnearme.com` → `s1.domainkey.u55392008.wl009.sendgrid.net`  
+- `s2._domainkey.nextupnearme.com` → `s2.domainkey.u55392008.wl009.sendgrid.net`
+
+### Step 2: Keep Your MX Record
+
+Your MX record is correct:
 - **Type**: `MX`
-- **Host**: `email` (this creates email.nextupnearme.com)
-- **Points to**: `mx.sendgrid.net.` (note the trailing dot)
+- **Host**: `parse` 
+- **Points to**: `mx.sendgrid.net.`
 - **Priority**: `10`
-- **TTL**: `600` (or default)
-
-**Important:** Use the subdomain `email` instead of your main domain to avoid disrupting normal email delivery.
 
 ### Step 2: SendGrid Dashboard Configuration
 
