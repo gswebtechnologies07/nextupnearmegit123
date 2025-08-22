@@ -194,10 +194,21 @@ export default function UpgradePayment() {
         <Card className="w-full max-w-md">
           <CardContent className="p-6 text-center">
             <p className="text-red-600 mb-4">Payment setup failed</p>
-            <Button onClick={() => setLocation('/')} variant="outline">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Return Home
-            </Button>
+            <p className="text-sm text-gray-600 mb-4">
+              Client Secret: {clientSecret ? 'Present' : 'Missing'}<br/>
+              Business: {business ? business.name : 'Missing'}<br/>
+              Business ID: {businessId}<br/>
+              Tier: {tier}
+            </p>
+            <div className="space-y-2">
+              <Button onClick={() => window.location.reload()} className="w-full">
+                Try Again
+              </Button>
+              <Button onClick={() => setLocation('/')} variant="outline" className="w-full">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Return Home
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
