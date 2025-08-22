@@ -3043,32 +3043,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     let event;
     try {
-      event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET || 'whsec_test');
+      // In development, skip signature verification for testing
+      if (process.env.NODE_ENV === 'development' && !process.env.STRIPE_WEBHOOK_SECRET) {
+        console.log('Development mode: Skipping webhook signature verification');
+        event = JSON.parse(req.body.toString());
+      } else {
+        event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
+      }
     } catch (err: any) {
       console.error('Webhook signature verification failed:', err.message);
       return res.status(400).send(`Webhook Error: ${err.message}`);
     }
     
+    console.log(`Received Stripe webhook: ${event.type}`);
+    
     if (event.type === 'payment_intent.succeeded') {
       const paymentIntent = event.data.object as Stripe.PaymentIntent;
       const { businessId, tier } = paymentIntent.metadata;
+      
+      console.log(`Processing successful payment for business ${businessId}, upgrading to ${tier}`);
       
       try {
         // Upgrade business tier
         const business = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
         
         if (business) {
-          console.log(`Successfully upgraded business ${businessId} to ${tier}`);
+          console.log(`✅ Successfully upgraded business ${businessId} to ${tier}`);
           
           // Send confirmation email
           if (business.ownerEmail) {
             const tierName = tier === 'tier2' ? 'Enhanced' : 'Featured';
-            await sendBusinessAccountCreatedEmail(
-              business.ownerEmail, 
-              business.name, 
-              tierName
-            );
+            try {
+              await sendBusinessAccountCreatedEmail(
+                business.ownerEmail, 
+                business.name, 
+                tierName
+              );
+              console.log(`Confirmation email sent to ${business.ownerEmail}`);
+            } catch (emailError) {
+              console.error('Failed to send confirmation email:', emailError);
+            }
           }
+        } else {
+          console.error(`❌ Failed to upgrade business ${businessId} - business not found`);
         }
       } catch (error) {
         console.error('Error processing successful payment:', error);
@@ -3076,6 +3093,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     res.json({ received: true });
+  });
+
+  // Test endpoint to simulate successful payment (development only)
+  app.post('/api/test-payment-success', async (req, res) => {
+    if (process.env.NODE_ENV !== 'development') {
+      return res.status(403).json({ message: 'This endpoint is only available in development' });
+    }
+    
+    const { businessId, tier } = req.body;
+    
+    if (!businessId || !tier) {
+      return res.status(400).json({ message: 'businessId and tier are required' });
+    }
+    
+    console.log(`🧪 TEST: Simulating successful payment for business ${businessId}, upgrading to ${tier}`);
+    
+    try {
+      const business = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
+      
+      if (business) {
+        console.log(`✅ TEST: Successfully upgraded business ${businessId} to ${tier}`);
+        res.json({ 
+          success: true, 
+          message: `Business upgraded to ${tier}`,
+          business: {
+            id: business.id,
+            name: business.name,
+            tier: business.tier
+          }
+        });
+      } else {
+        console.error(`❌ TEST: Failed to upgrade business ${businessId} - business not found`);
+        res.status(404).json({ message: 'Business not found' });
+      }
+    } catch (error) {
+      console.error('TEST: Error processing payment:', error);
+      res.status(500).json({ message: 'Failed to process payment upgrade' });
+    }
   });
   
   // Check payment status
