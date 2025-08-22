@@ -118,16 +118,26 @@ export default function UpgradePayment() {
     // Fetch business details and create payment intent
     const initializePayment = async () => {
       try {
+        console.log('Initializing payment for business:', businessId, 'tier:', tier);
+        
         // First get business details
         const businessRes = await fetch(`/api/businesses/${businessId}`);
+        console.log('Business fetch response status:', businessRes.status);
+        
         if (!businessRes.ok) {
-          throw new Error('Business not found');
+          const errorText = await businessRes.text();
+          console.error('Business fetch error:', errorText);
+          throw new Error(`Business not found: ${errorText}`);
         }
+        
         const businessData = await businessRes.json();
+        console.log('Business data loaded:', businessData.name);
         setBusiness(businessData);
 
         // Create payment intent
         const amount = tier === 'tier2' ? 9.99 : 29.99;
+        console.log('Creating payment intent for amount:', amount);
+        
         const paymentRes = await fetch('/api/create-payment-intent', {
           method: 'POST',
           headers: {
@@ -140,20 +150,25 @@ export default function UpgradePayment() {
           }),
         });
 
+        console.log('Payment intent response status:', paymentRes.status);
+        
         if (!paymentRes.ok) {
-          throw new Error('Failed to create payment intent');
+          const errorText = await paymentRes.text();
+          console.error('Payment intent error:', errorText);
+          throw new Error(`Failed to create payment intent: ${errorText}`);
         }
 
         const data = await paymentRes.json();
+        console.log('Payment intent created successfully, client secret length:', data.clientSecret?.length);
         setClientSecret(data.clientSecret);
       } catch (error) {
         console.error('Payment initialization error:', error);
         toast({
           title: "Payment Error",
-          description: "Failed to initialize payment. Please try again.",
+          description: `Failed to initialize payment: ${error.message}`,
           variant: "destructive",
         });
-        setLocation('/');
+        // Don't redirect immediately, let user try again
       } finally {
         setIsLoading(false);
       }
