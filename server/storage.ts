@@ -22,7 +22,9 @@ import {
   type CategoryStats,
   type InsertCategoryStats,
   type EmailSettings,
-  type InsertEmailSettings
+  type InsertEmailSettings,
+  type InboundEmail,
+  type InsertInboundEmail
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -42,7 +44,8 @@ import {
   users,
   paymentIntents,
   pricingConfig,
-  emailSettings
+  emailSettings,
+  inboundEmails
 } from "@shared/schema";
 
 export interface IStorage {

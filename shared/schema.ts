@@ -319,6 +319,29 @@ export const emailSettings = pgTable("email_settings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Inbound emails table for inbox functionality
+export const inboundEmails = pgTable("inbound_emails", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  messageId: text("message_id").unique(),
+  fromEmail: text("from_email").notNull(),
+  fromName: text("from_name"),
+  toEmail: text("to_email").notNull(),
+  subject: text("subject").notNull(),
+  textContent: text("text_content"),
+  htmlContent: text("html_content"),
+  attachments: text("attachments").array(),
+  isRead: boolean("is_read").default(false),
+  isReplied: boolean("is_replied").default(false),
+  priority: text("priority").default("normal"), // normal, high, urgent
+  tags: text("tags").array(),
+  receivedAt: timestamp("received_at").defaultNow(),
+  readAt: timestamp("read_at"),
+  repliedAt: timestamp("replied_at"),
+});
+
+export type InboundEmail = typeof inboundEmails.$inferSelect;
+export type InsertInboundEmail = typeof inboundEmails.$inferInsert;
+
 // Email template management
 export const emailTemplates = pgTable("email_templates", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
