@@ -25,7 +25,6 @@ import {
 
 const emailSettingsSchema = z.object({
   fromEmail: z.string().email('Please enter a valid email address'),
-  inboundEmail: z.string().email('Please enter a valid email address'),
 });
 
 type EmailSettingsForm = z.infer<typeof emailSettingsSchema>;
@@ -51,7 +50,6 @@ export default function SimpleEmailSettings() {
     resolver: zodResolver(emailSettingsSchema),
     defaultValues: {
       fromEmail: 'hello@nextupnearme.com',
-      inboundEmail: 'contact@nextupnearme.com',
     },
   });
 
@@ -60,7 +58,6 @@ export default function SimpleEmailSettings() {
     if (emailSettings) {
       form.reset({
         fromEmail: emailSettings.fromEmail,
-        inboundEmail: emailSettings.inboundEmail,
       });
     }
   }, [emailSettings, form]);
@@ -96,7 +93,6 @@ export default function SimpleEmailSettings() {
     if (emailSettings) {
       form.reset({
         fromEmail: emailSettings.fromEmail,
-        inboundEmail: emailSettings.inboundEmail,
       });
     }
     setIsEditing(false);
@@ -128,7 +124,7 @@ export default function SimpleEmailSettings() {
               Email Settings
             </CardTitle>
             <CardDescription>
-              Configure your outbound and inbound email addresses
+              Configure your outbound email address. Contact forms use contact@nextupnearme.com automatically.
             </CardDescription>
           </div>
           {!isEditing && (
@@ -170,20 +166,17 @@ export default function SimpleEmailSettings() {
           <div className="space-y-2">
             <Label htmlFor="inboundEmail" className="flex items-center gap-2">
               <MessageSquare className="w-4 h-4" />
-              Inbound Email Address
+              Contact Form Email (Fixed)
             </Label>
             <Input
               id="inboundEmail"
-              {...form.register('inboundEmail')}
-              disabled={!isEditing}
+              value="contact@nextupnearme.com"
+              disabled={true}
               placeholder="contact@nextupnearme.com"
               data-testid="input-inbound-email"
             />
-            {form.formState.errors.inboundEmail && (
-              <p className="text-sm text-red-600">{form.formState.errors.inboundEmail.message}</p>
-            )}
             <p className="text-xs text-gray-500">
-              All external emails and inquiries will go to this address
+              All inquiries come through the website contact form only
             </p>
           </div>
         </div>
