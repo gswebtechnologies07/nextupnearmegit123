@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
-import { SimpleTest } from './simple-test';
+
 import { useToast } from '@/hooks/use-toast';
 import {
   Card,
@@ -273,18 +273,7 @@ export default function UnifiedStatisticsManagement() {
         </p>
       </div>
       
-      <SimpleTest />
-      
-      {/* Inline test to rule out component issues */}
-      <div className="bg-blue-100 p-4 mb-4 border-2 border-blue-500 rounded">
-        <h3 className="font-bold text-black mb-2">Inline Button Test</h3>
-        <button 
-          onClick={() => alert('Inline button works!')}
-          className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-bold"
-        >
-          INLINE TEST - Click Me!
-        </button>
-      </div>
+
 
       <Tabs defaultValue="platform" className="w-full">
         <TabsList className="grid w-full grid-cols-6">
@@ -381,17 +370,17 @@ export default function UnifiedStatisticsManagement() {
                           )}
                           
                           <div className="flex items-center gap-2">
-                            <Label className="text-xs">Auto</Label>
-                            <Switch
-                              checked={stat.isManual}
-                              onCheckedChange={(isManual) => {
-                                console.log('Switch toggled:', stat.key, isManual);
-                                alert(`Switch toggled: ${stat.key} to ${isManual ? 'Manual' : 'Auto'}`);
-                                console.log('About to call mutation...');
-                                togglePlatformModeMutation.mutate({ key: stat.key, isManual });
+                            <Button
+                              size="sm"
+                              variant={stat.isManual ? "outline" : "default"}
+                              onClick={() => {
+                                console.log('Toggle button clicked:', stat.key, !stat.isManual);
+                                togglePlatformModeMutation.mutate({ key: stat.key, isManual: !stat.isManual });
                               }}
-                            />
-                            <Label className="text-xs">Manual</Label>
+                              data-testid={`toggle-${stat.key}`}
+                            >
+                              {stat.isManual ? "Switch to Auto" : "Switch to Manual"}
+                            </Button>
                           </div>
                         </div>
                       </div>
