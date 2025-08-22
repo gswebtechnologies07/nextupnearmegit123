@@ -145,17 +145,17 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden">
         <DialogHeader className="pb-6">
-          <div className="flex items-center justify-between">
-            <DialogTitle className="flex items-center gap-3">
-              <span>{business.name}</span>
+          <div className="flex items-center justify-between gap-4">
+            <DialogTitle className="flex items-center gap-3 flex-1 min-w-0">
+              <span className="truncate">{business.name}</span>
               <Badge className={getStatusColor(business.status)}>
                 {business.status.replace('_', ' ').toUpperCase()}
               </Badge>
               {getTierBadge(business.tier)}
             </DialogTitle>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3 flex-shrink-0">
               {!isEditing ? (
                 <Button
                   variant="outline"
@@ -167,7 +167,7 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                   Edit
                 </Button>
               ) : (
-                <>
+                <div className="flex items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
@@ -186,7 +186,7 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                     <Save className="w-4 h-4 mr-2" />
                     Save
                   </Button>
-                </>
+                </div>
               )}
             </div>
           </div>
@@ -200,41 +200,50 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                 <CardTitle className="text-lg">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-3">
                   <Button
                     size="sm"
+                    variant={business.status === 'approved' ? 'default' : 'outline'}
+                    disabled={business.status === 'approved'}
                     onClick={() => handleStatusChange('approved', 'Admin approved')}
                     data-testid="quick-approve"
+                    className={business.status === 'approved' ? 'bg-green-600 hover:bg-green-600 opacity-75' : ''}
                   >
                     <CheckCircle className="w-4 h-4 mr-2" />
-                    Approve
+                    {business.status === 'approved' ? 'Approved' : 'Approve'}
                   </Button>
                   <Button
                     size="sm"
-                    variant="destructive"
+                    variant={business.status === 'rejected' ? 'destructive' : 'outline'}
+                    disabled={business.status === 'rejected'}
                     onClick={() => handleStatusChange('rejected', 'Admin rejected')}
                     data-testid="quick-reject"
+                    className={business.status === 'rejected' ? 'opacity-75' : ''}
                   >
                     <XCircle className="w-4 h-4 mr-2" />
-                    Reject
+                    {business.status === 'rejected' ? 'Rejected' : 'Reject'}
                   </Button>
                   <Button
                     size="sm"
-                    variant="outline"
+                    variant={business.status === 'featured' ? 'default' : 'outline'}
+                    disabled={business.status === 'featured'}
                     onClick={() => handleStatusChange('featured', 'Admin featured')}
                     data-testid="quick-feature"
+                    className={business.status === 'featured' ? 'bg-purple-600 hover:bg-purple-600 opacity-75' : ''}
                   >
                     <Star className="w-4 h-4 mr-2" />
-                    Feature
+                    {business.status === 'featured' ? 'Featured' : 'Feature'}
                   </Button>
                   <Button
                     size="sm"
-                    variant="outline"
+                    variant={business.status === 'flagged' ? 'destructive' : 'outline'}
+                    disabled={business.status === 'flagged'}
                     onClick={() => handleStatusChange('flagged', 'Admin flagged for review')}
                     data-testid="quick-flag"
+                    className={business.status === 'flagged' ? 'opacity-75' : ''}
                   >
                     <Flag className="w-4 h-4 mr-2" />
-                    Flag
+                    {business.status === 'flagged' ? 'Flagged' : 'Flag'}
                   </Button>
                 </div>
               </CardContent>
@@ -254,8 +263,8 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                     <CardTitle className="text-lg">Basic Information</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="min-w-0">
                         <Label htmlFor="name">Business Name</Label>
                         {isEditing ? (
                           <Input
@@ -263,12 +272,13 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                             value={editedBusiness.name || ''}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, name: e.target.value })}
                             data-testid="input-business-name"
+                            className="w-full"
                           />
                         ) : (
-                          <p className="text-sm text-gray-600 mt-1">{business.name}</p>
+                          <p className="text-sm text-gray-600 mt-1 break-words">{business.name}</p>
                         )}
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <Label htmlFor="businessType">Business Type</Label>
                         {isEditing ? (
                           <Input
@@ -276,9 +286,10 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                             value={editedBusiness.businessType || ''}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, businessType: e.target.value })}
                             data-testid="input-business-type"
+                            className="w-full"
                           />
                         ) : (
-                          <p className="text-sm text-gray-600 mt-1">{business.businessType}</p>
+                          <p className="text-sm text-gray-600 mt-1 break-words">{business.businessType}</p>
                         )}
                       </div>
                     </div>
