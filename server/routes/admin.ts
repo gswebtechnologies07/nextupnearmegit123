@@ -1618,21 +1618,57 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 // Get payment statistics
 router.get('/payment-stats', async (req, res) => {
   try {
+    const { paymentIntents } = await import('@shared/schema');
     const days = parseInt(req.query.days as string) || 30;
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
 
-    // Get payment intents from Stripe for the specified period
-    const paymentIntents = await stripe.paymentIntents.list({
-      created: {
-        gte: Math.floor(startDate.getTime() / 1000),
-      },
-      limit: 100,
-    });
-
-    const transactions = paymentIntents.data.filter(pi => pi.metadata?.businessId);
+    let transactions: any[] = [];
     
-    // Calculate statistics
+    try {
+      // Get payment intents from Stripe for the specified period
+      const paymentIntents = await stripe.paymentIntents.list({
+        created: {
+          gte: Math.floor(startDate.getTime() / 1000),
+        },
+        limit: 100,
+      });
+
+      const stripeTransactions = paymentIntents.data
+        .filter(pi => pi.metadata?.businessId)
+        .map(pi => ({
+          id: pi.id,
+          amount: pi.amount,
+          status: pi.status,
+          created: pi.created,
+          metadata: pi.metadata,
+          source: 'stripe'
+        }));
+      
+      transactions = [...stripeTransactions];
+    } catch (stripeError) {
+      console.log('Stripe error, using database payments only:', stripeError.message);
+    }
+    
+    // Add database payment records (simulated payments)
+    try {
+      const dbPayments = await db.select().from(paymentIntents);
+      const dbTransactions = dbPayments.map(payment => ({
+        id: payment.id,
+        amount: payment.amount,
+        status: payment.status,
+        created: payment.created,
+        metadata: { tier: payment.tier, businessId: payment.businessId },
+        source: 'database'
+      }));
+      
+      console.log(`🔍 Found ${dbPayments.length} database payments, ${dbTransactions.filter(t => t.status === 'succeeded').length} successful`);
+      transactions = [...transactions, ...dbTransactions];
+    } catch (dbError) {
+      console.log('Database payment fetch error:', dbError.message);
+    }
+    
+    // Calculate statistics including both Stripe and simulated payments
     const totalRevenue = transactions
       .filter(t => t.status === 'succeeded')
       .reduce((sum, t) => sum + (t.amount / 100), 0);
@@ -1655,6 +1691,8 @@ router.get('/payment-stats', async (req, res) => {
     const averageTransactionValue = successfulTransactions.length > 0 
       ? successfulTransactions.reduce((sum, t) => sum + (t.amount / 100), 0) / successfulTransactions.length 
       : 0;
+
+    console.log(`💰 Payment Stats: Total Revenue: $${totalRevenue}, DB Payments: ${transactions.filter(t => t.source === 'database').length}, Stripe Payments: ${transactions.filter(t => t.source === 'stripe').length}`);
 
     res.json({
       totalRevenue,
