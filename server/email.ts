@@ -1,31 +1,17 @@
-import nodemailer from 'nodemailer';
+import sgMail from '@sendgrid/mail';
 
-// Gmail email configuration with debugging
-const gmailUser = process.env.GMAIL_USER;
-const gmailPass = process.env.GMAIL_APP_PASSWORD;
+// SendGrid email configuration
+const sendgridApiKey = process.env.SENDGRID_API_KEY;
 
-console.log('Gmail config check:', {
-  user: gmailUser ? 'SET' : 'NOT SET',
-  pass: gmailPass ? `SET (${gmailPass.length} chars)` : 'NOT SET'
+console.log('SendGrid config check:', {
+  apiKey: sendgridApiKey ? 'SET' : 'NOT SET'
 });
 
-if (!gmailUser || !gmailPass) {
-  console.warn("Gmail credentials not set - email functionality will be disabled");
+if (!sendgridApiKey) {
+  console.warn("SendGrid API key not set - email functionality will be disabled");
+} else {
+  sgMail.setApiKey(sendgridApiKey);
 }
-
-// Try different Gmail SMTP configurations
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 587,
-  secure: false,
-  auth: {
-    user: gmailUser,
-    pass: gmailPass,
-  },
-  tls: {
-    rejectUnauthorized: false
-  }
-});
 
 interface EmailParams {
   to: string;
@@ -37,32 +23,35 @@ interface EmailParams {
 
 export async function sendEmail(params: EmailParams): Promise<boolean> {
   try {
-    if (!gmailUser || !gmailPass) {
-      console.error('Gmail credentials are not configured - skipping email send');
+    if (!sendgridApiKey) {
+      console.error('SendGrid API key not configured - skipping email send');
       return false;
     }
     
     const mailOptions = {
-      from: `"NextUpNearMe" <${params.from}>`,
       to: params.to,
+      from: {
+        email: params.from,
+        name: "NextUpNearMe"
+      },
       subject: params.subject,
       text: params.text,
       html: params.html,
     };
     
-    await transporter.sendMail(mailOptions);
+    await sgMail.send(mailOptions);
     console.log(`Successfully sent email to ${params.to}: ${params.subject}`);
     return true;
   } catch (error) {
-    console.error('Gmail email error:', error);
+    console.error('SendGrid email error:', error);
     
-    // Check for common Gmail errors
+    // Check for common SendGrid errors
     if (error && typeof error === 'object') {
       const errorObj = error as any;
-      if (errorObj.code === 'EAUTH') {
-        console.log('Authentication failed. Please check your Gmail credentials and ensure 2FA + App Password are set up.');
-      } else if (errorObj.code === 'ECONNECTION') {
-        console.log('Connection failed. Please check your network and Gmail SMTP settings.');
+      if (errorObj.code === 403) {
+        console.log('SendGrid API key authentication failed. Please check your SENDGRID_API_KEY.');
+      } else if (errorObj.code === 401) {
+        console.log('SendGrid API key is invalid or expired.');
       }
     }
     
