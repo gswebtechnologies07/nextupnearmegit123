@@ -53,15 +53,18 @@ export default function ContactForm({ onSuccess, className = "", defaultInquiryT
       return apiRequest('POST', '/api/contact', contactData);
     },
     onSuccess: () => {
+      console.log('Contact form submission successful');
       toast({
         title: "Message Sent!",
         description: "Thank you for contacting us. We'll get back to you soon.",
+        variant: "default",
       });
       form.reset();
       setCaptchaVerified(false);
       onSuccess?.();
     },
     onError: (error) => {
+      console.error('Contact form submission error:', error);
       toast({
         title: "Message Failed",
         description: error.message || "There was an error sending your message. Please try again.",
@@ -71,7 +74,9 @@ export default function ContactForm({ onSuccess, className = "", defaultInquiryT
   });
 
   const onSubmit = (data: ContactFormData) => {
+    console.log('Form submit triggered with data:', data);
     if (!captchaVerified) {
+      console.log('Captcha not verified, showing error');
       toast({
         title: "Security Check Required",
         description: "Please complete the security check before sending your message.",
@@ -79,6 +84,7 @@ export default function ContactForm({ onSuccess, className = "", defaultInquiryT
       });
       return;
     }
+    console.log('Submitting contact form...');
     contactMutation.mutate(data);
   };
 
