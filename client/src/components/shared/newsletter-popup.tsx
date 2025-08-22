@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import CitySearch from "@/components/ui/city-search";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -22,6 +23,36 @@ const formSchema = insertMonthlyDigestSchema.extend({
 });
 
 type FormData = z.infer<typeof formSchema>;
+
+// City Search Wrapper Component for Form Integration
+function CitySearchWrapper({ 
+  value, 
+  onChange, 
+  placeholder, 
+  'data-testid': testId 
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  'data-testid'?: string;
+}) {
+  return (
+    <div className="city-search-wrapper">
+      <CitySearch
+        onCitySelect={(city) => {
+          const cityString = `${city.name}, ${city.state}`;
+          onChange(cityString);
+        }}
+        placeholder={placeholder}
+        showButton={false}
+        simpleMode={true}
+        noDefault={true}
+        className="w-full"
+        data-testid={testId}
+      />
+    </div>
+  );
+}
 
 interface NewsletterPopupProps {
   children: React.ReactNode;
@@ -172,62 +203,12 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
                   <FormItem>
                     <FormLabel>City *</FormLabel>
                     <FormControl>
-                      <div className="relative">
-                        <Input 
-                          placeholder="Enter your city (e.g., Atlanta, GA)" 
-                          {...field}
-                          data-testid="input-newsletter-city"
-                          autoComplete="address-level2"
-                          list="city-suggestions"
-                        />
-                        <datalist id="city-suggestions">
-                          <option value="New York, NY" />
-                          <option value="Los Angeles, CA" />
-                          <option value="Chicago, IL" />
-                          <option value="Houston, TX" />
-                          <option value="Phoenix, AZ" />
-                          <option value="Philadelphia, PA" />
-                          <option value="San Antonio, TX" />
-                          <option value="San Diego, CA" />
-                          <option value="Dallas, TX" />
-                          <option value="San Jose, CA" />
-                          <option value="Austin, TX" />
-                          <option value="Jacksonville, FL" />
-                          <option value="Fort Worth, TX" />
-                          <option value="Columbus, OH" />
-                          <option value="Charlotte, NC" />
-                          <option value="San Francisco, CA" />
-                          <option value="Indianapolis, IN" />
-                          <option value="Seattle, WA" />
-                          <option value="Denver, CO" />
-                          <option value="Washington, DC" />
-                          <option value="Boston, MA" />
-                          <option value="El Paso, TX" />
-                          <option value="Nashville, TN" />
-                          <option value="Detroit, MI" />
-                          <option value="Oklahoma City, OK" />
-                          <option value="Portland, OR" />
-                          <option value="Las Vegas, NV" />
-                          <option value="Memphis, TN" />
-                          <option value="Louisville, KY" />
-                          <option value="Baltimore, MD" />
-                          <option value="Milwaukee, WI" />
-                          <option value="Albuquerque, NM" />
-                          <option value="Tucson, AZ" />
-                          <option value="Fresno, CA" />
-                          <option value="Sacramento, CA" />
-                          <option value="Mesa, AZ" />
-                          <option value="Kansas City, MO" />
-                          <option value="Atlanta, GA" />
-                          <option value="Long Beach, CA" />
-                          <option value="Colorado Springs, CO" />
-                          <option value="Raleigh, NC" />
-                          <option value="Miami, FL" />
-                          <option value="Virginia Beach, VA" />
-                          <option value="Omaha, NE" />
-                          <option value="Oakland, CA" />
-                        </datalist>
-                      </div>
+                      <CitySearchWrapper 
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Enter your city (e.g., Atlanta, GA)"
+                        data-testid="input-newsletter-city"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
