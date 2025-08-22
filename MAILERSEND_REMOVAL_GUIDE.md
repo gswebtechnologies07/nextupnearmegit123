@@ -24,14 +24,16 @@
 
 ### Step 1: Delete MailerSend DNS Records in GoDaddy NOW
 
-**Go to GoDaddy DNS Management and DELETE these records immediately:**
+**ALTERNATIVE SOLUTION - DNS Records Are Unclickable:**
 
-1. **CNAME Record**: `email` → `links.mailersend.net` ❌ DELETE THIS NOW
-2. **CNAME Record**: `mlsend2._domainkey.nextupnearme.com` → `mlsend2._domainkey.mailersend.net` ❌ DELETE THIS NOW  
-3. **CNAME Record**: `mta` → `mailersend.net` ❌ DELETE THIS NOW
-4. **CNAME Record**: `pay` → `paylinks.commerce.godaddy.com` ❌ DELETE THIS NOW
+Since GoDaddy DNS records appear locked/unclickable, use the **Clean Subdomain Approach**:
 
-**Result:** Once deleted, return to SendGrid and click "Verify" - all validation errors will disappear.
+1. **Cancel current SendGrid setup** for `nextupnearme.com`
+2. **Start fresh with subdomain**: `email.nextupnearme.com`
+3. **Add new CNAME records** (no conflicts on clean subdomain)
+4. **Complete authentication** successfully
+
+**Result:** Working email system without fighting stuck DNS records.
 
 ### Step 2: Complete SendGrid Domain Authentication
 
