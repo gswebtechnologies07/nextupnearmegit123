@@ -120,9 +120,8 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'pending': return 'bg-yellow-100 text-yellow-800';
-      case 'under_review': return 'bg-blue-100 text-blue-800';
       case 'approved': return 'bg-green-100 text-green-800';
+      case 'pending': return 'bg-yellow-100 text-yellow-800';
       case 'featured': return 'bg-purple-100 text-purple-800';
       case 'flagged': return 'bg-red-100 text-red-800';
       case 'rejected': return 'bg-red-100 text-red-800';
@@ -250,243 +249,243 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
               
               <TabsContent value="details" className="space-y-6 mt-6">
                 {/* Basic Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Basic Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="name">Business Name</Label>
-                    {isEditing ? (
-                      <Input
-                        id="name"
-                        value={editedBusiness.name || ''}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, name: e.target.value })}
-                        data-testid="input-business-name"
-                      />
-                    ) : (
-                      <p className="text-sm text-gray-600 mt-1">{business.name}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label htmlFor="businessType">Business Type</Label>
-                    {isEditing ? (
-                      <Input
-                        id="businessType"
-                        value={editedBusiness.businessType || ''}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, businessType: e.target.value })}
-                        data-testid="input-business-type"
-                      />
-                    ) : (
-                      <p className="text-sm text-gray-600 mt-1">{business.businessType}</p>
-                    )}
-                  </div>
-                </div>
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Basic Information</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="name">Business Name</Label>
+                        {isEditing ? (
+                          <Input
+                            id="name"
+                            value={editedBusiness.name || ''}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, name: e.target.value })}
+                            data-testid="input-business-name"
+                          />
+                        ) : (
+                          <p className="text-sm text-gray-600 mt-1">{business.name}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="businessType">Business Type</Label>
+                        {isEditing ? (
+                          <Input
+                            id="businessType"
+                            value={editedBusiness.businessType || ''}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, businessType: e.target.value })}
+                            data-testid="input-business-type"
+                          />
+                        ) : (
+                          <p className="text-sm text-gray-600 mt-1">{business.businessType}</p>
+                        )}
+                      </div>
+                    </div>
 
-                <div>
-                  <Label htmlFor="description">Description</Label>
-                  {isEditing ? (
-                    <Textarea
-                      id="description"
-                      value={editedBusiness.description || ''}
-                      onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setEditedBusiness({ ...editedBusiness, description: e.target.value })}
-                      rows={3}
-                      data-testid="input-description"
-                    />
-                  ) : (
-                    <p className="text-sm text-gray-600 mt-1">{business.description}</p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Contact Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Phone className="w-5 h-5" />
-                  Contact Information
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="phone">Phone</Label>
-                    {isEditing ? (
-                      <Input
-                        id="phone"
-                        value={editedBusiness.phone || ''}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, phone: e.target.value })}
-                        data-testid="input-phone"
-                      />
-                    ) : (
-                      <p className="text-sm text-gray-600 mt-1">{business.phone || 'Not provided'}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label htmlFor="email">Email</Label>
-                    {isEditing ? (
-                      <Input
-                        id="email"
-                        type="email"
-                        value={editedBusiness.email || ''}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, email: e.target.value })}
-                        data-testid="input-email"
-                      />
-                    ) : (
-                      <p className="text-sm text-gray-600 mt-1">{business.email || 'Not provided'}</p>
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <Label htmlFor="website">Website</Label>
-                  {isEditing ? (
-                    <Input
-                      id="website"
-                      value={editedBusiness.website || ''}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, website: e.target.value })}
-                      data-testid="input-website"
-                    />
-                  ) : (
-                    <p className="text-sm text-gray-600 mt-1">
-                      {business.website ? (
-                        <a href={business.website} target="_blank" rel="noopener noreferrer" className="text-teal-600 hover:underline">
-                          {business.website}
-                        </a>
+                    <div>
+                      <Label htmlFor="description">Description</Label>
+                      {isEditing ? (
+                        <Textarea
+                          id="description"
+                          value={editedBusiness.description || ''}
+                          onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setEditedBusiness({ ...editedBusiness, description: e.target.value })}
+                          rows={3}
+                          data-testid="input-description"
+                        />
                       ) : (
-                        'Not provided'
+                        <p className="text-sm text-gray-600 mt-1">{business.description}</p>
                       )}
-                    </p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+                    </div>
+                  </CardContent>
+                </Card>
 
-            {/* Location */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <MapPin className="w-5 h-5" />
-                  Location
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="address">Address</Label>
-                  {isEditing ? (
-                    <Input
-                      id="address"
-                      value={editedBusiness.address || ''}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, address: e.target.value })}
-                      data-testid="input-address"
-                    />
-                  ) : (
-                    <p className="text-sm text-gray-600 mt-1">{business.address}</p>
-                  )}
-                </div>
-                <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <Label htmlFor="city">City</Label>
-                    {isEditing ? (
-                      <Input
-                        id="city"
-                        value={editedBusiness.city || ''}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, city: e.target.value })}
-                        data-testid="input-city"
-                      />
-                    ) : (
-                      <p className="text-sm text-gray-600 mt-1">{business.city}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label htmlFor="state">State</Label>
-                    {isEditing ? (
-                      <Input
-                        id="state"
-                        value={editedBusiness.state || ''}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, state: e.target.value })}
-                        data-testid="input-state"
-                      />
-                    ) : (
-                      <p className="text-sm text-gray-600 mt-1">{business.state}</p>
-                    )}
-                  </div>
-                  <div>
-                    <Label htmlFor="zipCode">ZIP Code</Label>
-                    {isEditing ? (
-                      <Input
-                        id="zipCode"
-                        value={editedBusiness.zipCode || ''}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, zipCode: e.target.value })}
-                        data-testid="input-zip"
-                      />
-                    ) : (
-                      <p className="text-sm text-gray-600 mt-1">{business.zipCode}</p>
-                    )}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                {/* Contact Information */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Phone className="w-5 h-5" />
+                      Contact Information
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="phone">Phone</Label>
+                        {isEditing ? (
+                          <Input
+                            id="phone"
+                            value={editedBusiness.phone || ''}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, phone: e.target.value })}
+                            data-testid="input-phone"
+                          />
+                        ) : (
+                          <p className="text-sm text-gray-600 mt-1">{business.phone || 'Not provided'}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="email">Email</Label>
+                        {isEditing ? (
+                          <Input
+                            id="email"
+                            type="email"
+                            value={editedBusiness.email || ''}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, email: e.target.value })}
+                            data-testid="input-email"
+                          />
+                        ) : (
+                          <p className="text-sm text-gray-600 mt-1">{business.email || 'Not provided'}</p>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      <Label htmlFor="website">Website</Label>
+                      {isEditing ? (
+                        <Input
+                          id="website"
+                          value={editedBusiness.website || ''}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, website: e.target.value })}
+                          data-testid="input-website"
+                        />
+                      ) : (
+                        <p className="text-sm text-gray-600 mt-1">
+                          {business.website ? (
+                            <a href={business.website} target="_blank" rel="noopener noreferrer" className="text-teal-600 hover:underline">
+                              {business.website}
+                            </a>
+                          ) : (
+                            'Not provided'
+                          )}
+                        </p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
 
-            {/* Dates & Timeline */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Calendar className="w-5 h-5" />
-                  Dates & Timeline
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="openingDate">Opening Date</Label>
-                    {isEditing ? (
-                      <Input
-                        id="openingDate"
-                        type="date"
-                        value={editedBusiness.openingDate ? editedBusiness.openingDate.split('T')[0] : ''}
-                        onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, openingDate: e.target.value })}
-                        data-testid="input-opening-date"
-                      />
-                    ) : (
-                      <p className="text-sm text-gray-600 mt-1">
-                        {business.openingDate ? format(new Date(business.openingDate), 'MMM dd, yyyy') : 'Not set'}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <Label>Submitted</Label>
-                    <p className="text-sm text-gray-600 mt-1">
-                      {business.createdAt ? format(new Date(business.createdAt), 'MMM dd, yyyy HH:mm') : 'Unknown'}
-                    </p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                {/* Location */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <MapPin className="w-5 h-5" />
+                      Location
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <Label htmlFor="address">Address</Label>
+                      {isEditing ? (
+                        <Input
+                          id="address"
+                          value={editedBusiness.address || ''}
+                          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, address: e.target.value })}
+                          data-testid="input-address"
+                        />
+                      ) : (
+                        <p className="text-sm text-gray-600 mt-1">{business.address}</p>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
+                      <div>
+                        <Label htmlFor="city">City</Label>
+                        {isEditing ? (
+                          <Input
+                            id="city"
+                            value={editedBusiness.city || ''}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, city: e.target.value })}
+                            data-testid="input-city"
+                          />
+                        ) : (
+                          <p className="text-sm text-gray-600 mt-1">{business.city}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="state">State</Label>
+                        {isEditing ? (
+                          <Input
+                            id="state"
+                            value={editedBusiness.state || ''}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, state: e.target.value })}
+                            data-testid="input-state"
+                          />
+                        ) : (
+                          <p className="text-sm text-gray-600 mt-1">{business.state}</p>
+                        )}
+                      </div>
+                      <div>
+                        <Label htmlFor="zipCode">ZIP Code</Label>
+                        {isEditing ? (
+                          <Input
+                            id="zipCode"
+                            value={editedBusiness.zipCode || ''}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, zipCode: e.target.value })}
+                            data-testid="input-zip"
+                          />
+                        ) : (
+                          <p className="text-sm text-gray-600 mt-1">{business.zipCode}</p>
+                        )}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
 
-            {/* System Information */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">System Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="font-medium">ID:</span> {business.id}
-                  </div>
-                  <div>
-                    <span className="font-medium">Tier:</span> {business.tier} {getTierBadge(business.tier)}
-                  </div>
-                  <div>
-                    <span className="font-medium">Created:</span> {business.createdAt ? format(new Date(business.createdAt), 'MMM dd, yyyy HH:mm') : 'Unknown'}
-                  </div>
-                  <div>
-                    <span className="font-medium">Updated:</span> {business.updatedAt ? format(new Date(business.updatedAt), 'MMM dd, yyyy HH:mm') : 'Unknown'}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+                {/* Dates & Timeline */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg flex items-center gap-2">
+                      <Calendar className="w-5 h-5" />
+                      Dates & Timeline
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="openingDate">Opening Date</Label>
+                        {isEditing ? (
+                          <Input
+                            id="openingDate"
+                            type="date"
+                            value={editedBusiness.openingDate || ''}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEditedBusiness({ ...editedBusiness, openingDate: e.target.value })}
+                            data-testid="input-opening-date"
+                          />
+                        ) : (
+                          <p className="text-sm text-gray-600 mt-1">
+                            {business.openingDate ? format(new Date(business.openingDate), 'MMM dd, yyyy') : 'Not set'}
+                          </p>
+                        )}
+                      </div>
+                      <div>
+                        <Label>Submitted</Label>
+                        <p className="text-sm text-gray-600 mt-1">
+                          {business.createdAt ? format(new Date(business.createdAt), 'MMM dd, yyyy HH:mm') : 'Unknown'}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* System Information */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">System Information</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-2">
+                    <div className="grid grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="font-medium">ID:</span> {business.id}
+                      </div>
+                      <div>
+                        <span className="font-medium">Tier:</span> {business.tier} {getTierBadge(business.tier)}
+                      </div>
+                      <div>
+                        <span className="font-medium">Created:</span> {business.createdAt ? format(new Date(business.createdAt), 'MMM dd, yyyy HH:mm') : 'Unknown'}
+                      </div>
+                      <div>
+                        <span className="font-medium">Updated:</span> {business.updatedAt ? format(new Date(business.updatedAt), 'MMM dd, yyyy HH:mm') : 'Unknown'}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </TabsContent>
               
               <TabsContent value="photos" className="space-y-6 mt-6">
