@@ -65,7 +65,7 @@ export default function InboxManagement() {
 
   // Fetch inbox emails
   const { data: inboxData, isLoading, refetch } = useQuery<{ emails: InboundEmail[]; stats: EmailStats }>({
-    queryKey: ['/api/admin/inbound-emails', { isRead: showUnreadOnly ? false : undefined }],
+    queryKey: ['/api/admin/inbound-emails', showUnreadOnly],
     queryFn: async () => {
       const response = await apiRequest(
         'GET', 
@@ -75,7 +75,9 @@ export default function InboxManagement() {
     },
     refetchOnWindowFocus: false,
     refetchInterval: false,
-    staleTime: 30000
+    staleTime: 60000,
+    gcTime: 300000,
+    retry: false
   });
 
   const markAsReadMutation = useMutation({
