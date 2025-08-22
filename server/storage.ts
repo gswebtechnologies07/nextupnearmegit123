@@ -2701,6 +2701,88 @@ export class DatabaseStorage implements IStorage {
 
     return updatedSettings;
   }
+
+  // ===== INBOUND EMAIL MANAGEMENT =====
+
+  async createInboundEmail(email: InsertInboundEmail): Promise<InboundEmail> {
+    const [newEmail] = await db.insert(inboundEmails).values(email).returning();
+    return newEmail;
+  }
+
+  async getInboundEmails(filters?: {
+    isRead?: boolean;
+    limit?: number;
+    offset?: number;
+  }): Promise<InboundEmail[]> {
+    let query = db.select().from(inboundEmails);
+    
+    if (filters?.isRead !== undefined) {
+      query = query.where(eq(inboundEmails.isRead, filters.isRead));
+    }
+    
+    query = query.orderBy(desc(inboundEmails.receivedAt));
+    
+    if (filters?.limit) {
+      query = query.limit(filters.limit);
+    }
+    
+    if (filters?.offset) {
+      query = query.offset(filters.offset);
+    }
+    
+    return await query;
+  }
+
+  async getInboundEmail(id: string): Promise<InboundEmail | undefined> {
+    const [email] = await db.select().from(inboundEmails).where(eq(inboundEmails.id, id));
+    return email;
+  }
+
+  async markEmailAsRead(id: string): Promise<InboundEmail | undefined> {
+    const [updatedEmail] = await db
+      .update(inboundEmails)
+      .set({ 
+        isRead: true, 
+        readAt: new Date() 
+      })
+      .where(eq(inboundEmails.id, id))
+      .returning();
+    return updatedEmail;
+  }
+
+  async markEmailAsReplied(id: string): Promise<InboundEmail | undefined> {
+    const [updatedEmail] = await db
+      .update(inboundEmails)
+      .set({ 
+        isReplied: true, 
+        repliedAt: new Date() 
+      })
+      .where(eq(inboundEmails.id, id))
+      .returning();
+    return updatedEmail;
+  }
+
+  async getInboundEmailStats(): Promise<{
+    total: number;
+    unread: number;
+    replied: number;
+  }> {
+    const [totalCount] = await db.select({ count: count() }).from(inboundEmails);
+    const [unreadCount] = await db
+      .select({ count: count() })
+      .from(inboundEmails)
+      .where(eq(inboundEmails.isRead, false));
+    const [repliedCount] = await db
+      .select({ count: count() })
+      .from(inboundEmails)
+      .where(eq(inboundEmails.isReplied, true));
+
+    return {
+      total: totalCount.count,
+      unread: unreadCount.count,
+      replied: repliedCount.count,
+    };
+  }
 }
 
 export const storage = new DatabaseStorage();

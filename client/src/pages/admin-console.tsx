@@ -51,6 +51,7 @@ import StaticContentManagement from "@/components/admin/static-content-managemen
 import CitiesManagement from "@/components/admin/cities-management";
 import EmailAlertsManagement from "@/components/admin/email-alerts-management";
 import SimpleEmailSettings from "@/components/admin/simple-email-settings";
+import InboxManagement from "@/components/admin/inbox-management";
 import PricingConfiguration from "@/components/admin/pricing-configuration";
 
 interface BusinessListing {
@@ -780,6 +781,7 @@ export default function AdminConsole() {
 
           <TabsContent value="emails">
             <div className="space-y-6">
+              <InboxManagement />
               <SimpleEmailSettings />
               <EmailAlertsManagement />
             </div>

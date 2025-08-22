@@ -1240,6 +1240,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Inbound emails routes
+  app.get('/api/admin/inbound-emails', async (req, res) => {
+    try {
+      const { isRead, limit = 50, offset = 0 } = req.query;
+      const filters = {
+        isRead: isRead === 'true' ? true : isRead === 'false' ? false : undefined,
+        limit: parseInt(limit as string),
+        offset: parseInt(offset as string),
+      };
+      
+      const emails = await storage.getInboundEmails(filters);
+      const stats = await storage.getInboundEmailStats();
+      
+      res.json({ emails, stats });
+    } catch (error) {
+      console.error('Error fetching inbound emails:', error);
+      res.status(500).json({ message: 'Failed to fetch inbound emails' });
+    }
+  });
+
+  app.put('/api/admin/inbound-emails/:id/read', async (req, res) => {
+    try {
+      const email = await storage.markEmailAsRead(req.params.id);
+      if (!email) {
+        return res.status(404).json({ message: 'Email not found' });
+      }
+      res.json(email);
+    } catch (error) {
+      console.error('Error marking email as read:', error);
+      res.status(500).json({ message: 'Failed to mark email as read' });
+    }
+  });
+
+  app.put('/api/admin/inbound-emails/:id/replied', async (req, res) => {
+    try {
+      const email = await storage.markEmailAsReplied(req.params.id);
+      if (!email) {
+        return res.status(404).json({ message: 'Email not found' });
+      }
+      res.json(email);
+    } catch (error) {
+      console.error('Error marking email as replied:', error);
+      res.status(500).json({ message: 'Failed to mark email as replied' });
+    }
+  });
+
+  // SendGrid inbound email webhook
+  app.post('/api/sendgrid/inbound', async (req, res) => {
+    try {
+      const { envelope, from, subject, text, html, attachments } = req.body;
+      
+      // Parse the inbound email data from SendGrid
+      const inboundEmail = {
+        messageId: req.body.headers?.['message-id'] || `msg_${Date.now()}`,
+        fromEmail: from,
+        fromName: req.body.from_name || from,
+        toEmail: envelope?.to?.[0] || 'contact@nextupnearme.com',
+        subject: subject || '(No Subject)',
+        textContent: text || '',
+        htmlContent: html || '',
+        attachments: attachments ? attachments.map((att: any) => att.filename) : [],
+        priority: 'normal',
+        tags: [],
+      };
+
+      await storage.createInboundEmail(inboundEmail);
+      
+      res.status(200).json({ message: 'Email processed successfully' });
+    } catch (error) {
+      console.error('Error processing inbound email:', error);
+      res.status(500).json({ message: 'Failed to process inbound email' });
+    }
+  });
+
   // ==== ADMIN BUSINESS ACCOUNT MANAGEMENT ROUTES ====
 
   // Get all business accounts for admin management
