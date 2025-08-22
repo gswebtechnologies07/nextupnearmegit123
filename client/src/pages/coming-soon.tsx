@@ -46,7 +46,20 @@ export default function ComingSoonPage() {
   // Generate SEO data
   const seoData = SEOTemplates.comingSoon();
 
-  const signupCount = Math.floor(Math.random() * 500) + 250;
+  // Fetch live signup count from platform stats
+  const { data: platformStats } = useQuery({
+    queryKey: ['/api/admin/platform-stats'],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+    retry: false
+  });
+  
+  // Fetch popular cities dynamically
+  const { data: popularCities = [] } = useQuery<Array<{value: string, label: string}>>({
+    queryKey: ['/api/popular-cities'],
+    staleTime: 300000, // 5 minutes
+  });
+  
+  const signupCount = ((platformStats as any)?.monthlySubscribers || (platformStats as any)?.weeklyDigestSubscribers || 0);
 
   // Email signup mutation
   const notifyMutation = useMutation({
@@ -195,6 +208,7 @@ export default function ComingSoonPage() {
                 placeholder="Enter City or ZIP code to browse new businesses and events coming soon near you"
                 buttonText="Search"
                 className="w-full"
+                noDefault={true}
                 data-testid="city-search-coming-soon"
               />
 
@@ -216,36 +230,18 @@ export default function ComingSoonPage() {
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                <Link href="/city/austin">
-                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
-                    Austin
-                  </Button>
-                </Link>
-                <Link href="/city/new-york">
-                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
-                    New York
-                  </Button>
-                </Link>
-                <Link href="/city/chicago">
-                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
-                    Chicago
-                  </Button>
-                </Link>
-                <Link href="/city/san-francisco">
-                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
-                    San Francisco
-                  </Button>
-                </Link>
-                <Link href="/city/miami">
-                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
-                    Miami
-                  </Button>
-                </Link>
-                <Link href="/city/denver">
-                  <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
-                    Denver
-                  </Button>
-                </Link>
+                {popularCities.map((city) => {
+                  const cityName = city.label.split(',')[0].trim();
+                  const citySlug = city.value;
+                  
+                  return (
+                    <Link key={city.value} href={`/city/${citySlug}`}>
+                      <Button variant="outline" className="w-full border-accent text-accent hover:bg-accent hover:text-white transition-all">
+                        {cityName}
+                      </Button>
+                    </Link>
+                  );
+                })}
               </div>
             </CardContent>
           </Card>
