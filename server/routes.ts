@@ -2601,42 +2601,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
           key: 'totalListings',
           label: 'Total Listings',
           value: platformStats.totalListings,
-          isManual: platformStats.isManualMode,
+          isManual: platformStats.totalListingsIsManual,
           description: 'All businesses and events submitted to the platform'
         },
         {
           key: 'totalCities',
           label: 'Cities Covered',
           value: platformStats.totalCities,
-          isManual: platformStats.isManualMode,
+          isManual: platformStats.totalCitiesIsManual,
           description: 'Cities where we have business listings'
         },
         {
           key: 'monthlySubscribers',
           label: 'Email Subscribers',
           value: platformStats.monthlySubscribers,
-          isManual: platformStats.isManualMode,
+          isManual: platformStats.monthlySubscribersIsManual,
           description: 'Users subscribed to weekly digest emails'
         },
         {
           key: 'featuredBusinesses',
           label: 'Featured Listings',
           value: platformStats.featuredBusinesses,
-          isManual: platformStats.isManualMode,
+          isManual: platformStats.featuredBusinessesIsManual,
           description: 'Tier 3 premium featured businesses'
         },
         {
           key: 'recentlyOpened',
           label: 'Recently Opened',
           value: platformStats.recentlyOpened,
-          isManual: platformStats.isManualMode,
+          isManual: platformStats.recentlyOpenedIsManual,
           description: 'Businesses that have recently opened'
         },
         {
           key: 'activeBusinessUsers',
           label: 'Registered Users',
           value: platformStats.activeBusinessUsers,
-          isManual: platformStats.isManualMode,
+          isManual: platformStats.activeBusinessUsersIsManual,
           description: 'Users with business dashboard accounts'
         }
       ];
@@ -2657,17 +2657,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'Platform stats not found' });
       }
 
+      // Map statistic keys to their manual mode fields
+      const manualModeField = `${key}IsManual`;
+      
       // Update the specific statistic
-      const updates: any = { isManualMode: isManual };
+      const updates: any = {};
+      
+      // Update the manual mode for this specific statistic
+      if (isManual !== undefined) {
+        updates[manualModeField] = isManual;
+      }
       
       // Only update the value if it's provided and we're in manual mode
       if (value !== undefined && isManual) {
-        updates[key] = value;
+        updates[key] = parseInt(value, 10) || 0;
       }
 
+      console.log('Updating platform stats with:', JSON.stringify(updates, null, 2));
       const updatedStats = await storage.updatePlatformStats(updates);
+      console.log('Updated stats result:', JSON.stringify(updatedStats, null, 2));
       res.json({ success: true, updatedStats });
     } catch (error) {
+      console.error('Error updating statistic:', error);
       res.status(500).json({ error: 'Failed to update statistic' });
     }
   });
@@ -2675,19 +2686,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/admin/statistics/:key/toggle-mode', async (req, res) => {
     try {
       const { key } = req.params;
-      const { isManual } = req.body;
       
-      let updates: any = { isManualMode: isManual };
-      
-      // If switching to automatic mode, recalculate the values
-      if (!isManual) {
-        const automatedStats = await storage.generateAutomatedStats();
-        updates = { ...updates, ...automatedStats };
+      const currentStats = await storage.getPlatformStats();
+      if (!currentStats) {
+        return res.status(404).json({ error: 'Platform stats not found' });
       }
 
+      // Get current manual mode for this statistic
+      const manualModeField = `${key}IsManual`;
+      const currentIsManual = currentStats[manualModeField] || false;
+      const newIsManual = !currentIsManual;
+      
+      let updates: any = {};
+      updates[manualModeField] = newIsManual;
+      
+      // If switching to automatic mode, recalculate the value for this specific statistic
+      if (!newIsManual) {
+        const automatedStats = await storage.generateAutomatedStats();
+        if (automatedStats[key] !== undefined) {
+          updates[key] = automatedStats[key];
+        }
+      }
+
+      console.log('Toggle mode updates:', JSON.stringify(updates, null, 2));
       const updatedStats = await storage.updatePlatformStats(updates);
-      res.json({ success: true, mode: isManual ? 'manual' : 'automatic' });
+      console.log('Toggle result:', JSON.stringify(updatedStats, null, 2));
+      res.json({ success: true, mode: newIsManual ? 'manual' : 'automatic' });
     } catch (error) {
+      console.error('Error toggling mode:', error);
       res.status(500).json({ error: 'Failed to toggle mode' });
     }
   });

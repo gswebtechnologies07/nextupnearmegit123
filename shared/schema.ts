@@ -188,7 +188,14 @@ export const platformStats = pgTable("platform_stats", {
   citiesCovered: text("cities_covered").default("156"),
   businessListings: text("business_listings").default("43K+"),
   monthlyPageViews: text("monthly_page_views").default("8.7M+"),
-  isManualMode: boolean("is_manual_mode").notNull().default(true), // Switch between manual/automated stats
+  // Individual manual mode fields for each statistic
+  totalListingsIsManual: boolean("total_listings_is_manual").notNull().default(false),
+  totalCitiesIsManual: boolean("total_cities_is_manual").notNull().default(false),
+  monthlySubscribersIsManual: boolean("monthly_subscribers_is_manual").notNull().default(false),
+  featuredBusinessesIsManual: boolean("featured_businesses_is_manual").notNull().default(false),
+  recentlyOpenedIsManual: boolean("recently_opened_is_manual").notNull().default(false),
+  activeBusinessUsersIsManual: boolean("active_business_users_is_manual").notNull().default(false),
+  isManualMode: boolean("is_manual_mode").notNull().default(false), // Global fallback for legacy compatibility
   lastUpdated: timestamp("last_updated").notNull().defaultNow(),
   updatedBy: text("updated_by").default("admin"), // Track who updated the stats
 });
