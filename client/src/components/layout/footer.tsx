@@ -1,17 +1,11 @@
-import { useState } from "react";
 import { Facebook, Twitter, Instagram, Youtube } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { SOCIAL_MEDIA_LINKS, HOME_PAGE_CATEGORIES } from "@shared/home-config";
+import NewsletterSignupModal from "@/components/modals/newsletter-signup-modal";
 
 export default function Footer() {
-  const [email, setEmail] = useState("");
-  const { toast } = useToast();
-
   // Fetch static content from database
   const { data: staticContent } = useQuery<{
     company?: { name?: string; address_line_1?: string; address_line_2?: string; phone?: string; email?: string; website?: string };
@@ -21,55 +15,6 @@ export default function Footer() {
     queryKey: ['/api/static-content'],
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
-
-  const subscribeToNewsletter = useMutation({
-    mutationFn: async (email: string) => {
-      try {
-        const response = await apiRequest("/api/newsletter/subscribe", "POST", { email, city: "General" });
-        return response;
-      } catch (error: any) {
-        console.error("Newsletter subscription error:", error);
-        throw error;
-      }
-    },
-    onSuccess: () => {
-      toast({
-        title: "Successfully subscribed!",
-        description: "You'll receive your first digest this Friday.",
-      });
-      setEmail("");
-    },
-    onError: (error: any) => {
-      console.error("Newsletter subscription mutation error:", error);
-      
-      if (error.message && error.message.startsWith('409:')) {
-        toast({
-          title: "Already subscribed",
-          description: "You're already receiving weekly updates.",
-          variant: "destructive"
-        });
-      } else if (error.message && error.message.startsWith('422:')) {
-        toast({
-          title: "Successfully subscribed!",
-          description: "You'll receive updates once our email system is fully configured.",
-        });
-        setEmail("");
-      } else {
-        toast({
-          title: "Subscription failed",
-          description: error.message || "Please try again later.",
-          variant: "destructive"
-        });
-      }
-    }
-  });
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (email) {
-      subscribeToNewsletter.mutate(email);
-    }
-  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -208,25 +153,19 @@ export default function Footer() {
                   {staticContent.newsletter.subtitle}
                 </p>
               )}
-              <form onSubmit={handleSubscribe} className="flex space-x-2">
-                <Input
-                  type="email"
-                  placeholder={staticContent?.newsletter?.placeholder_text || "Enter your email address"}
-                  className="flex-1 text-sm"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  data-testid="input-newsletter-email"
-                />
+              <p className="text-xs text-num-medium-gray mb-3" data-testid="newsletter-description">
+                Get the latest updates on new businesses and events in your area
+              </p>
+              
+              <NewsletterSignupModal>
                 <Button 
-                  type="submit"
-                  className="bg-num-black hover:bg-gray-700 text-white px-4 text-sm"
-                  disabled={subscribeToNewsletter.isPending}
+                  className="w-full bg-num-black hover:bg-gray-700 text-white text-sm"
                   data-testid="button-newsletter-subscribe"
                 >
-                  {subscribeToNewsletter.isPending ? "..." : (staticContent?.newsletter?.button_text || "Subscribe")}
+                  {staticContent?.newsletter?.button_text || "Subscribe to Monthly Digest"}
                 </Button>
-              </form>
+              </NewsletterSignupModal>
+              
               <div className="mt-3 text-right">
                 <button 
                   onClick={scrollToTop}

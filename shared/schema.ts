@@ -588,8 +588,7 @@ export type Testimonial = typeof testimonials.$inferSelect;
 
 export const insertCategoryStatsSchema = createInsertSchema(categoryStats).omit({
   id: true,
-  createdAt: true,
-  updatedAt: true,
+  lastUpdated: true,
 });
 
 export type InsertCategoryStats = z.infer<typeof insertCategoryStatsSchema>;
