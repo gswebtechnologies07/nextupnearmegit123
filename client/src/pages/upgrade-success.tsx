@@ -1,18 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation, useRoute } from 'wouter';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, Home, ArrowRight, Star, TrendingUp, Mail, Settings } from 'lucide-react';
+import { CheckCircle, ArrowLeft, Star, Calendar, Mail } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
+interface Business {
+  id: string;
+  name: string;
+  category: string;
+  city: string;
+  state: string;
+  tier: 'free' | 'tier2' | 'tier3';
+}
+
 export default function UpgradeSuccess() {
+  const [match, params] = useRoute('/upgrade-success');
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const [business, setBusiness] = useState<Business | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [business, setBusiness] = useState<any>(null);
 
-  // Parse URL parameters
+  // Get query parameters
   const urlParams = new URLSearchParams(window.location.search);
   const businessId = urlParams.get('businessId');
   const tier = urlParams.get('tier') as 'tier2' | 'tier3';
@@ -21,7 +31,7 @@ export default function UpgradeSuccess() {
     if (!businessId || !tier) {
       toast({
         title: "Invalid Request",
-        description: "Missing business or tier information.",
+        description: "Missing payment information. Redirecting to home.",
         variant: "destructive",
       });
       setLocation('/');
@@ -32,12 +42,18 @@ export default function UpgradeSuccess() {
     const fetchBusiness = async () => {
       try {
         const response = await fetch(`/api/businesses/${businessId}`);
-        if (response.ok) {
-          const businessData = await response.json();
-          setBusiness(businessData);
+        if (!response.ok) {
+          throw new Error('Business not found');
         }
+        const businessData = await response.json();
+        setBusiness(businessData);
       } catch (error) {
-        console.error('Failed to fetch business details:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load business details.",
+          variant: "destructive",
+        });
+        setLocation('/');
       } finally {
         setIsLoading(false);
       }
@@ -45,6 +61,44 @@ export default function UpgradeSuccess() {
 
     fetchBusiness();
   }, [businessId, tier, setLocation, toast]);
+
+  const getTierInfo = (tierLevel: string) => {
+    switch (tierLevel) {
+      case 'tier2':
+        return {
+          name: 'Enhanced Listing',
+          price: '$9.99',
+          color: 'text-blue-600',
+          bgColor: 'bg-blue-50',
+          borderColor: 'border-blue-200',
+          features: [
+            'Contact information display',
+            'Business description & images',
+            'Interactive map location',
+            'Email digest inclusion',
+            'Priority ranking above free listings'
+          ]
+        };
+      case 'tier3':
+        return {
+          name: 'Featured Listing',
+          price: '$29.99',
+          color: 'text-yellow-600',
+          bgColor: 'bg-yellow-50',
+          borderColor: 'border-yellow-200',
+          features: [
+            'All Enhanced features',
+            'Homepage spotlight placement',
+            'Business dashboard access',
+            'Up to 5 photos',
+            'Weekly performance emails',
+            'Priority placement in all searches'
+          ]
+        };
+      default:
+        return null;
+    }
+  };
 
   if (isLoading) {
     return (
@@ -57,209 +111,172 @@ export default function UpgradeSuccess() {
     );
   }
 
-  const tierDetails = {
-    tier2: {
-      name: 'Enhanced',
-      price: '$9.99',
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50',
-      borderColor: 'border-blue-200',
-      features: [
-        'Contact information display',
-        'Business description & images',
-        'Interactive map location',
-        'Email digest inclusion',
-        'Priority ranking above free listings'
-      ]
-    },
-    tier3: {
-      name: 'Featured',
-      price: '$29.99',
-      color: 'text-yellow-600',
-      bgColor: 'bg-yellow-50',
-      borderColor: 'border-yellow-200',
-      features: [
-        'All Enhanced features included',
-        'Top subcategory ranking',
-        'Homepage priority section',
-        'Opening day spotlight blast',
-        'Full analytics dashboard',
-        'Featured badge display'
-      ]
-    }
-  };
+  if (!business) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardContent className="p-6 text-center">
+            <p className="text-red-600 mb-4">Failed to confirm upgrade</p>
+            <Button onClick={() => setLocation('/')} variant="outline">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Return Home
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
-  const currentTier = tierDetails[tier];
+  const tierInfo = getTierInfo(tier);
+  const currentTierInfo = getTierInfo(business.tier);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Success Header */}
         <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <CheckCircle className="w-10 h-10 text-green-600" />
+          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <CheckCircle className="w-8 h-8 text-green-600" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Upgrade Successful!</h1>
-          <p className="text-gray-600 text-lg">Your listing has been upgraded to {currentTier.name}</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">Payment Successful!</h1>
+          <p className="text-gray-600">Your listing has been upgraded successfully</p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Upgrade Summary */}
-          <Card className={`${currentTier.borderColor} border-2 ${currentTier.bgColor}`}>
+          {/* Upgrade Confirmation */}
+          <Card className="border-green-200 border-2">
             <CardHeader>
-              <CardTitle className={`flex items-center ${currentTier.color}`}>
-                <Star className="w-5 h-5 mr-2" />
-                {currentTier.name} Listing Active
+              <CardTitle className="text-green-600 flex items-center">
+                <CheckCircle className="w-5 h-5 mr-2" />
+                Upgrade Complete
               </CardTitle>
-              <CardDescription>
-                Your business is now receiving premium benefits
-              </CardDescription>
             </CardHeader>
             <CardContent>
-              {business && (
-                <div className="mb-6">
+              <div className="space-y-4">
+                <div>
                   <h3 className="font-semibold text-lg">{business.name}</h3>
                   <p className="text-gray-600">{business.city}, {business.state}</p>
-                  <Badge className={tier === 'tier3' ? 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-white mt-2' : 'bg-blue-600 text-white mt-2'}>
-                    {currentTier.name} - {currentTier.price}
+                </div>
+                
+                <div className="flex items-center justify-between py-3 border-t border-b">
+                  <span className="text-gray-600">Previous Tier:</span>
+                  <Badge variant="outline">Free Listing</Badge>
+                </div>
+                
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-600">New Tier:</span>
+                  <Badge className={currentTierInfo?.color === 'text-blue-600' ? 'bg-blue-600 text-white' : 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-white'}>
+                    {currentTierInfo?.name} - {tierInfo?.price}
                   </Badge>
                 </div>
-              )}
 
-              <h4 className="font-semibold mb-3 text-gray-900">Your New Benefits:</h4>
-              <ul className="space-y-2">
-                {currentTier.features.map((feature, index) => (
-                  <li key={index} className="flex items-center text-sm">
-                    <CheckCircle className="w-4 h-4 text-green-500 mr-2 flex-shrink-0" />
+                {business.tier === tier ? (
+                  <div className="bg-green-50 p-4 rounded-lg">
+                    <p className="text-green-800 text-sm">
+                      ✓ Your business tier has been successfully updated!
+                    </p>
+                  </div>
+                ) : (
+                  <div className="bg-yellow-50 p-4 rounded-lg">
+                    <p className="text-yellow-800 text-sm">
+                      ⏳ Tier update is being processed. It may take a few minutes to reflect.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* New Features */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <Star className="w-5 h-5 mr-2 text-yellow-500" />
+                Your New Features
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ul className="space-y-3">
+                {tierInfo?.features.map((feature, index) => (
+                  <li key={index} className="flex items-center">
+                    <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
                     <span className="text-gray-700">{feature}</span>
                   </li>
                 ))}
               </ul>
             </CardContent>
           </Card>
-
-          {/* Next Steps */}
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <TrendingUp className="w-5 h-5 mr-2" />
-                  What Happens Next?
-                </CardTitle>
-                <CardDescription>
-                  Your upgraded listing is now live and optimized
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-start">
-                  <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                    <span className="text-teal-600 font-semibold text-sm">1</span>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900">Listing Updated</h4>
-                    <p className="text-sm text-gray-600">Your business now appears with premium features and higher ranking</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start">
-                  <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                    <span className="text-teal-600 font-semibold text-sm">2</span>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900">Email Confirmation</h4>
-                    <p className="text-sm text-gray-600">You'll receive a confirmation email with upgrade details</p>
-                  </div>
-                </div>
-
-                {tier === 'tier3' && (
-                  <div className="flex items-start">
-                    <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                      <span className="text-yellow-600 font-semibold text-sm">3</span>
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-900">Dashboard Access</h4>
-                      <p className="text-sm text-gray-600">Access your analytics dashboard and performance metrics</p>
-                    </div>
-                  </div>
-                )}
-
-                <div className="flex items-start">
-                  <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                    <span className="text-teal-600 font-semibold text-sm">{tier === 'tier3' ? '4' : '3'}</span>
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-gray-900">Increased Visibility</h4>
-                    <p className="text-sm text-gray-600">Watch for increased visits and customer engagement</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Action Buttons */}
-            <div className="space-y-3">
-              <Button 
-                onClick={() => setLocation('/')}
-                className="w-full bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white"
-                data-testid="button-view-listing"
-              >
-                <Home className="w-4 h-4 mr-2" />
-                View Your Listing
-              </Button>
-
-              {tier === 'tier3' && (
-                <Button 
-                  onClick={() => setLocation('/business/dashboard')}
-                  variant="outline"
-                  className="w-full"
-                  data-testid="button-dashboard"
-                >
-                  <Settings className="w-4 h-4 mr-2" />
-                  Access Dashboard
-                </Button>
-              )}
-
-              <Button 
-                onClick={() => setLocation('/contact')}
-                variant="ghost"
-                className="w-full"
-                data-testid="button-contact-support"
-              >
-                <Mail className="w-4 h-4 mr-2" />
-                Contact Support
-              </Button>
-            </div>
-          </div>
         </div>
 
-        {/* Additional Info */}
+        {/* What's Next */}
         <Card className="mt-8">
-          <CardContent className="p-6">
-            <div className="text-center">
-              <h3 className="font-semibold text-gray-900 mb-2">Need Help Getting Started?</h3>
-              <p className="text-gray-600 mb-4">
-                Our team is here to help you maximize your listing's potential
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Button 
-                  onClick={() => setLocation('/how-it-works')}
-                  variant="outline"
-                  data-testid="button-how-it-works"
-                >
-                  Learn How It Works
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
-                <Button 
-                  onClick={() => setLocation('/faq')}
-                  variant="outline"
-                  data-testid="button-faq"
-                >
-                  View FAQ
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Button>
+          <CardHeader>
+            <CardTitle className="flex items-center">
+              <Calendar className="w-5 h-5 mr-2" />
+              What's Next?
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="space-y-3">
+                <h4 className="font-semibold">Immediate Benefits</h4>
+                <ul className="text-sm text-gray-600 space-y-2">
+                  <li>• Your listing now appears higher in search results</li>
+                  <li>• Contact information is now visible to customers</li>
+                  <li>• You'll be included in weekly email digests</li>
+                  {tier === 'tier3' && (
+                    <>
+                      <li>• Access to your business dashboard</li>
+                      <li>• Featured placement on homepage</li>
+                    </>
+                  )}
+                </ul>
+              </div>
+              
+              <div className="space-y-3">
+                <h4 className="font-semibold">Email Confirmation</h4>
+                <p className="text-sm text-gray-600">
+                  A confirmation email with your receipt and upgrade details has been sent to your business email address.
+                </p>
+                {tier === 'tier3' && (
+                  <p className="text-sm text-gray-600">
+                    You'll also receive dashboard login credentials within 24 hours.
+                  </p>
+                )}
               </div>
             </div>
           </CardContent>
         </Card>
+
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+          <Button 
+            onClick={() => setLocation(`/businesses/${business.id}`)}
+            className="bg-gradient-to-r from-teal-500 to-teal-600 hover:from-teal-600 hover:to-teal-700 text-white"
+            data-testid="view-listing"
+          >
+            View Your Listing
+          </Button>
+          
+          {tier === 'tier3' && (
+            <Button 
+              onClick={() => setLocation('/business/dashboard')}
+              variant="outline"
+              data-testid="access-dashboard"
+            >
+              Access Dashboard
+            </Button>
+          )}
+          
+          <Button 
+            onClick={() => setLocation('/')}
+            variant="outline"
+            data-testid="return-home"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Return Home
+          </Button>
+        </div>
       </div>
     </div>
   );

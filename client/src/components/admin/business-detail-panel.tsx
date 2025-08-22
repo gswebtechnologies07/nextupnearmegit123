@@ -90,7 +90,7 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
   const statusMutation = useMutation({
     mutationFn: async ({ status, reason }: { status: string; reason?: string }) => {
       return apiRequest('POST', '/api/admin/update-business-status', {
-        id: business.id,
+        businessId: business.id,
         status,
         reason,
       });
