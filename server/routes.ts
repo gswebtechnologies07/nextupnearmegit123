@@ -552,17 +552,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { username, password } = req.body;
       
-      // Simple admin authentication (in production, use proper password hashing)
-      const validCredentials = [
-        { username: 'admin', password: 'admin123' },
-        { username: 'nextupnearme', password: 'NextUp2024!' }
-      ];
+      // Get admin credentials from environment variables or use defaults
+      const adminUsername = process.env.ADMIN_USERNAME || 'nextupnearme';
+      const adminPassword = process.env.ADMIN_PASSWORD || 'NextUp2024!';
       
-      const admin = validCredentials.find(
-        cred => cred.username === username && cred.password === password
-      );
-      
-      if (!admin) {
+      // Check credentials
+      if (username !== adminUsername || password !== adminPassword) {
         return res.status(401).json({ 
           success: false, 
           message: 'Invalid credentials' 
@@ -575,7 +570,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         success: true,
         token,
-        username: admin.username,
+        username: adminUsername,
         message: 'Login successful'
       });
       
@@ -602,15 +597,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Current admin credentials (in production, use proper password hashing)
-      const validCredentials = [
-        { username: 'admin', password: 'admin123' },
-        { username: 'nextupnearme', password: 'NextUp2024!' }
-      ];
+      // Get admin credentials from environment variables or use defaults
+      const adminUsername = process.env.ADMIN_USERNAME || 'nextupnearme';
+      const adminPassword = process.env.ADMIN_PASSWORD || 'NextUp2024!';
       
-      // Find current admin
-      const currentAdmin = validCredentials.find(cred => cred.username === username);
-      if (!currentAdmin) {
+      // Check if username matches
+      if (username !== adminUsername) {
         return res.status(404).json({ 
           success: false, 
           message: 'Admin user not found' 
@@ -618,7 +610,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Verify current password
-      if (currentAdmin.password !== currentPassword) {
+      if (adminPassword !== currentPassword) {
         return res.status(400).json({ 
           success: false, 
           message: 'Current password is incorrect' 
