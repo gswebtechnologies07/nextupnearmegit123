@@ -150,8 +150,8 @@ export default function Footer() {
                 <p>{staticContent?.company?.address_line_2 || 'Innovation City, IC 12345'}</p>
               </div>
               <div className="text-xs text-num-medium-gray space-y-1" data-testid="company-contact">
-                <p>{staticContent?.company?.email || 'hello@nextupnearme.com'}</p>
                 <p>{staticContent?.company?.website || 'www.nextupnearme.com'}</p>
+                <p className="text-num-teal">Contact us via website form</p>
               </div>
               
               {/* Social Links */}
