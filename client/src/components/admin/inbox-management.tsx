@@ -72,7 +72,10 @@ export default function InboxManagement() {
         `/api/admin/inbound-emails?${showUnreadOnly ? 'isRead=false&' : ''}limit=50`
       );
       return response.json();
-    }
+    },
+    refetchOnWindowFocus: false,
+    refetchInterval: false,
+    staleTime: 30000
   });
 
   const markAsReadMutation = useMutation({
@@ -161,9 +164,9 @@ export default function InboxManagement() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => {
+                onClick={async () => {
+                  await queryClient.invalidateQueries({ queryKey: ['/api/admin/inbound-emails'] });
                   refetch();
-                  queryClient.invalidateQueries({ queryKey: ['/api/admin/inbound-emails'] });
                 }}
                 data-testid="refresh-inbox"
               >
