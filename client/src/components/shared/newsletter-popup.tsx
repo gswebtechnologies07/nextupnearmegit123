@@ -4,10 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import CitySearch from "@/components/ui/city-search";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Checkbox } from "@/components/ui/checkbox";
+
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertMonthlyDigestSchema } from "@shared/schema";
@@ -16,7 +16,6 @@ import { Mail, MapPin, User, Bell } from "lucide-react";
 import CaptchaField from "@/components/ui/captcha-field";
 
 const formSchema = insertMonthlyDigestSchema.extend({
-  interests: z.array(z.string()).optional(),
   captchaVerified: z.boolean().refine(val => val === true, {
     message: "Please complete the security check"
   })
@@ -30,20 +29,7 @@ interface NewsletterPopupProps {
   variant?: "default" | "homepage" | "footer" | "inline";
 }
 
-const BUSINESS_CATEGORIES = [
-  "Food & Drink",
-  "Retail & Shopping", 
-  "Services",
-  "Fitness & Wellness",
-  "Entertainment",
-  "Health & Beauty",
-  "Professional Services",
-  "Home & Garden",
-  "Technology",
-  "Education",
-  "Arts & Culture",
-  "Other"
-];
+
 
 export default function NewsletterPopup({ children, defaultCity = "", variant = "default" }: NewsletterPopupProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -51,11 +37,7 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch popular cities for dropdown
-  const { data: popularCities = [] } = useQuery<Array<{value: string, label: string}>>({
-    queryKey: ['/api/popular-cities'],
-    staleTime: 300000, // 5 minutes
-  });
+
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -63,7 +45,6 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
       name: "",
       email: "",
       city: defaultCity,
-      interests: [],
       isActive: true,
       captchaVerified: false
     }
@@ -71,12 +52,8 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
 
   const subscribeMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      const { captchaVerified: _, interests, ...subscriptionData } = data;
-      // Convert interests array to comma-separated string if needed
-      const finalData = interests && interests.length > 0 
-        ? { ...subscriptionData, preferences: interests.join(', ') }
-        : subscriptionData;
-      return apiRequest('POST', '/api/monthly-digest', finalData);
+      const { captchaVerified: _, ...subscriptionData } = data;
+      return apiRequest('POST', '/api/monthly-digest', subscriptionData);
     },
     onSuccess: () => {
       toast({
@@ -194,71 +171,20 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>City *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-newsletter-city">
-                          <SelectValue placeholder="Select your city" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {popularCities.map((city) => (
-                          <SelectItem key={city.value} value={city.label}>
-                            {city.label}
-                          </SelectItem>
-                        ))}
-                        <SelectItem value="Other">Other (Not Listed)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <Input 
+                        placeholder="Enter your city (e.g., Atlanta, GA)" 
+                        {...field}
+                        data-testid="input-newsletter-city"
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
 
-            {/* Business Categories Interest */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                <Mail className="w-4 h-4" />
-                Business Categories of Interest (Optional)
-              </div>
-              <div className="text-sm text-gray-600">
-                Select the types of businesses you're most interested in hearing about:
-              </div>
-              
-              <FormField
-                control={form.control}
-                name="interests"
-                render={({ field }) => (
-                  <FormItem>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {BUSINESS_CATEGORIES.map((category) => (
-                        <div key={category} className="flex items-center space-x-2">
-                          <Checkbox
-                            id={category}
-                            checked={field.value?.includes(category) || false}
-                            onCheckedChange={(checked) => {
-                              const currentInterests = field.value || [];
-                              const updatedInterests = checked
-                                ? [...currentInterests, category]
-                                : currentInterests.filter((interest: string) => interest !== category);
-                              field.onChange(updatedInterests);
-                            }}
-                            data-testid={`checkbox-interest-${category.toLowerCase().replace(/\s+/g, '-')}`}
-                          />
-                          <label
-                            htmlFor={category}
-                            className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                          >
-                            {category}
-                          </label>
-                        </div>
-                      ))}
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+
 
             {/* Security Check */}
             <FormField
