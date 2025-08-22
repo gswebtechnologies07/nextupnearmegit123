@@ -50,19 +50,34 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
       mailOptions.text = params.subject; // Fallback to subject as text
     }
     
-    await sgMail.send(mailOptions);
-    console.log(`Successfully sent email to ${params.to}: ${params.subject}`);
+    console.log(`[DEBUG] Attempting to send email:`, {
+      to: params.to,
+      from: mailOptions.from.email,
+      subject: params.subject,
+      hasHtml: !!params.html,
+      hasText: !!params.text
+    });
+    
+    const response = await sgMail.send(mailOptions);
+    console.log(`[SUCCESS] Email sent to ${params.to}: ${params.subject}`);
+    console.log(`[DEBUG] SendGrid response:`, JSON.stringify(response[0]?.statusCode || 'No status'));
     return true;
   } catch (error) {
-    console.error('SendGrid email error:', error);
+    console.error('[ERROR] SendGrid email failed:', error);
     
     // Check for common SendGrid errors
     if (error && typeof error === 'object') {
       const errorObj = error as any;
+      console.log(`[ERROR DETAILS] Code: ${errorObj.code}, Message: ${errorObj.message}`);
+      
+      if (errorObj.response?.body) {
+        console.log(`[ERROR BODY]`, errorObj.response.body);
+      }
+      
       if (errorObj.code === 403) {
-        console.log('SendGrid API key authentication failed. Please check your SENDGRID_API_KEY.');
+        console.log('[ERROR] SendGrid API key authentication failed. Please check your SENDGRID_API_KEY.');
       } else if (errorObj.code === 401) {
-        console.log('SendGrid API key is invalid or expired.');
+        console.log('[ERROR] SendGrid API key is invalid or expired.');
       }
     }
     
