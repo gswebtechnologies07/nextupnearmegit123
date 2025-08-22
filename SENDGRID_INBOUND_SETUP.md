@@ -5,22 +5,21 @@ SendGrid Inbound Parse allows NextUpNearMe to receive emails sent to your domain
 
 ## 🚀 Quick Setup Guide
 
-### Step 1: Resolve DNS Conflicts
+### Step 1: Set Up SendGrid with Unique Subdomain
 
-**Issue**: Your domain has both MailerSend and SendGrid DNS records, causing conflicts.
+**Issue**: Your domain records are managed by MailerSend and can't be edited.
 
-**Solution**: Update the conflicting CNAME records in GoDaddy:
+**Solution**: Set up SendGrid authentication using a unique subdomain prefix.
 
-**Update These Records:**
-1. **Delete or Update**: `em5423.nextupnearme.com` → Change to use SendGrid value
-2. **Delete or Update**: `s1._domainkey.nextupnearme.com` → Change to use SendGrid value  
-3. **Delete or Update**: `s2._domainkey.nextupnearme.com` → Change to use SendGrid value
+**In SendGrid Domain Authentication:**
+Instead of using `nextupnearme.com`, use: `sg.nextupnearme.com`
 
-**Use SendGrid Values Instead:**
-From your SendGrid error messages, use these exact values:
-- `em5423.nextupnearme.com` → `u55392008.wl009.sendgrid.net`
-- `s1._domainkey.nextupnearme.com` → `s1.domainkey.u55392008.wl009.sendgrid.net`  
-- `s2._domainkey.nextupnearme.com` → `s2.domainkey.u55392008.wl009.sendgrid.net`
+This will generate unique CNAME records like:
+- `em1234.sg.nextupnearme.com`
+- `s1._domainkey.sg.nextupnearme.com`  
+- `s2._domainkey.sg.nextupnearme.com`
+
+**Result**: No conflicts with MailerSend records, both services work independently.
 
 ### Step 2: Keep Your MX Record
 
