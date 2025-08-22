@@ -5,7 +5,7 @@
 
 ## Your Webhook Configuration
 
-**Endpoint URL:** `https://em8822.nextupnearme.com/api/stripe-webhook`  
+**Endpoint URL:** `https://nextupnearme.com/api/stripe-webhook`  
 **Event to Listen For:** `payment_intent.succeeded`  
 **Current Status:** Code implemented, waiting for webhook secret
 
@@ -14,7 +14,7 @@
 ### Test Mode (Recommended First)
 1. Go to: https://dashboard.stripe.com/test/webhooks
 2. Click "Add endpoint"
-3. Endpoint URL: `https://em8822.nextupnearme.com/api/stripe-webhook`
+3. Endpoint URL: `https://nextupnearme.com/api/stripe-webhook`
 4. Events: Select `payment_intent.succeeded`
 5. Click "Add endpoint"
 6. Copy the signing secret (starts with `whsec_test_...`)
