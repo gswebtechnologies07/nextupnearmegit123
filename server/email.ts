@@ -860,7 +860,7 @@ export async function sendMonthlyDigestConfirmationEmail(
           
           <p>In the meantime, feel free to explore what's already opening near you:</p>
           
-          <a href="https://nextupnearme.com/${cityName.toLowerCase().replace(/\s+/g, '-')}" class="button">Explore ${cityName}</a>
+          <a href="https://nextupnearme.com/city/${cityName.toLowerCase().replace(/\s+/g, '-')}" class="button">Explore ${cityName}</a>
         </div>
         
         <div class="footer">

@@ -2075,4 +2075,204 @@ router.put('/test-put/:key', async (req, res) => {
 
 // Statistics routes have been moved to main routes.ts to avoid routing conflicts
 
+// Newsletter Management Routes
+router.get('/newsletter-subscribers', async (req, res) => {
+  try {
+    const { search, city, status, limit = 50, offset = 0 } = req.query;
+    
+    let query = db.select().from(monthlyDigests);
+    
+    // Apply filters
+    const conditions = [];
+    
+    if (search) {
+      conditions.push(or(
+        ilike(monthlyDigests.name, `%${search}%`),
+        ilike(monthlyDigests.email, `%${search}%`)
+      ));
+    }
+    
+    if (city && city !== 'all') {
+      conditions.push(eq(monthlyDigests.city, city as string));
+    }
+    
+    if (status && status !== 'all') {
+      conditions.push(eq(monthlyDigests.isActive, status === 'active'));
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    const subscribers = await query
+      .orderBy(desc(monthlyDigests.createdAt))
+      .limit(parseInt(limit as string))
+      .offset(parseInt(offset as string));
+    
+    // Get stats
+    const totalSubscribers = await db
+      .select({ count: count() })
+      .from(monthlyDigests);
+    
+    const activeSubscribers = await db
+      .select({ count: count() })
+      .from(monthlyDigests)
+      .where(eq(monthlyDigests.isActive, true));
+    
+    const inactiveSubscribers = await db
+      .select({ count: count() })
+      .from(monthlyDigests)
+      .where(eq(monthlyDigests.isActive, false));
+    
+    // Get subscribers by city
+    const byCity = await db
+      .select({ 
+        city: monthlyDigests.city, 
+        count: count() 
+      })
+      .from(monthlyDigests)
+      .where(eq(monthlyDigests.isActive, true))
+      .groupBy(monthlyDigests.city);
+    
+    const byCityObject = byCity.reduce((acc: {[key: string]: number}, item) => {
+      acc[item.city] = item.count;
+      return acc;
+    }, {});
+    
+    const stats = {
+      total: totalSubscribers[0]?.count || 0,
+      active: activeSubscribers[0]?.count || 0,
+      inactive: inactiveSubscribers[0]?.count || 0,
+      byCity: byCityObject
+    };
+    
+    res.json({ subscribers, stats });
+  } catch (error) {
+    console.error('Error fetching newsletter subscribers:', error);
+    res.status(500).json({ error: 'Failed to fetch newsletter subscribers' });
+  }
+});
+
+router.delete('/newsletter-subscribers/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    await db.delete(monthlyDigests)
+      .where(eq(monthlyDigests.id, id));
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting newsletter subscriber:', error);
+    res.status(500).json({ error: 'Failed to delete subscriber' });
+  }
+});
+
+router.put('/newsletter-subscribers/:id/status', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+    
+    if (typeof isActive !== 'boolean') {
+      return res.status(400).json({ error: 'isActive must be a boolean' });
+    }
+    
+    await db.update(monthlyDigests)
+      .set({ isActive })
+      .where(eq(monthlyDigests.id, id));
+    
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error updating subscriber status:', error);
+    res.status(500).json({ error: 'Failed to update subscriber status' });
+  }
+});
+
+router.get('/newsletter-subscribers/export', async (req, res) => {
+  try {
+    const subscribers = await db
+      .select()
+      .from(monthlyDigests)
+      .orderBy(monthlyDigests.city, monthlyDigests.name);
+    
+    // Create CSV content
+    const headers = ['Name', 'Email', 'City', 'Status', 'Subscribed Date', 'Last Sent'];
+    const csvData = subscribers.map(sub => [
+      sub.name,
+      sub.email,
+      sub.city,
+      sub.isActive ? 'Active' : 'Inactive',
+      new Date(sub.createdAt).toLocaleDateString(),
+      sub.lastSent ? new Date(sub.lastSent).toLocaleDateString() : 'Never'
+    ]);
+    
+    const csvContent = [headers, ...csvData]
+      .map(row => row.map(field => `"${field}"`).join(','))
+      .join('\n');
+    
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="newsletter-subscribers.csv"');
+    res.send(csvContent);
+  } catch (error) {
+    console.error('Error exporting newsletter subscribers:', error);
+    res.status(500).json({ error: 'Failed to export subscribers' });
+  }
+});
+
+router.post('/send-test-newsletter', async (req, res) => {
+  try {
+    const { city, testEmail } = req.body;
+    
+    if (!city) {
+      return res.status(400).json({ error: 'City is required' });
+    }
+    
+    // Get businesses for the current month in the specified city
+    const currentMonth = new Date();
+    const firstDayOfMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth(), 1);
+    
+    const businessesForMonth = await db
+      .select()
+      .from(businesses)
+      .where(and(
+        eq(businesses.city, city),
+        eq(businesses.status, 'live'),
+        sql`${businesses.openingDate} >= ${firstDayOfMonth}`
+      ))
+      .limit(10);
+    
+    const monthYear = currentMonth.toLocaleDateString('en-US', { 
+      month: 'long', 
+      year: 'numeric' 
+    });
+    
+    // Send test newsletter to admin email
+    const { sendMonthlyDigestEmail } = await import('../email');
+    
+    const testBusinesses = businessesForMonth.map(b => ({
+      name: b.name,
+      category: b.category,
+      description: b.description || `A new ${b.category.toLowerCase()} opening in ${city}`,
+      openingDate: b.openingDate ? new Date(b.openingDate).toLocaleDateString() : undefined,
+      tier: b.tier
+    }));
+    
+    const success = await sendMonthlyDigestEmail(
+      testEmail || 'admin@nextupnearme.com',
+      city,
+      monthYear,
+      testBusinesses,
+      [] // No events for test
+    );
+    
+    if (success) {
+      res.json({ success: true, message: 'Test newsletter sent successfully' });
+    } else {
+      res.status(500).json({ error: 'Failed to send test newsletter' });
+    }
+  } catch (error) {
+    console.error('Error sending test newsletter:', error);
+    res.status(500).json({ error: 'Failed to send test newsletter' });
+  }
+});
+
 export default router;

@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
+import NewsletterManagement from "@/components/admin/newsletter-management";
 import { 
   BarChart3, 
   Users, 
@@ -741,23 +742,9 @@ export default function AdminDashboard() {
             </div>
           </TabsContent>
 
-          {/* Emails & Templates Tab */}
+          {/* Emails & Newsletter Management Tab */}
           <TabsContent value="emails" className="mt-8">
-            <div className="space-y-6">
-              <Card data-testid="card-email-templates">
-                <CardHeader>
-                  <CardTitle>Email Template Library</CardTitle>
-                  <CardDescription>Manage all email templates (MailerSend)</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8 text-gray-500">
-                    <Mail size={48} className="mx-auto mb-4 text-gray-400" />
-                    <p>Email templates ready</p>
-                    <p className="text-sm mt-2">Templates will be activated as the platform grows</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            <NewsletterManagement />
           </TabsContent>
 
           {/* Payments & Policies Tab */}

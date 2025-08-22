@@ -57,10 +57,17 @@ export default function NewsletterForm({ defaultCity = "", onSuccess, className 
       onSuccess?.();
     },
     onError: (error) => {
+      let errorMessage = error.message || "There was an error subscribing to the newsletter. Please try again.";
+      
+      // Make 409 error more user-friendly
+      if (error.message && error.message.includes("409:")) {
+        errorMessage = "Good news! You're already subscribed to our monthly newsletter for this city. Check your email for the latest updates.";
+      }
+      
       toast({
-        title: "Subscription Failed",
-        description: error.message || "There was an error subscribing to the newsletter. Please try again.",
-        variant: "destructive",
+        title: error.message && error.message.includes("409:") ? "Already Subscribed" : "Subscription Failed",
+        description: errorMessage,
+        variant: error.message && error.message.includes("409:") ? "default" : "destructive",
       });
     }
   });
