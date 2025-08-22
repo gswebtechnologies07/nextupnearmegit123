@@ -431,9 +431,7 @@ export default function BrowseCategories() {
                 Browse by Category
               </h1>
             </div>
-            <p className="text-gray-600 text-sm sm:text-base mb-4">
-              Discover upcoming businesses and events in your area
-            </p>
+
 
             {/* Show More / Show Less Toggle */}
             <div className="text-center mb-4">
