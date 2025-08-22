@@ -42,7 +42,7 @@ import BusinessDetailPanel from "@/components/admin/business-detail-panel";
 import CategoryManagement from "@/components/admin/category-management";
 import FeaturedSlotManagement from "@/components/admin/featured-slot-management";
 import ContentManagement from "@/components/admin/content-management";
-import { DirectStatistics } from "@/components/admin/direct-statistics";
+import { WorkingStatistics } from "@/components/admin/working-statistics";
 import UserManagement from "@/components/admin/user-management";
 import PaymentManagement from "@/components/admin/payment-management";
 import StaticContentManagement from "@/components/admin/static-content-management";
@@ -632,7 +632,7 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="analytics">
-            <DirectStatistics />
+            <WorkingStatistics />
           </TabsContent>
 
           <TabsContent value="settings">
