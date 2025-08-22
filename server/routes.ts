@@ -946,7 +946,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { section: 'legal', key: 'contact_us_url', value: '/contact', displayOrder: 4 },
         
         // Newsletter/Email
-        { section: 'newsletter', key: 'title', value: 'Sign up to receive our monthly newsletter', displayOrder: 1 },
+        { section: 'newsletter', key: 'title', value: 'Sign up to receive our monthly digest', displayOrder: 1 },
         { section: 'newsletter', key: 'subtitle', value: 'Get the latest updates on new businesses and events in your area', displayOrder: 2 },
         { section: 'newsletter', key: 'button_text', value: 'Subscribe', displayOrder: 3 },
         { section: 'newsletter', key: 'placeholder_text', value: 'Enter your email address', displayOrder: 4 },
