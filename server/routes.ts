@@ -2142,6 +2142,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Social Media Stats endpoint
+  app.get("/api/admin/social-stats", async (req, res) => {
+    try {
+      const businesses = await storage.getBusinesses({});
+      const totalProfiles = businesses.filter(b => 
+        b.socialMedia && Object.values(b.socialMedia).some(link => link && link.trim() !== '')
+      ).length;
+      
+      const visibleProfiles = businesses.filter(b => 
+        b.socialMediaVisible && b.tier !== 'free' &&
+        b.socialMedia && Object.values(b.socialMedia).some(link => link && link.trim() !== '')
+      ).length;
+
+      const hiddenProfiles = totalProfiles - visibleProfiles;
+      
+      const incompleteProfiles = businesses.filter(b => 
+        b.socialMedia && Object.values(b.socialMedia).length > 0 &&
+        Object.values(b.socialMedia).length < 4
+      ).length;
+
+      const byTier = {
+        free: businesses.filter(b => b.tier === 'free' && b.socialMedia && Object.values(b.socialMedia).some(link => link)).length,
+        tier2: businesses.filter(b => b.tier === 'tier2' && b.socialMedia && Object.values(b.socialMedia).some(link => link)).length,
+        tier3: businesses.filter(b => b.tier === 'tier3' && b.socialMedia && Object.values(b.socialMedia).some(link => link)).length,
+      };
+
+      res.json({
+        totalProfiles,
+        visibleProfiles,
+        hiddenProfiles,
+        incompleteProfiles,
+        byTier
+      });
+    } catch (error) {
+      console.error("Error fetching social media stats:", error);
+      res.status(500).json({ message: "Failed to fetch social media statistics" });
+    }
+  });
+
+  // Business Account Stats endpoint
+  app.get("/api/admin/business-account-stats", async (req, res) => {
+    try {
+      const accounts = await storage.getAllBusinessAccounts();
+      
+      const totalAccounts = accounts.length;
+      const withLoginAccess = accounts.filter(a => a.hasLoginAccess).length;
+      
+      const totalViews = accounts.reduce((sum, a) => sum + (a.views || 0), 0);
+      const totalClicks = accounts.reduce((sum, a) => sum + (a.clicks || 0), 0);
+      
+      const averageViews = totalAccounts > 0 ? Math.round(totalViews / totalAccounts) : 0;
+      const averageClicks = totalAccounts > 0 ? Math.round(totalClicks / totalAccounts) : 0;
+
+      const byTier = {
+        free: accounts.filter(a => a.tier === 'free').length,
+        tier2: accounts.filter(a => a.tier === 'tier2').length,
+        tier3: accounts.filter(a => a.tier === 'tier3').length,
+      };
+
+      res.json({
+        totalAccounts,
+        withLoginAccess,
+        totalViews,
+        totalClicks,
+        averageViews,
+        averageClicks,
+        byTier
+      });
+    } catch (error) {
+      console.error("Error fetching business account stats:", error);
+      res.status(500).json({ message: "Failed to fetch business account statistics" });
+    }
+  });
+
   // Email Routes
   
   // Send weekly performance email endpoint

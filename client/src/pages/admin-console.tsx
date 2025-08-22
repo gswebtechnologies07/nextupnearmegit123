@@ -42,8 +42,7 @@ import BusinessDetailPanel from "@/components/admin/business-detail-panel";
 import CategoryManagement from "@/components/admin/category-management";
 import FeaturedSlotManagement from "@/components/admin/featured-slot-management";
 import ContentManagement from "@/components/admin/content-management";
-import StatisticsManagement from "@/components/admin/statistics-management";
-import CategoryStatisticsManagement from "@/components/admin/category-statistics-management";
+import UnifiedStatisticsManagement from "@/components/admin/unified-statistics-management";
 import UserManagement from "@/components/admin/user-management";
 import PaymentManagement from "@/components/admin/payment-management";
 import StaticContentManagement from "@/components/admin/static-content-management";
@@ -633,10 +632,7 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="analytics">
-            <div className="space-y-6">
-              <StatisticsManagement />
-              <CategoryStatisticsManagement />
-            </div>
+            <UnifiedStatisticsManagement />
           </TabsContent>
 
           <TabsContent value="settings">
