@@ -578,8 +578,8 @@ export default function HowItWorks() {
               <p className="text-primary-light">Cities Covered</p>
             </div>
             <div>
-              <div className="text-4xl md:text-5xl font-bold mb-2">{stats.monthlySubscribers}</div>
-              <p className="text-primary-light">Active Subscribers</p>
+              <div className="text-4xl md:text-5xl font-bold mb-2">{stats.totalListings}</div>
+              <p className="text-primary-light">Active Listings</p>
             </div>
             <div>
               <div className="text-4xl md:text-5xl font-bold mb-2">98%</div>
