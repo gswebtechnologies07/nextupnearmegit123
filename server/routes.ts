@@ -97,8 +97,124 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Places API routes
   app.use("/api/places", placesRouter);
   
+  // Platform Statistics Management Routes - MUST BE BEFORE ADMIN ROUTER
+  app.put('/api/admin/statistics/:key', async (req, res) => {
+    console.log('🚨🚨🚨 STATISTICS ROUTE BEFORE ADMIN ROUTER 🚨🚨🚨');
+    console.log('🔥 PUT /api/admin/statistics/' + req.params.key);
+    console.log('📦 Body:', JSON.stringify(req.body, null, 2));
+    console.log('🕐 Timestamp:', new Date().toISOString());
+    
+    try {
+      const { key } = req.params;
+      const { value, isManual } = req.body;
+      
+      const currentStats = await storage.getPlatformStats();
+      if (!currentStats) {
+        return res.status(404).json({ error: 'Platform stats not found' });
+      }
+
+      console.log(`DEBUG: Current stats for ${key}:`, currentStats[key], `isManual: ${currentStats[key + 'IsManual']}`);
+
+      // Map statistic keys to their manual mode fields
+      const manualModeField = `${key}IsManual`;
+      
+      // Update the specific statistic
+      const updates: any = {};
+      
+      // Update the manual mode for this specific statistic
+      if (isManual !== undefined) {
+        updates[manualModeField] = isManual;
+      }
+      
+      // Update the value if it's provided and we're in manual mode (either new or existing)
+      const currentIsManual = currentStats[manualModeField] || false;
+      const willBeManual = isManual !== undefined ? isManual : currentIsManual;
+      
+      console.log(`DEBUG: currentIsManual=${currentIsManual}, willBeManual=${willBeManual}, value=${value}`);
+      
+      if (value !== undefined && willBeManual) {
+        updates[key] = parseInt(value, 10) || 0;
+        console.log(`DEBUG: Adding ${key} = ${updates[key]} to updates`);
+      }
+
+      console.log('DEBUG: Final updates object:', JSON.stringify(updates, null, 2));
+      
+      if (Object.keys(updates).length === 0) {
+        console.log('DEBUG: No updates to make');
+        return res.json({ success: true, message: 'No changes needed' });
+      }
+      
+      const updatedStats = await storage.updatePlatformStats(updates);
+      console.log('DEBUG: Updated stats result:', updatedStats);
+      res.json({ success: true, updatedStats });
+    } catch (error) {
+      console.error('Error updating statistic:', error);
+      res.status(500).json({ error: 'Failed to update statistic' });
+    }
+  });
+  
   // Register Admin routes
   app.use("/api/admin", adminRoutes);
+
+  // Statistics GET route - placed after admin router  
+  app.get('/api/admin/statistics', async (req, res) => {
+    try {
+      const platformStats = await storage.getPlatformStats();
+      if (!platformStats) {
+        return res.json([]);
+      }
+
+      // Convert platform stats to individual statistic objects
+      const statistics = [
+        {
+          key: 'totalListings',
+          label: 'Total Listings',
+          value: platformStats.totalListings,
+          isManual: platformStats.totalListingsIsManual,
+          description: 'All businesses and events submitted to the platform'
+        },
+        {
+          key: 'totalCities',
+          label: 'Cities Covered',
+          value: platformStats.totalCities,
+          isManual: platformStats.totalCitiesIsManual,
+          description: 'Cities where we have business listings'
+        },
+        {
+          key: 'monthlySubscribers',
+          label: 'Email Subscribers',
+          value: platformStats.monthlySubscribers,
+          isManual: platformStats.monthlySubscribersIsManual,
+          description: 'Users subscribed to weekly digest emails'
+        },
+        {
+          key: 'featuredBusinesses',
+          label: 'Featured Listings',
+          value: platformStats.featuredBusinesses,
+          isManual: platformStats.featuredBusinessesIsManual,
+          description: 'Tier 3 premium featured businesses'
+        },
+        {
+          key: 'recentlyOpened',
+          label: 'Recently Opened',
+          value: platformStats.recentlyOpened,
+          isManual: platformStats.recentlyOpenedIsManual,
+          description: 'Businesses that have recently opened'
+        },
+        {
+          key: 'activeBusinessUsers',
+          label: 'Registered Users',
+          value: platformStats.activeBusinessUsers,
+          isManual: platformStats.activeBusinessUsersIsManual,
+          description: 'Users with business dashboard accounts'
+        }
+      ];
+
+      res.json(statistics);
+    } catch (error) {
+      res.status(500).json({ error: 'Failed to fetch statistics' });
+    }
+  });
 
   // Public Categories API - CRITICAL: Must be early to avoid Vite middleware conflicts
   app.get('/api/categories', async (req, res) => {
@@ -2587,162 +2703,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Individual Statistics Management Routes
-  app.get('/api/admin/statistics', async (req, res) => {
-    try {
-      const platformStats = await storage.getPlatformStats();
-      if (!platformStats) {
-        return res.json([]);
-      }
 
-      // Convert platform stats to individual statistic objects
-      const statistics = [
-        {
-          key: 'totalListings',
-          label: 'Total Listings',
-          value: platformStats.totalListings,
-          isManual: platformStats.totalListingsIsManual,
-          description: 'All businesses and events submitted to the platform'
-        },
-        {
-          key: 'totalCities',
-          label: 'Cities Covered',
-          value: platformStats.totalCities,
-          isManual: platformStats.totalCitiesIsManual,
-          description: 'Cities where we have business listings'
-        },
-        {
-          key: 'monthlySubscribers',
-          label: 'Email Subscribers',
-          value: platformStats.monthlySubscribers,
-          isManual: platformStats.monthlySubscribersIsManual,
-          description: 'Users subscribed to weekly digest emails'
-        },
-        {
-          key: 'featuredBusinesses',
-          label: 'Featured Listings',
-          value: platformStats.featuredBusinesses,
-          isManual: platformStats.featuredBusinessesIsManual,
-          description: 'Tier 3 premium featured businesses'
-        },
-        {
-          key: 'recentlyOpened',
-          label: 'Recently Opened',
-          value: platformStats.recentlyOpened,
-          isManual: platformStats.recentlyOpenedIsManual,
-          description: 'Businesses that have recently opened'
-        },
-        {
-          key: 'activeBusinessUsers',
-          label: 'Registered Users',
-          value: platformStats.activeBusinessUsers,
-          isManual: platformStats.activeBusinessUsersIsManual,
-          description: 'Users with business dashboard accounts'
-        }
-      ];
-
-      res.json(statistics);
-    } catch (error) {
-      res.status(500).json({ error: 'Failed to fetch statistics' });
-    }
-  });
-
-  app.put('/api/admin/statistics/:key', async (req, res) => {
-    try {
-      const { key } = req.params;
-      const { value, isManual } = req.body;
-      
-      const currentStats = await storage.getPlatformStats();
-      if (!currentStats) {
-        return res.status(404).json({ error: 'Platform stats not found' });
-      }
-
-      // Map statistic keys to their manual mode fields
-      const manualModeField = `${key}IsManual`;
-      
-      // Update the specific statistic
-      const updates: any = {};
-      
-      // Update the manual mode for this specific statistic
-      if (isManual !== undefined) {
-        updates[manualModeField] = isManual;
-      }
-      
-      // Only update the value if it's provided and we're in manual mode
-      if (value !== undefined && isManual) {
-        updates[key] = parseInt(value, 10) || 0;
-      }
-
-      console.log('Updating platform stats with:', JSON.stringify(updates, null, 2));
-      const updatedStats = await storage.updatePlatformStats(updates);
-      console.log('Updated stats result:', JSON.stringify(updatedStats, null, 2));
-      res.json({ success: true, updatedStats });
-    } catch (error) {
-      console.error('Error updating statistic:', error);
-      res.status(500).json({ error: 'Failed to update statistic' });
-    }
-  });
-
-  app.post('/api/admin/statistics/:key/toggle-mode', async (req, res) => {
-    try {
-      const { key } = req.params;
-      
-      const currentStats = await storage.getPlatformStats();
-      if (!currentStats) {
-        return res.status(404).json({ error: 'Platform stats not found' });
-      }
-
-      // Get current manual mode for this statistic
-      const manualModeField = `${key}IsManual`;
-      const currentIsManual = currentStats[manualModeField] || false;
-      const newIsManual = !currentIsManual;
-      
-      let updates: any = {};
-      updates[manualModeField] = newIsManual;
-      
-      // If switching to automatic mode, recalculate the value for this specific statistic
-      if (!newIsManual) {
-        const automatedStats = await storage.generateAutomatedStats();
-        if (automatedStats[key] !== undefined) {
-          updates[key] = automatedStats[key];
-        }
-      }
-
-      console.log('Toggle mode updates:', JSON.stringify(updates, null, 2));
-      const updatedStats = await storage.updatePlatformStats(updates);
-      console.log('Toggle result:', JSON.stringify(updatedStats, null, 2));
-      res.json({ success: true, mode: newIsManual ? 'manual' : 'automatic' });
-    } catch (error) {
-      console.error('Error toggling mode:', error);
-      res.status(500).json({ error: 'Failed to toggle mode' });
-    }
-  });
-
-  // Reset all statistics to 0
-  app.post('/api/admin/statistics/reset-all', async (req, res) => {
-    try {
-      console.log('Reset endpoint called - resetting all statistics to 0');
-      const updates = {
-        totalListings: 0,
-        totalCities: 0,
-        monthlySubscribers: 0,
-        featuredBusinesses: 0,
-        recentlyOpened: 0,
-        activeBusinessUsers: 0,
-        isManualMode: true,
-        lastUpdated: new Date(),
-        updatedBy: 'admin'
-      };
-
-      console.log('About to update stats with:', updates);
-      const updatedStats = await storage.updatePlatformStats(updates);
-      console.log('Stats updated successfully:', updatedStats);
-      res.json({ success: true, message: 'All statistics reset to 0', updatedStats });
-    } catch (error) {
-      console.error('Reset all stats error:', error);
-      res.status(500).json({ error: 'Failed to reset statistics' });
-    }
-  });
 
   // City Management Routes
   app.get('/api/admin/cities-management', async (req, res) => {

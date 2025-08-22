@@ -1909,4 +1909,18 @@ router.post('/send-test-email', async (req, res) => {
   }
 });
 
+// TEST ROUTES - REMOVE AFTER DEBUGGING
+router.get('/test-admin', async (req, res) => {
+  console.log('ADMIN TEST ROUTE HIT!');
+  res.json({ message: 'Admin route working!', timestamp: Date.now() });
+});
+
+router.put('/test-put/:key', async (req, res) => {
+  console.log('ADMIN PUT TEST ROUTE HIT! Key:', req.params.key);
+  console.log('Body:', JSON.stringify(req.body, null, 2));
+  res.json({ message: 'Admin PUT test working!', key: req.params.key, body: req.body });
+});
+
+// Statistics routes have been moved to main routes.ts to avoid routing conflicts
+
 export default router;
