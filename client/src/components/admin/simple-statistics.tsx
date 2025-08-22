@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { BarChart3, Building2, MapPin, Mail, Users } from 'lucide-react';
-import { DebugButtons } from './debug-buttons';
+import { MinimalButtonTest } from './minimal-button-test';
 
 interface PlatformStatistic {
   key: string;
@@ -148,7 +148,7 @@ export function SimpleStatistics() {
 
   return (
     <div className="space-y-6">
-
+      <MinimalButtonTest />
       
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-black mb-2">Platform Statistics</h2>
