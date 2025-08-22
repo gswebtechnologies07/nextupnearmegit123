@@ -1,4 +1,4 @@
-// City launch email templates for MailerSend
+// City launch email templates for SendGrid
 
 export function getCityLaunchEmailTemplate(name: string, cityName: string, state?: string): string {
   const cityDisplay = state ? `${cityName}, ${state}` : cityName;

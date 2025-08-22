@@ -89,5 +89,6 @@ The design system uses CSS custom properties for theming, supporting light and d
 - **Express Session**: Session middleware.
 
 ### Email and Communication
-- **MailerSend**: Email service for transactional emails and notifications, including monthly digests, business lifecycle emails, and waitlist alerts.
-- **Comprehensive Email System**: Complete 38-email template library covering Business Emails (25), Admin Emails (13), with Customer Emails planned. All emails feature responsive HTML templates with brand-consistent styling and automated triggers based on business lifecycle events and admin actions.
+- **SendGrid**: Complete email solution for both inbound and outbound emails, including transactional emails, notifications, monthly digests, business lifecycle emails, and waitlist alerts.
+- **Inbound Email Parsing**: SendGrid webhook system processes incoming emails at `parse.nextupnearme.com` with intelligent routing for contact inquiries, business submissions, support requests, and admin notifications.
+- **Comprehensive Email System**: Complete 55-email template library covering Business Emails (25), Admin Emails (13), and Customer Emails (10), plus Critical Workflow emails (7). All emails feature responsive HTML templates with brand-consistent styling and automated triggers based on business lifecycle events and admin actions.

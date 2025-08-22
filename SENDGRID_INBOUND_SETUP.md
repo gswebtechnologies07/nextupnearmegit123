@@ -5,21 +5,15 @@ SendGrid Inbound Parse allows NextUpNearMe to receive emails sent to your domain
 
 ## 🚀 Quick Setup Guide
 
-### Step 1: Set Up SendGrid with Unique Subdomain
+### Step 1: Remove MailerSend DNS Records Completely
 
-**Issue**: Your domain records are managed by MailerSend and can't be edited.
+**DELETE these MailerSend records from GoDaddy DNS:**
+1. `email` → `links.mailersend.net`
+2. `mlsend2._domainkey.nextupnearme.com` → `mlsend2._domainkey.mailersend.net`
+3. `mta` → `mailersend.net` 
+4. `pay` → `paylinks.commerce.godaddy.com`
 
-**Solution**: Set up SendGrid authentication using a unique subdomain prefix.
-
-**In SendGrid Domain Authentication:**
-Instead of using `nextupnearme.com`, use: `sg.nextupnearme.com`
-
-This will generate unique CNAME records like:
-- `em1234.sg.nextupnearme.com`
-- `s1._domainkey.sg.nextupnearme.com`  
-- `s2._domainkey.sg.nextupnearme.com`
-
-**Result**: No conflicts with MailerSend records, both services work independently.
+**Why:** These records prevent SendGrid from authenticating your domain.
 
 ### Step 2: Keep Your MX Record
 

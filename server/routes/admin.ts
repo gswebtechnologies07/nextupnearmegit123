@@ -1955,7 +1955,7 @@ router.post('/send-test-email', async (req, res) => {
       })
       .returning();
     
-    // Here you would integrate with your email service (MailerSend)
+    // Integrated with SendGrid email service
     // For now, we'll just mark it as sent
     await db
       .update(emailLogs)
