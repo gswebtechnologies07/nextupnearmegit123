@@ -7,25 +7,29 @@
 ✅ **Test Email Success**: Manual webhook test worked perfectly  
 ❌ **Real Emails Missing**: Your actual messages haven't appeared yet  
 
-## Why Your Real Emails Haven't Appeared
+## Status Update: Contact Form Fixed, Direct Email Missing
 
-### Most Likely Cause: SendGrid Inbound Parse Not Configured
+### ✅ FIXED: Contact Form
+- Contact form submissions now appear in inbox perfectly
+- All website messages are captured and managed
 
-Your real emails (website contact form + direct email to support@nextupnearme.com) aren't reaching the webhook because SendGrid's Inbound Parse webhook needs to be set up to point to your Replit application.
+### ❌ MISSING: Direct Email to support@nextupnearme.com
+- Direct emails from findextry@gmail.com to support@nextupnearme.com are NOT appearing
+- This requires SendGrid Inbound Parse webhook configuration
 
-## Required SendGrid Configuration
+## Solution: Configure SendGrid Inbound Parse
 
-### 1. SendGrid Inbound Parse Setup
+To capture direct emails sent to support@nextupnearme.com, you need to set up SendGrid's Inbound Parse feature:
 
-You need to configure SendGrid to forward incoming emails to your webhook:
+**Your Webhook URL**: `https://e74c9788-fa70-4c64-a75d-3d1019b33536-00-1gaoyugtjnxxm.worf.replit.dev/api/sendgrid/inbound`
 
-**Webhook URL**: `https://your-replit-domain.replit.app/api/sendgrid/inbound`
-
-**Steps**:
-1. Go to SendGrid Dashboard → Settings → Inbound Parse
-2. Add new webhook
-3. Enter your Replit domain + `/api/sendgrid/inbound`
-4. Configure for both support@nextupnearme.com and contact@nextupnearme.com
+**Configuration Steps**:
+1. **Go to SendGrid Dashboard** → Settings → Inbound Parse
+2. **Click "Create"** to add new webhook
+3. **Hostname**: `nextupnearme.com` (or your email subdomain)
+4. **URL**: `https://e74c9788-fa70-4c64-a75d-3d1019b33536-00-1gaoyugtjnxxm.worf.replit.dev/api/sendgrid/inbound`
+5. **Enable "Check incoming emails for spam"**
+6. **Save the webhook**
 
 ### 2. Domain Configuration
 
