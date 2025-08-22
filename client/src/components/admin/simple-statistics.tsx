@@ -148,7 +148,7 @@ export function SimpleStatistics() {
 
   return (
     <div className="space-y-6">
-      <MinimalButtonTest />
+
       
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-black mb-2">Platform Statistics</h2>
@@ -200,24 +200,22 @@ export function SimpleStatistics() {
                             })}
                             className="w-24"
                           />
-                          <Button 
-                            size="sm" 
+                          <button 
                             onClick={() => handleSaveClick(stat.key)}
-                            disabled={updateMutation.isPending}
+                            className="px-3 py-1 bg-teal-600 text-white text-sm rounded hover:bg-teal-700"
                           >
                             Save
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="outline" 
+                          </button>
+                          <button 
                             onClick={() => {
                               const newEditing = { ...editingStats };
                               delete newEditing[stat.key];
                               setEditingStats(newEditing);
                             }}
+                            className="px-3 py-1 bg-gray-200 text-gray-700 text-sm rounded hover:bg-gray-300"
                           >
                             Cancel
-                          </Button>
+                          </button>
                         </div>
                       ) : (
                         <div className="flex items-center gap-4">
@@ -225,29 +223,43 @@ export function SimpleStatistics() {
                             {stat.value.toLocaleString()}
                           </span>
                           {stat.isManual && (
-                            <Button
-                              size="sm"
-                              variant="outline"
+                            <button
                               onClick={() => handleEditClick(stat.key, stat.value)}
+                              className="px-3 py-1 bg-gray-200 text-gray-700 text-sm rounded hover:bg-gray-300"
                             >
                               Edit
-                            </Button>
+                            </button>
                           )}
                         </div>
                       )}
                       
-                      <Button
-                        size="sm"
-                        variant={stat.isManual ? 'outline' : 'default'}
-                        onClick={() => {
-                          console.log('Direct click handler for:', stat.key);
-                          handleToggleClick(stat);
+                      <button
+                        onClick={async () => {
+                          console.log('HTML button clicked for:', stat.key);
+                          try {
+                            const response = await fetch(`/api/admin/statistics/${stat.key}/toggle-mode`, {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ isManual: !stat.isManual })
+                            });
+                            
+                            if (response.ok) {
+                              queryClient.invalidateQueries({ queryKey: ['/api/admin/statistics'] });
+                              toast({ title: 'Success', description: 'Mode updated successfully' });
+                            }
+                          } catch (error) {
+                            console.error('Toggle error:', error);
+                          }
                         }}
                         data-testid={`toggle-${stat.key}`}
-                        className="whitespace-nowrap"
+                        className={`px-4 py-2 text-sm font-medium rounded-md border transition-colors ${
+                          stat.isManual 
+                            ? 'bg-white border-gray-300 text-gray-700 hover:bg-gray-50' 
+                            : 'bg-teal-600 border-teal-600 text-white hover:bg-teal-700'
+                        }`}
                       >
                         {stat.isManual ? 'Switch to Auto' : 'Switch to Manual'}
-                      </Button>
+                      </button>
                     </div>
                   </div>
                 </div>
