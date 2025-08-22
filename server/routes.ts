@@ -2367,6 +2367,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin business status update endpoint for frontend compatibility
+  app.post("/api/admin/update-business-status", async (req, res) => {
+    try {
+      const { businessId, status, reason } = req.body;
+      
+      if (!businessId || !status) {
+        return res.status(400).json({ message: "Business ID and status are required" });
+      }
+
+      console.log(`Admin updating business ${businessId} status to: ${status}`);
+      
+      const business = await storage.updateBusinessStatus(
+        businessId, 
+        status, 
+        reason || `Status changed to ${status} by admin`, 
+        "admin"
+      );
+      
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+
+      console.log(`Successfully updated business ${businessId} to status: ${business.status}`);
+      res.json({ success: true, business });
+    } catch (error) {
+      console.error("Failed to update business status:", error);
+      res.status(500).json({ message: "Failed to update business status" });
+    }
+  });
+
   // Advertising Stats API Endpoints
   app.get("/api/admin/advertising-stats", async (req, res) => {
     try {

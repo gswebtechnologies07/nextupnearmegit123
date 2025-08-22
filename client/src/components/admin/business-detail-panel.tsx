@@ -147,7 +147,7 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden">
         <DialogHeader className="pb-6">
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
             <DialogTitle className="flex items-center gap-3 flex-1 min-w-0">
               <span className="truncate">{business.name}</span>
               <Badge className={getStatusColor(business.status)}>
@@ -155,40 +155,28 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
               </Badge>
               {getTierBadge(business.tier)}
             </DialogTitle>
-            <div className="flex items-center gap-3 flex-shrink-0">
-              {!isEditing ? (
+            {isEditing && (
+              <div className="flex items-center gap-2 flex-shrink-0">
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setIsEditing(true)}
-                  data-testid="edit-business"
+                  onClick={handleCancel}
+                  data-testid="cancel-edit"
                 >
-                  <Edit3 className="w-4 h-4 mr-2" />
-                  Edit
+                  <X className="w-4 h-4 mr-2" />
+                  Cancel
                 </Button>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleCancel}
-                    data-testid="cancel-edit"
-                  >
-                    <X className="w-4 h-4 mr-2" />
-                    Cancel
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={handleSave}
-                    disabled={updateMutation.isPending}
-                    data-testid="save-business"
-                  >
-                    <Save className="w-4 h-4 mr-2" />
-                    Save
-                  </Button>
-                </div>
-              )}
-            </div>
+                <Button
+                  size="sm"
+                  onClick={handleSave}
+                  disabled={updateMutation.isPending}
+                  data-testid="save-business"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  Save
+                </Button>
+              </div>
+            )}
           </div>
         </DialogHeader>
 
@@ -200,51 +188,86 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                 <CardTitle className="text-lg">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex flex-wrap gap-3">
-                  <Button
-                    size="sm"
-                    variant={business.status === 'approved' ? 'default' : 'outline'}
-                    disabled={business.status === 'approved'}
-                    onClick={() => handleStatusChange('approved', 'Admin approved')}
-                    data-testid="quick-approve"
-                    className={business.status === 'approved' ? 'bg-green-600 hover:bg-green-600 opacity-75' : ''}
-                  >
-                    <CheckCircle className="w-4 h-4 mr-2" />
-                    {business.status === 'approved' ? 'Approved' : 'Approve'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={business.status === 'rejected' ? 'destructive' : 'outline'}
-                    disabled={business.status === 'rejected'}
-                    onClick={() => handleStatusChange('rejected', 'Admin rejected')}
-                    data-testid="quick-reject"
-                    className={business.status === 'rejected' ? 'opacity-75' : ''}
-                  >
-                    <XCircle className="w-4 h-4 mr-2" />
-                    {business.status === 'rejected' ? 'Rejected' : 'Reject'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={business.status === 'featured' ? 'default' : 'outline'}
-                    disabled={business.status === 'featured'}
-                    onClick={() => handleStatusChange('featured', 'Admin featured')}
-                    data-testid="quick-feature"
-                    className={business.status === 'featured' ? 'bg-purple-600 hover:bg-purple-600 opacity-75' : ''}
-                  >
-                    <Star className="w-4 h-4 mr-2" />
-                    {business.status === 'featured' ? 'Featured' : 'Feature'}
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant={business.status === 'flagged' ? 'destructive' : 'outline'}
-                    disabled={business.status === 'flagged'}
-                    onClick={() => handleStatusChange('flagged', 'Admin flagged for review')}
-                    data-testid="quick-flag"
-                    className={business.status === 'flagged' ? 'opacity-75' : ''}
-                  >
-                    <Flag className="w-4 h-4 mr-2" />
-                    {business.status === 'flagged' ? 'Flagged' : 'Flag'}
-                  </Button>
+                <div className="grid grid-cols-2 gap-4">
+                  {/* Status Actions */}
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-medium text-gray-700">Status Actions</h4>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant={business.status === 'approved' ? 'default' : 'outline'}
+                        onClick={() => handleStatusChange('approved', 'Admin approved')}
+                        data-testid="quick-approve"
+                        className={business.status === 'approved' ? 'bg-green-600 hover:bg-green-700' : 'hover:bg-green-50'}
+                      >
+                        <CheckCircle className="w-4 h-4 mr-2" />
+                        {business.status === 'approved' ? 'Approved' : 'Approve'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleStatusChange('rejected', 'Admin rejected')}
+                        data-testid="quick-reject"
+                        className="hover:bg-red-50 hover:text-red-700 hover:border-red-300"
+                      >
+                        <XCircle className="w-4 h-4 mr-2" />
+                        Reject
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant={business.status === 'featured' ? 'default' : 'outline'}
+                        onClick={() => handleStatusChange('featured', 'Admin featured')}
+                        data-testid="quick-feature"
+                        className={business.status === 'featured' ? 'bg-purple-600 hover:bg-purple-700' : 'hover:bg-purple-50'}
+                      >
+                        <Star className="w-4 h-4 mr-2" />
+                        {business.status === 'featured' ? 'Featured' : 'Feature'}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleStatusChange('flagged', 'Admin flagged for review')}
+                        data-testid="quick-flag"
+                        className="hover:bg-orange-50 hover:text-orange-700 hover:border-orange-300"
+                      >
+                        <Flag className="w-4 h-4 mr-2" />
+                        Flag
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Edit Actions */}
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-medium text-gray-700">Edit Actions</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {!isEditing ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setIsEditing(true)}
+                          data-testid="edit-business"
+                          className="hover:bg-blue-50 hover:text-blue-700 hover:border-blue-300"
+                        >
+                          <Edit3 className="w-4 h-4 mr-2" />
+                          Edit Details
+                        </Button>
+                      ) : (
+                        <div className="text-sm text-gray-500 italic">
+                          Currently editing - use Save/Cancel buttons above
+                        </div>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => window.open(`/businesses/${business.id}`, '_blank')}
+                        data-testid="view-business"
+                        className="hover:bg-gray-50"
+                      >
+                        <Eye className="w-4 h-4 mr-2" />
+                        View Public
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
