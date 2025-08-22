@@ -369,6 +369,7 @@ export default function UnifiedStatisticsManagement() {
                               checked={stat.isManual}
                               onCheckedChange={(isManual) => {
                                 console.log('Switch toggled:', stat.key, isManual);
+                                alert(`Switch toggled: ${stat.key} to ${isManual ? 'Manual' : 'Auto'}`);
                                 togglePlatformModeMutation.mutate({ key: stat.key, isManual });
                               }}
                             />

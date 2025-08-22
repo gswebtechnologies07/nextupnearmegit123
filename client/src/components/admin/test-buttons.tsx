@@ -6,6 +6,7 @@ export function TestButtons() {
   
   const handleClick = () => {
     console.log('Test button clicked!', count);
+    alert(`Test button clicked! Count: ${count}`);
     setCount(count + 1);
   };
 
