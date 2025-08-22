@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, TrendingUp, Users, Star, Target, BarChart, Eye, MapPin } from "lucide-react";
 import { SEOTemplates } from "@/lib/seo";
+import { useQuery } from "@tanstack/react-query";
 
 const advertisingOptions = [
   {
@@ -56,7 +57,8 @@ const advertisingOptions = [
   }
 ];
 
-const adStats = [
+// This will be replaced with dynamic data
+const defaultAdStats = [
   {
     label: "Monthly Active Users",
     value: "2.3M+",
@@ -80,6 +82,23 @@ const adStats = [
 ];
 
 export default function Advertising() {
+  // Fetch advertising stats
+  const { data: advertisingStats = [], isLoading: statsLoading } = useQuery<Array<{ key: string; label: string; value: string }>>({
+    queryKey: ['/api/advertising-stats'],
+  });
+
+  // Map stats to display format with icons
+  const adStats = advertisingStats.length > 0 
+    ? advertisingStats.map(stat => ({
+        label: stat.label,
+        value: stat.value,
+        icon: stat.key === 'monthlyActiveUsers' ? Users :
+              stat.key === 'citiesCovered' ? MapPin :
+              stat.key === 'businessListings' ? BarChart :
+              stat.key === 'monthlyPageViews' ? Eye : BarChart
+      }))
+    : defaultAdStats;
+
   const seoData = {
     title: "Advertising & Sponsorship Opportunities | NextUpNearMe",
     description: "Partner with NextUpNearMe to reach millions of users discovering new businesses and events. Flexible advertising options and premium placements available.",

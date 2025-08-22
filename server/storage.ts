@@ -174,6 +174,10 @@ export interface IStorage {
   
   // Categories
   getAllCategories(): Promise<Category[]>;
+  
+  // Advertising Stats
+  getAdvertisingStats(): Promise<Array<{ key: string; label: string; value: string }>>;
+  updateAdvertisingStat(key: string, value: string): Promise<{ key: string; label: string; value: string }>;
 }
 
 export class MemStorage implements IStorage {
@@ -2556,6 +2560,63 @@ export class DatabaseStorage implements IStorage {
     }
 
     return updatedStats;
+  }
+
+  // Advertising Stats methods
+  async getAdvertisingStats(): Promise<Array<{ key: string; label: string; value: string }>> {
+    const stats = await this.getPlatformStats();
+    
+    if (!stats) {
+      // Return default advertising stats
+      return [
+        { key: 'monthlyActiveUsers', label: 'Monthly Active Users', value: '2.3M+' },
+        { key: 'citiesCovered', label: 'Cities Covered', value: '156' },
+        { key: 'businessListings', label: 'Business Listings', value: '43K+' },
+        { key: 'monthlyPageViews', label: 'Monthly Page Views', value: '8.7M+' },
+      ];
+    }
+
+    return [
+      { key: 'monthlyActiveUsers', label: 'Monthly Active Users', value: stats.monthlyActiveUsers || '2.3M+' },
+      { key: 'citiesCovered', label: 'Cities Covered', value: stats.citiesCovered || '156' },
+      { key: 'businessListings', label: 'Business Listings', value: stats.businessListings || '43K+' },
+      { key: 'monthlyPageViews', label: 'Monthly Page Views', value: stats.monthlyPageViews || '8.7M+' },
+    ];
+  }
+
+  async updateAdvertisingStat(key: string, value: string): Promise<{ key: string; label: string; value: string }> {
+    const existing = await this.getPlatformStats();
+    
+    if (!existing) {
+      // Create new stats record
+      const newStats = await db
+        .insert(platformStatsTable)
+        .values({
+          [key]: value,
+          lastUpdated: new Date(),
+          updatedBy: 'admin'
+        } as any)
+        .returning();
+    } else {
+      // Update existing stats
+      await db
+        .update(platformStatsTable)
+        .set({
+          [key]: value,
+          lastUpdated: new Date(),
+          updatedBy: 'admin'
+        })
+        .where(eq(platformStatsTable.id, existing.id));
+    }
+
+    const labels: { [key: string]: string } = {
+      'monthlyActiveUsers': 'Monthly Active Users',
+      'citiesCovered': 'Cities Covered', 
+      'businessListings': 'Business Listings',
+      'monthlyPageViews': 'Monthly Page Views'
+    };
+
+    return { key, label: labels[key] || key, value };
   }
 }
 

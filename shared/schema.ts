@@ -183,6 +183,11 @@ export const platformStats = pgTable("platform_stats", {
   recentlyOpened: integer("recently_opened").notNull().default(0),
   pendingApprovals: integer("pending_approvals").notNull().default(0),
   activeBusinessUsers: integer("active_business_users").notNull().default(0),
+  // Advertising page stats
+  monthlyActiveUsers: text("monthly_active_users").default("2.3M+"),
+  citiesCovered: text("cities_covered").default("156"),
+  businessListings: text("business_listings").default("43K+"),
+  monthlyPageViews: text("monthly_page_views").default("8.7M+"),
   isManualMode: boolean("is_manual_mode").notNull().default(true), // Switch between manual/automated stats
   lastUpdated: timestamp("last_updated").notNull().defaultNow(),
   updatedBy: text("updated_by").default("admin"), // Track who updated the stats

@@ -2103,6 +2103,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Advertising Stats API Endpoints
+  app.get("/api/admin/advertising-stats", async (req, res) => {
+    try {
+      const stats = await storage.getAdvertisingStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching advertising stats:", error);
+      res.status(500).json({ message: "Failed to fetch advertising stats" });
+    }
+  });
+
+  app.put("/api/admin/advertising-stats/:key", async (req, res) => {
+    try {
+      const { key } = req.params;
+      const { value } = req.body;
+      
+      if (!value) {
+        return res.status(400).json({ message: "Value is required" });
+      }
+
+      const updatedStats = await storage.updateAdvertisingStat(key, value);
+      res.json(updatedStats);
+    } catch (error) {
+      console.error("Error updating advertising stat:", error);
+      res.status(500).json({ message: "Failed to update advertising stat" });
+    }
+  });
+
+  // Public endpoint for advertising page to get stats
+  app.get("/api/advertising-stats", async (req, res) => {
+    try {
+      const stats = await storage.getAdvertisingStats();
+      res.json(stats);
+    } catch (error) {
+      console.error("Error fetching public advertising stats:", error);
+      res.status(500).json({ message: "Failed to fetch advertising stats" });
+    }
+  });
+
   // Email Routes
   
   // Send weekly performance email endpoint
