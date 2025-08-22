@@ -121,11 +121,11 @@ export default function UnifiedStatisticsManagement() {
     queryKey: ['/api/admin/security/stats'],
   });
 
-  const { data: socialStats = {}, isLoading: socialLoading } = useQuery<SocialMediaStats>({
+  const { data: socialStats, isLoading: socialLoading } = useQuery<SocialMediaStats>({
     queryKey: ['/api/admin/social-stats'],
   });
 
-  const { data: accountStats = {}, isLoading: accountLoading } = useQuery<BusinessAccountStats>({
+  const { data: accountStats, isLoading: accountLoading } = useQuery<BusinessAccountStats>({
     queryKey: ['/api/admin/business-account-stats'],
   });
 
@@ -630,19 +630,19 @@ export default function UnifiedStatisticsManagement() {
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-teal-600">{socialStats.totalProfiles || 0}</div>
+                    <div className="text-2xl font-bold text-teal-600">{socialStats?.totalProfiles || 0}</div>
                     <div className="text-sm text-gray-600">Total Profiles</div>
                   </div>
                   <div className="p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-green-600">{socialStats.visibleProfiles || 0}</div>
+                    <div className="text-2xl font-bold text-green-600">{socialStats?.visibleProfiles || 0}</div>
                     <div className="text-sm text-gray-600">Visible Profiles</div>
                   </div>
                   <div className="p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-yellow-600">{socialStats.hiddenProfiles || 0}</div>
+                    <div className="text-2xl font-bold text-yellow-600">{socialStats?.hiddenProfiles || 0}</div>
                     <div className="text-sm text-gray-600">Hidden Profiles</div>
                   </div>
                   <div className="p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-red-600">{socialStats.incompleteProfiles || 0}</div>
+                    <div className="text-2xl font-bold text-red-600">{socialStats?.incompleteProfiles || 0}</div>
                     <div className="text-sm text-gray-600">Incomplete Profiles</div>
                   </div>
                 </div>
@@ -672,19 +672,19 @@ export default function UnifiedStatisticsManagement() {
               ) : (
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-teal-600">{accountStats.totalAccounts || 0}</div>
+                    <div className="text-2xl font-bold text-teal-600">{accountStats?.totalAccounts || 0}</div>
                     <div className="text-sm text-gray-600">Total Accounts</div>
                   </div>
                   <div className="p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-green-600">{accountStats.withLoginAccess || 0}</div>
+                    <div className="text-2xl font-bold text-green-600">{accountStats?.withLoginAccess || 0}</div>
                     <div className="text-sm text-gray-600">With Login Access</div>
                   </div>
                   <div className="p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-blue-600">{accountStats.totalViews || 0}</div>
+                    <div className="text-2xl font-bold text-blue-600">{accountStats?.totalViews || 0}</div>
                     <div className="text-sm text-gray-600">Total Views</div>
                   </div>
                   <div className="p-4 border rounded-lg">
-                    <div className="text-2xl font-bold text-purple-600">{accountStats.totalClicks || 0}</div>
+                    <div className="text-2xl font-bold text-purple-600">{accountStats?.totalClicks || 0}</div>
                     <div className="text-sm text-gray-600">Total Clicks</div>
                   </div>
                 </div>
