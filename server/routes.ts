@@ -2574,28 +2574,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           label: 'Total Listings',
           value: platformStats.totalListings,
           isManual: platformStats.isManualMode,
-          description: 'Total number of business and event listings on the platform'
+          description: 'All businesses and events submitted to the platform'
         },
         {
           key: 'totalCities',
           label: 'Cities Covered',
           value: platformStats.totalCities,
           isManual: platformStats.isManualMode,
-          description: 'Number of cities where NextUpNearMe is available'
+          description: 'Cities where we have business listings'
         },
         {
           key: 'monthlySubscribers',
-          label: 'Monthly Subscribers',
+          label: 'Email Subscribers',
           value: platformStats.monthlySubscribers,
           isManual: platformStats.isManualMode,
-          description: 'Users subscribed to monthly digest emails'
+          description: 'Users subscribed to weekly digest emails'
         },
         {
           key: 'featuredBusinesses',
-          label: 'Featured Businesses',
+          label: 'Featured Listings',
           value: platformStats.featuredBusinesses,
           isManual: platformStats.isManualMode,
-          description: 'Number of businesses with featured tier listings'
+          description: 'Tier 3 premium featured businesses'
         },
         {
           key: 'recentlyOpened',
@@ -2603,6 +2603,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           value: platformStats.recentlyOpened,
           isManual: platformStats.isManualMode,
           description: 'Businesses that have recently opened'
+        },
+        {
+          key: 'activeBusinessUsers',
+          label: 'Registered Users',
+          value: platformStats.activeBusinessUsers,
+          isManual: platformStats.isManualMode,
+          description: 'Users with business dashboard accounts'
         }
       ];
 
@@ -2660,21 +2667,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Reset all statistics to 0
   app.post('/api/admin/statistics/reset-all', async (req, res) => {
     try {
+      console.log('Reset endpoint called - resetting all statistics to 0');
       const updates = {
         totalListings: 0,
         totalCities: 0,
         monthlySubscribers: 0,
         featuredBusinesses: 0,
         recentlyOpened: 0,
-        pendingApprovals: 0,
         activeBusinessUsers: 0,
         isManualMode: true,
         lastUpdated: new Date(),
         updatedBy: 'admin'
       };
 
+      console.log('About to update stats with:', updates);
       const updatedStats = await storage.updatePlatformStats(updates);
-      res.json({ success: true, message: 'All statistics reset to 0' });
+      console.log('Stats updated successfully:', updatedStats);
+      res.json({ success: true, message: 'All statistics reset to 0', updatedStats });
     } catch (error) {
       console.error('Reset all stats error:', error);
       res.status(500).json({ error: 'Failed to reset statistics' });

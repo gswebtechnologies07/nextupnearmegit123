@@ -26,11 +26,21 @@ export function SimpleStatistics() {
   const loadStats = async () => {
     try {
       setIsLoading(true);
-      const response = await fetch('/api/admin/statistics');
+      console.log('Loading stats...');
+      const response = await fetch('/api/admin/statistics', {
+        cache: 'no-cache',
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
+      });
       if (response.ok) {
         const data = await response.json();
+        console.log('Stats loaded from server:', data);
         setStats(data);
-        console.log('Stats loaded:', data);
+        console.log('State updated, stats now:', data);
+      } else {
+        console.error('Failed to load stats:', response.status, response.statusText);
       }
     } catch (error) {
       console.error('Failed to load stats:', error);
@@ -47,14 +57,20 @@ export function SimpleStatistics() {
   // Reset all statistics to 0
   const resetAllStats = async () => {
     try {
+      console.log('=== RESET BUTTON CLICKED ===');
       const response = await fetch('/api/admin/statistics/reset-all', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' }
       });
       
+      console.log('Reset response:', response.status, response.ok);
       if (response.ok) {
+        console.log('About to reload stats after reset...');
         await loadStats();
+        console.log('Stats reloaded after reset');
         toast({ title: 'Success', description: 'All statistics reset to 0' });
+      } else {
+        console.error('Reset failed with status:', response.status);
       }
     } catch (error) {
       console.error('Reset error:', error);
@@ -64,6 +80,7 @@ export function SimpleStatistics() {
         variant: 'destructive'
       });
     }
+    console.log('=== RESET BUTTON END ===');
   };
 
 
@@ -179,6 +196,10 @@ export function SimpleStatistics() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
+            <div className="mb-4 p-4 bg-gray-100 rounded text-sm">
+              <strong>Debug Info:</strong> Loaded {stats.length} stats. 
+              {stats.length > 0 && ` First stat: ${stats[0].label} = ${stats[0].value} (${stats[0].isManual ? 'Manual' : 'Auto'})`}
+            </div>
             {stats.map((stat: PlatformStatistic) => {
               const StatIcon = getStatIcon(stat.key);
               const isEditing = stat.key in editingStats;
@@ -248,7 +269,8 @@ export function SimpleStatistics() {
                       
                       <button
                         onClick={async () => {
-                          console.log('HTML button clicked for:', stat.key);
+                          console.log('=== BUTTON CLICKED ===');
+                          console.log('Button clicked for:', stat.key, 'Current isManual:', stat.isManual);
                           try {
                             const response = await fetch(`/api/admin/statistics/${stat.key}/toggle-mode`, {
                               method: 'POST',
@@ -256,13 +278,19 @@ export function SimpleStatistics() {
                               body: JSON.stringify({ isManual: !stat.isManual })
                             });
                             
+                            console.log('Toggle response:', response.status, response.ok);
                             if (response.ok) {
+                              console.log('About to reload stats...');
                               await loadStats(); // Reload stats directly
+                              console.log('Stats reloaded, showing success toast');
                               toast({ title: 'Success', description: 'Mode updated successfully' });
+                            } else {
+                              console.error('Toggle failed with status:', response.status);
                             }
                           } catch (error) {
                             console.error('Toggle error:', error);
                           }
+                          console.log('=== BUTTON CLICK END ===');
                         }}
                         data-testid={`toggle-${stat.key}`}
                         className={`px-4 py-2 text-sm font-medium rounded-md border transition-colors ${
