@@ -28,15 +28,15 @@ export default function InlineHeaderNav({
           <Button
             variant="ghost"
             onClick={handleClick}
-            className="absolute left-0 p-1 text-num-black hover:text-gray-700"
+            className="absolute left-0 p-1 text-black hover:text-gray-700"
             data-testid="button-back-nav"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={18} className="text-black" />
           </Button>
-          <div className="text-center">
-            <h1 className="text-2xl font-bold text-num-black leading-tight">{title}</h1>
+          <div className="text-center max-w-2xl">
+            <h1 className="text-2xl font-bold text-black leading-tight">{title}</h1>
             {subtitle && (
-              <p className="text-num-medium-gray mt-0.5 text-sm leading-tight">{subtitle}</p>
+              <p className="text-gray-600 mt-0.5 text-sm leading-tight">{subtitle}</p>
             )}
           </div>
         </div>
