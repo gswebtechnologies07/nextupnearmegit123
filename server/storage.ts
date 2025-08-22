@@ -2426,7 +2426,32 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateBusinessTier(businessId: string, tier: string): Promise<Business | undefined> {
-    return await this.updateBusiness(businessId, { tier: tier as any });
+    const result = await this.updateBusiness(businessId, { tier: tier as any });
+    
+    if (result && (tier === 'tier2' || tier === 'tier3')) {
+      // Track revenue for tier upgrades
+      const tierPrices = { tier2: 999, tier3: 2999 }; // Prices in cents
+      const revenue = tierPrices[tier as 'tier2' | 'tier3'];
+      
+      try {
+        // Create a successful payment record to track revenue
+        await db.insert(paymentIntents).values({
+          id: `sim_${Date.now()}_${businessId}`,
+          businessId: businessId,
+          amount: revenue,
+          status: 'succeeded',
+          tier,
+          created: Math.floor(Date.now() / 1000),
+          description: `Admin tier upgrade to ${tier === 'tier2' ? 'Enhanced' : 'Featured'}`,
+          metadata: JSON.stringify({ businessId, tier, source: 'admin_upgrade' })
+        });
+        console.log(`💰 Revenue tracked: $${revenue/100} for ${tier} upgrade (Business: ${result.name})`);
+      } catch (error) {
+        console.error('Failed to track tier upgrade revenue:', error);
+      }
+    }
+    
+    return result;
   }
 
   // Admin Account Methods
