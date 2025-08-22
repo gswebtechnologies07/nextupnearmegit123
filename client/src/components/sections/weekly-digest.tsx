@@ -257,11 +257,11 @@ export default function MonthlyDigest() {
             <div className="text-num-medium-gray">Active Subscribers</div>
           </div>
           <div data-testid="stat-businesses">
-            <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.featuredBusinesses || 2847).toLocaleString()}</div>
+            <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.featuredBusinesses || 0).toLocaleString()}</div>
             <div className="text-num-medium-gray">Businesses Featured</div>
           </div>
           <div data-testid="stat-cities">
-            <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.totalCities || 156).toLocaleString()}</div>
+            <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.totalCities || 0).toLocaleString()}</div>
             <div className="text-num-medium-gray">Cities Covered</div>
           </div>
         </div>

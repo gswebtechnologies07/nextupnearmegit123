@@ -2134,8 +2134,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Public endpoint for advertising page to get stats
   app.get("/api/advertising-stats", async (req, res) => {
     try {
-      const stats = await storage.getAdvertisingStats();
-      res.json(stats);
+      const platformStats = await storage.getPlatformStats();
+      if (!platformStats) {
+        return res.json([]);
+      }
+      
+      // Return advertising stats based on real platform data
+      const advertisingStats = [
+        {
+          key: 'monthlyActiveUsers',
+          label: 'Monthly Active Users',
+          value: platformStats.monthlyActiveUsers
+        },
+        {
+          key: 'citiesCovered',
+          label: 'Cities Covered', 
+          value: platformStats.citiesCovered
+        },
+        {
+          key: 'businessListings',
+          label: 'Business Listings',
+          value: platformStats.businessListings
+        },
+        {
+          key: 'monthlyPageViews',
+          label: 'Monthly Page Views',
+          value: platformStats.monthlyPageViews
+        }
+      ];
+      
+      res.json(advertisingStats);
     } catch (error) {
       console.error("Error fetching public advertising stats:", error);
       res.status(500).json({ message: "Failed to fetch advertising stats" });
