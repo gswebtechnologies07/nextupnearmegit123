@@ -1,6 +1,5 @@
-import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiRequest } from '@/lib/queryClient';
+import { useState, useEffect } from 'react';
+
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,68 +18,33 @@ interface PlatformStatistic {
 
 export function SimpleStatistics() {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
   const [editingStats, setEditingStats] = useState<Record<string, number>>({});
+  const [stats, setStats] = useState<PlatformStatistic[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // Query to fetch platform statistics
-  const { data: stats = [], isLoading } = useQuery<PlatformStatistic[]>({
-    queryKey: ['/api/admin/statistics'],
-    staleTime: 30000,
-  });
-
-  // Toggle mutation
-  const toggleMutation = useMutation({
-    mutationFn: async ({ key, isManual }: { key: string; isManual: boolean }) => {
-      console.log('Toggle mutation starting:', key, isManual);
-      const response = await fetch(`/api/admin/statistics/${key}/toggle-mode`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isManual })
-      });
-      
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
+  // Load statistics data directly
+  const loadStats = async () => {
+    try {
+      setIsLoading(true);
+      const response = await fetch('/api/admin/statistics');
+      if (response.ok) {
+        const data = await response.json();
+        setStats(data);
+        console.log('Stats loaded:', data);
       }
-      
-      const result = await response.json();
-      console.log('Toggle mutation result:', result);
-      return result;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/statistics'] });
-      toast({ title: 'Success', description: 'Mode updated successfully' });
-    },
-    onError: (error: any) => {
-      console.error('Toggle mutation error:', error);
-      toast({ 
-        title: 'Error', 
-        description: error.message || 'Failed to toggle mode',
-        variant: 'destructive'
-      });
+    } catch (error) {
+      console.error('Failed to load stats:', error);
+    } finally {
+      setIsLoading(false);
     }
-  });
+  };
 
-  // Update mutation
-  const updateMutation = useMutation({
-    mutationFn: async ({ key, value }: { key: string; value: number }) => {
-      const response = await fetch(`/api/admin/statistics/${key}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ value, isManual: true })
-      });
-      
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/statistics'] });
-      setEditingStats({});
-      toast({ title: 'Success', description: 'Statistic updated successfully' });
-    }
-  });
+  // Load stats on component mount
+  useEffect(() => {
+    loadStats();
+  }, []);
+
+
 
   const getStatIcon = (key: string) => {
     switch (key) {
@@ -131,10 +95,29 @@ export function SimpleStatistics() {
     setEditingStats({ ...editingStats, [key]: value });
   };
 
-  const handleSaveClick = (key: string) => {
+  const handleSaveClick = async (key: string) => {
     const value = editingStats[key];
     if (value !== undefined) {
-      updateMutation.mutate({ key, value });
+      try {
+        const response = await fetch(`/api/admin/statistics/${key}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ value, isManual: true })
+        });
+        
+        if (response.ok) {
+          await loadStats();
+          setEditingStats({});
+          toast({ title: 'Success', description: 'Statistic updated successfully' });
+        }
+      } catch (error) {
+        console.error('Save error:', error);
+        toast({ 
+          title: 'Error', 
+          description: 'Failed to save statistic',
+          variant: 'destructive'
+        });
+      }
     }
   };
 
@@ -244,7 +227,7 @@ export function SimpleStatistics() {
                             });
                             
                             if (response.ok) {
-                              queryClient.invalidateQueries({ queryKey: ['/api/admin/statistics'] });
+                              await loadStats(); // Reload stats directly
                               toast({ title: 'Success', description: 'Mode updated successfully' });
                             }
                           } catch (error) {
