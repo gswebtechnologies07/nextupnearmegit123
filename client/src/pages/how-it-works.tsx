@@ -579,7 +579,7 @@ export default function HowItWorks() {
             </div>
             <div>
               <div className="text-4xl md:text-5xl font-bold mb-2">{stats.totalListings}</div>
-              <p className="text-primary-light">Monthly Listings</p>
+              <p className="text-primary-light">Total Listings</p>
             </div>
             <div>
               <div className="text-4xl md:text-5xl font-bold mb-2">98%</div>

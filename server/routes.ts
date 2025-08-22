@@ -171,7 +171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           label: 'Total Listings',
           value: platformStats.totalListings,
           isManual: platformStats.totalListingsIsManual,
-          description: 'All businesses and events submitted to the platform'
+          description: 'Total businesses and events submitted to the platform'
         },
         {
           key: 'totalCities',
