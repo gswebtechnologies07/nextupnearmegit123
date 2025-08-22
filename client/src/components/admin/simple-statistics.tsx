@@ -21,6 +21,7 @@ export function SimpleStatistics() {
   const [editingStats, setEditingStats] = useState<Record<string, number>>({});
   const [stats, setStats] = useState<PlatformStatistic[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   // Load statistics data directly
   const loadStats = async () => {
@@ -37,7 +38,8 @@ export function SimpleStatistics() {
       if (response.ok) {
         const data = await response.json();
         console.log('Stats loaded from server:', data);
-        setStats(data);
+        setStats([...data]); // Force new array reference
+        setRefreshKey(prev => prev + 1); // Force re-render
         console.log('State updated, stats now:', data);
       } else {
         console.error('Failed to load stats:', response.status, response.statusText);
@@ -69,6 +71,11 @@ export function SimpleStatistics() {
         await loadStats();
         console.log('Stats reloaded after reset');
         toast({ title: 'Success', description: 'All statistics reset to 0' });
+        
+        // Force complete UI refresh
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
       } else {
         console.error('Reset failed with status:', response.status);
       }
@@ -195,9 +202,9 @@ export function SimpleStatistics() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
+          <div className="space-y-4" key={refreshKey}>
             <div className="mb-4 p-4 bg-gray-100 rounded text-sm">
-              <strong>Debug Info:</strong> Loaded {stats.length} stats. 
+              <strong>Debug Info:</strong> Loaded {stats.length} stats. Refresh: {refreshKey}
               {stats.length > 0 && ` First stat: ${stats[0].label} = ${stats[0].value} (${stats[0].isManual ? 'Manual' : 'Auto'})`}
             </div>
             {stats.map((stat: PlatformStatistic) => {
@@ -284,6 +291,11 @@ export function SimpleStatistics() {
                               await loadStats(); // Reload stats directly
                               console.log('Stats reloaded, showing success toast');
                               toast({ title: 'Success', description: 'Mode updated successfully' });
+                              
+                              // Force complete UI refresh
+                              setTimeout(() => {
+                                window.location.reload();
+                              }, 1000);
                             } else {
                               console.error('Toggle failed with status:', response.status);
                             }
