@@ -219,6 +219,39 @@ export default function ListBusiness() {
     },
   });
 
+  // Dynamic pricing data
+  const [pricingData, setPricingData] = useState({
+    tier2: { name: 'Enhanced', price: '$12.99' },
+    tier3: { name: 'Featured', price: '$29.99' }
+  });
+
+  useEffect(() => {
+    const fetchPricing = async () => {
+      try {
+        const response = await fetch('/api/admin/pricing-config');
+        const configs = await response.json();
+        
+        const tier2Config = configs.find((config: any) => config.tier === 'tier2');
+        const tier3Config = configs.find((config: any) => config.tier === 'tier3');
+        
+        setPricingData({
+          tier2: {
+            name: tier2Config?.name || 'Enhanced',
+            price: tier2Config ? `$${(tier2Config.price / 100).toFixed(2)}` : '$12.99'
+          },
+          tier3: {
+            name: tier3Config?.name || 'Featured', 
+            price: tier3Config ? `$${(tier3Config.price / 100).toFixed(2)}` : '$29.99'
+          }
+        });
+      } catch (error) {
+        console.error('Failed to fetch pricing:', error);
+      }
+    };
+    
+    fetchPricing();
+  }, []);
+
   // Initialize with modal
   useEffect(() => {
     setShowChooserModal(true);
@@ -1620,7 +1653,7 @@ export default function ListBusiness() {
                 {/* Tier 2 Benefits */}
                 <Card className="border-2 border-primary bg-primary/5">
                   <CardHeader>
-                    <CardTitle className="text-xl text-dark-navy">Enhanced Listing - $9.99</CardTitle>
+                    <CardTitle className="text-xl text-dark-navy">{pricingData.tier2.name} Listing - {pricingData.tier2.price}</CardTitle>
                     <CardDescription>Unlock your full profile</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -1690,10 +1723,10 @@ export default function ListBusiness() {
                       className="w-full bg-primary hover:bg-primary/90 mb-3"
                       data-testid="button-upgrade-tier2"
                     >
-                      Unlock & List - $9.99
+                      Unlock & List - {pricingData.tier2.price}
                     </Button>
                     <p className="text-xs text-gray-500 text-center">
-                      <strong>Note:</strong> Business dashboard access is only available with Featured listings ($29.99)
+                      <strong>Note:</strong> Business dashboard access is only available with {pricingData.tier3.name} listings ({pricingData.tier3.price})
                     </p>
                   </CardContent>
                 </Card>
@@ -1714,7 +1747,7 @@ export default function ListBusiness() {
                     Free listings require admin approval before going live
                   </p>
                   <p className="text-xs text-gray-500 mt-1">
-                    <strong>Note:</strong> Free listings don't receive performance stats or emails. Business dashboard access is only available with Featured listings ($29.99)
+                    <strong>Note:</strong> Free listings don't receive performance stats or emails. Business dashboard access is only available with {pricingData.tier3.name} listings ({pricingData.tier3.price})
                   </p>
                 </div>
               </div>
@@ -1739,11 +1772,11 @@ export default function ListBusiness() {
             <Card className="border-2 border-primary">
               <CardHeader>
                 <CardTitle className="text-2xl text-dark-navy">Enhanced Listing Payment</CardTitle>
-                <CardDescription>Unlock your full profile for $9.99</CardDescription>
+                <CardDescription>Unlock your full profile for {pricingData.tier2.price}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="text-lg font-semibold text-dark-navy">
-                  Total: $9.99
+                  Total: {pricingData.tier2.price}
                 </div>
                 
                 <p className="text-slate-custom">
@@ -1761,7 +1794,7 @@ export default function ListBusiness() {
                 
                 <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg">
                   <p className="text-xs text-yellow-800">
-                    <strong>Business Dashboard Access:</strong> Only Featured listings ($29.99) include login credentials and dashboard access for managing your listing and viewing analytics.
+                    <strong>Business Dashboard Access:</strong> Only {pricingData.tier3.name} listings ({pricingData.tier3.price}) include login credentials and dashboard access for managing your listing and viewing analytics.
                   </p>
                 </div>
 
@@ -1779,8 +1812,8 @@ export default function ListBusiness() {
                     </>
                   ) : (
                     <>
-                      <span className="sm:hidden">Pay $9.99</span>
-                      <span className="hidden sm:inline">Complete Payment - $9.99</span>
+                      <span className="sm:hidden">Pay {pricingData.tier2.price}</span>
+                      <span className="hidden sm:inline">Complete Payment - {pricingData.tier2.price}</span>
                     </>
                   )}
                 </Button>
@@ -1874,7 +1907,7 @@ export default function ListBusiness() {
                   </div>
                   <CardDescription className="text-lg text-center">
                     Be THE ONLY featured business in your type in {listingData.city}. 
-                    Claim Featured spot for $29.99. Limited availability - only one per business type.
+                    Claim {pricingData.tier3.name} spot for {pricingData.tier3.price}. Limited availability - only one per business type.
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -1909,8 +1942,8 @@ export default function ListBusiness() {
                       className="w-full bg-accent hover:bg-accent/90 text-dark-navy"
                       data-testid="button-upgrade-featured"
                     >
-                      <span className="sm:hidden">Featured $29.99</span>
-                      <span className="hidden sm:inline">Claim Featured Spot - $29.99</span>
+                      <span className="sm:hidden">{pricingData.tier3.name} {pricingData.tier3.price}</span>
+                      <span className="hidden sm:inline">Claim {pricingData.tier3.name} Spot - {pricingData.tier3.price}</span>
                     </Button>
                     <p className="text-xs text-slate-custom text-center">
                       Exclusive slot will be held for 12 minutes during checkout. Only one featured business per business type.
