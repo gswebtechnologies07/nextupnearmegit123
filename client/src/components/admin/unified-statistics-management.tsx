@@ -274,6 +274,17 @@ export default function UnifiedStatisticsManagement() {
       </div>
       
       <SimpleTest />
+      
+      {/* Inline test to rule out component issues */}
+      <div className="bg-blue-100 p-4 mb-4 border-2 border-blue-500 rounded">
+        <h3 className="font-bold text-black mb-2">Inline Button Test</h3>
+        <button 
+          onClick={() => alert('Inline button works!')}
+          className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded font-bold"
+        >
+          INLINE TEST - Click Me!
+        </button>
+      </div>
 
       <Tabs defaultValue="platform" className="w-full">
         <TabsList className="grid w-full grid-cols-6">
@@ -376,6 +387,7 @@ export default function UnifiedStatisticsManagement() {
                               onCheckedChange={(isManual) => {
                                 console.log('Switch toggled:', stat.key, isManual);
                                 alert(`Switch toggled: ${stat.key} to ${isManual ? 'Manual' : 'Auto'}`);
+                                console.log('About to call mutation...');
                                 togglePlatformModeMutation.mutate({ key: stat.key, isManual });
                               }}
                             />
