@@ -98,27 +98,27 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
       <DialogTrigger asChild>
         {children}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-xl">
-            <Bell className="w-5 h-5 text-teal-600" />
+      <DialogContent className="sm:max-w-[500px] max-w-[95vw] max-h-[85vh] overflow-y-auto p-4 sm:p-6">
+        <DialogHeader className="pb-4">
+          <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
+            <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600" />
             Monthly Business Digest
           </DialogTitle>
-          <DialogDescription className="text-base">
+          <DialogDescription className="text-sm sm:text-base">
             Stay ahead of the curve! Get monthly updates about new businesses, restaurants, and events opening in your city.
           </DialogDescription>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
             {/* Personal Information */}
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
                 <User className="w-4 h-4" />
                 Your Information
               </div>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-3 sm:gap-4">
                 <FormField
                   control={form.control}
                   name="name"
@@ -159,7 +159,7 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
             </div>
 
             {/* Location Information */}
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
                 <MapPin className="w-4 h-4" />
                 Location Preferences
@@ -207,12 +207,12 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
             />
 
             {/* Newsletter Frequency Info */}
-            <div className="bg-teal-50 p-4 rounded-lg border border-teal-200">
-              <div className="flex items-start gap-3">
-                <Bell className="w-5 h-5 text-teal-600 mt-0.5" />
+            <div className="bg-teal-50 p-3 sm:p-4 rounded-lg border border-teal-200">
+              <div className="flex items-start gap-2 sm:gap-3">
+                <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600 mt-0.5" />
                 <div>
-                  <h4 className="font-medium text-teal-800 mb-1">Monthly Digest</h4>
-                  <p className="text-sm text-teal-700">
+                  <h4 className="font-medium text-teal-800 mb-1 text-sm sm:text-base">Monthly Digest</h4>
+                  <p className="text-xs sm:text-sm text-teal-700">
                     You'll receive one email per month featuring the newest businesses and events in your city. 
                     No spam, easy unsubscribe, and your email is never shared.
                   </p>
@@ -221,12 +221,12 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
             </div>
 
             {/* Submit Button */}
-            <div className="flex gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setIsOpen(false)}
-                className="flex-1"
+                className="flex-1 order-2 sm:order-1"
                 data-testid="button-newsletter-cancel"
               >
                 Cancel
@@ -234,16 +234,20 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
               <Button
                 type="submit"
                 disabled={subscribeMutation.isPending || !captchaVerified}
-                className="flex-1 bg-teal-600 hover:bg-teal-700"
+                className="flex-1 bg-teal-600 hover:bg-teal-700 order-1 sm:order-2"
                 data-testid="button-newsletter-submit"
               >
                 {subscribeMutation.isPending ? (
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Subscribing...
+                    <span className="hidden sm:inline">Subscribing...</span>
+                    <span className="sm:hidden">...</span>
                   </div>
                 ) : (
-                  "Subscribe to Monthly Digest"
+                  <>
+                    <span className="hidden sm:inline">Subscribe to Monthly Digest</span>
+                    <span className="sm:hidden">Subscribe</span>
+                  </>
                 )}
               </Button>
             </div>
