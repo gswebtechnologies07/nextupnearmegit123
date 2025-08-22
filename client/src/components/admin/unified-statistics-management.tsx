@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
+import { TestButtons } from './test-buttons';
 import { useToast } from '@/hooks/use-toast';
 import {
   Card,
@@ -263,6 +264,10 @@ export default function UnifiedStatisticsManagement() {
           Comprehensive management of all platform statistics - homepage, advertising page, categories, and analytics.
         </p>
       </div>
+      
+      {/* Debug Test Buttons */}
+      <TestButtons />
+      
 
       <Tabs defaultValue="platform" className="w-full">
         <TabsList className="grid w-full grid-cols-6">
@@ -346,7 +351,11 @@ export default function UnifiedStatisticsManagement() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  onClick={() => handlePlatformStatEdit(stat.key, stat.value)}
+                                  onClick={() => {
+                                    console.log('Edit button clicked:', stat.key, stat.value);
+                                    handlePlatformStatEdit(stat.key, stat.value);
+                                  }}
+                                  data-testid={`button-edit-${stat.key}`}
                                 >
                                   <Edit3 className="w-3 h-3" />
                                 </Button>
@@ -358,9 +367,10 @@ export default function UnifiedStatisticsManagement() {
                             <Label className="text-xs">Auto</Label>
                             <Switch
                               checked={stat.isManual}
-                              onCheckedChange={(isManual) => 
-                                togglePlatformModeMutation.mutate({ key: stat.key, isManual })
-                              }
+                              onCheckedChange={(isManual) => {
+                                console.log('Switch toggled:', stat.key, isManual);
+                                togglePlatformModeMutation.mutate({ key: stat.key, isManual });
+                              }}
                             />
                             <Label className="text-xs">Manual</Label>
                           </div>
