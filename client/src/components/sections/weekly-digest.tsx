@@ -254,7 +254,7 @@ export default function MonthlyDigest() {
         <div className="grid md:grid-cols-3 gap-8 mt-16 text-center">
           <div data-testid="stat-listings">
             <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.totalListings || 0).toLocaleString()}</div>
-            <div className="text-num-medium-gray">Active Listings</div>
+            <div className="text-num-medium-gray">Monthly Listings</div>
           </div>
           <div data-testid="stat-businesses">
             <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.featuredBusinesses || 0).toLocaleString()}</div>

@@ -28,7 +28,7 @@ export default function Home() {
   // Format stats for display with fallbacks
   const formatNumber = (num: number | undefined) => (num || 0).toLocaleString();
   const stats = {
-    monthlySubscribers: formatNumber(platformStats?.monthlySubscribers || platformStats?.weeklyDigestSubscribers),
+    totalListings: formatNumber(platformStats?.totalListings),
     featuredBusinesses: formatNumber(platformStats?.featuredBusinesses),
     totalCities: formatNumber(platformStats?.totalCities)
   };
@@ -47,7 +47,7 @@ export default function Home() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
                 <div className="text-xl sm:text-2xl font-bold text-num-black">{stats.totalListings}</div>
-                <div className="text-sm sm:text-base text-num-medium-gray mt-1">Active Listings</div>
+                <div className="text-sm sm:text-base text-num-medium-gray mt-1">Monthly Listings</div>
               </div>
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
                 <div className="text-xl sm:text-2xl font-bold text-num-black">{stats.featuredBusinesses}</div>
