@@ -554,3 +554,21 @@ export const insertCategoryStatsSchema = createInsertSchema(categoryStats).omit(
 
 export type InsertCategoryStats = z.infer<typeof insertCategoryStatsSchema>;
 export type CategoryStats = typeof categoryStats.$inferSelect;
+
+// Payment Intents table for tracking Stripe payments and revenue
+export const paymentIntents = pgTable("payment_intents", {
+  id: varchar("id").primaryKey(), // Stripe payment intent ID
+  businessId: varchar("business_id").references(() => businesses.id),
+  amount: integer("amount").notNull(), // Amount in cents
+  status: text("status", { 
+    enum: ["requires_payment_method", "requires_confirmation", "requires_action", "processing", "requires_capture", "canceled", "succeeded"] 
+  }).notNull(),
+  tier: text("tier", { enum: ["tier2", "tier3"] }),
+  created: integer("created").notNull(), // Unix timestamp
+  description: text("description"),
+  metadata: text("metadata"), // JSON string of additional data
+});
+
+export const insertPaymentIntentSchema = createInsertSchema(paymentIntents);
+export type PaymentIntent = typeof paymentIntents.$inferSelect;
+export type InsertPaymentIntent = z.infer<typeof insertPaymentIntentSchema>;

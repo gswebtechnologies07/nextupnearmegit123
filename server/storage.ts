@@ -37,7 +37,8 @@ import {
   adminAccounts,
   categories,
   categoryStats,
-  users
+  users,
+  paymentIntents
 } from "@shared/schema";
 
 export interface IStorage {
