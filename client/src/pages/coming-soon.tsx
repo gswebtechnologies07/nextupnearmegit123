@@ -13,6 +13,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates, H1Templates } from "@/lib/seo";
+import NewsletterPopup from "@/components/shared/newsletter-popup";
 
 export default function ComingSoonPage() {
   const [, setLocation] = useLocation();
@@ -264,7 +265,7 @@ export default function ComingSoonPage() {
             </CardHeader>
             <CardContent>
               {!showNotifyForm ? (
-                <div className="text-center">
+                <div className="text-center space-y-4">
                   <Button 
                     onClick={() => setShowNotifyForm(true)}
                     className="bg-accent hover:bg-accent/90 text-white px-8 py-3"
@@ -273,6 +274,19 @@ export default function ComingSoonPage() {
                     <Bell className="mr-2" size={18} />
                     Notify Me When Available
                   </Button>
+                  
+                  <div className="text-sm text-gray-600">or</div>
+                  
+                  <NewsletterPopup defaultCity={cityName} variant="inline">
+                    <Button 
+                      variant="outline"
+                      className="border-teal-600 text-teal-600 hover:bg-teal-50"
+                      data-testid="button-newsletter-coming-soon"
+                    >
+                      <Mail className="mr-2" size={18} />
+                      Subscribe to Monthly Newsletter
+                    </Button>
+                  </NewsletterPopup>
                 </div>
               ) : (
                 <form onSubmit={handleSubmitNotification} className="space-y-4">

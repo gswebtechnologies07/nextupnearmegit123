@@ -2,6 +2,9 @@
 import { useLocation } from "wouter";
 import CitySearch from "@/components/ui/city-search";
 import { HOME_PAGE_COPY } from "@shared/home-config";
+import NewsletterPopup from "@/components/shared/newsletter-popup";
+import { Button } from "@/components/ui/button";
+import { Mail } from "lucide-react";
 
 export default function Hero() {
   const [, setLocation] = useLocation();
@@ -46,6 +49,21 @@ export default function Hero() {
             />
           </div>
           
+          {/* Newsletter Signup CTA */}
+          <div className="px-4 sm:px-2">
+            <NewsletterPopup variant="homepage">
+              <Button
+                className="bg-num-teal hover:bg-teal-600 text-white px-6 py-3 text-sm sm:text-base font-medium rounded-lg shadow-lg transition-all duration-200 hover:shadow-xl"
+                data-testid="hero-newsletter-button"
+              >
+                <Mail className="w-4 h-4 mr-2" />
+                Get Monthly Updates
+              </Button>
+            </NewsletterPopup>
+            <p className="text-gray-400 text-xs sm:text-sm mt-2">
+              Stay in the loop about new businesses in your city
+            </p>
+          </div>
 
         </div>
       </div>

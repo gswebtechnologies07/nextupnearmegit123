@@ -1,9 +1,9 @@
-import { Facebook, Twitter, Instagram, Youtube } from "lucide-react";
+import { Facebook, Twitter, Instagram, Youtube, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { SOCIAL_MEDIA_LINKS, HOME_PAGE_CATEGORIES } from "@shared/home-config";
-import NewsletterSignupModal from "@/components/modals/newsletter-signup-modal";
+import NewsletterPopup from "@/components/shared/newsletter-popup";
 
 export default function Footer() {
   // Fetch static content from database
@@ -157,14 +157,15 @@ export default function Footer() {
                 Get the latest updates on new businesses and events in your area
               </p>
               
-              <NewsletterSignupModal>
+              <NewsletterPopup variant="footer">
                 <Button 
                   className="w-full bg-num-black hover:bg-gray-700 text-white text-sm"
                   data-testid="button-newsletter-subscribe"
                 >
+                  <Mail className="mr-2 h-4 w-4" />
                   {staticContent?.newsletter?.button_text || "Subscribe to Monthly Digest"}
                 </Button>
-              </NewsletterSignupModal>
+              </NewsletterPopup>
               
               <div className="mt-3 text-right">
                 <button 

@@ -37,6 +37,7 @@ import { SEOTemplates } from "@/lib/seo";
 import ShareModal from "@/components/ui/share-modal";
 import NotificationModal from "@/components/ui/notification-modal";
 import GoogleMap, { MapFallback } from "@/components/GoogleMap";
+import NewsletterPopup from "@/components/shared/newsletter-popup";
 
 export default function BusinessProfile() {
   const { id } = useParams<{ id: string }>();
@@ -412,6 +413,16 @@ export default function BusinessProfile() {
                     <Share2 className="mr-2 h-4 w-4" />
                     Share This Business
                   </Button>
+                  
+                  <NewsletterPopup defaultCity={business?.city || ""} variant="inline">
+                    <Button
+                      variant="outline"
+                      className="w-full flex items-center justify-center border-teal-600 text-teal-600 hover:bg-teal-50"
+                    >
+                      <Mail className="mr-2 h-4 w-4" />
+                      Monthly Newsletter
+                    </Button>
+                  </NewsletterPopup>
                 </CardContent>
               </Card>
 
