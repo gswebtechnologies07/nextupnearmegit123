@@ -49,7 +49,7 @@ const STEPS_FOR_USERS = [
     step: 3,
     icon: Bell,
     title: "Get Notified",
-    description: "Subscribe to our weekly digest to stay updated on new openings and events in your city.",
+    description: "Subscribe to our monthly digest to stay updated on new openings and events in your city.",
     details: "Receive curated updates every Friday featuring the latest businesses, upcoming events, grand opening specials, and community spotlights.",
     color: "bg-purple-100 text-purple-600"
   },

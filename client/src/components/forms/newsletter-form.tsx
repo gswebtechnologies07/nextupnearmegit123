@@ -49,7 +49,7 @@ export default function NewsletterForm({ defaultCity = "", onSuccess, className 
     onSuccess: () => {
       toast({
         title: "Successfully Subscribed!",
-        description: "You'll receive weekly updates about new businesses in your area.",
+        description: "You'll receive monthly updates about new businesses in your area.",
       });
       queryClient.invalidateQueries({ queryKey: ['/api/weekly-digest'] });
       form.reset();

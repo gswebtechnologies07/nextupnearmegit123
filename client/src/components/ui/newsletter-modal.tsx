@@ -200,7 +200,7 @@ export default function NewsletterModal({
               You're all set!
             </DialogTitle>
             <DialogDescription>
-              Welcome to NextUpNearMe! You'll receive your first weekly digest soon with exciting new businesses and events in {city}.
+              Welcome to NextUpNearMe! You'll receive your first monthly digest soon with exciting new businesses and events in {city}.
             </DialogDescription>
             <Button
               onClick={handleClose}

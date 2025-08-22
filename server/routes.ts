@@ -340,7 +340,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           label: 'Email Subscribers',
           value: platformStats.monthlySubscribers,
           isManual: platformStats.monthlySubscribersIsManual,
-          description: 'Users subscribed to weekly digest emails'
+          description: 'Users subscribed to monthly digest emails'
         },
         {
           key: 'featuredBusinesses',

@@ -51,7 +51,7 @@ export default function HowItWorks() {
                 </div>
                 <div>
                   <h4 className="text-base sm:text-lg font-semibold text-num-black mb-1 sm:mb-2">3. Get Notified</h4>
-                  <p className="text-num-medium-gray text-sm sm:text-base">Subscribe to weekly updates and be the first to know when they open.</p>
+                  <p className="text-num-medium-gray text-sm sm:text-base">Subscribe to monthly updates and be the first to know when they open.</p>
                 </div>
               </div>
               

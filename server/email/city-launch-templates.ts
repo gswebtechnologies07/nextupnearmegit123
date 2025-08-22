@@ -53,7 +53,7 @@ export function getCityLaunchEmailTemplate(name: string, cityName: string, state
           <li style="margin-bottom: 8px;">Bookmark your city page for easy access</li>
           <li style="margin-bottom: 8px;">Follow businesses you're excited about</li>
           <li style="margin-bottom: 8px;">Share discoveries with friends and family</li>
-          <li style="margin-bottom: 8px;">Sign up for our weekly digest to stay updated</li>
+          <li style="margin-bottom: 8px;">Sign up for our monthly digest to stay updated</li>
         </ul>
       </div>
 

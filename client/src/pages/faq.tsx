@@ -133,13 +133,13 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "create-account",
     question: "Do I need an account to use NextUpNearMe?",
-    answer: "No account is needed to browse listings or sign up for our weekly digest. However, business owners need to provide contact information when submitting listings for verification and communication purposes.",
+    answer: "No account is needed to browse listings or sign up for our monthly digest. However, business owners need to provide contact information when submitting listings for verification and communication purposes.",
     category: "account"
   },
   {
     id: "unsubscribe-digest",
-    question: "How do I unsubscribe from the weekly digest?",
-    answer: "Every weekly digest email includes an unsubscribe link at the bottom. Click it to immediately stop receiving emails. You can also contact our support team if you need assistance with your subscription.",
+    question: "How do I unsubscribe from the monthly digest?",
+    answer: "Every monthly digest email includes an unsubscribe link at the bottom. Click it to immediately stop receiving emails. You can also contact our support team if you need assistance with your subscription.",
     category: "account"
   },
 

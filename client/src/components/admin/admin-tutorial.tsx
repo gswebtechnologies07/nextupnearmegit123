@@ -147,7 +147,7 @@ export default function AdminTutorial() {
       ],
       workflow: [
         'View subscriber lists in "Users" tab',
-        'Monitor weekly digest engagement and open rates',
+        'Monitor monthly digest engagement and open rates',
         'Manage city waitlist subscribers and send targeted updates',
         'Handle user complaints and moderation requests',
         'Process unsubscribe requests and update preferences',
