@@ -54,6 +54,15 @@ export default function InboxManagement() {
   const [selectedEmail, setSelectedEmail] = useState<InboundEmail | null>(null);
   const [showUnreadOnly, setShowUnreadOnly] = useState(false);
 
+  // Fetch email settings to get business email
+  const { data: emailSettings } = useQuery({
+    queryKey: ['/api/admin/email-settings'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/admin/email-settings');
+      return response.json();
+    }
+  });
+
   // Fetch inbox emails
   const { data: inboxData, isLoading, refetch } = useQuery<{ emails: InboundEmail[]; stats: EmailStats }>({
     queryKey: ['/api/admin/inbound-emails', { isRead: showUnreadOnly ? false : undefined }],
@@ -100,12 +109,17 @@ export default function InboxManagement() {
   };
 
   const handleReplyViaEmail = (email: InboundEmail) => {
-    // Create mailto link for replying
+    // Get business email from settings
+    const businessEmail = emailSettings?.fromEmail || 'hello@nextupnearme.com';
+    
+    // Create Gmail compose URL with business email as sender
     const subject = `Re: ${email.subject}`;
     const body = `\n\n--- Original Message ---\nFrom: ${email.fromEmail}\nSubject: ${email.subject}\nDate: ${new Date(email.receivedAt).toLocaleString()}\n\n${email.textContent || ''}`;
     
-    const mailtoUrl = `mailto:${email.fromEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.open(mailtoUrl, '_blank');
+    // Gmail compose URL that opens with business email pre-configured
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email.fromEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}&from=${encodeURIComponent(businessEmail)}`;
+    
+    window.open(gmailUrl, '_blank');
     
     // Mark as replied
     markAsRepliedMutation.mutate(email.id);
@@ -321,7 +335,7 @@ export default function InboxManagement() {
                     data-testid="reply-email"
                   >
                     <ExternalLink className="w-4 h-4 mr-2" />
-                    Reply via Email
+                    Reply via {emailSettings?.fromEmail || 'Business Email'}
                   </Button>
                   {!selectedEmail.isReplied && (
                     <Button
