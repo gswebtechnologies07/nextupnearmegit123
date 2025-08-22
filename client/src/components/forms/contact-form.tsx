@@ -54,11 +54,13 @@ export default function ContactForm({ onSuccess, className = "", defaultInquiryT
     },
     onSuccess: () => {
       console.log('Contact form submission successful');
+      // Show both toast and alert for testing
       toast({
         title: "Message Sent!",
         description: "Thank you for contacting us. We'll get back to you soon.",
         variant: "default",
       });
+      alert("SUCCESS: Your message has been sent! We'll get back to you soon.");
       form.reset();
       setCaptchaVerified(false);
       onSuccess?.();
