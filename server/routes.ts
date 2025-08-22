@@ -2115,6 +2115,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: 'All fields are required' });
       }
 
+      // Save to inbox system (like an incoming email)
+      const inboundEmail = {
+        messageId: `contact_form_${Date.now()}`,
+        fromEmail: email,
+        fromName: name,
+        toEmail: 'contact@nextupnearme.com',
+        subject: subject,
+        textContent: message,
+        htmlContent: '',
+        attachments: [],
+        priority: 'normal',
+        tags: ['contact-form'],
+      };
+
+      try {
+        await storage.createInboundEmail(inboundEmail);
+        console.log('[CONTACT FORM] Saved to inbox successfully:', { from: email, subject });
+      } catch (inboxError) {
+        console.error('[CONTACT FORM] Failed to save to inbox:', inboxError);
+        // Continue with email sending even if inbox save fails
+      }
+
       // Send admin notification email
       await sendContactFormEmail(name, email, subject, message);
       
