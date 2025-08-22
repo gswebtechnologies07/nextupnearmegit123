@@ -88,7 +88,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2025-07-30.basil',
+  apiVersion: '2024-11-20.acacia',
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -156,6 +156,138 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register Admin routes
   app.use("/api/admin", adminRoutes);
+
+  // ===== STRIPE PAYMENT ROUTES =====
+
+  // Get business details for payment page
+  app.get("/api/businesses/:businessId", async (req, res) => {
+    try {
+      const { businessId } = req.params;
+      const business = await storage.getBusiness(businessId);
+      
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      res.json(business);
+    } catch (error) {
+      console.error('Get business error:', error);
+      res.status(500).json({ message: "Failed to fetch business details" });
+    }
+  });
+
+  // Create payment intent for business tier upgrade
+  app.post("/api/create-payment-intent", async (req, res) => {
+    try {
+      const { businessId, tier } = req.body;
+      
+      if (!businessId || !tier) {
+        return res.status(400).json({ message: "Business ID and tier are required" });
+      }
+      
+      // Get business details
+      const business = await storage.getBusiness(businessId);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      // Calculate amount based on tier
+      const amounts = {
+        tier2: 999, // $9.99 in cents
+        tier3: 2999 // $29.99 in cents
+      };
+      
+      const amount = amounts[tier as keyof typeof amounts];
+      if (!amount) {
+        return res.status(400).json({ message: "Invalid tier specified" });
+      }
+      
+      // Create payment intent
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount,
+        currency: 'usd',
+        metadata: {
+          businessId,
+          tier,
+          businessName: business.name
+        },
+        description: `NextUpNearMe ${tier === 'tier2' ? 'Enhanced' : 'Featured'} Listing Upgrade for ${business.name}`
+      });
+      
+      res.json({ 
+        clientSecret: paymentIntent.client_secret,
+        amount: amount
+      });
+    } catch (error) {
+      console.error('Payment intent creation error:', error);
+      res.status(500).json({ message: "Failed to create payment intent" });
+    }
+  });
+
+  // Stripe webhook for payment completion
+  app.post("/api/stripe-webhook", express.raw({ type: 'application/json' }), async (req, res) => {
+    const sig = req.headers['stripe-signature'];
+    let event;
+    
+    try {
+      event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
+    } catch (err: any) {
+      console.error('Webhook signature verification failed:', err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+    
+    // Handle the payment_intent.succeeded event
+    if (event.type === 'payment_intent.succeeded') {
+      const paymentIntent = event.data.object;
+      const { businessId, tier } = paymentIntent.metadata;
+      
+      try {
+        // Update business tier
+        const updatedBusiness = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
+        
+        if (updatedBusiness) {
+          console.log(`Business ${businessId} upgraded to ${tier}`);
+          
+          // Send confirmation email based on tier
+          if (tier === 'tier2') {
+            await sendFreeListingConfirmationEmail(
+              updatedBusiness.ownerEmail,
+              updatedBusiness.name,
+              tier
+            );
+          } else if (tier === 'tier3') {
+            await sendFeaturedListingConfirmationEmail(
+              updatedBusiness.ownerEmail,
+              updatedBusiness.name
+            );
+            
+            // Create business login for tier3
+            try {
+              await storage.createBusinessLogin(businessId);
+            } catch (loginError) {
+              console.error('Failed to create business login:', loginError);
+            }
+          }
+          
+          // Send admin notification
+          await sendAdminNotificationEmail(
+            'payment-received',
+            {
+              businessName: updatedBusiness.name,
+              tier: tier,
+              amount: paymentIntent.amount / 100,
+              paymentIntentId: paymentIntent.id
+            }
+          );
+        }
+      } catch (error) {
+        console.error('Error processing payment webhook:', error);
+        return res.status(500).send('Error processing payment');
+      }
+    }
+    
+    res.json({ received: true });
+  });
 
   // Statistics GET route - placed after admin router  
   app.get('/api/admin/statistics', async (req, res) => {
