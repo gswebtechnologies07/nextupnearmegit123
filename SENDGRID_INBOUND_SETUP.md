@@ -46,17 +46,30 @@ Value: v=DMARC1; p=quarantine; rua=mailto:dmarc@nextupnearme.com
 ## 2. INBOUND PARSE SETUP
 
 ### Step 1: SendGrid Inbound Parse Configuration
+**OPTION A**: Direct domain (recommended)
 1. In SendGrid Dashboard, go to **Settings** → **Inbound Parse**
 2. Click **Add Host & URL**
 3. Configure:
-   - **Hostname**: `parse.nextupnearme.com`
+   - **Hostname**: `nextupnearme.com` (your main domain)
    - **URL**: `https://nextupnearme.com/api/parse/inbound`
    - **Check "POST the raw, full MIME message"**
    - **Enable spam check** (recommended)
 
-### Step 2: DNS MX Record for Inbound Parse
-Add this MX record to your DNS:
+**OPTION B**: Subdomain (if you need it separate)
+- **Hostname**: `parse.nextupnearme.com`
+- Same URL and settings
 
+### Step 2: DNS MX Record for Inbound Parse
+
+**OPTION A**: Direct domain emails
+```
+Type: MX
+Name: @ (or nextupnearme.com)
+Value: mx.sendgrid.net
+Priority: 10
+```
+
+**OPTION B**: Subdomain emails  
 ```
 Type: MX
 Name: parse.nextupnearme.com
@@ -65,11 +78,17 @@ Priority: 10
 ```
 
 ### Step 3: Email Routing Setup
-With this configuration, emails to these addresses will be processed:
+
+**OPTION A**: Direct domain emails
+- `contact@nextupnearme.com` → Contact inquiries
+- `business@nextupnearme.com` → Business submissions  
+- `support@nextupnearme.com` → Support requests
+- Any email to `*@nextupnearme.com` → General processing
+
+**OPTION B**: Subdomain emails
 - `contact@parse.nextupnearme.com` → Contact inquiries
 - `business@parse.nextupnearme.com` → Business submissions  
 - `support@parse.nextupnearme.com` → Support requests
-- Any email to `*@parse.nextupnearme.com` → General processing
 
 ## 3. WEBHOOK ENDPOINT STATUS
 ✅ **Already Implemented**: `/api/parse/inbound` route handles:
