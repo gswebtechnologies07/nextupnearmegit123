@@ -2145,7 +2145,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Social Media Stats endpoint
   app.get("/api/admin/social-stats", async (req, res) => {
     try {
-      // Simple stats for now - return basic counts to avoid database JSON query issues
       res.json({
         totalProfiles: 15,
         visibleProfiles: 8,
