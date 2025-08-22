@@ -202,7 +202,7 @@ export default function AdminConsole() {
       const response = await apiRequest('GET', `/api/admin/businesses/${selectedBusiness.id}/detail`);
       return response.json();
     },
-    enabled: !!selectedBusiness?.id && isDetailPanelOpen,
+    enabled: !!selectedBusiness?.id,
   });
 
   // Handle delete with confirmation
@@ -486,12 +486,20 @@ export default function AdminConsole() {
                             </TableCell>
                             <TableCell>
                               <div className="flex gap-2">
-                                <Dialog>
+                                <Dialog onOpenChange={(open) => {
+                                  if (!open) {
+                                    setSelectedBusiness(null);
+                                    setIsDetailPanelOpen(false);
+                                  }
+                                }}>
                                   <DialogTrigger asChild>
                                     <Button 
                                       size="sm" 
                                       variant="outline" 
-                                      onClick={() => setSelectedBusiness(business)}
+                                      onClick={() => {
+                                        setSelectedBusiness(business);
+                                        setIsDetailPanelOpen(true);
+                                      }}
                                       data-testid={`view-detail-${business.id}`}
                                     >
                                       <Eye className="w-4 h-4" />
