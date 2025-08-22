@@ -260,10 +260,6 @@ export default function AdminConsole() {
               <MapPin className="w-4 h-4 mr-2" />
               Cities
             </TabsTrigger>
-            <TabsTrigger value="analytics" data-testid="tab-analytics">
-              <BarChart3 className="w-4 h-4 mr-2" />
-              Analytics
-            </TabsTrigger>
             <TabsTrigger value="users" data-testid="tab-users">
               <Users className="w-4 h-4 mr-2" />
               Users
@@ -284,9 +280,9 @@ export default function AdminConsole() {
               <Mail className="w-4 h-4 mr-2" />
               Email & Alerts
             </TabsTrigger>
-            <TabsTrigger value="stats" data-testid="tab-stats">
-              <Database className="w-4 h-4 mr-2" />
-              Stats
+            <TabsTrigger value="analytics" data-testid="tab-analytics">
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Analytics & Stats
             </TabsTrigger>
             <TabsTrigger value="settings" data-testid="tab-settings">
               <Settings className="w-4 h-4 mr-2" />
@@ -612,10 +608,6 @@ export default function AdminConsole() {
             <CitiesManagement />
           </TabsContent>
 
-          <TabsContent value="analytics">
-            <StatisticsManagement />
-          </TabsContent>
-
           <TabsContent value="users">
             <UserManagement />
           </TabsContent>
@@ -636,7 +628,7 @@ export default function AdminConsole() {
             <EmailAlertsManagement />
           </TabsContent>
 
-          <TabsContent value="stats">
+          <TabsContent value="analytics">
             <div className="space-y-6">
               <StatisticsManagement />
               <CategoryStatisticsManagement />
