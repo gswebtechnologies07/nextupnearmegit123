@@ -426,8 +426,9 @@ export default function AdminConsole() {
 
                   {/* Business Submissions Table */}
                   <div className="border rounded-lg overflow-hidden">
-                    <Table>
-                      <TableHeader>
+                    <div className="overflow-x-auto scrollbar-thin scrollbar-track-gray-100 scrollbar-thumb-gray-300 hover:scrollbar-thumb-gray-400">
+                      <Table className="min-w-[1200px]">
+                        <TableHeader>
                         <TableRow>
                           <TableHead className="w-12">
                             <input type="checkbox" />
@@ -616,7 +617,8 @@ export default function AdminConsole() {
                           </TableRow>
                         ))}
                       </TableBody>
-                    </Table>
+                      </Table>
+                    </div>
                   </div>
 
                   {businesses.length === 0 && (

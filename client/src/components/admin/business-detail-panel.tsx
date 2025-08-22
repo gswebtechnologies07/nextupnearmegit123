@@ -146,15 +146,15 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden">
-        <DialogHeader>
-          <DialogTitle className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+        <DialogHeader className="pb-6">
+          <div className="flex items-center justify-between">
+            <DialogTitle className="flex items-center gap-3">
               <span>{business.name}</span>
               <Badge className={getStatusColor(business.status)}>
                 {business.status.replace('_', ' ').toUpperCase()}
               </Badge>
               {getTierBadge(business.tier)}
-            </div>
+            </DialogTitle>
             <div className="flex items-center gap-2">
               {!isEditing ? (
                 <Button
@@ -189,7 +189,7 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                 </>
               )}
             </div>
-          </DialogTitle>
+          </div>
         </DialogHeader>
 
         <ScrollArea className="h-[calc(90vh-120px)]">
