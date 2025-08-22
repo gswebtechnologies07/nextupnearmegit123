@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Card,
   CardContent,
@@ -46,6 +47,7 @@ import {
   Flag,
   Archive,
   Trash2,
+  Camera,
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -239,7 +241,15 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
               </CardContent>
             </Card>
 
-            {/* Basic Information */}
+            {/* Tabbed Content */}
+            <Tabs defaultValue="details" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="details" data-testid="tab-details">Details</TabsTrigger>
+                <TabsTrigger value="photos" data-testid="tab-photos">Photos</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="details" className="space-y-6 mt-6">
+                {/* Basic Information */}
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">Basic Information</CardTitle>
@@ -477,6 +487,66 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                 </div>
               </CardContent>
             </Card>
+              </TabsContent>
+              
+              <TabsContent value="photos" className="space-y-6 mt-6">
+                {/* Business Photos */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Business Photos</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    {business.photos && business.photos.length > 0 ? (
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        {business.photos.map((photo: string, index: number) => (
+                          <div key={index} className="aspect-square rounded-lg overflow-hidden border">
+                            <img 
+                              src={photo} 
+                              alt={`${business.name} photo ${index + 1}`}
+                              className="w-full h-full object-cover hover:scale-105 transition-transform"
+                              data-testid={`business-photo-${index}`}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-8 text-gray-500">
+                        <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-lg flex items-center justify-center">
+                          <Camera className="w-8 h-8 text-gray-400" />
+                        </div>
+                        <p>No photos uploaded for this business</p>
+                        <p className="text-sm">Photos are required for Enhanced and Featured tiers</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Photo Guidelines */}
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-lg">Photo Guidelines</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <div className="text-sm text-gray-600">
+                      <h4 className="font-medium text-gray-900 mb-2">Photo Requirements:</h4>
+                      <ul className="space-y-1 list-disc list-inside">
+                        <li><strong>Free Tier:</strong> Photos hidden from public (stored but not displayed)</li>
+                        <li><strong>Enhanced Tier:</strong> Up to 3 photos displayed publicly</li>
+                        <li><strong>Featured Tier:</strong> Up to 5 photos displayed publicly</li>
+                        <li><strong>Format:</strong> JPEG, PNG, WebP accepted</li>
+                        <li><strong>Size:</strong> Maximum 5MB per photo</li>
+                        <li><strong>Quality:</strong> High-resolution recommended (1200px+ width)</li>
+                      </ul>
+                    </div>
+                    <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                      <p className="text-sm text-blue-800">
+                        <strong>Note:</strong> Photos for Free tier businesses are stored but not displayed publicly until they upgrade to Enhanced or Featured tiers.
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
           </div>
         </ScrollArea>
       </DialogContent>
