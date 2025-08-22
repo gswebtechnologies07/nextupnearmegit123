@@ -16,9 +16,11 @@ Since DNS records appear locked/unclickable:
    - "Specifically need to update s1._domainkey record"
 
 4. **Request they set**:
-   - **Record**: `s1._domainkey.nextupnearme.com`
+   - **Record**: `s1._domainkey.nextupnearme.com` 
    - **Points to**: `s1.domainkey.u55392008.wl009.sendgrid.net`
    - **Type**: CNAME
+   - **Current value**: `s2.domainkey.u55392008.wl009.sendgrid.net` (WRONG)
+   - **Correct value**: `s1.domainkey.u55392008.wl009.sendgrid.net` (CORRECT)
 
 ### Step 2: Alternative Browser Method
 Try these troubleshooting steps:
@@ -54,10 +56,10 @@ Once DNS is fixed:
 4. **Can send from** `hello@nextupnearme.com`
 
 ## What's Happening
-The validation error suggests there's either:
-- An old/incorrect CNAME record for `s1._domainkey`
-- A conflict with previous email service records
-- DNS caching showing old values
+**CONFIRMED DNS ISSUE FOUND:**
+- Current DNS: `s1._domainkey.nextupnearme.com` → `s2.domainkey.u55392008.wl009.sendgrid.net`
+- SendGrid expects: `s1._domainkey.nextupnearme.com` → `s1.domainkey.u55392008.wl009.sendgrid.net`
+- **Simple fix**: Change `s2.domainkey` to `s1.domainkey` in the CNAME record
 
 ## Expected Result
 After fixing DNS records:
