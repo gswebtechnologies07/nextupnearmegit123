@@ -978,6 +978,48 @@ router.post('/seed-cities', async (req, res) => {
   }
 });
 
+// Get detailed business view for approval/review
+router.get('/businesses/:id/detail', async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    const [business] = await db
+      .select()
+      .from(businesses)
+      .where(eq(businesses.id, id));
+    
+    if (!business) {
+      return res.status(404).json({ error: 'Business not found' });
+    }
+    
+    res.json(business);
+  } catch (error) {
+    console.error('Error fetching business detail:', error);
+    res.status(500).json({ error: 'Failed to fetch business detail' });
+  }
+});
+
+// Delete business
+router.delete('/businesses/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    const [deletedBusiness] = await db
+      .delete(businesses)
+      .where(eq(businesses.id, id))
+      .returning();
+    
+    if (!deletedBusiness) {
+      return res.status(404).json({ error: 'Business not found' });
+    }
+    
+    res.json({ success: true, message: 'Business deleted successfully', deletedBusiness });
+  } catch (error) {
+    console.error('Error deleting business:', error);
+    res.status(500).json({ error: 'Failed to delete business' });
+  }
+});
+
 // Update business details
 router.put('/businesses/:id', async (req, res) => {
   try {
@@ -988,12 +1030,12 @@ router.put('/businesses/:id', async (req, res) => {
     const { id: _, createdAt, updatedAt, ...cleanData } = updateData;
     
     const [updatedBusiness] = await db
-      .update(businessListings)
+      .update(businesses)
       .set({
         ...cleanData,
         updatedAt: new Date(),
       })
-      .where(eq(businessListings.id, id))
+      .where(eq(businesses.id, id))
       .returning();
     
     if (!updatedBusiness) {

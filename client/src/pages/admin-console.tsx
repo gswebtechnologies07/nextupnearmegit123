@@ -164,6 +164,46 @@ export default function AdminConsole() {
     },
   });
 
+  // Delete business mutation
+  const deleteBusiness = useMutation({
+    mutationFn: async (businessId: string) => {
+      return apiRequest("DELETE", `/api/admin/businesses/${businessId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      toast({
+        title: "Business Deleted",
+        description: "Business listing has been permanently deleted.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Delete Failed",
+        description: "Could not delete business listing. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Get detailed business view
+  const { data: businessDetail, isLoading: detailLoading } = useQuery({
+    queryKey: ['/api/admin/businesses', selectedBusiness?.id, 'detail'],
+    queryFn: async () => {
+      if (!selectedBusiness?.id) return null;
+      const response = await apiRequest('GET', `/api/admin/businesses/${selectedBusiness.id}/detail`);
+      return response.json();
+    },
+    enabled: !!selectedBusiness?.id && isDetailPanelOpen,
+  });
+
+  // Handle delete with confirmation
+  const handleDeleteBusiness = (business: BusinessListing) => {
+    if (confirm(`Are you sure you want to permanently delete "${business.name}"? This action cannot be undone.`)) {
+      deleteBusiness.mutate(business.id);
+    }
+  };
+
   // Open business detail panel
   const openBusinessDetail = (business: any) => {
     setSelectedBusiness(business);
@@ -433,14 +473,98 @@ export default function AdminConsole() {
                             </TableCell>
                             <TableCell>
                               <div className="flex gap-2">
-                                <Button 
-                                  size="sm" 
-                                  variant="outline" 
-                                  onClick={() => openBusinessDetail(business)}
-                                  data-testid={`view-${business.id}`}
-                                >
-                                  <Eye className="w-4 h-4" />
-                                </Button>
+                                <Dialog>
+                                  <DialogTrigger asChild>
+                                    <Button 
+                                      size="sm" 
+                                      variant="outline" 
+                                      onClick={() => setSelectedBusiness(business)}
+                                      data-testid={`view-detail-${business.id}`}
+                                    >
+                                      <Eye className="w-4 h-4" />
+                                    </Button>
+                                  </DialogTrigger>
+                                  <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                                    <DialogHeader>
+                                      <DialogTitle>Complete Business Details: {business.name}</DialogTitle>
+                                      <DialogDescription>
+                                        Full submission details for approval and review
+                                      </DialogDescription>
+                                    </DialogHeader>
+                                    {businessDetail ? (
+                                      <div className="space-y-6 py-4">
+                                        <div className="grid grid-cols-2 gap-6">
+                                          <div>
+                                            <h3 className="font-semibold mb-3">Basic Information</h3>
+                                            <div className="space-y-2 text-sm">
+                                              <div><strong>Business Name:</strong> {businessDetail.name}</div>
+                                              <div><strong>Category:</strong> {businessDetail.category}</div>
+                                              <div><strong>Subcategory:</strong> {businessDetail.subcategory}</div>
+                                              <div><strong>Address:</strong> {businessDetail.address}</div>
+                                              <div><strong>City, State:</strong> {businessDetail.city}, {businessDetail.state}</div>
+                                              <div><strong>Phone:</strong> {businessDetail.phone || 'Not provided'}</div>
+                                              <div><strong>Owner Email:</strong> {businessDetail.ownerEmail}</div>
+                                              <div><strong>Website:</strong> {businessDetail.website || 'Not provided'}</div>
+                                            </div>
+                                          </div>
+                                          <div>
+                                            <h3 className="font-semibold mb-3">Status & Tier</h3>
+                                            <div className="space-y-2 text-sm">
+                                              <div><strong>Current Status:</strong> 
+                                                <Badge className={`ml-2 ${getStatusColor(businessDetail.status)}`}>
+                                                  {businessDetail.status.replace('_', ' ')}
+                                                </Badge>
+                                              </div>
+                                              <div><strong>Tier:</strong>
+                                                <Badge variant="outline" className="ml-2">
+                                                  {businessDetail.tier === 'free' ? 'Free' :
+                                                   businessDetail.tier === 'tier2' ? 'Enhanced ($9.99)' :
+                                                   businessDetail.tier === 'tier3' ? 'Featured ($29.99)' : 'Free'}
+                                                </Badge>
+                                              </div>
+                                              <div><strong>Opening Date:</strong> {businessDetail.openingDate ? new Date(businessDetail.openingDate).toLocaleDateString() : 'Not specified'}</div>
+                                              <div><strong>Submitted:</strong> {new Date(businessDetail.submittedAt).toLocaleDateString()}</div>
+                                              <div><strong>Last Updated:</strong> {new Date(businessDetail.updatedAt).toLocaleDateString()}</div>
+                                            </div>
+                                          </div>
+                                        </div>
+                                        
+                                        <div>
+                                          <h3 className="font-semibold mb-3">Business Description</h3>
+                                          <p className="text-sm bg-gray-50 p-3 rounded">
+                                            {businessDetail.description || 'No description provided'}
+                                          </p>
+                                        </div>
+
+                                        {businessDetail.socialMedia && (
+                                          <div>
+                                            <h3 className="font-semibold mb-3">Social Media Links</h3>
+                                            <div className="grid grid-cols-2 gap-4 text-sm">
+                                              {businessDetail.socialMedia.facebook && <div><strong>Facebook:</strong> {businessDetail.socialMedia.facebook}</div>}
+                                              {businessDetail.socialMedia.instagram && <div><strong>Instagram:</strong> {businessDetail.socialMedia.instagram}</div>}
+                                              {businessDetail.socialMedia.twitter && <div><strong>Twitter:</strong> {businessDetail.socialMedia.twitter}</div>}
+                                              {businessDetail.socialMedia.linkedin && <div><strong>LinkedIn:</strong> {businessDetail.socialMedia.linkedin}</div>}
+                                            </div>
+                                          </div>
+                                        )}
+
+                                        {businessDetail.adminNotes && (
+                                          <div>
+                                            <h3 className="font-semibold mb-3">Admin Notes</h3>
+                                            <p className="text-sm bg-yellow-50 p-3 rounded border-l-4 border-yellow-400">
+                                              {businessDetail.adminNotes}
+                                            </p>
+                                          </div>
+                                        )}
+                                      </div>
+                                    ) : (
+                                      <div className="py-8 text-center">
+                                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto"></div>
+                                        <p className="mt-2 text-sm text-gray-600">Loading business details...</p>
+                                      </div>
+                                    )}
+                                  </DialogContent>
+                                </Dialog>
                                 <Dialog>
                                   <DialogTrigger asChild>
                                     <Button size="sm" variant="outline" data-testid={`edit-${business.id}`}>
@@ -548,6 +672,16 @@ export default function AdminConsole() {
                                     </Button>
                                   </>
                                 )}
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleDeleteBusiness(business)}
+                                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                  data-testid={`delete-${business.id}`}
+                                  disabled={deleteBusiness.isPending}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
                               </div>
                             </TableCell>
                           </TableRow>
