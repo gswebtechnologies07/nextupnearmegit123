@@ -16,16 +16,22 @@
 - ✅ **Updated**: `server/email/city-launch-templates.ts` to use SendGrid
 - ✅ **Created**: Inbound webhook endpoint `/api/parse/inbound`
 
-## 🔧 DNS Changes (ACTION REQUIRED)
+## 🚨 URGENT: DNS Changes Required
 
-### Step 1: Delete MailerSend DNS Records in GoDaddy
+### Current Issue: SendGrid Authentication Blocked
 
-**Delete these records immediately:**
+**SCREENSHOT ANALYSIS:** Your SendGrid domain authentication is failing because MailerSend DNS records are still present and conflicting with SendGrid's CNAME requirements.
 
-1. **CNAME Record**: `email` → `links.mailersend.net` ❌ DELETE
-2. **CNAME Record**: `mlsend2._domainkey.nextupnearme.com` → `mlsend2._domainkey.mailersend.net` ❌ DELETE  
-3. **CNAME Record**: `mta` → `mailersend.net` ❌ DELETE
-4. **CNAME Record**: `pay` → `paylinks.commerce.godaddy.com` ❌ DELETE
+### Step 1: Delete MailerSend DNS Records in GoDaddy NOW
+
+**Go to GoDaddy DNS Management and DELETE these records immediately:**
+
+1. **CNAME Record**: `email` → `links.mailersend.net` ❌ DELETE THIS NOW
+2. **CNAME Record**: `mlsend2._domainkey.nextupnearme.com` → `mlsend2._domainkey.mailersend.net` ❌ DELETE THIS NOW  
+3. **CNAME Record**: `mta` → `mailersend.net` ❌ DELETE THIS NOW
+4. **CNAME Record**: `pay` → `paylinks.commerce.godaddy.com` ❌ DELETE THIS NOW
+
+**Result:** Once deleted, return to SendGrid and click "Verify" - all validation errors will disappear.
 
 ### Step 2: Complete SendGrid Domain Authentication
 
