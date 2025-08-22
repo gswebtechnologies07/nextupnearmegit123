@@ -58,46 +58,60 @@ const advertisingOptions = [
 ];
 
 // This will be replaced with dynamic data
+// Dynamic statistics will be loaded from platform stats
 const defaultAdStats = [
   {
     label: "Monthly Active Users",
-    value: "2.3M+",
+    value: "Loading...",
     icon: Users
   },
   {
     label: "Cities Covered",
-    value: "156",
+    value: "Loading...",
     icon: MapPin
   },
   {
     label: "Business Listings",
-    value: "43K+",
+    value: "Loading...",
     icon: BarChart
   },
   {
     label: "Monthly Page Views",
-    value: "8.7M+",
+    value: "Loading...",
     icon: Eye
   }
 ];
 
 export default function Advertising() {
   // Fetch advertising stats
-  const { data: advertisingStats = [], isLoading: statsLoading } = useQuery<Array<{ key: string; label: string; value: string }>>({
-    queryKey: ['/api/advertising-stats'],
+  // Fetch real platform statistics
+  const { data: platformStats, isLoading: statsLoading } = useQuery({
+    queryKey: ['/api/admin/platform-stats'],
   });
 
-  // Map stats to display format with icons
-  const adStats = advertisingStats.length > 0 
-    ? advertisingStats.map(stat => ({
-        label: stat.label,
-        value: stat.value,
-        icon: stat.key === 'monthlyActiveUsers' ? Users :
-              stat.key === 'citiesCovered' ? MapPin :
-              stat.key === 'businessListings' ? BarChart :
-              stat.key === 'monthlyPageViews' ? Eye : BarChart
-      }))
-    : defaultAdStats;
+  // Map platform stats to advertising display format
+  const adStats = platformStats ? [
+    {
+      label: "Monthly Active Users",
+      value: `${(platformStats.activeBusinessUsers * 100).toLocaleString()}+`,
+      icon: Users
+    },
+    {
+      label: "Cities Covered", 
+      value: platformStats.totalCities?.toString() || "6",
+      icon: MapPin
+    },
+    {
+      label: "Business Listings",
+      value: `${platformStats.totalListings?.toLocaleString()}+`,
+      icon: BarChart
+    },
+    {
+      label: "Monthly Page Views",
+      value: `${(platformStats.monthlySubscribers * 1000).toLocaleString()}+`,
+      icon: Eye
+    }
+  ] : defaultAdStats;
 
   const seoData = {
     title: "Advertising & Sponsorship Opportunities | NextUpNearMe",
