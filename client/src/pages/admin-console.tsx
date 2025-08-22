@@ -34,7 +34,9 @@ import {
   Plus,
   Filter,
   Tag,
-  Database
+  Database,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import PopularCitiesManagement from "@/components/admin/popular-cities-management";
@@ -84,6 +86,8 @@ export default function AdminConsole() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBusiness, setSelectedBusiness] = useState<BusinessListing | null>(null);
   const [isDetailPanelOpen, setIsDetailPanelOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 20;
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -121,14 +125,18 @@ export default function AdminConsole() {
   });
 
   // Fetch businesses for management
-  const { data: businesses = [], isLoading: businessesLoading } = useQuery({
-    queryKey: ['/api/admin/businesses', statusFilter, searchTerm],
-    queryFn: async (): Promise<BusinessListing[]> => {
-      const response = await apiRequest('GET', `/api/admin/businesses?status=${statusFilter}&search=${searchTerm}`);
+  const { data: businessesData, isLoading: businessesLoading } = useQuery({
+    queryKey: ['/api/admin/businesses', statusFilter, searchTerm, currentPage],
+    queryFn: async (): Promise<{ businesses: BusinessListing[], total: number }> => {
+      const response = await apiRequest('GET', `/api/admin/businesses?status=${statusFilter}&search=${searchTerm}&page=${currentPage}&limit=${itemsPerPage}`);
       return response.json();
     },
     staleTime: 10000,
   });
+
+  const businesses = businessesData?.businesses || [];
+  const totalBusinesses = businessesData?.total || 0;
+  const totalPages = Math.ceil(totalBusinesses / itemsPerPage);
 
   // Status update mutation
   const updateStatusMutation = useMutation({
@@ -203,6 +211,11 @@ export default function AdminConsole() {
       deleteBusiness.mutate(business.id);
     }
   };
+
+  // Reset page when filters change
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, searchTerm]);
 
   // Open business detail panel
   const openBusinessDetail = (business: any) => {
@@ -703,6 +716,57 @@ export default function AdminConsole() {
                     </div>
                   )}
                 </CardContent>
+                
+                {/* Pagination Controls */}
+                {totalBusinesses > 0 && (
+                  <div className="px-6 py-4 border-t bg-gray-50 flex items-center justify-between">
+                    <div className="text-sm text-gray-600">
+                      Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalBusinesses)} of {totalBusinesses} listings
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
+                        disabled={currentPage <= 1}
+                        data-testid="pagination-prev"
+                      >
+                        <ChevronLeft className="w-4 h-4 mr-1" />
+                        Previous
+                      </Button>
+                      
+                      <div className="flex items-center gap-1">
+                        {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                          const pageNum = i + 1;
+                          return (
+                            <Button
+                              key={pageNum}
+                              variant={currentPage === pageNum ? "default" : "outline"}
+                              size="sm"
+                              onClick={() => setCurrentPage(pageNum)}
+                              data-testid={`pagination-${pageNum}`}
+                            >
+                              {pageNum}
+                            </Button>
+                          );
+                        })}
+                        {totalPages > 5 && <span className="px-2 text-gray-500">...</span>}
+                      </div>
+                      
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
+                        disabled={currentPage >= totalPages}
+                        data-testid="pagination-next"
+                      >
+                        Next
+                        <ChevronRight className="w-4 h-4 ml-1" />
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </Card>
             </div>
           </TabsContent>

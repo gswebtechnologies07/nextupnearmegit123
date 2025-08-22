@@ -291,9 +291,14 @@ router.get('/stats', async (req, res) => {
 // Status Management Routes
 router.get('/businesses', async (req, res) => {
   try {
-    const { status = 'all', search = '' } = req.query;
+    const { status = 'all', search = '', page = '1', limit = '20' } = req.query;
+    
+    const pageNum = parseInt(page as string, 10);
+    const limitNum = parseInt(limit as string, 10);
+    const offset = (pageNum - 1) * limitNum;
     
     let query = db.select().from(businesses);
+    let countQuery = db.select({ count: count() }).from(businesses);
     
     const conditions = [];
     
@@ -306,17 +311,33 @@ router.get('/businesses', async (req, res) => {
         or(
           ilike(businesses.name, `%${search}%`),
           ilike(businesses.city, `%${search}%`),
-          ilike(businesses.category, `%${search}%`)
+          ilike(businesses.category, `%${search}%`),
+          ilike(businesses.ownerEmail, `%${search}%`)
         )
       );
     }
     
     if (conditions.length > 0) {
       query = query.where(and(...conditions));
+      countQuery = countQuery.where(and(...conditions));
     }
     
-    const result = await query.orderBy(businesses.lastStatusChange);
-    res.json(result);
+    // Get total count
+    const [{ count: totalCount }] = await countQuery;
+    
+    // Get paginated results
+    const result = await query
+      .orderBy(desc(businesses.submittedAt))
+      .limit(limitNum)
+      .offset(offset);
+    
+    res.json({
+      businesses: result,
+      total: totalCount,
+      page: pageNum,
+      limit: limitNum,
+      totalPages: Math.ceil(totalCount / limitNum)
+    });
   } catch (error) {
     console.error('Error fetching businesses:', error);
     res.status(500).json({ error: 'Failed to fetch businesses' });
