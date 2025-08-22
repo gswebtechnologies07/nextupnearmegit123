@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -34,6 +34,7 @@ interface ContactFormProps {
 export default function ContactForm({ onSuccess, className = "", defaultInquiryType = "" }: ContactFormProps) {
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const form = useForm<ContactFormData>({
     resolver: zodResolver(contactFormSchema),
@@ -50,17 +51,21 @@ export default function ContactForm({ onSuccess, className = "", defaultInquiryT
   const contactMutation = useMutation({
     mutationFn: async (data: ContactFormData) => {
       const { captchaVerified: _, ...contactData } = data;
-      return apiRequest('POST', '/api/contact', contactData);
+      const response = await apiRequest('POST', '/api/contact', contactData);
+      return response.json();
     },
-    onSuccess: () => {
-      console.log('Contact form submission successful');
+    onSuccess: (data) => {
+      console.log('Contact form submission successful:', data);
       // Show both toast and alert for testing
       toast({
         title: "Message Sent!",
         description: "Thank you for contacting us. We'll get back to you soon.",
-        variant: "default",
       });
       alert("SUCCESS: Your message has been sent! We'll get back to you soon.");
+      
+      // Invalidate inbox queries if this is admin area
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/inbound-emails'] });
+      
       form.reset();
       setCaptchaVerified(false);
       onSuccess?.();
