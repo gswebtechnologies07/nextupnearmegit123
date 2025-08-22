@@ -100,9 +100,31 @@ export function SimpleStatistics() {
     }
   };
 
-  const handleToggleClick = (stat: PlatformStatistic) => {
-    console.log('Button clicked for:', stat.key, !stat.isManual);
-    toggleMutation.mutate({ key: stat.key, isManual: !stat.isManual });
+  const handleToggleClick = async (stat: PlatformStatistic) => {
+    console.log('Main button clicked for:', stat.key, !stat.isManual);
+    
+    try {
+      const response = await fetch(`/api/admin/statistics/${stat.key}/toggle-mode`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isManual: !stat.isManual })
+      });
+      
+      if (response.ok) {
+        queryClient.invalidateQueries({ queryKey: ['/api/admin/statistics'] });
+        toast({ title: 'Success', description: 'Mode updated successfully' });
+        console.log('Main button success for:', stat.key);
+      } else {
+        throw new Error(`HTTP ${response.status}`);
+      }
+    } catch (error: any) {
+      console.error('Main button error:', error);
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to toggle mode',
+        variant: 'destructive'
+      });
+    }
   };
 
   const handleEditClick = (key: string, value: number) => {
@@ -126,7 +148,7 @@ export function SimpleStatistics() {
 
   return (
     <div className="space-y-6">
-      <DebugButtons />
+
       
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-black mb-2">Platform Statistics</h2>
@@ -217,8 +239,10 @@ export function SimpleStatistics() {
                       <Button
                         size="sm"
                         variant={stat.isManual ? 'outline' : 'default'}
-                        onClick={() => handleToggleClick(stat)}
-                        disabled={toggleMutation.isPending}
+                        onClick={() => {
+                          console.log('Direct click handler for:', stat.key);
+                          handleToggleClick(stat);
+                        }}
                         data-testid={`toggle-${stat.key}`}
                         className="whitespace-nowrap"
                       >
