@@ -8,7 +8,7 @@
 
 ### 2. Create New Webhook Endpoint
 - Click **"Add endpoint"** button
-- **Endpoint URL**: `https://nextupnearme.com/api/stripe-webhook`
+- **Endpoint URL**: `https://em8822.nextupnearme.com/api/stripe-webhook`
 - **Description**: NextUpNearMe Payment Completion
 
 ### 3. Select Events to Listen For
@@ -54,7 +54,7 @@ When a customer completes payment:
 The webhook secret ensures only legitimate Stripe notifications are processed. Without it, anyone could fake payment notifications to your server.
 
 ## Troubleshooting
-- **Connection fails**: Check your server is running at nextupnearme.com
+- **Connection fails**: Check your server is running at em8822.nextupnearme.com
 - **Authentication error**: Double-check the webhook secret matches exactly
 - **No events**: Make sure `payment_intent.succeeded` is selected
 - **Server error**: Check your server logs for webhook processing errors
