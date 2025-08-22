@@ -177,7 +177,7 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-5xl max-h-[90vh] overflow-hidden">
+      <DialogContent className="max-w-7xl w-[90vw] max-h-[95vh] overflow-hidden">
         <DialogHeader className="pb-6">
           <div className="flex items-center gap-4">
             <DialogTitle className="flex items-center gap-3 flex-1 min-w-0">
@@ -212,15 +212,15 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
           </div>
         </DialogHeader>
 
-        <ScrollArea className="h-[calc(90vh-120px)]">
-          <div className="space-y-6 p-1">
+        <ScrollArea className="h-[calc(90vh-120px)] w-full overflow-x-auto">
+          <div className="space-y-6 p-1 min-w-0">
             {/* Quick Actions */}
             <Card>
               <CardHeader>
                 <CardTitle className="text-lg">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 min-w-0 overflow-x-auto">
                   {/* Status Actions */}
                   <div className="space-y-3">
                     <h4 className="text-sm font-medium text-gray-700">Status Actions</h4>
