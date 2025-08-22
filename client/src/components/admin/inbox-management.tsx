@@ -117,12 +117,24 @@ export default function InboxManagement() {
     // Use support email for replies (more appropriate for customer service)
     const supportEmail = emailSettings?.inboundEmail || 'support@nextupnearme.com';
     
-    // Create Gmail compose URL with support email as sender
+    // Create Gmail compose URL (note: Gmail doesn't support 'from' parameter)
     const subject = `Re: ${email.subject}`;
-    const body = `\n\n--- Original Message ---\nFrom: ${email.fromEmail}\nSubject: ${email.subject}\nDate: ${new Date(email.receivedAt).toLocaleString()}\n\n${email.textContent || ''}`;
+    const body = `Hi ${email.fromEmail.split('@')[0]},
+
+Thank you for contacting NextUpNearMe. We received your message and will get back to you shortly.
+
+Best regards,
+NextUpNearMe Support Team
+
+--- Original Message ---
+From: ${email.fromEmail}
+Subject: ${email.subject}
+Date: ${new Date(email.receivedAt).toLocaleString()}
+
+${email.textContent || ''}`;
     
-    // Gmail compose URL that opens with support email pre-configured
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email.fromEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}&from=${encodeURIComponent(supportEmail)}`;
+    // Gmail compose URL (removed unsupported 'from' parameter)
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email.fromEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     
     window.open(gmailUrl, '_blank');
     
