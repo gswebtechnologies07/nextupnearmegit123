@@ -1375,66 +1375,8 @@ router.put('/content/pages/:id', async (req, res) => {
   }
 });
 
-// Statistics Management Routes
-router.get('/statistics', async (req, res) => {
-  try {
-    const statistics = [
-      {
-        key: 'totalListings',
-        label: 'Total Listings',
-        value: 247,
-        isManual: false,
-        description: 'All businesses and events submitted to the platform'
-      },
-      {
-        key: 'liveListings', 
-        label: 'Live Listings',
-        value: 189,
-        isManual: false,
-        description: 'Currently active and approved listings'
-      },
-      {
-        key: 'featuredListings',
-        label: 'Featured Listings', 
-        value: 23,
-        isManual: false,
-        description: 'Tier 3 premium featured businesses'
-      },
-      {
-        key: 'totalCities',
-        label: 'Cities Covered',
-        value: 12,
-        isManual: true,
-        description: 'Cities where we have business listings'
-      },
-      {
-        key: 'launchedCities',
-        label: 'Launched Cities',
-        value: 3,
-        isManual: true,
-        description: 'Cities that are officially launched and active'
-      },
-      {
-        key: 'totalSubscribers',
-        label: 'Email Subscribers',
-        value: 1420,
-        isManual: false,
-        description: 'Users subscribed to weekly digest emails'
-      },
-      {
-        key: 'totalUsers',
-        label: 'Registered Users',
-        value: 89,
-        isManual: false,
-        description: 'Users with business dashboard accounts'
-      }
-    ];
-    res.json(statistics);
-  } catch (error) {
-    console.error('Error fetching statistics:', error);
-    res.status(500).json({ error: 'Failed to fetch statistics' });
-  }
-});
+// REMOVED: Statistics Management Routes - This endpoint returned hardcoded fake values.
+// The working statistics endpoint is in /api/admin/statistics (main routes.ts) which uses real database values.
 
 router.put('/statistics/:key', async (req, res) => {
   try {
