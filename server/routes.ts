@@ -2109,9 +2109,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Contact form route
   app.post('/api/contact', async (req, res) => {
     try {
-      const { name, email, subject, message } = req.body;
+      const { name, email, inquiryType, subject, message } = req.body;
       
-      if (!name || !email || !subject || !message) {
+      if (!name || !email || !inquiryType || !subject || !message) {
         return res.status(400).json({ error: 'All fields are required' });
       }
 
@@ -2121,12 +2121,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fromEmail: email,
         fromName: name,
         toEmail: 'contact@nextupnearme.com',
-        subject: subject,
-        textContent: message,
+        subject: `[${inquiryType.toUpperCase()}] ${subject}`,
+        textContent: `Inquiry Type: ${inquiryType}\n\n${message}`,
         htmlContent: '',
         attachments: [],
         priority: 'normal',
-        tags: ['contact-form'],
+        tags: ['contact-form', inquiryType],
       };
 
       try {
@@ -2138,13 +2138,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Send admin notification email
-      await sendContactFormEmail(name, email, subject, message);
+      await sendContactFormEmail(name, email, `[${inquiryType.toUpperCase()}] ${subject}`, `Inquiry Type: ${inquiryType}\n\n${message}`);
       
       // Send confirmation email to user
       await sendContactFormConfirmationEmail(name, email, subject);
       
-      console.log(`Contact form submission: ${name} (${email}) - ${subject}`);
-      console.log(`[DEBUG] Contact form email details:`, { name, email, subject, message: message.substring(0, 100) });
+      console.log(`Contact form submission: ${name} (${email}) - [${inquiryType}] ${subject}`);
+      console.log(`[DEBUG] Contact form email details:`, { name, email, inquiryType, subject, message: message.substring(0, 100) });
       
       res.status(201).json({ 
         message: 'Message sent successfully',

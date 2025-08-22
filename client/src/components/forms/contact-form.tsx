@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { z } from "zod";
@@ -14,6 +15,7 @@ import CaptchaField from "@/components/ui/captcha-field";
 const contactFormSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   email: z.string().email("Please enter a valid email address"),
+  inquiryType: z.string().min(1, "Please select an inquiry type"),
   subject: z.string().min(5, "Subject must be at least 5 characters"),
   message: z.string().min(10, "Message must be at least 10 characters"),
   captchaVerified: z.boolean().refine(val => val === true, {
@@ -26,9 +28,10 @@ type ContactFormData = z.infer<typeof contactFormSchema>;
 interface ContactFormProps {
   onSuccess?: () => void;
   className?: string;
+  defaultInquiryType?: string;
 }
 
-export default function ContactForm({ onSuccess, className = "" }: ContactFormProps) {
+export default function ContactForm({ onSuccess, className = "", defaultInquiryType = "" }: ContactFormProps) {
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const { toast } = useToast();
 
@@ -37,6 +40,7 @@ export default function ContactForm({ onSuccess, className = "" }: ContactFormPr
     defaultValues: {
       name: "",
       email: "",
+      inquiryType: defaultInquiryType,
       subject: "",
       message: "",
       captchaVerified: false
@@ -128,6 +132,33 @@ export default function ContactForm({ onSuccess, className = "" }: ContactFormPr
               )}
             />
           </div>
+
+          <FormField
+            control={form.control}
+            name="inquiryType"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Inquiry Type *</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger data-testid="select-inquiry-type">
+                      <SelectValue placeholder="Select the type of inquiry" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="general">General Question</SelectItem>
+                    <SelectItem value="advertising">Advertising / Sponsorship</SelectItem>
+                    <SelectItem value="business-listing">Business Listing Support</SelectItem>
+                    <SelectItem value="technical-issue">Technical Issue</SelectItem>
+                    <SelectItem value="partnership">Partnership Opportunity</SelectItem>
+                    <SelectItem value="feedback">Feedback or Suggestion</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
           <FormField
             control={form.control}
