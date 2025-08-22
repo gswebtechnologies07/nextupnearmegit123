@@ -30,24 +30,16 @@ import {
 } from 'lucide-react';
 
 const emailSettingsSchema = z.object({
-  contactEmail: z.string().email('Please enter a valid email address'),
-  advertisingEmail: z.string().email('Please enter a valid email address'),
-  supportEmail: z.string().email('Please enter a valid email address'),
-  businessInquiriesEmail: z.string().email('Please enter a valid email address'),
   fromEmail: z.string().email('Please enter a valid email address'),
-  fromName: z.string().min(1, 'From name is required'),
+  inboundEmail: z.string().email('Please enter a valid email address'),
 });
 
 type EmailSettingsForm = z.infer<typeof emailSettingsSchema>;
 
 interface EmailSettings {
   id: string;
-  contactEmail: string;
-  advertisingEmail: string;
-  supportEmail: string;
-  businessInquiriesEmail: string;
   fromEmail: string;
-  fromName: string;
+  inboundEmail: string;
   updatedAt: string;
 }
 
@@ -64,26 +56,20 @@ export default function EmailSettingsManagement() {
   const form = useForm<EmailSettingsForm>({
     resolver: zodResolver(emailSettingsSchema),
     defaultValues: {
-      contactEmail: emailSettings?.contactEmail || 'contact@nextupnearme.com',
-      advertisingEmail: emailSettings?.advertisingEmail || 'advertising@nextupnearme.com',
-      supportEmail: emailSettings?.supportEmail || 'support@nextupnearme.com',
-      businessInquiriesEmail: emailSettings?.businessInquiriesEmail || 'business@nextupnearme.com',
-      fromEmail: emailSettings?.fromEmail || 'hello@nextupnearme.com',
-      fromName: emailSettings?.fromName || 'NextUpNearMe',
+      fromEmail: 'hello@nextupnearme.com',
+      inboundEmail: 'contact@nextupnearme.com',
     },
   });
 
   // Update form when data loads
-  if (emailSettings && !isEditing) {
-    form.reset({
-      contactEmail: emailSettings.contactEmail,
-      advertisingEmail: emailSettings.advertisingEmail,
-      supportEmail: emailSettings.supportEmail,
-      businessInquiriesEmail: emailSettings.businessInquiriesEmail,
-      fromEmail: emailSettings.fromEmail,
-      fromName: emailSettings.fromName,
-    });
-  }
+  React.useEffect(() => {
+    if (emailSettings && !isEditing) {
+      form.reset({
+        fromEmail: emailSettings.fromEmail,
+        inboundEmail: emailSettings.inboundEmail,
+      });
+    }
+  }, [emailSettings, isEditing, form]);
 
   const updateMutation = useMutation({
     mutationFn: async (data: EmailSettingsForm) => {
@@ -115,12 +101,8 @@ export default function EmailSettingsManagement() {
   const handleCancel = () => {
     if (emailSettings) {
       form.reset({
-        contactEmail: emailSettings.contactEmail,
-        advertisingEmail: emailSettings.advertisingEmail,
-        supportEmail: emailSettings.supportEmail,
-        businessInquiriesEmail: emailSettings.businessInquiriesEmail,
         fromEmail: emailSettings.fromEmail,
-        fromName: emailSettings.fromName,
+        inboundEmail: emailSettings.inboundEmail,
       });
     }
     setIsEditing(false);

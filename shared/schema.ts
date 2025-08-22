@@ -313,12 +313,8 @@ export const alertConfigs = pgTable("alert_configs", {
 // Email settings configuration table
 export const emailSettings = pgTable("email_settings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  contactEmail: text("contact_email").notNull().default("contact@nextupnearme.com"),
-  advertisingEmail: text("advertising_email").notNull().default("advertising@nextupnearme.com"),
-  supportEmail: text("support_email").notNull().default("support@nextupnearme.com"),
-  businessInquiriesEmail: text("business_inquiries_email").notNull().default("business@nextupnearme.com"),
   fromEmail: text("from_email").notNull().default("hello@nextupnearme.com"),
-  fromName: text("from_name").notNull().default("NextUpNearMe"),
+  inboundEmail: text("inbound_email").notNull().default("contact@nextupnearme.com"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
