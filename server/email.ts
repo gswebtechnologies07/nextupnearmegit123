@@ -28,16 +28,27 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
       return false;
     }
     
-    const mailOptions = {
+    const mailOptions: any = {
       to: params.to,
       from: {
         email: params.from.includes('@') ? params.from : `hello@nextupnearme.com`,
         name: "NextUpNearMe"
       },
       subject: params.subject,
-      text: params.text,
-      html: params.html,
     };
+
+    // Add content based on what's provided
+    if (params.html) {
+      mailOptions.html = params.html;
+    }
+    if (params.text) {
+      mailOptions.text = params.text;
+    }
+    
+    // Ensure at least one content type is provided
+    if (!params.html && !params.text) {
+      mailOptions.text = params.subject; // Fallback to subject as text
+    }
     
     await sgMail.send(mailOptions);
     console.log(`Successfully sent email to ${params.to}: ${params.subject}`);
