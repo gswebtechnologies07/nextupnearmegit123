@@ -50,6 +50,7 @@ import PaymentManagement from "@/components/admin/payment-management";
 import StaticContentManagement from "@/components/admin/static-content-management";
 import CitiesManagement from "@/components/admin/cities-management";
 import EmailAlertsManagement from "@/components/admin/email-alerts-management";
+import PricingConfiguration from "@/components/admin/pricing-configuration";
 
 interface BusinessListing {
   id: string;
@@ -752,17 +753,7 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="settings">
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Platform Settings</CardTitle>
-                  <CardDescription>Configure pricing, policies, and system settings</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <p>Platform settings - coming soon</p>
-                </CardContent>
-              </Card>
-            </div>
+            <PricingConfiguration />
           </TabsContent>
         </Tabs>
 

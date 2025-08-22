@@ -5,7 +5,7 @@ import { pool } from "./db";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
 import adminRoutes from "./routes/admin";
-import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials } from "@shared/schema";
+import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials, pricingConfig } from "@shared/schema";
 
 // Add business context to testimonials without changing the user's story
 function addBusinessContext(businessInfo: any, userStory: string, userType: string): string {
@@ -192,10 +192,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Calculate amount based on tier
-      const amounts = {
-        tier2: 999, // $9.99 in cents
-        tier3: 2999 // $29.99 in cents
-      };
+      // Get dynamic pricing from database
+      const { pricingConfig } = await import('@shared/schema');
+      const configs = await db.select().from(pricingConfig).where(eq(pricingConfig.isActive, true));
+      
+      const amounts: { [key: string]: number } = {};
+      configs.forEach(config => {
+        amounts[config.tier] = config.price; // Already in cents
+      });
+      
+      // Fallback to default prices if not configured
+      if (!amounts.tier2) amounts.tier2 = 999; // $9.99 fallback
+      if (!amounts.tier3) amounts.tier3 = 2999; // $29.99 fallback
       
       const amount = amounts[tier as keyof typeof amounts];
       if (!amount) {

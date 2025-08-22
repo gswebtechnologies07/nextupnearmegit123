@@ -59,9 +59,34 @@ const CheckoutForm = ({ business, selectedTier }: { business: Business, selected
     setIsLoading(false);
   };
 
-  const tierInfo = selectedTier === 'tier2' 
-    ? { name: 'Enhanced', price: '$9.99', color: 'bg-blue-600' }
-    : { name: 'Featured', price: '$29.99', color: 'bg-gradient-to-r from-yellow-400 to-yellow-600' };
+  // Get dynamic pricing and tier names
+  const [tierInfo, setTierInfo] = useState({
+    name: selectedTier === 'tier2' ? 'Enhanced' : 'Featured',
+    price: selectedTier === 'tier2' ? '$9.99' : '$29.99',
+    color: selectedTier === 'tier2' ? 'bg-blue-600' : 'bg-gradient-to-r from-yellow-400 to-yellow-600'
+  });
+
+  useEffect(() => {
+    const fetchPricing = async () => {
+      try {
+        const response = await fetch('/api/admin/pricing-config');
+        const configs = await response.json();
+        const config = configs.find((c: any) => c.tier === selectedTier);
+        
+        if (config) {
+          setTierInfo({
+            name: config.name,
+            price: `$${(config.price / 100).toFixed(2)}`,
+            color: selectedTier === 'tier2' ? 'bg-blue-600' : 'bg-gradient-to-r from-yellow-400 to-yellow-600'
+          });
+        }
+      } catch (error) {
+        console.error('Failed to fetch pricing:', error);
+      }
+    };
+    
+    fetchPricing();
+  }, [selectedTier]);
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -135,7 +160,11 @@ export default function UpgradePayment() {
         setBusiness(businessData);
 
         // Create payment intent
-        const amount = tier === 'tier2' ? 9.99 : 29.99;
+        // Get dynamic pricing from server
+        const pricingResponse = await fetch('/api/admin/pricing-config');
+        const pricingConfigs = await pricingResponse.json();
+        const tierConfig = pricingConfigs.find((config: any) => config.tier === tier);
+        const amount = tierConfig ? tierConfig.price / 100 : (tier === 'tier2' ? 9.99 : 29.99); // Convert from cents
         console.log('Creating payment intent for amount:', amount);
         
         const paymentRes = await fetch('/api/create-payment-intent', {

@@ -1615,6 +1615,57 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2025-07-30.basil',
 });
 
+// Pricing Configuration Management
+router.get('/pricing-config', async (req, res) => {
+  try {
+    const { pricingConfig } = await import('@shared/schema');
+    const configs = await db.select().from(pricingConfig).where(eq(pricingConfig.isActive, true));
+    res.json(configs);
+  } catch (error) {
+    console.error('Error fetching pricing config:', error);
+    res.status(500).json({ error: 'Failed to fetch pricing configuration' });
+  }
+});
+
+router.put('/pricing-config/:tier', async (req, res) => {
+  try {
+    const { pricingConfig } = await import('@shared/schema');
+    const { tier } = req.params;
+    const { price, name, description, features } = req.body;
+    
+    if (!price || price < 0) {
+      return res.status(400).json({ error: 'Valid price is required' });
+    }
+    
+    // Update or insert pricing config
+    const updated = await db.insert(pricingConfig)
+      .values({
+        tier: tier as 'tier2' | 'tier3',
+        price: Math.round(price * 100), // Convert to cents
+        name,
+        description,
+        features,
+        isActive: true
+      })
+      .onConflictDoUpdate({
+        target: pricingConfig.tier,
+        set: {
+          price: Math.round(price * 100),
+          name,
+          description,
+          features,
+          updatedAt: new Date()
+        }
+      })
+      .returning();
+    
+    res.json(updated[0]);
+  } catch (error) {
+    console.error('Error updating pricing config:', error);
+    res.status(500).json({ error: 'Failed to update pricing configuration' });
+  }
+});
+
 // Get payment statistics
 router.get('/payment-stats', async (req, res) => {
   try {

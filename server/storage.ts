@@ -38,7 +38,8 @@ import {
   categories,
   categoryStats,
   users,
-  paymentIntents
+  paymentIntents,
+  pricingConfig
 } from "@shared/schema";
 
 export interface IStorage {
@@ -179,6 +180,10 @@ export interface IStorage {
   // Advertising Stats
   getAdvertisingStats(): Promise<Array<{ key: string; label: string; value: string }>>;
   updateAdvertisingStat(key: string, value: string): Promise<{ key: string; label: string; value: string }>;
+
+  // Pricing Configuration
+  getPricingConfig(): Promise<PricingConfig[]>;
+  getTierPrice(tier: 'tier2' | 'tier3'): Promise<number>;
 }
 
 export class MemStorage implements IStorage {

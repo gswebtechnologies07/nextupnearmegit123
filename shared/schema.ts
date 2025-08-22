@@ -572,3 +572,25 @@ export const paymentIntents = pgTable("payment_intents", {
 export const insertPaymentIntentSchema = createInsertSchema(paymentIntents);
 export type PaymentIntent = typeof paymentIntents.$inferSelect;
 export type InsertPaymentIntent = z.infer<typeof insertPaymentIntentSchema>;
+
+// Pricing Configuration table for managing tier pricing
+export const pricingConfig = pgTable("pricing_config", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  tier: text("tier", { enum: ["tier2", "tier3"] }).notNull().unique(),
+  name: text("name").notNull(), // "Enhanced" or "Featured"
+  price: integer("price").notNull(), // Price in cents
+  description: text("description"),
+  features: json("features").$type<string[]>(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
+export const insertPricingConfigSchema = createInsertSchema(pricingConfig).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export type PricingConfig = typeof pricingConfig.$inferSelect;
+export type InsertPricingConfig = z.infer<typeof insertPricingConfigSchema>;
