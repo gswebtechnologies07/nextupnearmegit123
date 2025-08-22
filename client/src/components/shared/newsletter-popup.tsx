@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import CitySearch from "@/components/ui/city-search";
+
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 
@@ -98,8 +98,8 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
       <DialogTrigger asChild>
         {children}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[500px] max-w-[95vw] max-h-[85vh] overflow-y-auto p-4 sm:p-6">
-        <DialogHeader className="pb-4">
+      <DialogContent className="sm:max-w-[420px] max-w-[92vw] max-h-[75vh] overflow-y-auto p-2 sm:p-4 m-1 sm:m-4">
+        <DialogHeader className="pb-2 sm:pb-4">
           <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
             <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600" />
             Monthly Business Digest
@@ -110,15 +110,15 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 sm:space-y-4">
             {/* Personal Information */}
-            <div className="space-y-3 sm:space-y-4">
+            <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
                 <User className="w-4 h-4" />
                 Your Information
               </div>
               
-              <div className="grid grid-cols-1 gap-3 sm:gap-4">
+              <div className="space-y-2 sm:space-y-3">
                 <FormField
                   control={form.control}
                   name="name"
@@ -159,7 +159,7 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
             </div>
 
             {/* Location Information */}
-            <div className="space-y-3 sm:space-y-4">
+            <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
                 <MapPin className="w-4 h-4" />
                 Location Preferences
@@ -172,11 +172,62 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
                   <FormItem>
                     <FormLabel>City *</FormLabel>
                     <FormControl>
-                      <Input 
-                        placeholder="Enter your city (e.g., Atlanta, GA)" 
-                        {...field}
-                        data-testid="input-newsletter-city"
-                      />
+                      <div className="relative">
+                        <Input 
+                          placeholder="Enter your city (e.g., Atlanta, GA)" 
+                          {...field}
+                          data-testid="input-newsletter-city"
+                          autoComplete="address-level2"
+                          list="city-suggestions"
+                        />
+                        <datalist id="city-suggestions">
+                          <option value="New York, NY" />
+                          <option value="Los Angeles, CA" />
+                          <option value="Chicago, IL" />
+                          <option value="Houston, TX" />
+                          <option value="Phoenix, AZ" />
+                          <option value="Philadelphia, PA" />
+                          <option value="San Antonio, TX" />
+                          <option value="San Diego, CA" />
+                          <option value="Dallas, TX" />
+                          <option value="San Jose, CA" />
+                          <option value="Austin, TX" />
+                          <option value="Jacksonville, FL" />
+                          <option value="Fort Worth, TX" />
+                          <option value="Columbus, OH" />
+                          <option value="Charlotte, NC" />
+                          <option value="San Francisco, CA" />
+                          <option value="Indianapolis, IN" />
+                          <option value="Seattle, WA" />
+                          <option value="Denver, CO" />
+                          <option value="Washington, DC" />
+                          <option value="Boston, MA" />
+                          <option value="El Paso, TX" />
+                          <option value="Nashville, TN" />
+                          <option value="Detroit, MI" />
+                          <option value="Oklahoma City, OK" />
+                          <option value="Portland, OR" />
+                          <option value="Las Vegas, NV" />
+                          <option value="Memphis, TN" />
+                          <option value="Louisville, KY" />
+                          <option value="Baltimore, MD" />
+                          <option value="Milwaukee, WI" />
+                          <option value="Albuquerque, NM" />
+                          <option value="Tucson, AZ" />
+                          <option value="Fresno, CA" />
+                          <option value="Sacramento, CA" />
+                          <option value="Mesa, AZ" />
+                          <option value="Kansas City, MO" />
+                          <option value="Atlanta, GA" />
+                          <option value="Long Beach, CA" />
+                          <option value="Colorado Springs, CO" />
+                          <option value="Raleigh, NC" />
+                          <option value="Miami, FL" />
+                          <option value="Virginia Beach, VA" />
+                          <option value="Omaha, NE" />
+                          <option value="Oakland, CA" />
+                        </datalist>
+                      </div>
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -207,7 +258,7 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
             />
 
             {/* Newsletter Frequency Info */}
-            <div className="bg-teal-50 p-3 sm:p-4 rounded-lg border border-teal-200">
+            <div className="bg-teal-50 p-2 sm:p-3 rounded-lg border border-teal-200">
               <div className="flex items-start gap-2 sm:gap-3">
                 <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600 mt-0.5" />
                 <div>
@@ -221,7 +272,7 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
             </div>
 
             {/* Submit Button */}
-            <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-2 pt-1 sm:pt-2">
               <Button
                 type="button"
                 variant="outline"
