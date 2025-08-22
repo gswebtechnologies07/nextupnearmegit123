@@ -100,7 +100,7 @@ export default function Footer() {
               <li><Link href="/business/login" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-business-login">Business Dashboard Login</Link></li>
               <li><Link href="/how-it-works" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-why-list">Why List With Us</Link></li>
               <li><Link href="/pricing" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-featured-listings-info">Featured Listings Info</Link></li>
-              <li><Link href="/contact" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-contact-us">Contact Admin</Link></li>
+              <li><Link href="/contact" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-contact-us">Contact Us</Link></li>
             </ul>
           </div>
           
@@ -151,7 +151,6 @@ export default function Footer() {
               </div>
               <div className="text-xs text-num-medium-gray space-y-1" data-testid="company-contact">
                 <p>{staticContent?.company?.website || 'www.nextupnearme.com'}</p>
-                <p className="text-num-teal">Contact us via website form</p>
               </div>
               
               {/* Social Links */}
