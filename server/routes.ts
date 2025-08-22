@@ -2657,6 +2657,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Reset all statistics to 0
+  app.post('/api/admin/statistics/reset-all', async (req, res) => {
+    try {
+      const updates = {
+        totalListings: 0,
+        totalCities: 0,
+        monthlySubscribers: 0,
+        featuredBusinesses: 0,
+        recentlyOpened: 0,
+        pendingApprovals: 0,
+        activeBusinessUsers: 0,
+        isManualMode: true,
+        lastUpdated: new Date(),
+        updatedBy: 'admin'
+      };
+
+      const updatedStats = await storage.updatePlatformStats(updates);
+      res.json({ success: true, message: 'All statistics reset to 0' });
+    } catch (error) {
+      console.error('Reset all stats error:', error);
+      res.status(500).json({ error: 'Failed to reset statistics' });
+    }
+  });
+
   // City Management Routes
   app.get('/api/admin/cities-management', async (req, res) => {
     try {

@@ -44,6 +44,28 @@ export function SimpleStatistics() {
     loadStats();
   }, []);
 
+  // Reset all statistics to 0
+  const resetAllStats = async () => {
+    try {
+      const response = await fetch('/api/admin/statistics/reset-all', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      if (response.ok) {
+        await loadStats();
+        toast({ title: 'Success', description: 'All statistics reset to 0' });
+      }
+    } catch (error) {
+      console.error('Reset error:', error);
+      toast({ 
+        title: 'Error', 
+        description: 'Failed to reset statistics',
+        variant: 'destructive'
+      });
+    }
+  };
+
 
 
   const getStatIcon = (key: string) => {
@@ -75,7 +97,7 @@ export function SimpleStatistics() {
       });
       
       if (response.ok) {
-        queryClient.invalidateQueries({ queryKey: ['/api/admin/statistics'] });
+        await loadStats(); // Reload stats directly
         toast({ title: 'Success', description: 'Mode updated successfully' });
         console.log('Main button success for:', stat.key);
       } else {
@@ -133,11 +155,19 @@ export function SimpleStatistics() {
     <div className="space-y-6">
 
       
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-black mb-2">Platform Statistics</h2>
-        <p className="text-gray-600">
-          Manage platform statistics with manual override capabilities
-        </p>
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-black mb-2">Platform Statistics</h2>
+          <p className="text-gray-600">
+            Manage platform statistics with manual override capabilities
+          </p>
+        </div>
+        <button
+          onClick={resetAllStats}
+          className="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors"
+        >
+          Reset All to 0
+        </button>
       </div>
 
       <Card>
