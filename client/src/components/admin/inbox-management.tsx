@@ -109,15 +109,15 @@ export default function InboxManagement() {
   };
 
   const handleReplyViaEmail = (email: InboundEmail) => {
-    // Get business email from settings
-    const businessEmail = emailSettings?.fromEmail || 'hello@nextupnearme.com';
+    // Use support email for replies (more appropriate for customer service)
+    const supportEmail = emailSettings?.inboundEmail || 'support@nextupnearme.com';
     
-    // Create Gmail compose URL with business email as sender
+    // Create Gmail compose URL with support email as sender
     const subject = `Re: ${email.subject}`;
     const body = `\n\n--- Original Message ---\nFrom: ${email.fromEmail}\nSubject: ${email.subject}\nDate: ${new Date(email.receivedAt).toLocaleString()}\n\n${email.textContent || ''}`;
     
-    // Gmail compose URL that opens with business email pre-configured
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email.fromEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}&from=${encodeURIComponent(businessEmail)}`;
+    // Gmail compose URL that opens with support email pre-configured
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email.fromEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}&from=${encodeURIComponent(supportEmail)}`;
     
     window.open(gmailUrl, '_blank');
     
@@ -335,7 +335,7 @@ export default function InboxManagement() {
                     data-testid="reply-email"
                   >
                     <ExternalLink className="w-4 h-4 mr-2" />
-                    Reply via {emailSettings?.fromEmail || 'Business Email'}
+                    Reply via {emailSettings?.inboundEmail || 'support@nextupnearme.com'}
                   </Button>
                   {!selectedEmail.isReplied && (
                     <Button

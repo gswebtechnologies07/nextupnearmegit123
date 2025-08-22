@@ -7,9 +7,9 @@ I've updated your inbox system to use your business email `hello@nextupnearme.co
 ## Current Configuration
 
 ### Business Email Settings
-- **From Email**: `hello@nextupnearme.com`
-- **Inbound Email**: `support@nextupnearme.com`
-- **Reply Function**: Now uses business email automatically
+- **From Email**: `hello@nextupnearme.com` (for outbound marketing/system emails)
+- **Inbound Email**: `support@nextupnearme.com` (for customer support)
+- **Reply Function**: Now uses support@nextupnearme.com for customer replies
 
 ## How It Works Now
 
@@ -18,27 +18,27 @@ I've updated your inbox system to use your business email `hello@nextupnearme.co
 - Emails appear in your admin inbox ✅
 
 ### 2. Professional Replies  
-- Click "Reply via hello@nextupnearme.com" 
-- Opens Gmail with your business email pre-configured as sender
-- Professional appearance to customers ✅
+- Click "Reply via support@nextupnearme.com" 
+- Opens Gmail with your support email pre-configured as sender
+- Professional customer service appearance ✅
 
 ## Gmail Account Setup Required
 
-### To send from hello@nextupnearme.com:
+### To send from support@nextupnearme.com:
 
-1. **Add Business Email to Gmail**:
+1. **Add Support Email to Gmail**:
    - Gmail Settings → Accounts and Import
    - "Send mail as" → Add another email address
-   - Enter: `hello@nextupnearme.com`
+   - Enter: `support@nextupnearme.com`
 
 2. **Verify Domain Ownership**:
-   - Gmail will send verification email to hello@nextupnearme.com
+   - Gmail will send verification email to support@nextupnearme.com
    - Check your SendGrid inbox for verification
    - Click verify link
 
 3. **Set as Default**:
-   - Make hello@nextupnearme.com your default sender
-   - All replies will now come from business domain
+   - Make support@nextupnearme.com your default sender
+   - All customer replies will now come from support domain
 
 ## Alternative: Business Email Client
 
