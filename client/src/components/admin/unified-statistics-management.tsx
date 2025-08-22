@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
-import { TestButtons } from './test-buttons';
+import { SimpleTest } from './simple-test';
 import { useToast } from '@/hooks/use-toast';
 import {
   Card,
@@ -145,11 +145,19 @@ export default function UnifiedStatisticsManagement() {
 
   const togglePlatformModeMutation = useMutation({
     mutationFn: async ({ key, isManual }: { key: string; isManual: boolean }) => {
-      return apiRequest('POST', `/api/admin/statistics/${key}/toggle-mode`, { isManual });
+      console.log('Mutation called:', key, isManual);
+      const result = await apiRequest('POST', `/api/admin/statistics/${key}/toggle-mode`, { isManual });
+      console.log('Mutation result:', result);
+      return result;
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
+      console.log('Mutation success:', data, variables);
       queryClient.invalidateQueries({ queryKey: ['/api/admin/statistics'] });
       toast({ title: "Success", description: "Statistics mode updated." });
+    },
+    onError: (error, variables) => {
+      console.error('Mutation error:', error, variables);
+      toast({ title: "Error", description: "Failed to update mode", variant: "destructive" });
     },
   });
 
@@ -265,9 +273,7 @@ export default function UnifiedStatisticsManagement() {
         </p>
       </div>
       
-      {/* Debug Test Buttons */}
-      <TestButtons />
-      
+      <SimpleTest />
 
       <Tabs defaultValue="platform" className="w-full">
         <TabsList className="grid w-full grid-cols-6">
