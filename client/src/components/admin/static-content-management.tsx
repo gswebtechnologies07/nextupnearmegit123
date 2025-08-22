@@ -25,7 +25,6 @@ import {
   Save,
   Database,
   ExternalLink,
-  Phone,
   MapPin,
   AtSign
 } from 'lucide-react';
@@ -40,13 +39,12 @@ const SECTION_CONFIG = {
   company: {
     title: 'Company Information',
     icon: Building2,
-    description: 'Business address, contact details, and company info',
+    description: 'Business address and company info (contact via website form)',
     color: 'bg-blue-50 border-blue-200',
     fields: [
       { key: 'name', label: 'Company Name', icon: Building2, type: 'text' },
       { key: 'address_line_1', label: 'Address Line 1', icon: MapPin, type: 'text' },
       { key: 'address_line_2', label: 'Address Line 2', icon: MapPin, type: 'text' },
-      { key: 'phone', label: 'Phone Number', icon: Phone, type: 'tel' },
       { key: 'email', label: 'Email Address', icon: AtSign, type: 'email' },
       { key: 'website', label: 'Website URL', icon: Globe, type: 'url' }
     ]
