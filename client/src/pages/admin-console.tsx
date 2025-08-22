@@ -134,7 +134,7 @@ export default function AdminConsole() {
   // Status update mutation
   const updateStatusMutation = useMutation({
     mutationFn: async ({ id, status, reason }: { id: string; status: string; reason?: string }) => {
-      return apiRequest("POST", "/api/admin/update-business-status", { id, status, reason });
+      return apiRequest("PATCH", `/api/admin/businesses/${id}/status`, { status, reason });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
@@ -149,7 +149,11 @@ export default function AdminConsole() {
   // Bulk actions mutation
   const bulkActionMutation = useMutation({
     mutationFn: async ({ ids, action, reason }: { ids: string[]; action: string; reason?: string }) => {
-      return apiRequest("POST", "/api/admin/bulk-action", { ids, action, reason });
+      // For bulk actions, we'll call individual status updates for now
+      const promises = ids.map(id => 
+        apiRequest("PATCH", `/api/admin/businesses/${id}/status`, { status: action, reason })
+      );
+      return Promise.all(promises);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
