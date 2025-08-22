@@ -1289,6 +1289,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // SendGrid inbound email webhook
   app.post('/api/sendgrid/inbound', async (req, res) => {
     try {
+      console.log('[SENDGRID WEBHOOK] Received inbound email:', {
+        from: req.body.from,
+        subject: req.body.subject,
+        to: req.body.envelope?.to || req.body.to,
+        timestamp: new Date().toISOString()
+      });
+      
       const { envelope, from, subject, text, html, attachments } = req.body;
       
       // Parse the inbound email data from SendGrid
@@ -1296,7 +1303,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         messageId: req.body.headers?.['message-id'] || `msg_${Date.now()}`,
         fromEmail: from,
         fromName: req.body.from_name || from,
-        toEmail: envelope?.to?.[0] || 'contact@nextupnearme.com',
+        toEmail: envelope?.to?.[0] || req.body.to || 'contact@nextupnearme.com',
         subject: subject || '(No Subject)',
         textContent: text || '',
         htmlContent: html || '',
@@ -1305,11 +1312,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tags: [],
       };
 
+      console.log('[SENDGRID WEBHOOK] Processing email:', {
+        fromEmail: inboundEmail.fromEmail,
+        toEmail: inboundEmail.toEmail,
+        subject: inboundEmail.subject
+      });
+
       await storage.createInboundEmail(inboundEmail);
       
+      console.log('[SENDGRID WEBHOOK] Email saved to database successfully');
       res.status(200).json({ message: 'Email processed successfully' });
     } catch (error) {
-      console.error('Error processing inbound email:', error);
+      console.error('[SENDGRID WEBHOOK] Error processing inbound email:', error);
       res.status(500).json({ message: 'Failed to process inbound email' });
     }
   });
