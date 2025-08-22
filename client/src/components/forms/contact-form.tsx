@@ -181,20 +181,35 @@ export default function ContactForm({ onSuccess, className = "", defaultInquiryT
           <FormField
             control={form.control}
             name="message"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Message *</FormLabel>
-                <FormControl>
-                  <Textarea 
-                    placeholder="Please provide details about your inquiry, feedback, or question"
-                    rows={6}
-                    {...field} 
-                    data-testid="textarea-contact-message"
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            render={({ field }) => {
+              const messageLength = field.value?.length || 0;
+              const maxLength = 2000;
+              const remainingChars = maxLength - messageLength;
+              
+              return (
+                <FormItem>
+                  <FormLabel>Message *</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Please provide details about your inquiry, feedback, or question"
+                      rows={6}
+                      maxLength={maxLength}
+                      {...field} 
+                      data-testid="textarea-contact-message"
+                    />
+                  </FormControl>
+                  <div className="flex justify-between items-center text-xs mt-1">
+                    <FormMessage />
+                    <span 
+                      className={`${remainingChars < 100 ? 'text-red-500' : remainingChars < 200 ? 'text-orange-500' : 'text-gray-500'}`}
+                      data-testid="character-counter"
+                    >
+                      {remainingChars} characters remaining
+                    </span>
+                  </div>
+                </FormItem>
+              );
+            }}
           />
 
           {/* CAPTCHA Field */}
