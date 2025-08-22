@@ -60,14 +60,14 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "list-my-business",
     question: "How do I list my business on NextUpNearMe?",
-    answer: "Click 'List Your Business' and choose from three tiers: Free (basic listing), Enhanced ($9.99 for additional features), or Featured ($29.99 for premium placement). Fill out your business details, select your opening date, and we'll help build excitement before your launch.",
+    answer: "Click 'List Your Business' and choose from three tiers: Free (basic listing), Enhanced (paid tier for additional features), or Featured (premium tier for top placement). Fill out your business details, select your opening date, and we'll help build excitement before your launch.",
     category: "businesses",
     popular: true
   },
   {
     id: "listing-tiers",
     question: "What are the different listing tiers?",
-    answer: "Free listings include basic business info and location. Enhanced ($9.99) adds photos, detailed descriptions, social media links, and special offers. Featured ($29.99) includes everything plus priority placement, featured badge, and extended visibility.",
+    answer: "Free listings include basic business info and location. Enhanced (paid tier) adds photos, detailed descriptions, social media links, and special offers. Featured (premium tier) includes everything plus priority placement, featured badge, and extended visibility.",
     category: "businesses"
   },
   {

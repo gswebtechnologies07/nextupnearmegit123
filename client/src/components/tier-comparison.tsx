@@ -1,3 +1,4 @@
+import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +11,37 @@ interface TierComparisonProps {
 }
 
 export default function TierComparison({ onSelectTier, showPricing = true, currentTier }: TierComparisonProps) {
+  const [pricingData, setPricingData] = useState({
+    tier2: { name: 'Enhanced', price: '$9.99' },
+    tier3: { name: 'Featured', price: '$29.99' }
+  });
+
+  useEffect(() => {
+    const fetchPricing = async () => {
+      try {
+        const response = await fetch('/api/admin/pricing-config');
+        const configs = await response.json();
+        
+        const tier2Config = configs.find((config: any) => config.tier === 'tier2');
+        const tier3Config = configs.find((config: any) => config.tier === 'tier3');
+        
+        setPricingData({
+          tier2: {
+            name: tier2Config?.name || 'Enhanced',
+            price: tier2Config ? `$${(tier2Config.price / 100).toFixed(2)}` : '$9.99'
+          },
+          tier3: {
+            name: tier3Config?.name || 'Featured', 
+            price: tier3Config ? `$${(tier3Config.price / 100).toFixed(2)}` : '$29.99'
+          }
+        });
+      } catch (error) {
+        console.error('Failed to fetch pricing:', error);
+      }
+    };
+    
+    fetchPricing();
+  }, []);
   const features = [
     {
       feature: "Listing on Platform",
@@ -182,7 +214,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
               <CardTitle className="text-xl">Tier 2 — Basic Paid</CardTitle>
             </div>
             {showPricing && (
-              <div className="text-3xl font-bold text-gray-900">$9.99</div>
+              <div className="text-3xl font-bold text-gray-900">{pricingData.tier2.price}</div>
             )}
             <CardDescription>Enhanced listing with full features</CardDescription>
           </CardHeader>
@@ -237,7 +269,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
               <CardTitle className="text-xl">Tier 3 — Featured</CardTitle>
             </div>
             {showPricing && (
-              <div className="text-3xl font-bold text-gray-900">$29.99</div>
+              <div className="text-3xl font-bold text-gray-900">{pricingData.tier3.price}</div>
             )}
             <CardDescription>Premium listing with exclusive benefits</CardDescription>
           </CardHeader>

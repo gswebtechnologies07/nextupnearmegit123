@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Button } from "@/components/ui/button";
@@ -99,7 +99,7 @@ const BUSINESS_BENEFITS = [
   }
 ];
 
-const TIERS = [
+const getTiers = (pricingData: any) => [
   {
     name: "Free Listing",
     price: "Free",
@@ -116,7 +116,7 @@ const TIERS = [
   },
   {
     name: "Enhanced Listing",
-    price: "$9.99/month",
+    price: pricingData.tier2.price,
     description: "Boost your visibility",
     features: [
       "Everything in Free",
@@ -131,7 +131,7 @@ const TIERS = [
   },
   {
     name: "Featured Listing",
-    price: "$29.99/month",
+    price: pricingData.tier3.price,
     description: "Maximum exposure",
     features: [
       "Everything in Enhanced",
@@ -149,6 +149,37 @@ const TIERS = [
 
 export default function HowItWorks() {
   const [, setLocation] = useLocation();
+  const [pricingData, setPricingData] = useState({
+    tier2: { name: 'Enhanced', price: '$12.99' },
+    tier3: { name: 'Featured', price: '$29.99' }
+  });
+
+  useEffect(() => {
+    const fetchPricing = async () => {
+      try {
+        const response = await fetch('/api/admin/pricing-config');
+        const configs = await response.json();
+        
+        const tier2Config = configs.find((config: any) => config.tier === 'tier2');
+        const tier3Config = configs.find((config: any) => config.tier === 'tier3');
+        
+        setPricingData({
+          tier2: {
+            name: tier2Config?.name || 'Enhanced',
+            price: tier2Config ? `$${(tier2Config.price / 100).toFixed(2)}` : '$12.99'
+          },
+          tier3: {
+            name: tier3Config?.name || 'Featured', 
+            price: tier3Config ? `$${(tier3Config.price / 100).toFixed(2)}` : '$29.99'
+          }
+        });
+      } catch (error) {
+        console.error('Failed to fetch pricing:', error);
+      }
+    };
+    
+    fetchPricing();
+  }, []);
   
   // Fetch platform stats
   const { data: platformStats } = useQuery({
@@ -512,7 +543,7 @@ export default function HowItWorks() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-            {TIERS.map((tier, index) => (
+            {getTiers(pricingData).map((tier, index) => (
               <Card 
                 key={index} 
                 className={`relative ${tier.popular ? 'border-primary border-2 shadow-xl scale-105' : 'border-gray-200'} hover:shadow-lg transition-all`}

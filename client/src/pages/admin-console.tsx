@@ -92,6 +92,39 @@ export default function AdminConsole() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Dynamic pricing data
+  const [pricingData, setPricingData] = useState({
+    tier2: { name: 'Enhanced', price: '$12.99' },
+    tier3: { name: 'Featured', price: '$29.99' }
+  });
+
+  React.useEffect(() => {
+    const fetchPricing = async () => {
+      try {
+        const response = await fetch('/api/admin/pricing-config');
+        const configs = await response.json();
+        
+        const tier2Config = configs.find((config: any) => config.tier === 'tier2');
+        const tier3Config = configs.find((config: any) => config.tier === 'tier3');
+        
+        setPricingData({
+          tier2: {
+            name: tier2Config?.name || 'Enhanced',
+            price: tier2Config ? `$${(tier2Config.price / 100).toFixed(2)}` : '$12.99'
+          },
+          tier3: {
+            name: tier3Config?.name || 'Featured', 
+            price: tier3Config ? `$${(tier3Config.price / 100).toFixed(2)}` : '$29.99'
+          }
+        });
+      } catch (error) {
+        console.error('Failed to fetch pricing:', error);
+      }
+    };
+    
+    fetchPricing();
+  }, []);
+
   // Check admin authentication
   const checkAuth = () => {
     const token = localStorage.getItem('admin_token');
@@ -477,8 +510,8 @@ export default function AdminConsole() {
                             <TableCell>
                               <Badge variant="outline">
                                 {business.tier === 'free' ? 'Free' :
-                                 business.tier === 'tier2' ? 'Enhanced ($9.99)' :
-                                 business.tier === 'tier3' ? 'Featured ($29.99)' : 'Free'}
+                                 business.tier === 'tier2' ? `${pricingData.tier2.name} (${pricingData.tier2.price})` :
+                                 business.tier === 'tier3' ? `${pricingData.tier3.name} (${pricingData.tier3.price})` : 'Free'}
                               </Badge>
                             </TableCell>
                             <TableCell>
@@ -541,8 +574,8 @@ export default function AdminConsole() {
                                             </SelectTrigger>
                                             <SelectContent>
                                               <SelectItem value="free">Free</SelectItem>
-                                              <SelectItem value="tier2">Enhanced ($9.99)</SelectItem>
-                                              <SelectItem value="tier3">Featured ($29.99)</SelectItem>
+                                              <SelectItem value="tier2">{pricingData.tier2.name} ({pricingData.tier2.price})</SelectItem>
+                                              <SelectItem value="tier3">{pricingData.tier3.name} ({pricingData.tier3.price})</SelectItem>
                                             </SelectContent>
                                           </Select>
                                         </div>
