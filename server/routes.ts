@@ -1216,6 +1216,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
+  // ==== ADMIN EMAIL SETTINGS MANAGEMENT ROUTES ====
+
+  // Get email settings
+  app.get("/api/admin/email-settings", async (req, res) => {
+    try {
+      const settings = await storage.getEmailSettings();
+      res.json(settings);
+    } catch (error) {
+      console.error('Email settings fetch error:', error);
+      res.status(500).json({ message: "Failed to fetch email settings" });
+    }
+  });
+
+  // Update email settings
+  app.put("/api/admin/email-settings", async (req, res) => {
+    try {
+      const updatedSettings = await storage.updateEmailSettings(req.body);
+      res.json(updatedSettings);
+    } catch (error) {
+      console.error('Email settings update error:', error);
+      res.status(500).json({ message: "Failed to update email settings" });
+    }
+  });
+
   // ==== ADMIN BUSINESS ACCOUNT MANAGEMENT ROUTES ====
 
   // Get all business accounts for admin management

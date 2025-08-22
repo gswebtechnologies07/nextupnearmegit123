@@ -20,7 +20,9 @@ import {
   type AdminAccount,
   type InsertAdminAccount,
   type CategoryStats,
-  type InsertCategoryStats
+  type InsertCategoryStats,
+  type EmailSettings,
+  type InsertEmailSettings
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -39,7 +41,8 @@ import {
   categoryStats,
   users,
   paymentIntents,
-  pricingConfig
+  pricingConfig,
+  emailSettings
 } from "@shared/schema";
 
 export interface IStorage {
@@ -184,6 +187,10 @@ export interface IStorage {
   // Pricing Configuration
   getPricingConfig(): Promise<PricingConfig[]>;
   getTierPrice(tier: 'tier2' | 'tier3'): Promise<number>;
+  
+  // Email Settings
+  getEmailSettings(): Promise<EmailSettings>;
+  updateEmailSettings(settings: Partial<EmailSettings>): Promise<EmailSettings>;
 }
 
 export class MemStorage implements IStorage {
@@ -2648,6 +2655,52 @@ export class DatabaseStorage implements IStorage {
     };
 
     return { key, label: labels[key] || key, value };
+  }
+
+  // ===== EMAIL SETTINGS MANAGEMENT =====
+
+  async getEmailSettings(): Promise<EmailSettings> {
+    // Try to get existing settings, or create default if none exist
+    const [existingSettings] = await db
+      .select()
+      .from(emailSettings)
+      .limit(1);
+
+    if (existingSettings) {
+      return existingSettings;
+    }
+
+    // Create default settings if none exist
+    const [newSettings] = await db
+      .insert(emailSettings)
+      .values({
+        contactEmail: "contact@nextupnearme.com",
+        advertisingEmail: "advertising@nextupnearme.com",
+        supportEmail: "support@nextupnearme.com",
+        businessInquiriesEmail: "business@nextupnearme.com",
+        fromEmail: "hello@nextupnearme.com",
+        fromName: "NextUpNearMe",
+      })
+      .returning();
+
+    return newSettings;
+  }
+
+  async updateEmailSettings(settings: Partial<EmailSettings>): Promise<EmailSettings> {
+    // Get existing settings first
+    const existingSettings = await this.getEmailSettings();
+
+    // Update the settings
+    const [updatedSettings] = await db
+      .update(emailSettings)
+      .set({
+        ...settings,
+        updatedAt: new Date(),
+      })
+      .where(eq(emailSettings.id, existingSettings.id))
+      .returning();
+
+    return updatedSettings;
   }
 }
 

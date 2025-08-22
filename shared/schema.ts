@@ -310,6 +310,19 @@ export const alertConfigs = pgTable("alert_configs", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Email settings configuration table
+export const emailSettings = pgTable("email_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  contactEmail: text("contact_email").notNull().default("contact@nextupnearme.com"),
+  advertisingEmail: text("advertising_email").notNull().default("advertising@nextupnearme.com"),
+  supportEmail: text("support_email").notNull().default("support@nextupnearme.com"),
+  businessInquiriesEmail: text("business_inquiries_email").notNull().default("business@nextupnearme.com"),
+  fromEmail: text("from_email").notNull().default("hello@nextupnearme.com"),
+  fromName: text("from_name").notNull().default("NextUpNearMe"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // Email template management
 export const emailTemplates = pgTable("email_templates", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -491,6 +504,12 @@ export const insertAlertConfigSchema = createInsertSchema(alertConfigs).omit({
   lastTriggeredAt: true,
 });
 
+export const insertEmailSettingsSchema = createInsertSchema(emailSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertEmailTemplateSchema = createInsertSchema(emailTemplates).omit({
   id: true,
   createdAt: true,
@@ -539,6 +558,8 @@ export type InsertEmailLog = z.infer<typeof insertEmailLogSchema>;
 export type EmailLog = typeof emailLogs.$inferSelect;
 export type InsertAlertConfig = z.infer<typeof insertAlertConfigSchema>;
 export type AlertConfig = typeof alertConfigs.$inferSelect;
+export type InsertEmailSettings = z.infer<typeof insertEmailSettingsSchema>;
+export type EmailSettings = typeof emailSettings.$inferSelect;
 export type InsertEmailTemplate = z.infer<typeof insertEmailTemplateSchema>;
 export type EmailTemplate = typeof emailTemplates.$inferSelect;
 export type InsertAdminAccount = z.infer<typeof insertAdminAccountSchema>;

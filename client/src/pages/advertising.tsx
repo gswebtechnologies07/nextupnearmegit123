@@ -271,7 +271,11 @@ export default function Advertising() {
               <div className="space-y-4">
                 <Button 
                   className="w-full bg-num-teal hover:bg-num-teal/90 text-white"
-                  onClick={() => window.open('mailto:advertising@nextupnearme.com?subject=Advertising Inquiry&body=Hi NextUpNearMe team,%0D%0A%0D%0AI am interested in learning more about your advertising opportunities. Please contact me to discuss options.%0D%0A%0D%0AThank you!')}
+                  onClick={() => {
+                    // In a real app, this would fetch the current advertising email from the email settings
+                    // For now, we'll use the default one
+                    window.open('mailto:advertising@nextupnearme.com?subject=Advertising Inquiry&body=Hi NextUpNearMe team,%0D%0A%0D%0AI am interested in learning more about your advertising opportunities. Please contact me to discuss options.%0D%0A%0D%0AThank you!');
+                  }}
                   data-testid="button-contact-team"
                 >
                   Contact Our Team
