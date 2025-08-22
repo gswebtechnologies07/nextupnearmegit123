@@ -992,6 +992,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   };
 
+  // Company Information Management Route
+  app.put('/api/admin/company-info', requireAdminAuth, async (req, res) => {
+    try {
+      const { db } = await import('./db');
+      const { staticContent } = await import('../shared/schema');
+      const { eq, and } = await import('drizzle-orm');
+      
+      const { companyName, addressLine1, addressLine2, phoneNumber, emailAddress } = req.body;
+      
+      if (!companyName || !addressLine1 || !phoneNumber || !emailAddress) {
+        return res.status(400).json({ message: 'Required fields missing' });
+      }
+
+      // Update company information in static content
+      const companyFields = [
+        { key: 'name', value: companyName },
+        { key: 'address_line_1', value: addressLine1 },
+        { key: 'address_line_2', value: addressLine2 || '' },
+        { key: 'phone', value: phoneNumber },
+        { key: 'email', value: emailAddress }
+      ];
+
+      for (const field of companyFields) {
+        const existingContent = await db.select().from(staticContent)
+          .where(and(eq(staticContent.section, 'company'), eq(staticContent.key, field.key)))
+          .limit(1);
+
+        if (existingContent.length > 0) {
+          await db.update(staticContent).set({
+            value: field.value,
+            updatedAt: new Date(),
+            updatedBy: 'admin'
+          }).where(and(eq(staticContent.section, 'company'), eq(staticContent.key, field.key)));
+        } else {
+          await db.insert(staticContent).values({
+            section: 'company',
+            key: field.key,
+            value: field.value,
+            displayOrder: 0,
+            updatedBy: 'admin'
+          });
+        }
+      }
+
+      res.json({ success: true, message: 'Company information updated successfully' });
+    } catch (error) {
+      console.error('Error updating company info:', error);
+      res.status(500).json({ message: 'Failed to update company information' });
+    }
+  });
+
   // Business Login Routes
   app.post("/api/business/login", async (req, res) => {
     try {
