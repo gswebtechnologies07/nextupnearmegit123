@@ -2584,41 +2584,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/admin/platform-stats', async (req, res) => {
     try {
       const stats = await storage.getPlatformStats();
+      
+      // If no stats exist, create default automatic stats
       if (!stats) {
-        // Return fallback stats if none exist
-        const fallbackStats = {
-          id: "fallback",
-          totalListings: 2847,
-          totalCities: 156,
-          monthlySubscribers: 43291,
-          featuredBusinesses: 420,
-          recentlyOpened: 180,
-          pendingApprovals: 23,
-          activeBusinessUsers: 156,
-          isManualMode: true,
-          lastUpdated: new Date(),
-          updatedBy: 'system'
-        };
-        return res.json(fallbackStats);
+        const automatedStats = await storage.generateAutomatedStats();
+        return res.json(automatedStats);
       }
+      
+      // If in automatic mode, generate real-time stats
+      if (!stats.isManualMode) {
+        const realTimeStats = await storage.generateAutomatedStats();
+        // Preserve the ID and metadata from stored stats
+        const combinedStats = {
+          ...realTimeStats,
+          id: stats.id,
+          isManualMode: stats.isManualMode,
+          lastUpdated: new Date(),
+          updatedBy: stats.updatedBy
+        };
+        return res.json(combinedStats);
+      }
+      
+      // Return manual stats as stored
       res.json(stats);
     } catch (error) {
       console.error('Platform stats error:', error);
-      // Return fallback stats on error
-      const fallbackStats = {
-        id: "fallback",
-        totalListings: 2847,
-        totalCities: 156,
-        monthlySubscribers: 43291,
-        featuredBusinesses: 420,
-        recentlyOpened: 180,
-        pendingApprovals: 23,
-        activeBusinessUsers: 156,
-        isManualMode: true,
-        lastUpdated: new Date(),
-        updatedBy: 'system'
-      };
-      res.json(fallbackStats);
+      // Generate automated stats on error
+      try {
+        const automatedStats = await storage.generateAutomatedStats();
+        res.json(automatedStats);
+      } catch (fallbackError) {
+        console.error('Failed to generate automated stats:', fallbackError);
+        res.status(500).json({ error: 'Failed to fetch platform statistics' });
+      }
     }
   });
 
