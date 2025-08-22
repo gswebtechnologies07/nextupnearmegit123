@@ -161,7 +161,10 @@ export default function InboxManagement() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => refetch()}
+                onClick={() => {
+                  refetch();
+                  queryClient.invalidateQueries({ queryKey: ['/api/admin/inbound-emails'] });
+                }}
                 data-testid="refresh-inbox"
               >
                 <RefreshCw className="w-4 h-4 mr-2" />
