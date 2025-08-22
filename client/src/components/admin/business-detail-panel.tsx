@@ -118,6 +118,38 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
     statusMutation.mutate({ status, reason });
   };
 
+  // Tier upgrade mutation
+  const tierUpgradeMutation = useMutation({
+    mutationFn: async ({ tier }: { tier: 'tier2' | 'tier3' }) => {
+      return apiRequest('POST', '/api/test-payment-success', {
+        businessId: business.id,
+        tier
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      toast({
+        title: "Tier Upgraded",
+        description: "Business tier has been upgraded successfully.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Upgrade Failed",
+        description: "Failed to upgrade business tier.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleTierUpgrade = (tier: 'tier2' | 'tier3') => {
+    const tierName = tier === 'tier2' ? 'Enhanced ($9.99)' : 'Featured ($29.99)';
+    if (confirm(`Upgrade "${business.name}" to ${tierName}?`)) {
+      tierUpgradeMutation.mutate({ tier });
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'approved': return 'bg-green-100 text-green-800';
@@ -188,7 +220,7 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                 <CardTitle className="text-lg">Quick Actions</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-3 gap-4">
                   {/* Status Actions */}
                   <div className="space-y-3">
                     <h4 className="text-sm font-medium text-gray-700">Status Actions</h4>
@@ -233,6 +265,50 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
                         <Flag className="w-4 h-4 mr-2" />
                         Flag
                       </Button>
+                    </div>
+                  </div>
+
+                  {/* Tier Actions */}
+                  <div className="space-y-3">
+                    <h4 className="text-sm font-medium text-gray-700">Tier Upgrades</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {business.tier === 'free' && (
+                        <>
+                          <Button
+                            onClick={() => handleTierUpgrade('tier2')}
+                            className="bg-blue-600 hover:bg-blue-700 text-white"
+                            size="sm"
+                            disabled={tierUpgradeMutation.isPending}
+                          >
+                            → Enhanced ($9.99)
+                          </Button>
+                          <Button
+                            onClick={() => handleTierUpgrade('tier3')}
+                            className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white"
+                            size="sm"
+                            disabled={tierUpgradeMutation.isPending}
+                          >
+                            → Featured ($29.99)
+                          </Button>
+                        </>
+                      )}
+                      
+                      {business.tier === 'tier2' && (
+                        <Button
+                          onClick={() => handleTierUpgrade('tier3')}
+                          className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-white"
+                          size="sm"
+                          disabled={tierUpgradeMutation.isPending}
+                        >
+                          → Featured ($29.99)
+                        </Button>
+                      )}
+                      
+                      {business.tier === 'tier3' && (
+                        <div className="text-sm text-green-600 font-medium">
+                          ✓ Already Featured Tier
+                        </div>
+                      )}
                     </div>
                   </div>
 
