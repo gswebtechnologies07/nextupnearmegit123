@@ -24,6 +24,7 @@ function addBusinessContext(businessInfo: any, userStory: string, userType: stri
 import { duplicateDetectionService } from "./duplicate-detection";
 import { z } from "zod";
 import { Business, cities, businesses } from "@shared/schema";
+import multer from "multer";
 import { db } from "./db";
 import { eq, sql } from "drizzle-orm";
 import { 
@@ -3044,6 +3045,194 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ success: false, message: "Failed to send monthly newsletter" });
     }
   });
+
+  // SendGrid Inbound Parse Webhook Configuration
+  const upload = multer();
+
+  // SendGrid Inbound Parse Webhook Endpoint
+  app.post('/api/parse/inbound', upload.any(), async (req, res) => {
+    try {
+      console.log('Received inbound email via SendGrid Parse:');
+      
+      const {
+        from,
+        to,
+        subject,
+        text,
+        html,
+        envelope,
+        attachments: attachmentCount,
+        'content-ids': contentIds
+      } = req.body;
+
+      // Parse envelope JSON if it exists
+      let parsedEnvelope;
+      try {
+        parsedEnvelope = envelope ? JSON.parse(envelope) : {};
+      } catch (e) {
+        parsedEnvelope = {};
+      }
+
+      // Process attachments
+      const attachments = req.files || [];
+      
+      console.log('Email Details:', {
+        from,
+        to,
+        subject,
+        textLength: text?.length || 0,
+        htmlLength: html?.length || 0,
+        attachmentCount: attachments.length,
+        envelope: parsedEnvelope
+      });
+
+      // Determine email type and routing based on recipient
+      const recipientEmail = to?.toLowerCase() || '';
+      
+      if (recipientEmail.includes('contact@') || recipientEmail.includes('info@')) {
+        // Handle general contact inquiries
+        await handleContactInquiry({
+          from,
+          to,
+          subject,
+          text,
+          html,
+          attachments,
+          envelope: parsedEnvelope
+        });
+        
+      } else if (recipientEmail.includes('business@') || recipientEmail.includes('submit@')) {
+        // Handle business submission inquiries
+        await handleBusinessInquiry({
+          from,
+          to,
+          subject,
+          text,
+          html,
+          attachments,
+          envelope: parsedEnvelope
+        });
+        
+      } else if (recipientEmail.includes('support@') || recipientEmail.includes('help@')) {
+        // Handle support requests
+        await handleSupportRequest({
+          from,
+          to,
+          subject,
+          text,
+          html,
+          attachments,
+          envelope: parsedEnvelope
+        });
+        
+      } else {
+        // Handle general emails - log for review
+        await handleGeneralEmail({
+          from,
+          to,
+          subject,
+          text,
+          html,
+          attachments,
+          envelope: parsedEnvelope
+        });
+      }
+
+      // Always return 200 to acknowledge receipt to SendGrid
+      res.status(200).send('Email processed successfully');
+      
+    } catch (error) {
+      console.error('Inbound Parse Error:', error);
+      
+      // Even on error, return 200 to avoid SendGrid retries
+      // Log the error for manual review
+      res.status(200).send('Email received with processing error');
+    }
+  });
+
+  // Helper functions for different email types
+  async function handleContactInquiry(emailData: any) {
+    console.log('Processing contact inquiry from:', emailData.from);
+    
+    // TODO: Save to database, send admin notification, auto-reply
+    // For now, just send admin notification
+    try {
+      await sendAdminNotificationEmail(
+        'contact-inquiry',
+        'New Contact Inquiry via Email',
+        {
+          from: emailData.from,
+          subject: emailData.subject,
+          message: emailData.text || 'No text content',
+          receivedAt: new Date().toISOString()
+        }
+      );
+    } catch (error) {
+      console.error('Failed to send admin notification for contact inquiry:', error);
+    }
+  }
+
+  async function handleBusinessInquiry(emailData: any) {
+    console.log('Processing business inquiry from:', emailData.from);
+    
+    // TODO: Parse business information, create draft submission, send confirmation
+    try {
+      await sendAdminNotificationEmail(
+        'business-inquiry',
+        'New Business Inquiry via Email',
+        {
+          from: emailData.from,
+          subject: emailData.subject,
+          message: emailData.text || 'No text content',
+          receivedAt: new Date().toISOString()
+        }
+      );
+    } catch (error) {
+      console.error('Failed to send admin notification for business inquiry:', error);
+    }
+  }
+
+  async function handleSupportRequest(emailData: any) {
+    console.log('Processing support request from:', emailData.from);
+    
+    // TODO: Create support ticket, prioritize, send confirmation
+    try {
+      await sendAdminNotificationEmail(
+        'support-request',
+        'New Support Request via Email',
+        {
+          from: emailData.from,
+          subject: emailData.subject,
+          message: emailData.text || 'No text content',
+          receivedAt: new Date().toISOString(),
+          priority: emailData.subject?.toLowerCase().includes('urgent') ? 'high' : 'normal'
+        }
+      );
+    } catch (error) {
+      console.error('Failed to send admin notification for support request:', error);
+    }
+  }
+
+  async function handleGeneralEmail(emailData: any) {
+    console.log('Processing general email from:', emailData.from);
+    
+    // TODO: Log all general emails for admin review
+    try {
+      await sendAdminNotificationEmail(
+        'general-email',
+        'General Email Received',
+        {
+          from: emailData.from,
+          to: emailData.to,
+          subject: emailData.subject,
+          message: emailData.text || 'No text content',
+          receivedAt: new Date().toISOString()
+        }
+      );
+    } catch (error) {
+      console.error('Failed to send admin notification for general email:', error);
+    }
+  }
 
   const httpServer = createServer(app);
   return httpServer;
