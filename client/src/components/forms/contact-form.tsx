@@ -50,10 +50,7 @@ export default function ContactForm({ onSuccess, className = "", defaultInquiryT
   const contactMutation = useMutation({
     mutationFn: async (data: ContactFormData) => {
       const { captchaVerified: _, ...contactData } = data;
-      return apiRequest('/api/contact', {
-        method: 'POST',
-        body: contactData
-      });
+      return apiRequest('POST', '/api/contact', contactData);
     },
     onSuccess: () => {
       toast({
