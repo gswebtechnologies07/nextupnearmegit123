@@ -177,16 +177,16 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-7xl w-[90vw] max-h-[95vh] overflow-hidden">
-        <DialogHeader className="pb-6">
-          <div className="flex items-center gap-4">
-            <DialogTitle className="flex items-center gap-3 flex-1 min-w-0">
-              <span className="truncate">{business.name}</span>
+      <DialogContent className="max-w-7xl w-[90vw] max-h-[95vh] overflow-hidden flex flex-col">
+        <DialogHeader className="pb-6 flex-shrink-0">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <DialogTitle className="truncate">{business.name}</DialogTitle>
               <Badge className={getStatusColor(business.status)}>
                 {business.status.replace('_', ' ').toUpperCase()}
               </Badge>
               {getTierBadge(business.tier)}
-            </DialogTitle>
+            </div>
             {isEditing && (
               <div className="flex items-center gap-2 flex-shrink-0">
                 <Button
@@ -212,8 +212,8 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
           </div>
         </DialogHeader>
 
-        <ScrollArea className="h-[calc(90vh-120px)] w-full overflow-x-auto">
-          <div className="space-y-6 p-1 min-w-0">
+        <div className="flex-1 overflow-auto">
+          <div className="space-y-6 p-1">
             {/* Quick Actions */}
             <Card>
               <CardHeader>
@@ -657,7 +657,7 @@ export default function BusinessDetailPanel({ business, isOpen, onClose }: Busin
               </TabsContent>
             </Tabs>
           </div>
-        </ScrollArea>
+        </div>
       </DialogContent>
     </Dialog>
   );
