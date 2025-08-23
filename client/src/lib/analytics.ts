@@ -90,3 +90,15 @@ export const trackPayment = (tier: string, amount: number) => {
 export const trackNewsletterSignup = (location: string) => {
   trackEvent('newsletter_signup', 'engagement', location);
 };
+
+export const trackCitySearch = (cityName: string) => {
+  trackEvent('city_search', 'discovery', cityName);
+};
+
+export const trackBusinessContact = (businessId: string, contactMethod: string) => {
+  trackEvent('business_contact', 'engagement', `${businessId}_${contactMethod}`);
+};
+
+export const trackFilterUsage = (filterType: string, filterValue: string) => {
+  trackEvent('filter_usage', 'discovery', `${filterType}:${filterValue}`);
+};
