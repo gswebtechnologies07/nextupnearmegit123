@@ -115,7 +115,7 @@ export default function InboxManagement() {
 
   const handleReplyViaEmail = (email: InboundEmail) => {
     // Use support email for replies (more appropriate for customer service)
-    const supportEmail = emailSettings?.inboundEmail || 'support@nextupnearme.com';
+    const supportEmail = emailSettings?.inboundEmail || 'openingnearme@gmail.com';
     
     // Create Gmail compose URL (note: Gmail doesn't support 'from' parameter)
     const subject = `Re: ${email.subject}`;
@@ -355,7 +355,7 @@ ${email.textContent || ''}`;
                     data-testid="reply-email"
                   >
                     <ExternalLink className="w-4 h-4 mr-2" />
-                    Reply via {emailSettings?.inboundEmail || 'support@nextupnearme.com'}
+                    Reply via {emailSettings?.inboundEmail || 'openingnearme@gmail.com'}
                   </Button>
                   {!selectedEmail.isReplied && (
                     <Button

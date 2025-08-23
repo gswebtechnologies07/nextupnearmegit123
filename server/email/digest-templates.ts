@@ -201,7 +201,7 @@ Unsubscribe: https://nextupnearme.com/unsubscribe?email=${encodeURIComponent(ema
 
   return await sendEmail({
     to: email,
-    from: 'hello@nextupnearme.com',
+    from: 'openingnearme@gmail.com',
     subject: subject,
     html: html,
     text: textContent
