@@ -25,19 +25,21 @@ export function registerSearchConsoleRoutes(app: Express) {
   app.get('/sitemap-businesses.xml', async (req, res) => {
     try {
       // Get all approved businesses from database
-      const businesses = await storage.getApprovedBusinesses();
+      const businesses = await storage.getAllBusinesses();
       
       let businessUrls = '';
-      businesses.forEach(business => {
-        const lastmod = business.updatedAt ? business.updatedAt.toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
-        businessUrls += `
+      if (businesses && businesses.length > 0) {
+        businesses.forEach(business => {
+          const lastmod = new Date().toISOString().split('T')[0];
+          businessUrls += `
   <url>
     <loc>https://www.nextupnearme.com/business/${business.id}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`;
-      });
+        });
+      }
 
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
