@@ -146,7 +146,7 @@ export default function Footer() {
             {/* Newsletter Signup */}
             <div className="max-w-md">
               <p className="text-sm font-semibold mb-2 text-num-black" data-testid="newsletter-title">
-                {staticContent?.newsletter?.title || 'Sign up to receive our weekly digest'}
+                {staticContent?.newsletter?.title || 'Sign up to receive our monthly digest'}
               </p>
               {staticContent?.newsletter?.subtitle && (
                 <p className="text-xs text-num-medium-gray mb-3" data-testid="newsletter-subtitle">
