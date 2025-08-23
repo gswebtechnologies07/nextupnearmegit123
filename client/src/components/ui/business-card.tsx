@@ -28,6 +28,7 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
   const handleShare = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    console.log('Share button clicked for business:', business.name);
     setShareModalOpen(true);
   };
 

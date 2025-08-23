@@ -26,10 +26,12 @@ export default function ShareModal({ isOpen, onClose, business }: ShareModalProp
   const handleEmailShare = () => {
     const subject = encodeURIComponent(`${business.name} - New Business on NextUpNearMe`);
     const body = encodeURIComponent(`${shareText}\n\nView more details: ${shareUrl}`);
+    console.log('Opening email share with subject:', subject);
     window.open(`mailto:?subject=${subject}&body=${body}`);
   };
 
   const handleTextShare = async () => {
+    console.log('Text share clicked');
     if (navigator.share) {
       try {
         await navigator.share({
@@ -37,12 +39,14 @@ export default function ShareModal({ isOpen, onClose, business }: ShareModalProp
           text: shareText,
           url: shareUrl,
         });
+        console.log('Native share completed');
       } catch (error) {
-        // User cancelled or error occurred
+        console.log('Native share cancelled or error:', error);
       }
     } else {
       // Fallback to WhatsApp for text sharing
       const text = encodeURIComponent(`${shareText} ${shareUrl}`);
+      console.log('Opening WhatsApp fallback');
       window.open(`https://wa.me/?text=${text}`, '_blank');
     }
   };
@@ -58,6 +62,7 @@ export default function ShareModal({ isOpen, onClose, business }: ShareModalProp
       whatsapp: `https://wa.me/?text=${encodedText} ${encodedUrl}`
     };
 
+    console.log(`Opening ${platform} share:`, urls[platform as keyof typeof urls]);
     window.open(urls[platform as keyof typeof urls], '_blank', 'width=600,height=400');
   };
 
