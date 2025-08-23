@@ -63,13 +63,37 @@ class MonthlyDigestAutomation {
         .filter(b => b.tier === 'tier3')
         .slice(0, 5);
 
-      // Get events this month (category includes event-related terms)
+      // Get events happening this month - looking for actual events with dates
+      const currentMonth = new Date().getMonth();
+      const currentYear = new Date().getFullYear();
+      
       const events = cityBusinesses
-        .filter(b => b.category && (
-          b.category.toLowerCase().includes('event') ||
-          b.category.toLowerCase().includes('festival') ||
-          b.category.toLowerCase().includes('concert')
-        ))
+        .filter(b => {
+          // Check if it's an event category
+          const isEventCategory = b.category && (
+            b.category.toLowerCase().includes('event') ||
+            b.category.toLowerCase().includes('festival') ||
+            b.category.toLowerCase().includes('concert') ||
+            b.category.toLowerCase().includes('show') ||
+            b.category.toLowerCase().includes('performance') ||
+            b.category.toLowerCase().includes('workshop') ||
+            b.category.toLowerCase().includes('seminar')
+          );
+          
+          // Check if opening date is this month (for events, this is the event date)
+          let isThisMonth = false;
+          if (b.openingDate && b.openingDate !== 'Coming Soon') {
+            try {
+              const eventDate = new Date(b.openingDate);
+              isThisMonth = eventDate.getMonth() === currentMonth && 
+                           eventDate.getFullYear() === currentYear;
+            } catch (e) {
+              // If date parsing fails, still include if it's an event category
+            }
+          }
+          
+          return isEventCategory || isThisMonth;
+        })
         .slice(0, 5);
 
       return {

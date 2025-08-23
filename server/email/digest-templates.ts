@@ -91,19 +91,34 @@ export async function sendMonthlyDigestEmail(
       <!-- Events Section -->
       <div style="margin-bottom: 40px;">
         <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #00BFA6; padding-bottom: 10px;">
-          🎉 Upcoming Events
+          🎉 Events This Month
         </h2>
-        ${content.events.slice(0, 3).map(event => `
-          <div style="background-color: #fff5f5; border: 1px solid #fed7d7; padding: 20px; margin-bottom: 15px; border-radius: 8px;">
-            <h3 style="margin: 0 0 8px 0; color: #000000; font-size: 18px;">🎉 ${event.businessName}</h3>
-            <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
+        ${content.events.slice(0, 5).map(event => {
+          const eventDate = event.openingDate && event.openingDate !== 'Coming Soon' 
+            ? new Date(event.openingDate).toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                month: 'short', 
+                day: 'numeric' 
+              }) 
+            : event.openingDate;
+          
+          return `
+          <div style="background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px;">
+            <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px;">🎉 ${event.businessName}</h3>
+            <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
               📍 ${event.address}, ${event.city}
             </p>
-            <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
-              📅 ${event.openingDate}
+            <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
+              📅 ${eventDate} • ${event.category || 'Event'}
             </p>
+            ${event.description ? `
+              <p style="margin: 8px 0 0 0; color: white; opacity: 0.9; font-size: 14px; line-height: 1.4;">
+                ${event.description.slice(0, 100)}${event.description.length > 100 ? '...' : ''}
+              </p>
+            ` : ''}
           </div>
-        `).join('')}
+          `;
+        }).join('')}
       </div>
       ` : ''}
 
@@ -164,10 +179,17 @@ ${content.featuredBusinesses.slice(0, 3).map(b =>
 ` : ''}
 
 ${content.events.length > 0 ? `
-UPCOMING EVENTS:
-${content.events.slice(0, 3).map(e => 
-  `🎉 ${e.businessName} - ${e.address}, ${e.city} - ${e.openingDate}`
-).join('\n')}
+EVENTS THIS MONTH:
+${content.events.slice(0, 5).map(e => {
+  const eventDate = e.openingDate && e.openingDate !== 'Coming Soon' 
+    ? new Date(e.openingDate).toLocaleDateString('en-US', { 
+        weekday: 'short', 
+        month: 'short', 
+        day: 'numeric' 
+      }) 
+    : e.openingDate;
+  return `🎉 ${e.businessName} - ${e.address}, ${e.city} - ${eventDate} (${e.category || 'Event'})`;
+}).join('\n')}
 ` : ''}
 
 Visit https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')} to explore more!
