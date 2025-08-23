@@ -181,7 +181,7 @@ interface CitySearchProps {
 
 export default function CitySearch({ 
   onCitySelect, 
-  placeholder = "Enter City to search",
+  placeholder = "Enter City, State (e.g., Miami, FL)",
   className = "",
   showButton = true,
   buttonText = "Search",
@@ -426,10 +426,10 @@ export default function CitySearch({
                   <MapPin size={16} className="text-blue-500 flex-shrink-0" />
                   <div>
                     <div className="font-medium text-blue-700">
-                      Use "{query}" as custom location
+                      Add "{query}" as a new location
                     </div>
                     <div className="text-xs text-blue-500">
-                      Not in our list? You can still use this city for your listing.
+                      Don't see your city? Include the state code (e.g., "Miami, FL")
                     </div>
                   </div>
                 </button>
@@ -451,10 +451,10 @@ export default function CitySearch({
                 <MapPin size={16} className="text-blue-500 flex-shrink-0" />
                 <div>
                   <div className="font-medium text-blue-700">
-                    Use "{query}" as custom location
+                    Add "{query}" as a new location
                   </div>
                   <div className="text-xs text-blue-500 mt-1">
-                    Not in our city list? You can still use this location - it will help us improve our database.
+                    Don't see your city? Please use format "City, State" (e.g., "Fort Lauderdale, FL")
                   </div>
                 </div>
               </button>
