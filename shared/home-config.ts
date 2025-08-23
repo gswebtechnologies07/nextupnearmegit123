@@ -118,7 +118,7 @@ export const HOME_PAGE_COPY: HomePageCopy = {
     title: "Discover What's Opening Near You — For Free",
     subtitle: "Explore upcoming businesses and events in your city. Browse restaurants, shops, and local happenings before they launch. Stay ahead with free updates and never miss the next big thing.",
     searchPlaceholder: "Enter your city to search",
-    weeklyDigestButton: "Get Free Monthly Updates",
+    weeklyDigestButton: "Get Free Weekly Updates",
     learnMoreButton: "How It Works"
   },
   categories: {
