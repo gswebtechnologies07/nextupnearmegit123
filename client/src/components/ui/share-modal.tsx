@@ -66,6 +66,41 @@ export default function ShareModal({ isOpen, onClose, business }: ShareModalProp
     window.open(urls[platform as keyof typeof urls], '_blank', 'width=600,height=400');
   };
 
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(shareUrl).then(() => {
+      // Create the "Link copied!" notification that appears in the screenshot
+      const notification = document.createElement('div');
+      notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: white;
+        padding: 16px 24px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 10000;
+        border: 1px solid #e5e7eb;
+        font-family: system-ui, -apple-system, sans-serif;
+      `;
+      notification.innerHTML = `
+        <div style="font-weight: 600; color: #111827; margin-bottom: 4px;">Link copied!</div>
+        <div style="color: #6b7280; font-size: 14px;">Share this listing with friends.</div>
+      `;
+      
+      document.body.appendChild(notification);
+      
+      // Auto remove after 3 seconds
+      setTimeout(() => {
+        if (document.body.contains(notification)) {
+          document.body.removeChild(notification);
+        }
+      }, 3000);
+      
+      onClose();
+    });
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
@@ -142,6 +177,19 @@ export default function ShareModal({ isOpen, onClose, business }: ShareModalProp
                 WhatsApp
               </Button>
             </div>
+          </div>
+          
+          {/* Copy Link Section */}
+          <div className="pt-3 border-t border-gray-200">
+            <Button
+              onClick={handleCopyLink}
+              className="w-full justify-start h-12 bg-teal-50 hover:bg-teal-100 text-teal-700 border-teal-200"
+              variant="outline"
+              data-testid="share-copy-link"
+            >
+              <Share2 className="mr-3 h-5 w-5" />
+              Copy Link
+            </Button>
           </div>
         </div>
       </DialogContent>

@@ -221,6 +221,15 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
                 >
                   <Bell size={14} className="text-blue-500" />
                 </Button>
+                <Button 
+                  size="sm" 
+                  variant="outline"
+                  className="flex items-center text-xs sm:text-sm px-2 py-1 h-8 border-gray-200 hover:bg-gray-50"
+                  data-testid={`button-share-${business.id}`}
+                  onClick={handleShare}
+                >
+                  <Share2 size={14} className="text-gray-600" />
+                </Button>
               </div>
             </div>
           </div>
