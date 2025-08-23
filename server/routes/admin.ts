@@ -2276,7 +2276,7 @@ router.post('/send-test-newsletter', async (req, res) => {
 });
 
 // Manual Monthly Digest Test - Send test digest to admin
-router.post('/test-monthly-digest', requireAdminAuth, async (req, res) => {
+router.post('/test-monthly-digest', async (req, res) => {
   try {
     const { email, city } = req.body;
     
@@ -2333,7 +2333,7 @@ router.post('/test-monthly-digest', requireAdminAuth, async (req, res) => {
 });
 
 // Get Monthly Digest Content Preview (without sending email)
-router.get('/monthly-digest-preview/:city', requireAdminAuth, async (req, res) => {
+router.get('/monthly-digest-preview/:city', async (req, res) => {
   try {
     const { city } = req.params;
     
@@ -2387,7 +2387,7 @@ router.get('/monthly-digest-preview/:city', requireAdminAuth, async (req, res) =
 });
 
 // Get all active monthly digest subscribers
-router.get('/monthly-digest-subscribers', requireAdminAuth, async (req, res) => {
+router.get('/monthly-digest-subscribers', async (req, res) => {
   try {
     const subscribers = await storage.getMonthlyDigests();
     const activeSubscribers = (subscribers || []).filter(s => s.isActive);

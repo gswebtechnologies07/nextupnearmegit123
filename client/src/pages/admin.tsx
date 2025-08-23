@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import NewsletterManagement from "@/components/admin/newsletter-management";
+import MonthlyDigestManagement from "@/components/admin/monthly-digest-management";
 import { AboutPageStats } from "@/components/admin/about-page-stats";
 import { BingSetup } from "@/components/admin/bing-setup";
 import { 
@@ -240,7 +241,7 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-5 lg:grid-cols-11 w-full">
+          <TabsList className="grid grid-cols-5 lg:grid-cols-12 w-full">
             <TabsTrigger value="overview" data-testid="tab-overview">
               <BarChart3 className="w-4 h-4 mr-2" />
               Overview
@@ -264,6 +265,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="emails" data-testid="tab-emails">
               <Mail className="w-4 h-4 mr-2" />
               Emails
+            </TabsTrigger>
+            <TabsTrigger value="monthly-digest" data-testid="tab-monthly-digest">
+              <Mail className="w-4 h-4 mr-2" />
+              Monthly Digest
             </TabsTrigger>
             <TabsTrigger value="payments" data-testid="tab-payments">
               <CreditCard className="w-4 h-4 mr-2" />
@@ -755,6 +760,11 @@ export default function AdminDashboard() {
           {/* Emails & Newsletter Management Tab */}
           <TabsContent value="emails" className="mt-8">
             <NewsletterManagement />
+          </TabsContent>
+
+          {/* Monthly Digest Management Tab */}
+          <TabsContent value="monthly-digest" className="mt-8">
+            <MonthlyDigestManagement />
           </TabsContent>
 
           {/* Payments & Policies Tab */}
