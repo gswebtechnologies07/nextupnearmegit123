@@ -256,8 +256,8 @@ export default function CitySearch({
   // Update suggestions state only when computedSuggestions changes
   useEffect(() => {
     setSuggestions(computedSuggestions);
-    // Only show suggestions when user is actively typing (not for default values)
-    setShowSuggestions(computedSuggestions.length > 0 && query.length > 0 && !selectedCity);
+    // Show suggestions when user is actively typing (not for default values) - include custom city option
+    setShowSuggestions((computedSuggestions.length > 0 || query.length > 2) && query.length > 0 && !selectedCity);
   }, [computedSuggestions, query, selectedCity]);
 
   const handleCitySelect = (city: typeof FALLBACK_POPULAR_CITIES[0]) => {
@@ -302,7 +302,7 @@ export default function CitySearch({
                 setSelectedCity(null);
               }}
               onFocus={() => {
-                if (query.length > 0 && suggestions.length > 0) {
+                if (query.length > 0) {
                   setShowSuggestions(true);
                 }
               }}
@@ -357,7 +357,7 @@ export default function CitySearch({
               setSelectedCity(null);
             }}
             onFocus={() => {
-              if (query.length > 0 && suggestions.length > 0) {
+              if (query.length > 0) {
                 setShowSuggestions(true);
               }
             }}
@@ -389,25 +389,77 @@ export default function CitySearch({
       )}
 
       {/* Suggestions Dropdown */}
-      {showSuggestions && suggestions.length > 0 && (
+      {showSuggestions && (suggestions.length > 0 || query) && (
         <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg max-h-64 overflow-y-auto">
-          {suggestions.map((city, index) => (
-            <button
-              key={`${city.name}-${city.state}`}
-              onMouseDown={(e) => {
-                e.preventDefault(); // Prevent blur event from firing first
-                handleCitySelect(city);
-              }}
-              className="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center space-x-3 first:rounded-t-xl last:rounded-b-xl transition-colors"
-              data-testid={`city-suggestion-${index}`}
-            >
-              <MapPin size={16} className="text-gray-400 flex-shrink-0" />
-              <div>
-                <div className="font-medium text-gray-900">{city.name}</div>
-                <div className="text-sm text-gray-500">{city.state}, {city.country}</div>
-              </div>
-            </button>
-          ))}
+          {suggestions.length > 0 ? (
+            <>
+              {suggestions.map((city, index) => (
+                <button
+                  key={`${city.name}-${city.state}`}
+                  onMouseDown={(e) => {
+                    e.preventDefault(); // Prevent blur event from firing first
+                    handleCitySelect(city);
+                  }}
+                  className="w-full text-left px-4 py-3 hover:bg-gray-50 flex items-center space-x-3 first:rounded-t-xl transition-colors"
+                  data-testid={`city-suggestion-${index}`}
+                >
+                  <MapPin size={16} className="text-gray-400 flex-shrink-0" />
+                  <div>
+                    <div className="font-medium text-gray-900">{city.name}</div>
+                    <div className="text-sm text-gray-500">{city.state}, {city.country}</div>
+                  </div>
+                </button>
+              ))}
+              {/* Add custom city option when there are suggestions */}
+              {query && query.length > 2 && (
+                <button
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    const cityName = query.includes(',') ? query.split(',')[0].trim() : query.trim();
+                    const stateGuess = query.includes(',') ? query.split(',')[1]?.trim() : '';
+                    const customCity = { name: cityName, state: stateGuess || "", country: "USA" };
+                    handleCitySelect(customCity);
+                  }}
+                  className="w-full text-left px-4 py-3 hover:bg-blue-50 border-t border-blue-200 bg-blue-25 flex items-center space-x-3 last:rounded-b-xl transition-colors"
+                  data-testid="custom-city-option"
+                >
+                  <MapPin size={16} className="text-blue-500 flex-shrink-0" />
+                  <div>
+                    <div className="font-medium text-blue-700">
+                      Use "{query}" as custom location
+                    </div>
+                    <div className="text-xs text-blue-500">
+                      Not in our list? You can still use this city for your listing.
+                    </div>
+                  </div>
+                </button>
+              )}
+            </>
+          ) : query && query.length > 2 ? (
+            <div className="p-4">
+              <button
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  const cityName = query.includes(',') ? query.split(',')[0].trim() : query.trim();
+                  const stateGuess = query.includes(',') ? query.split(',')[1]?.trim() : '';
+                  const customCity = { name: cityName, state: stateGuess || "", country: "USA" };
+                  handleCitySelect(customCity);
+                }}
+                className="w-full text-left px-3 py-2 hover:bg-blue-50 rounded-md border border-blue-200 bg-blue-25 flex items-center space-x-3 transition-colors"
+                data-testid="custom-city-only-option"
+              >
+                <MapPin size={16} className="text-blue-500 flex-shrink-0" />
+                <div>
+                  <div className="font-medium text-blue-700">
+                    Use "{query}" as custom location
+                  </div>
+                  <div className="text-xs text-blue-500 mt-1">
+                    Not in our city list? You can still use this location - it will help us improve our database.
+                  </div>
+                </div>
+              </button>
+            </div>
+          ) : null}
         </div>
       )}
 
