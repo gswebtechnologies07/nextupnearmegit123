@@ -74,7 +74,7 @@ export function registerAboutStatsRoutes(app: Express) {
         res.json({
           totalListings: 0,
           totalCities: 0,
-          weeklySubscribers: 0,
+          monthlySubscribers: 0,
           eventsThisMonth: 0,
           isVisible: false
         });
@@ -85,7 +85,10 @@ export function registerAboutStatsRoutes(app: Express) {
         // Return live data from database
         const liveStats = await storage.getLiveAboutPageStats();
         res.json({
-          ...liveStats,
+          totalListings: liveStats.totalListings,
+          totalCities: liveStats.totalCities,
+          monthlySubscribers: liveStats.weeklySubscribers, // Rename for consistency with monthly newsletter  
+          eventsThisMonth: liveStats.eventsThisMonth,
           isVisible: config.isVisible
         });
       } else {
@@ -93,7 +96,7 @@ export function registerAboutStatsRoutes(app: Express) {
         res.json({
           totalListings: config.totalListings,
           totalCities: config.totalCities,
-          weeklySubscribers: config.weeklySubscribers,
+          monthlySubscribers: config.weeklySubscribers, // Rename field for consistency with monthly newsletter
           eventsThisMonth: config.eventsThisMonth,
           isVisible: config.isVisible
         });

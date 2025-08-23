@@ -74,9 +74,9 @@ export default function About() {
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-subscribers">
               <Users className="mx-auto text-primary mb-4" size={48} />
               <div className="text-3xl font-bold text-dark-navy">
-                {isLoading ? "..." : formatStat(stats?.weeklySubscribers)}
+                {isLoading ? "..." : formatStat(stats?.monthlySubscribers)}
               </div>
-              <div className="text-slate-custom">Weekly Subscribers</div>
+              <div className="text-slate-custom">Monthly Subscribers</div>
             </div>
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-events">
               <Calendar className="mx-auto text-primary mb-4" size={48} />
