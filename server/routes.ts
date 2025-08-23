@@ -3658,6 +3658,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }
 
+  // SEO Routes for Search Engine Crawling
+  app.get('/sitemap.xml', async (req, res) => {
+    try {
+      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.nextupnearme.com/</loc>
+    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://www.nextupnearme.com/about</loc>
+    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.nextupnearme.com/browse-categories</loc>
+    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+</urlset>`;
+      res.set('Content-Type', 'application/xml');
+      res.send(sitemap);
+    } catch (error) {
+      console.error('Error serving sitemap:', error);
+      res.status(404).send('Sitemap not found');
+    }
+  });
+
+  app.get('/robots.txt', async (req, res) => {
+    try {
+      const robots = `User-agent: *
+Allow: /
+Allow: /about
+Allow: /browse-categories
+Allow: /search
+Allow: /city/*
+Allow: /business/*
+Allow: /list-business
+Allow: /how-it-works
+Allow: /pricing
+Allow: /testimonials
+
+Disallow: /admin/*
+Disallow: /business-login
+Disallow: /business-dashboard
+Disallow: /admin-login
+Disallow: /admin-console
+Disallow: /api/*
+
+Sitemap: https://www.nextupnearme.com/sitemap.xml
+
+Crawl-delay: 1`;
+      res.set('Content-Type', 'text/plain');
+      res.send(robots);
+    } catch (error) {
+      console.error('Error serving robots.txt:', error);
+      res.status(404).send('Robots.txt not found');
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
