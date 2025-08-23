@@ -388,8 +388,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.setHeader('Content-Type', 'application/json');
     
     try {
-      const businesses = await storage.getAllBusinesses();
-      const events = await storage.getAllEvents();
+      const allBusinesses = await storage.getBusinesses();
+      const businesses = allBusinesses.filter(b => b.listingType !== 'event');
+      const events = allBusinesses.filter(b => b.listingType === 'event');
       
       // Define category mapping for both businesses and events
       const categoryMap: Record<string, string[]> = {
