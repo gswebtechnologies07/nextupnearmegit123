@@ -724,13 +724,15 @@ export default function CityListings() {
     setShareModalOpen(true);
   };
 
-  const recentlyOpened = MOCK_LISTINGS.filter(listing => {
+  const recentlyOpened = listings?.filter(listing => {
     if (listing.status !== "recently-opened") return false;
+    if (cityName === 'all') return true; // Show all recently opened when viewing all cities
     const citySlug = listing.city.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
     return citySlug === cityName.toLowerCase() || listing.city.toLowerCase() === cityName.toLowerCase();
-  });
+  }) || [];
 
-  const upcomingEvents = listings.filter(listing => listing.type === "event");
+  const upcomingEvents = listings?.filter(listing => listing.type === "event") || [];
+  const upcomingBusinesses = listings?.filter(listing => listing.type === "business" && listing.status === "upcoming") || [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white" style={{ paddingTop: 0 }}>
@@ -986,9 +988,9 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Just Opened in {displayCityName}
+                      Just Opened{cityName === 'all' ? '' : ` in ${displayCityName}`}
                     </h2>
-                    <p className="text-gray-600 text-sm">Fresh arrivals in your area</p>
+                    <p className="text-gray-600 text-sm">Fresh arrivals{cityName === 'all' ? ' across all cities' : ' in your area'}</p>
                   </div>
                 </div>
                 <div className="grid md:grid-cols-2 gap-4">
@@ -1025,14 +1027,18 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Upcoming Events in {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
+                      Upcoming Events in {cityName === 'all' ? 'All Cities' : cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
                     </h2>
                     <p className="text-gray-600 text-sm">Don't miss what's happening soon</p>
                   </div>
                 </div>
                 <div className="grid md:grid-cols-2 gap-4">
                   {upcomingEvents.map((listing) => (
-                    <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-primary bg-gradient-to-r from-primary/5 to-transparent">
+                    <Card 
+                      key={listing.id} 
+                      className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-primary bg-gradient-to-r from-primary/5 to-transparent cursor-pointer"
+                      onClick={() => setLocation(`/business/${listing.id}`)}
+                    >
                       <CardContent className="p-5">
                         <div className="flex items-start gap-4">
                           <div className="text-3xl group-hover:scale-110 transition-transform duration-300">
@@ -1068,7 +1074,7 @@ export default function CityListings() {
                      statusFilter === "featured" ? 
                       (cityName === 'all' ? "Featured Listings" : "Featured Listings in ") :
                      selectedCategory === "All Categories" ? 
-                      (cityName === 'all' ? "All Listings" : "All Listings in ") : 
+                      (cityName === 'all' ? "All Businesses & Events" : "All Businesses & Events in ") : 
                       (cityName === 'all' ? selectedCategory : selectedCategory + " in ")}{cityName === 'all' ? '' : displayCityName}
                   </h2>
                   <p className="text-gray-600 text-sm">
