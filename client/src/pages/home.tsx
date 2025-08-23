@@ -20,9 +20,9 @@ import { useQuery } from "@tanstack/react-query";
 export default function Home() {
   const seoData = SEOTemplates.homepage();
   
-  // Fetch live platform stats
-  const { data: platformStats } = useQuery({
-    queryKey: ['/api/admin/platform-stats'],
+  // Fetch live admin stats - same endpoint as admin dashboard
+  const { data: adminStats } = useQuery({
+    queryKey: ['/api/admin/stats'],
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
     retry: false
   });
@@ -30,9 +30,9 @@ export default function Home() {
   // Format stats for display with fallbacks
   const formatNumber = (num: number | undefined) => (num || 0).toLocaleString();
   const stats = {
-    totalListings: formatNumber((platformStats as any)?.totalListings),
-    featuredBusinesses: formatNumber((platformStats as any)?.featuredBusinesses),
-    totalCities: formatNumber((platformStats as any)?.totalCities)
+    totalListings: formatNumber(adminStats?.totalListings),
+    featuredBusinesses: formatNumber(adminStats?.featuredListings),
+    totalCities: formatNumber(adminStats?.totalCities)
   };
   
   // Enhanced SEO data with real platform stats
