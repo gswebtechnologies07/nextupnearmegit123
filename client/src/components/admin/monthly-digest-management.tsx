@@ -64,11 +64,34 @@ export default function MonthlyDigestManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Fetch subscribers
+  // Fetch subscribers with analytics
   const { data: subscribersData, isLoading: subscribersLoading } = useQuery({
     queryKey: ['/api/admin/monthly-digest-subscribers'],
     retry: false,
   });
+
+  // Calculate analytics from subscriber data
+  const subscriberAnalytics = subscribersData?.subscribers ? {
+    totalSubscribers: subscribersData.totalSubscribers,
+    cityDistribution: subscribersData.subscribers.reduce((acc: Record<string, number>, sub: MonthlyDigestSubscriber) => {
+      acc[sub.city] = (acc[sub.city] || 0) + 1;
+      return acc;
+    }, {}),
+    signupTrend: subscribersData.subscribers
+      .sort((a: MonthlyDigestSubscriber, b: MonthlyDigestSubscriber) => 
+        new Date(a.subscribedAt).getTime() - new Date(b.subscribedAt).getTime()
+      )
+      .reduce((acc: Record<string, number>, sub: MonthlyDigestSubscriber) => {
+        const month = new Date(sub.subscribedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
+        acc[month] = (acc[month] || 0) + 1;
+        return acc;
+      }, {}),
+    recentSignups: subscribersData.subscribers
+      .sort((a: MonthlyDigestSubscriber, b: MonthlyDigestSubscriber) => 
+        new Date(b.subscribedAt).getTime() - new Date(a.subscribedAt).getTime()
+      )
+      .slice(0, 5)
+  } : null;
 
   // Fetch digest preview
   const { data: previewData, isLoading: previewLoading } = useQuery<DigestPreview>({
@@ -134,13 +157,20 @@ export default function MonthlyDigestManagement() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="text-center p-4 bg-teal-50 rounded-lg">
               <Users className="w-8 h-8 mx-auto mb-2 text-teal-600" />
               <div className="text-2xl font-bold">
                 {subscribersData?.totalSubscribers || 0}
               </div>
               <div className="text-sm text-gray-600">Active Subscribers</div>
+            </div>
+            <div className="text-center p-4 bg-purple-50 rounded-lg">
+              <MapPin className="w-8 h-8 mx-auto mb-2 text-purple-600" />
+              <div className="text-2xl font-bold">
+                {subscriberAnalytics ? Object.keys(subscriberAnalytics.cityDistribution).length : 0}
+              </div>
+              <div className="text-sm text-gray-600">Cities Covered</div>
             </div>
             <div className="text-center p-4 bg-blue-50 rounded-lg">
               <Calendar className="w-8 h-8 mx-auto mb-2 text-blue-600" />
@@ -155,6 +185,108 @@ export default function MonthlyDigestManagement() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Subscriber Analytics */}
+      {subscriberAnalytics && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* City Distribution */}
+          <Card data-testid="card-city-distribution">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MapPin className="w-5 h-5" />
+                Subscribers by City
+              </CardTitle>
+              <CardDescription>Geographic distribution of your subscribers</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {Object.entries(subscriberAnalytics.cityDistribution)
+                  .sort(([,a], [,b]) => (b as number) - (a as number))
+                  .map(([city, count]) => {
+                    const percentage = Math.round(((count as number) / subscriberAnalytics.totalSubscribers) * 100);
+                    return (
+                      <div key={city} className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <div className="w-3 h-3 bg-teal-500 rounded-full"></div>
+                          <span className="font-medium">{city}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline">{count} subscribers</Badge>
+                          <span className="text-sm text-gray-500">{percentage}%</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Signup Trend */}
+          <Card data-testid="card-signup-trend">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="w-5 h-5" />
+                Signup Trend
+              </CardTitle>
+              <CardDescription>Monthly subscriber growth</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {Object.entries(subscriberAnalytics.signupTrend)
+                  .reverse()
+                  .map(([month, count]) => (
+                    <div key={month} className="flex items-center justify-between">
+                      <span className="font-medium">{month}</span>
+                      <div className="flex items-center gap-2">
+                        <div 
+                          className="bg-blue-500 h-2 rounded"
+                          style={{ width: `${Math.max((count as number) * 20, 20)}px` }}
+                        ></div>
+                        <Badge variant="outline">{count} new</Badge>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* Recent Signups */}
+      {subscriberAnalytics && subscriberAnalytics.recentSignups.length > 0 && (
+        <Card data-testid="card-recent-signups">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Users className="w-5 h-5" />
+              Recent Signups
+            </CardTitle>
+            <CardDescription>Latest subscribers to join the monthly digest</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {subscriberAnalytics.recentSignups.map((subscriber: MonthlyDigestSubscriber) => (
+                <div key={subscriber.id} className="flex items-center justify-between p-3 border rounded-lg">
+                  <div>
+                    <div className="font-medium">{subscriber.name}</div>
+                    <div className="text-sm text-gray-600">{subscriber.email}</div>
+                  </div>
+                  <div className="text-right">
+                    <Badge variant="outline" className="mb-1">{subscriber.city}</Badge>
+                    <div className="text-xs text-gray-500">
+                      {new Date(subscriber.subscribedAt).toLocaleDateString('en-US', { 
+                        month: 'short', 
+                        day: 'numeric',
+                        hour: 'numeric',
+                        minute: '2-digit'
+                      })}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Send Test Digest */}
       <Card data-testid="card-test-digest">
@@ -315,15 +447,15 @@ export default function MonthlyDigestManagement() {
         </CardContent>
       </Card>
 
-      {/* Subscribers List */}
-      <Card data-testid="card-subscribers-list">
+      {/* All Subscribers List */}
+      <Card data-testid="card-all-subscribers">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="w-5 h-5" />
-            Active Subscribers
+            All Subscribers ({subscribersData?.totalSubscribers || 0})
           </CardTitle>
           <CardDescription>
-            People who will receive the monthly digest
+            Complete list of people who will receive the monthly digest
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -333,18 +465,34 @@ export default function MonthlyDigestManagement() {
             </div>
           ) : subscribersData?.subscribers && subscribersData.subscribers.length > 0 ? (
             <div className="space-y-3">
-              {subscribersData.subscribers.map((subscriber: MonthlyDigestSubscriber) => (
-                <div key={subscriber.id} className="flex items-center justify-between p-3 border rounded-lg">
-                  <div>
+              {subscribersData.subscribers
+                .sort((a: MonthlyDigestSubscriber, b: MonthlyDigestSubscriber) => 
+                  new Date(b.subscribedAt).getTime() - new Date(a.subscribedAt).getTime()
+                )
+                .map((subscriber: MonthlyDigestSubscriber) => (
+                <div key={subscriber.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50">
+                  <div className="flex-1">
                     <div className="font-medium">{subscriber.name}</div>
                     <div className="text-sm text-gray-600">{subscriber.email}</div>
                   </div>
-                  <div className="text-right">
+                  <div className="text-center px-4">
                     <Badge variant="outline" className="mb-1">
                       {subscriber.city}
                     </Badge>
+                  </div>
+                  <div className="text-right text-sm">
+                    <div className="text-gray-900 font-medium">
+                      {new Date(subscriber.subscribedAt).toLocaleDateString('en-US', { 
+                        month: 'short', 
+                        day: 'numeric',
+                        year: 'numeric'
+                      })}
+                    </div>
                     <div className="text-xs text-gray-500">
-                      Subscribed {new Date(subscriber.subscribedAt).toLocaleDateString()}
+                      {new Date(subscriber.subscribedAt).toLocaleDateString('en-US', { 
+                        hour: 'numeric',
+                        minute: '2-digit'
+                      })}
                     </div>
                   </div>
                 </div>
