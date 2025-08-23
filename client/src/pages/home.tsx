@@ -2,6 +2,8 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import SEOHead from "@/components/layout/seo-head";
 import Hero from "@/components/sections/hero";
+import { PageSEO } from "@/components/seo/PageSEO";
+import { WebsiteSchema } from "@/components/seo/StructuredData";
 import FeaturedListings from "@/components/sections/featured-listings";
 import Categories from "@/components/sections/categories";
 import JustOpened from "@/components/sections/just-opened";
@@ -33,8 +35,38 @@ export default function Home() {
     totalCities: formatNumber(platformStats?.totalCities)
   };
   
+  // Enhanced SEO data with real platform stats
+  const homepageJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "NextUpNearMe",
+    "description": "Discover new and upcoming businesses and events in your city. Find restaurants, shops, and local happenings before they launch.",
+    "url": "https://www.nextupnearme.com",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": "https://www.nextupnearme.com/search?q={search_term_string}",
+      "query-input": "required name=search_term_string"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "NextUpNearMe",
+      "url": "https://www.nextupnearme.com"
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white text-num-black relative">
+      <PageSEO 
+        title="NextUpNearMe - Discover What's Opening Near You"
+        description="Discover new and upcoming businesses and events in your city. Find restaurants, shops, and local happenings before they launch with NextUpNearMe."
+        keywords="new businesses, upcoming events, local discovery, restaurant openings, shop openings, city events, business listings, local businesses"
+        jsonLd={homepageJsonLd}
+      />
+      <WebsiteSchema 
+        title="NextUpNearMe"
+        description="Discover new and upcoming businesses and events in your city"
+        url="https://www.nextupnearme.com"
+      />
       <SEOHead seoData={seoData} />
       <Header />
       <Hero />
