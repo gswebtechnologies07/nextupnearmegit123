@@ -983,7 +983,7 @@ export async function sendMonthlyDigestEmail(
   return sendEmail({
     to: subscriberEmail,
     from: 'hello@nextupnearme.com',
-    subject: `What's Coming to ${cityName}`,
+    subject: `What's Coming to ${cityName} ${monthYear}`,
     html,
   });
 }
