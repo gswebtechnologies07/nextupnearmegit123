@@ -3299,16 +3299,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Platform Statistics Management Routes
   app.get('/api/admin/platform-stats', async (req, res) => {
+    // Force no caching to ensure fresh data
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    
     try {
-      const stats = await storage.getPlatformStats();
-      
-      // If no stats exist, create default automatic stats
-      if (!stats) {
-        const automatedStats = await storage.generateAutomatedStats();
-        // Map field names for frontend compatibility
-        const mappedStats = mapStatsForFrontend(automatedStats);
-        return res.json(mappedStats);
-      }
+      // Always generate fresh automated stats instead of using cached data
+      const stats = await storage.generateAutomatedStats();
       
       // If in automatic mode, generate real-time stats
       if (!stats.isManualMode) {
@@ -3354,8 +3352,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Map database fields to expected frontend field names
       totalCities: cityCount,
       featuredBusinesses: featuredCount,
-      // Force correct totalListings from live database count
-      totalListings: 37 // Use live count from our database verification
+      // Use live totalListings from automated stats
+      totalListings: stats.totalListings
     };
   }
 

@@ -359,14 +359,21 @@ export default function BrowseCategories() {
     },
   });
 
-  const filteredCategories = CATEGORIES.filter(category =>
+  // Get categories from API
+  const { data: apiCategories = [] } = useQuery({
+    queryKey: ['/api/categories'],
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0, // Don't cache results
+  });
+
+  const filteredCategories = apiCategories.filter((category: any) =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleSearchSubmit = () => {
     if (searchTerm.trim()) {
       // Check if search term matches a category
-      const matchedCategory = CATEGORIES.find(cat => 
+      const matchedCategory = apiCategories.find((cat: any) => 
         cat.name.toLowerCase() === searchTerm.toLowerCase()
       );
       if (matchedCategory) {
@@ -382,8 +389,8 @@ export default function BrowseCategories() {
         sub.toLowerCase() === searchTerm.toLowerCase()
       );
       if (matchedSubcategory) {
-        const parentCategory = CATEGORIES.find(cat => 
-          cat.subcategories.includes(matchedSubcategory)
+        const parentCategory = apiCategories.find((cat: any) => 
+          cat.subcategories && cat.subcategories.includes(matchedSubcategory)
         );
         if (parentCategory) {
           setSelectedCategory(parentCategory.name);
@@ -488,7 +495,7 @@ export default function BrowseCategories() {
                           <Search size={16} className="text-gray-400" />
                           <span className="text-gray-700">
                             {suggestion}
-                            {CATEGORIES.find(cat => cat.name === suggestion) ? (
+                            {apiCategories.find((cat: any) => cat.name === suggestion) ? (
                               <span className="text-xs text-gray-500 ml-2">Category</span>
                             ) : (
                               <span className="text-xs text-gray-500 ml-2">Subcategory</span>
@@ -510,7 +517,7 @@ export default function BrowseCategories() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="All Categories">All Categories</SelectItem>
-                          {CATEGORIES.map((category) => (
+                          {apiCategories.map((category: any) => (
                             <SelectItem key={category.id} value={category.name}>
                               {category.name}
                             </SelectItem>
@@ -526,7 +533,7 @@ export default function BrowseCategories() {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="All Subcategories">All Subcategories</SelectItem>
-                            {CATEGORIES.find(cat => cat.name === selectedCategory)?.subcategories?.map((subcategory) => (
+                            {apiCategories.find((cat: any) => cat.name === selectedCategory)?.subcategories?.map((subcategory: string) => (
                               <SelectItem key={subcategory} value={subcategory}>
                                 {subcategory}
                               </SelectItem>
@@ -826,7 +833,7 @@ export default function BrowseCategories() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {CATEGORIES.slice(0, 4).map((category, index) => (
+                  {apiCategories.slice(0, 4).map((category: any, index: number) => (
                     <button
                       key={category.id}
                       onClick={() => handleCategoryClick(category.id)}
