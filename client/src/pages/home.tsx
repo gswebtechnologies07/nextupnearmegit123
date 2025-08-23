@@ -57,7 +57,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white text-num-black relative">
       <PageSEO 
-        title="NextUpNearMe - Discover What's Opening Near You"
+        title="NextUpNearMe - Discover What's Coming Near You"
         description="Discover new and upcoming businesses in your city. Find restaurants, shops, and local events before they launch. Featured businesses, real-time updates, local discovery platform."
         keywords="new businesses, upcoming events, local discovery, restaurant openings, shop openings, city events, business listings, local businesses"
         jsonLd={homepageJsonLd}
