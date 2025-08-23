@@ -921,7 +921,7 @@ export async function sendMonthlyDigestEmail(
     <html>
     <head>
       <meta charset="utf-8">
-      <title>What's Opening This Month in ${cityName}</title>
+      <title>What's Coming to ${cityName}</title>
       <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
@@ -935,7 +935,7 @@ export async function sendMonthlyDigestEmail(
     <body>
       <div class="container">
         <div class="header">
-          <h1>What's Opening This Month</h1>
+          <h1>What's Coming to ${cityName}</h1>
           <p>Your ${monthYear} newsletter for ${cityName}</p>
         </div>
         
@@ -983,7 +983,7 @@ export async function sendMonthlyDigestEmail(
   return sendEmail({
     to: subscriberEmail,
     from: 'hello@nextupnearme.com',
-    subject: `What's Opening This Month in ${cityName} - ${monthYear}`,
+    subject: `What's Coming to ${cityName}`,
     html,
   });
 }
