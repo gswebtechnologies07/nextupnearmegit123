@@ -1,0 +1,187 @@
+import { sendEmail } from '../email';
+import type { Business } from '@shared/schema';
+
+interface MonthlyContent {
+  newBusinesses: Business[];
+  featuredBusinesses: Business[];
+  events: Business[];
+  month: string;
+}
+
+export async function sendMonthlyDigestEmail(
+  email: string,
+  name: string,
+  city: string,
+  content: MonthlyContent
+): Promise<boolean> {
+  const subject = `${content.month} Business Digest for ${city} - NextUpNearMe`;
+  
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${subject}</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: Arial, sans-serif; line-height: 1.6; background-color: #f5f5f5;">
+  <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);">
+    
+    <!-- Header -->
+    <div style="background: linear-gradient(135deg, #000000 0%, #333333 100%); color: white; padding: 40px 30px; text-align: center;">
+      <h1 style="margin: 0 0 10px 0; font-size: 32px; font-weight: bold;">📧 ${content.month} Digest</h1>
+      <p style="margin: 0; font-size: 18px; opacity: 0.9;">What's new and upcoming in ${city}</p>
+    </div>
+
+    <!-- Main Content -->
+    <div style="padding: 40px 30px;">
+      <p style="margin: 0 0 20px 0; font-size: 16px; color: #333;">Hi ${name},</p>
+      
+      <p style="margin: 0 0 30px 0; font-size: 16px; color: #333;">
+        Here's your monthly roundup of exciting new businesses and events coming to ${city}. 
+        Discover what's opening soon and never miss the next big thing in your neighborhood!
+      </p>
+
+      ${content.newBusinesses.length > 0 ? `
+      <!-- New Businesses Section -->
+      <div style="margin-bottom: 40px;">
+        <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #00BFA6; padding-bottom: 10px;">
+          🏪 New Businesses Opening Soon
+        </h2>
+        ${content.newBusinesses.slice(0, 5).map(business => `
+          <div style="background-color: #f9f9f9; border-left: 4px solid #00BFA6; padding: 20px; margin-bottom: 15px; border-radius: 4px;">
+            <h3 style="margin: 0 0 8px 0; color: #000000; font-size: 18px;">${business.businessName}</h3>
+            <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
+              📍 ${business.address}, ${business.city}
+            </p>
+            <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
+              📂 ${business.category} • ${business.openingDate === 'Coming Soon' ? 'Opening Soon' : business.openingDate}
+            </p>
+            ${business.description ? `
+              <p style="margin: 8px 0 0 0; color: #555; font-size: 14px; line-height: 1.4;">
+                ${business.description.slice(0, 120)}${business.description.length > 120 ? '...' : ''}
+              </p>
+            ` : ''}
+          </div>
+        `).join('')}
+      </div>
+      ` : ''}
+
+      ${content.featuredBusinesses.length > 0 ? `
+      <!-- Featured Businesses Section -->
+      <div style="margin-bottom: 40px;">
+        <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #00BFA6; padding-bottom: 10px;">
+          ⭐ Featured Businesses
+        </h2>
+        ${content.featuredBusinesses.slice(0, 3).map(business => `
+          <div style="background: linear-gradient(135deg, #00BFA6 0%, #00A693 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px;">
+            <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px;">⭐ ${business.businessName}</h3>
+            <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
+              📍 ${business.address}, ${business.city}
+            </p>
+            <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
+              📂 ${business.category} • ${business.openingDate === 'Coming Soon' ? 'Opening Soon' : business.openingDate}
+            </p>
+          </div>
+        `).join('')}
+      </div>
+      ` : ''}
+
+      ${content.events.length > 0 ? `
+      <!-- Events Section -->
+      <div style="margin-bottom: 40px;">
+        <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #00BFA6; padding-bottom: 10px;">
+          🎉 Upcoming Events
+        </h2>
+        ${content.events.slice(0, 3).map(event => `
+          <div style="background-color: #fff5f5; border: 1px solid #fed7d7; padding: 20px; margin-bottom: 15px; border-radius: 8px;">
+            <h3 style="margin: 0 0 8px 0; color: #000000; font-size: 18px;">🎉 ${event.businessName}</h3>
+            <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
+              📍 ${event.address}, ${event.city}
+            </p>
+            <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
+              📅 ${event.openingDate}
+            </p>
+          </div>
+        `).join('')}
+      </div>
+      ` : ''}
+
+      <!-- CTA Section -->
+      <div style="text-align: center; margin: 40px 0;">
+        <div style="background-color: #f0f8ff; border: 2px solid #00BFA6; padding: 30px; border-radius: 12px;">
+          <h3 style="margin: 0 0 15px 0; color: #000000; font-size: 20px;">Discover More in ${city}</h3>
+          <p style="margin: 0 0 20px 0; color: #555; font-size: 16px;">
+            Visit our website to see all upcoming businesses and events in your area.
+          </p>
+          <a href="https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}" 
+             style="display: inline-block; background-color: #00BFA6; color: white; text-decoration: none; padding: 15px 30px; border-radius: 6px; font-weight: bold; font-size: 16px;">
+            Explore ${city}
+          </a>
+        </div>
+      </div>
+
+      <!-- Footer Info -->
+      <div style="border-top: 1px solid #eee; padding-top: 30px; margin-top: 30px; text-align: center;">
+        <p style="margin: 0 0 15px 0; color: #777; font-size: 14px;">
+          You're receiving this because you signed up for monthly updates for ${city}.
+        </p>
+        <p style="margin: 0 0 15px 0; color: #777; font-size: 14px;">
+          <a href="https://nextupnearme.com/unsubscribe?email=${encodeURIComponent(email)}" style="color: #00BFA6; text-decoration: none;">
+            Unsubscribe
+          </a> • 
+          <a href="https://nextupnearme.com" style="color: #00BFA6; text-decoration: none;">
+            NextUpNearMe.com
+          </a>
+        </p>
+        <p style="margin: 0; color: #999; font-size: 12px;">
+          NextUpNearMe - Discover what's next in your neighborhood
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+  `;
+
+  const textContent = `
+${content.month} Business Digest for ${city}
+
+Hi ${name},
+
+Here's your monthly roundup of new businesses and events in ${city}:
+
+NEW BUSINESSES OPENING SOON:
+${content.newBusinesses.slice(0, 5).map(b => 
+  `• ${b.businessName} (${b.category}) - ${b.address}, ${b.city} - ${b.openingDate}`
+).join('\n')}
+
+${content.featuredBusinesses.length > 0 ? `
+FEATURED BUSINESSES:
+${content.featuredBusinesses.slice(0, 3).map(b => 
+  `⭐ ${b.businessName} (${b.category}) - ${b.address}, ${b.city}`
+).join('\n')}
+` : ''}
+
+${content.events.length > 0 ? `
+UPCOMING EVENTS:
+${content.events.slice(0, 3).map(e => 
+  `🎉 ${e.businessName} - ${e.address}, ${e.city} - ${e.openingDate}`
+).join('\n')}
+` : ''}
+
+Visit https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')} to explore more!
+
+---
+NextUpNearMe - Discover what's next in your neighborhood
+Unsubscribe: https://nextupnearme.com/unsubscribe?email=${encodeURIComponent(email)}
+  `;
+
+  return await sendEmail({
+    to: email,
+    from: 'hello@nextupnearme.com',
+    subject: subject,
+    html: html,
+    text: textContent
+  });
+}

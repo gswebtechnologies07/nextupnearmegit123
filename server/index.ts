@@ -1,6 +1,7 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { monthlyDigestAutomation } from "../monthly-digest-automation.js";
 
 const app = express();
 app.set('trust proxy', 1); // Trust first proxy for rate limiting
@@ -68,5 +69,13 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Start monthly digest automation system
+    try {
+      monthlyDigestAutomation.startAutomation();
+      log('Monthly digest automation system initialized');
+    } catch (error) {
+      console.error('Failed to start monthly digest automation:', error);
+    }
   });
 })();

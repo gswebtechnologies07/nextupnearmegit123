@@ -3,10 +3,20 @@
  * Automatically sends monthly newsletters on the 1st of each month
  */
 
-const { storage } = require('./server/storage');
-const { sendMonthlyDigestEmail } = require('./server/routes');
+import { storage } from './server/storage.js';
+import { sendMonthlyDigestEmail } from './server/email/digest-templates.js';
+import type { Business, MonthlyDigest } from './shared/schema.js';
+
+interface MonthlyContent {
+  newBusinesses: Business[];
+  featuredBusinesses: Business[];
+  events: Business[];
+  month: string;
+}
 
 class MonthlyDigestAutomation {
+  private isRunning: boolean;
+
   constructor() {
     this.isRunning = false;
   }
@@ -21,12 +31,12 @@ class MonthlyDigestAutomation {
   }
 
   // Get all active monthly digest subscribers
-  async getSubscribers() {
+  async getSubscribers(): Promise<MonthlyDigest[]> {
     try {
-      const subscribers = await storage.getMonthlyDigests({
-        isActive: true
-      });
-      return subscribers || [];
+      // Use the existing storage method for getting all monthly digests
+      const allDigests = await storage.getMonthlyDigests();
+      // Filter for active subscribers
+      return (allDigests || []).filter(digest => digest.isActive);
     } catch (error) {
       console.error('Failed to get subscribers:', error);
       return [];
@@ -34,33 +44,38 @@ class MonthlyDigestAutomation {
   }
 
   // Get monthly content for digest
-  async getMonthlyContent(city) {
+  async getMonthlyContent(city: string): Promise<MonthlyContent> {
     try {
-      // Get new businesses opening this month
-      const newBusinesses = await storage.getBusinesses({
-        city: city,
-        status: 'opening_soon',
-        limit: 10
-      });
+      // Get all businesses and filter for the city and relevant categories
+      const allBusinesses = await storage.getBusinesses();
+      const cityBusinesses = (allBusinesses || []).filter(b => 
+        b.city?.toLowerCase().includes(city.toLowerCase()) || 
+        b.state?.toLowerCase().includes(city.toLowerCase())
+      );
 
-      // Get featured businesses
-      const featuredBusinesses = await storage.getBusinesses({
-        city: city,
-        isFeatured: true,
-        limit: 5
-      });
+      // Get new businesses opening soon
+      const newBusinesses = cityBusinesses
+        .filter(b => b.status === 'opening_soon' || b.status === 'approved')
+        .slice(0, 10);
 
-      // Get events this month
-      const events = await storage.getBusinesses({
-        city: city,
-        category: 'events',
-        limit: 5
-      });
+      // Get featured businesses (tier 3)
+      const featuredBusinesses = cityBusinesses
+        .filter(b => b.tier === 'tier3')
+        .slice(0, 5);
+
+      // Get events this month (category includes event-related terms)
+      const events = cityBusinesses
+        .filter(b => b.category && (
+          b.category.toLowerCase().includes('event') ||
+          b.category.toLowerCase().includes('festival') ||
+          b.category.toLowerCase().includes('concert')
+        ))
+        .slice(0, 5);
 
       return {
-        newBusinesses: newBusinesses || [],
-        featuredBusinesses: featuredBusinesses || [],
-        events: events || [],
+        newBusinesses,
+        featuredBusinesses,
+        events,
         month: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
       };
     } catch (error) {
@@ -75,7 +90,7 @@ class MonthlyDigestAutomation {
   }
 
   // Send digest to individual subscriber
-  async sendToSubscriber(subscriber) {
+  async sendToSubscriber(subscriber: MonthlyDigest): Promise<boolean> {
     try {
       const content = await this.getMonthlyContent(subscriber.city);
       
@@ -87,8 +102,6 @@ class MonthlyDigestAutomation {
       );
 
       if (emailSent) {
-        // Update last sent date
-        await storage.updateMonthlyDigestLastSent(subscriber.id);
         console.log(`✅ Monthly digest sent to ${subscriber.email} (${subscriber.city})`);
         return true;
       } else {
@@ -102,7 +115,7 @@ class MonthlyDigestAutomation {
   }
 
   // Main automation function
-  async runMonthlyDigestAutomation() {
+  async runMonthlyDigestAutomation(): Promise<void> {
     if (this.isRunning) {
       console.log('Monthly digest automation already running, skipping...');
       return;
@@ -163,7 +176,7 @@ class MonthlyDigestAutomation {
   }
 
   // Set up automatic scheduling (call this once on server startup)
-  startAutomation() {
+  startAutomation(): void {
     console.log('📅 Monthly digest automation system started');
     
     // Check every hour if it's time to send
@@ -179,7 +192,4 @@ class MonthlyDigestAutomation {
 // Export for use in server
 const monthlyDigestAutomation = new MonthlyDigestAutomation();
 
-module.exports = {
-  monthlyDigestAutomation,
-  MonthlyDigestAutomation
-};
+export { monthlyDigestAutomation, MonthlyDigestAutomation };
