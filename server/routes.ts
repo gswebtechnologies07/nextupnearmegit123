@@ -5,6 +5,7 @@ import { pool } from "./db";
 import { storage } from "./storage";
 import placesRouter from "./routes/places";
 import adminRoutes from "./routes/admin";
+import { registerSearchConsoleRoutes } from "./routes/search-console";
 import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials, pricingConfig } from "@shared/schema";
 
 // Add business context to testimonials without changing the user's story
@@ -104,6 +105,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register Places API routes
   app.use("/api/places", placesRouter);
+  
+  // Register Search Console and SEO routes
+  registerSearchConsoleRoutes(app);
   
   // Platform Statistics Management Routes - MUST BE BEFORE ADMIN ROUTER
   app.put('/api/admin/statistics/:key', async (req, res) => {
