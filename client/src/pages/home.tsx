@@ -59,7 +59,7 @@ export default function Home() {
       <PageSEO 
         title="NextUpNearMe - Discover What's Coming Near You"
         description="Discover new and upcoming businesses in your city. Find restaurants, shops, and local events before they launch. Featured businesses, real-time updates, local discovery platform."
-        keywords="new businesses, upcoming events, local discovery, restaurant openings, shop openings, city events, business listings, local businesses"
+        keywords="new businesses, upcoming events, local discovery, restaurant comings, shop comings, city events, business listings, local businesses"
         jsonLd={homepageJsonLd}
       />
       <WebsiteSchema 

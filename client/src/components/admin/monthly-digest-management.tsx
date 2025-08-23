@@ -405,7 +405,7 @@ export default function MonthlyDigestManagement() {
 
                 {previewData.content.newBusinesses.length > 0 && (
                   <div>
-                    <h4 className="font-medium mb-2">New Businesses Opening Soon:</h4>
+                    <h4 className="font-medium mb-2">New Businesses Coming Soon:</h4>
                     <div className="space-y-2">
                       {previewData.content.newBusinesses.slice(0, 3).map((business, index) => (
                         <div key={index} className="p-3 bg-blue-50 rounded-lg">

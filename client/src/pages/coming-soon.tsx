@@ -160,7 +160,7 @@ export default function ComingSoonPage() {
           <p className="text-xl text-slate-custom mb-8 max-w-3xl mx-auto" data-testid="hero-description">
             {cityName 
               ? `NextUpNearMe isn't available in ${cityName} yet, but we're expanding soon! Be the first to discover new businesses and events when we launch.`
-              : 'NextUpNearMe is expanding to cities nationwide. Be the first to discover new businesses and events opening in your area.'
+              : 'NextUpNearMe is expanding to cities nationwide. Be the first to discover new businesses and events coming to your area.'
             }
           </p>
 
@@ -225,7 +225,7 @@ export default function ComingSoonPage() {
                 Explore Available Cities
               </CardTitle>
               <CardDescription className="text-center">
-                Check out new businesses and events opening in these cities
+                Check out new businesses and events coming to these cities
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -442,7 +442,7 @@ export default function ComingSoonPage() {
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                     <Button
                       onClick={() => {
-                        const message = "Check out NextUpNearMe - discover new businesses and events opening in your area before anyone else! Coming soon to more cities.";
+                        const message = "Check out NextUpNearMe - discover new businesses and events coming to your area before anyone else! Coming soon to more cities.";
                         const url = `mailto:?subject=Check out NextUpNearMe&body=${encodeURIComponent(message + ' https://nextupnearme.com')}`;
                         window.open(url);
                       }}
@@ -455,7 +455,7 @@ export default function ComingSoonPage() {
                     </Button>
                     <Button
                       onClick={() => {
-                        const message = "Check out NextUpNearMe - discover new businesses and events opening in your area before anyone else!";
+                        const message = "Check out NextUpNearMe - discover new businesses and events coming to your area before anyone else!";
                         const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://nextupnearme.com')}&quote=${encodeURIComponent(message)}`;
                         window.open(url, '_blank', 'width=555,height=333');
                       }}
@@ -468,7 +468,7 @@ export default function ComingSoonPage() {
                     </Button>
                     <Button
                       onClick={() => {
-                        const message = "Check out NextUpNearMe - discover new businesses and events opening in your area before anyone else!";
+                        const message = "Check out NextUpNearMe - discover new businesses and events coming to your area before anyone else!";
                         const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(message)}&url=${encodeURIComponent('https://nextupnearme.com')}`;
                         window.open(url, '_blank', 'width=555,height=333');
                       }}
@@ -481,7 +481,7 @@ export default function ComingSoonPage() {
                     </Button>
                     <Button
                       onClick={() => {
-                        const message = "Check out NextUpNearMe - discover new businesses and events opening in your area before anyone else! https://nextupnearme.com";
+                        const message = "Check out NextUpNearMe - discover new businesses and events coming to your area before anyone else! https://nextupnearme.com";
                         const url = `sms:?body=${encodeURIComponent(message)}`;
                         window.open(url);
                       }}
