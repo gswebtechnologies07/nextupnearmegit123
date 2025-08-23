@@ -2905,9 +2905,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Apply the same mapping as we do for platform-stats
       const mappedStats = mapStatsForFrontend(platformStats);
       
-      // Debug: Check why business listings is wrong
-      console.log("Raw totalListings:", platformStats.totalListings, "Type:", typeof platformStats.totalListings);
-      console.log("Mapped totalListings:", mappedStats.totalListings, "Type:", typeof mappedStats.totalListings);
+      // Remove debug logging
       
       // Get page views with Google Analytics integration
       const pageViews = await getPageViewsForAdvertising(mappedStats);
