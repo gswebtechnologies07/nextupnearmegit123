@@ -197,18 +197,18 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
                 <Button 
                   size="sm" 
                   variant="outline"
-                  className="flex items-center text-xs sm:text-sm px-3 py-2"
+                  className="flex items-center text-xs sm:text-sm px-2 py-1 h-8"
                   data-testid={`button-follow-${business.id}`}
                 >
-                  <Heart size={14} />
+                  <Heart size={14} className="text-red-500" />
                 </Button>
                 <Button 
                   size="sm" 
                   variant="outline"
-                  className="flex items-center text-xs sm:text-sm px-3 py-2"
+                  className="flex items-center text-xs sm:text-sm px-2 py-1 h-8"
                   data-testid={`button-notify-${business.id}`}
                 >
-                  <Bell size={14} />
+                  <Bell size={14} className="text-blue-500" />
                 </Button>
               </div>
             </div>
