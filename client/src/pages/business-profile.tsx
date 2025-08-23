@@ -233,11 +233,7 @@ export default function BusinessProfile() {
   // Business profile content starts here
   return (
     <>
-      <SEOHead 
-        title={seoData.title}
-        description={seoData.description}
-        keywords={seoData.keywords}
-      />
+      <SEOHead seoData={seoData} />
       <ScrollToTop />
 
       <div className="min-h-screen bg-gray-50">
