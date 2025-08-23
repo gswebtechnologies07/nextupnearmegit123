@@ -189,7 +189,7 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
             {/* Actions and Stats */}
             <div className="flex items-center justify-between pt-2 border-t border-gray-100">
               <div className="flex items-center text-xs sm:text-sm text-gray-500">
-                <Heart size={14} className="mr-1" />
+                <Heart size={16} className="mr-1 text-red-400 fill-red-400" />
                 <span>{Math.floor(Math.random() * 2000) + 500} following</span>
               </div>
               <div className="flex gap-2">
@@ -197,10 +197,11 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
                 <Button 
                   size="sm" 
                   variant="outline"
-                  className="flex items-center text-xs sm:text-sm px-2 py-1 h-8"
+                  className="flex items-center text-xs sm:text-sm px-3 py-1 h-8 border-red-200 hover:bg-red-50"
                   data-testid={`button-follow-${business.id}`}
                 >
-                  <Heart size={14} className="text-red-500" />
+                  <Heart size={16} className="text-red-500 fill-red-500" />
+                  <span className="ml-1 text-xs">Follow</span>
                 </Button>
                 <Button 
                   size="sm" 
