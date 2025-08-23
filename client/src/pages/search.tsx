@@ -3,6 +3,7 @@ import { useLocation, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, MapPin, Calendar, Filter, Heart } from "lucide-react";
+import { trackBusinessFollow, trackSearch } from "@/lib/analytics";
 import CitySearch from "@/components/ui/city-search";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 
@@ -168,6 +169,7 @@ export default function SearchPage() {
                   size="sm"
                   variant="outline"
                   className="flex-1"
+                  onClick={() => trackBusinessFollow(business.id, business.name)}
                 >
                   <Heart size={14} className="mr-1 text-red-500 fill-red-500" />
                   Follow

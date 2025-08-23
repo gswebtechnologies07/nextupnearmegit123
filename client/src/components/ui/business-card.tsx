@@ -8,6 +8,7 @@ import { Link } from "wouter";
 import { useState } from "react";
 import ShareModal from "@/components/ui/share-modal";
 import GoogleMap, { MapFallback } from "@/components/GoogleMap";
+import { trackBusinessFollow, trackBusinessView } from "@/lib/analytics";
 
 interface BusinessCardProps {
   business: Business;
@@ -30,6 +31,14 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
     e.stopPropagation();
     console.log('Share button clicked for business:', business.name);
     setShareModalOpen(true);
+  };
+
+  const handleFollow = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    trackBusinessFollow(business.id, business.name);
+    console.log('Follow button clicked for business:', business.name);
+    // Here you would typically update the follow state in your backend
   };
 
   return (
@@ -199,6 +208,7 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
                   variant="outline"
                   className="flex items-center text-xs sm:text-sm px-3 py-1 h-8 border-red-200 hover:bg-red-50"
                   data-testid={`button-follow-${business.id}`}
+                  onClick={handleFollow}
                 >
                   <Heart size={16} className="text-red-500 fill-red-500" />
                   <span className="ml-1 text-xs">Follow</span>

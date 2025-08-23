@@ -1,8 +1,15 @@
 import { useEffect } from 'react';
+import { initGA } from '@/lib/analytics';
 
 // Marketing pixels and tracking scripts
 const AnalyticsProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
+    // Initialize Google Analytics 4
+    const gaId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+    if (gaId) {
+      initGA();
+    }
+
     // Google Tag Manager
     const gtmId = import.meta.env.VITE_GTM_ID;
     if (gtmId && typeof window !== 'undefined') {

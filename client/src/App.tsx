@@ -1,5 +1,6 @@
 import { Switch, Route, useLocation } from "wouter";
 import { useEffect } from "react";
+import { useAnalytics } from "@/hooks/useAnalytics";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -45,6 +46,9 @@ import AnalyticsTest from "@/pages/analytics-test";
 
 function Router() {
   const [location] = useLocation();
+  
+  // Track page views for analytics
+  useAnalytics();
 
   // Scroll to top on route change
   useEffect(() => {
