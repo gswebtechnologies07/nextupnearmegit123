@@ -1040,7 +1040,7 @@ export default function CityListings() {
                       onClick={() => setLocation(`/business/${listing.id}`)}
                     >
                       <CardContent className="p-5">
-                        <div className="flex items-start gap-4">
+                        <div className="flex items-start gap-4 mb-4">
                           <div className="text-3xl group-hover:scale-110 transition-transform duration-300">
                             {listing.image}
                           </div>
@@ -1055,6 +1055,55 @@ export default function CityListings() {
                                 {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString() : listing.estimatedTimeframe}
                               </span>
                             </div>
+                          </div>
+                        </div>
+                        
+                        {/* Event Action Buttons */}
+                        <div className="border-t border-gray-100 pt-3 mt-3">
+                          <div className="flex items-center text-xs text-gray-500 mb-3">
+                            <Heart size={12} className="mr-1" />
+                            <span>{Math.floor(Math.random() * 1000) + 200} interested</span>
+                          </div>
+                          <div className="flex gap-2">
+                            {/* Follow button - Only for Tier 2+ */}
+                            {(listing.tier === 'tier2' || listing.tier === 'tier3') && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  // Handle follow action
+                                }}
+                                className="px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300"
+                                data-testid={`button-follow-${listing.id}`}
+                              >
+                                <Heart size={14} />
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleNotifyMe(listing.id);
+                              }}
+                              className="px-2 rounded-xl"
+                              data-testid={`button-notify-${listing.id}`}
+                            >
+                              <Bell size={14} className="text-gray-600" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShare(listing);
+                              }}
+                              className="px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300"
+                              data-testid={`button-share-${listing.id}`}
+                            >
+                              <Share2 size={14} />
+                            </Button>
                           </div>
                         </div>
                       </CardContent>
