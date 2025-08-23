@@ -20,7 +20,7 @@ async function exportProductionData() {
     const businesses = await sql`
       SELECT * FROM businesses 
       WHERE city IN ('Atlanta', 'Decatur') 
-      ORDER BY created_at DESC
+      ORDER BY submitted_at DESC
     `;
 
     // Export cities (only real cities with data)
@@ -31,7 +31,7 @@ async function exportProductionData() {
     `;
 
     // Export other essential data
-    const testimonials = await sql`SELECT * FROM testimonials ORDER BY created_at DESC`;
+    const testimonials = await sql`SELECT * FROM testimonials ORDER BY id`;
     const staticContent = await sql`SELECT * FROM static_content`;
     const platformStats = await sql`SELECT * FROM platform_stats`;
     const aboutPageStats = await sql`SELECT * FROM about_page_stats`;
