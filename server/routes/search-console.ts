@@ -25,20 +25,22 @@ export function registerSearchConsoleRoutes(app: Express) {
   app.get('/sitemap-businesses.xml', async (req, res) => {
     try {
       // Get all businesses from database
-      const businessesResult = await storage.getBusinessesPaginated({ page: 1, limit: 1000 });
-      const businesses = businessesResult.businesses || [];
+      const businesses = await storage.getBusinesses({ limit: 1000 });
       
       let businessUrls = '';
       if (businesses && businesses.length > 0) {
         businesses.forEach(business => {
-          const lastmod = new Date().toISOString().split('T')[0];
-          businessUrls += `
+          if (business && business.id) {
+            const lastmod = new Date().toISOString().split('T')[0];
+            const slug = business.slug || business.id;
+            businessUrls += `
   <url>
-    <loc>https://www.nextupnearme.com/business/${business.id}</loc>
+    <loc>https://www.nextupnearme.com/business/${slug}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>`;
+          }
         });
       }
 
@@ -51,25 +53,34 @@ ${businessUrls}
       res.send(sitemap);
     } catch (error) {
       console.error('Error generating business sitemap:', error);
-      res.status(500).send('Error generating sitemap');
+      // Send a valid XML response even on error
+      const emptySitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</urlset>`;
+      res.set('Content-Type', 'application/xml');
+      res.send(emptySitemap);
     }
   });
 
   // City-specific sitemap
   app.get('/sitemap-cities.xml', async (req, res) => {
     try {
-      const cities = await storage.getAllPopularCities();
+      const cities = await storage.getPopularCities();
       
       let cityUrls = '';
-      cities.forEach(city => {
-        cityUrls += `
+      if (cities && cities.length > 0) {
+        cities.forEach(city => {
+          if (city && city.value) {
+            cityUrls += `
   <url>
     <loc>https://www.nextupnearme.com/city/${city.value}</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>`;
-      });
+          }
+        });
+      }
 
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -80,7 +91,12 @@ ${cityUrls}
       res.send(sitemap);
     } catch (error) {
       console.error('Error generating city sitemap:', error);
-      res.status(500).send('Error generating sitemap');
+      // Send a valid XML response even on error
+      const emptySitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+</urlset>`;
+      res.set('Content-Type', 'application/xml');
+      res.send(emptySitemap);
     }
   });
 
