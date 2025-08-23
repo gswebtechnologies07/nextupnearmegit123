@@ -95,6 +95,17 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // GLOBAL ANTI-CACHING MIDDLEWARE FOR ALL API ROUTES
+  // This prevents cached data from being served to users
+  app.use('/api/*', (req, res, next) => {
+    // Force no caching on all API endpoints to prevent stale data issues
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    res.set('ETag', 'false');
+    next();
+  });
+
   // Apply analytics middleware to inject tracking IDs
   app.use(injectAnalyticsIds);
   
@@ -385,6 +396,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Public Categories API with live counts - CRITICAL: Must be early to avoid Vite middleware conflicts
   app.get('/api/categories', async (req, res) => {
+    // Force no caching for categories
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
     res.setHeader('Content-Type', 'application/json');
     
     try {

@@ -170,9 +170,13 @@ export default function BrowseCategories() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const { toast } = useToast();
 
-  // Fetch categories with live counts from API
+  // Fetch categories with live counts from API (anti-caching enabled)
   const { data: apiCategories = [], isLoading: categoriesLoading } = useQuery<Category[]>({
-    queryKey: ['/api/categories']
+    queryKey: ['/api/categories'],
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 30000, // Cache for 30 seconds only
+    refetchOnMount: true, // Always refetch when component mounts
+    refetchOnWindowFocus: true // Refetch when window gains focus
   });
 
   // Combine API categories with static category details
@@ -359,21 +363,16 @@ export default function BrowseCategories() {
     },
   });
 
-  // Get categories from API
-  const { data: apiCategories = [] } = useQuery({
-    queryKey: ['/api/categories'],
-    staleTime: 0, // Always fetch fresh data
-    gcTime: 0, // Don't cache results
-  });
+  // Remove duplicate category fetch - using the one above
 
-  const filteredCategories = apiCategories.filter((category: any) =>
+  const filteredCategories = categories.filter((category: any) =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleSearchSubmit = () => {
     if (searchTerm.trim()) {
       // Check if search term matches a category
-      const matchedCategory = apiCategories.find((cat: any) => 
+      const matchedCategory = categories.find((cat: any) => 
         cat.name.toLowerCase() === searchTerm.toLowerCase()
       );
       if (matchedCategory) {
@@ -389,7 +388,7 @@ export default function BrowseCategories() {
         sub.toLowerCase() === searchTerm.toLowerCase()
       );
       if (matchedSubcategory) {
-        const parentCategory = apiCategories.find((cat: any) => 
+        const parentCategory = categories.find((cat: any) => 
           cat.subcategories && cat.subcategories.includes(matchedSubcategory)
         );
         if (parentCategory) {
@@ -495,7 +494,7 @@ export default function BrowseCategories() {
                           <Search size={16} className="text-gray-400" />
                           <span className="text-gray-700">
                             {suggestion}
-                            {apiCategories.find((cat: any) => cat.name === suggestion) ? (
+                            {categories.find((cat: any) => cat.name === suggestion) ? (
                               <span className="text-xs text-gray-500 ml-2">Category</span>
                             ) : (
                               <span className="text-xs text-gray-500 ml-2">Subcategory</span>
@@ -517,7 +516,7 @@ export default function BrowseCategories() {
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="All Categories">All Categories</SelectItem>
-                          {apiCategories.map((category: any) => (
+                          {categories.map((category: any) => (
                             <SelectItem key={category.id} value={category.name}>
                               {category.name}
                             </SelectItem>
@@ -533,7 +532,7 @@ export default function BrowseCategories() {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="All Subcategories">All Subcategories</SelectItem>
-                            {apiCategories.find((cat: any) => cat.name === selectedCategory)?.subcategories?.map((subcategory: string) => (
+                            {categories.find((cat: any) => cat.name === selectedCategory)?.subcategories?.map((subcategory: string) => (
                               <SelectItem key={subcategory} value={subcategory}>
                                 {subcategory}
                               </SelectItem>
@@ -833,7 +832,7 @@ export default function BrowseCategories() {
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {apiCategories.slice(0, 4).map((category: any, index: number) => (
+                  {categories.slice(0, 4).map((category: any, index: number) => (
                     <button
                       key={category.id}
                       onClick={() => handleCategoryClick(category.id)}
