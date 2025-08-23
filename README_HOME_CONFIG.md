@@ -92,7 +92,7 @@ You can now update all the text that appears on the home page sections.
 - `title` - Main hero headline
 - `subtitle` - Hero description text  
 - `searchPlaceholder` - City search input placeholder
-- `weeklyDigestButton` - Newsletter signup button
+- `monthlyDigestButton` - Newsletter signup button
 - `learnMoreButton` - Learn more button
 
 **Categories Section:**
