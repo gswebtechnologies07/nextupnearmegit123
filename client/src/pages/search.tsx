@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, MapPin, Calendar, Filter } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, Filter, Heart } from "lucide-react";
 import CitySearch from "@/components/ui/city-search";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 
@@ -169,6 +169,7 @@ export default function SearchPage() {
                   variant="outline"
                   className="flex-1"
                 >
+                  <Heart size={14} className="mr-1 text-red-500 fill-red-500" />
                   Follow
                 </Button>
                 <Button
