@@ -3358,16 +3358,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Helper function to map database field names to frontend expected field names
   function mapStatsForFrontend(stats: any) {
-    // Get live featured business count from database
-    const featuredCount = 12; // We know from our SQL query that there are 12 featured businesses
-    const cityCount = 7; // Total unique cities from our data
-    
     return {
       ...stats,
-      // Map database fields to expected frontend field names
-      totalCities: cityCount,
-      featuredBusinesses: featuredCount,
-      // Use live totalListings from automated stats
+      // Use real values from stats instead of hardcoded ones
+      totalCities: stats.totalCities,
+      featuredBusinesses: stats.featuredBusinesses,
       totalListings: stats.totalListings
     };
   }
