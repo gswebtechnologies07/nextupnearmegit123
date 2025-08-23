@@ -99,7 +99,7 @@ export default function Home() {
                   <span className="block text-xs text-gray-500 mt-2 not-italic">(US Census Bureau)</span>
                 </p>
                 <h3 className="text-xl sm:text-2xl font-bold text-num-black mb-3">
-                  Stay ahead of the openings in your city
+                  Stay ahead of what's coming in your city
                 </h3>
                 <p className="text-base sm:text-lg text-num-medium-gray mb-6">
                   Search your city today — it's always free
