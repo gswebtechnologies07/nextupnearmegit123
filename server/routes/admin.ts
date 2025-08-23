@@ -2275,4 +2275,141 @@ router.post('/send-test-newsletter', async (req, res) => {
   }
 });
 
+// Manual Monthly Digest Test - Send test digest to admin
+router.post('/test-monthly-digest', requireAdminAuth, async (req, res) => {
+  try {
+    const { email, city } = req.body;
+    
+    if (!email || !city) {
+      return res.status(400).json({ 
+        error: 'Email and city are required',
+        required: ['email', 'city']
+      });
+    }
+
+    // Import the automation system
+    const { monthlyDigestAutomation } = await import('../../monthly-digest-automation.js');
+    
+    // Get content for the specified city
+    const content = await monthlyDigestAutomation.getMonthlyContent(city);
+    
+    // Import the email template function
+    const { sendMonthlyDigestEmail } = await import('../email/digest-templates.js');
+    
+    // Send test digest
+    const emailSent = await sendMonthlyDigestEmail(
+      email,
+      'Admin Test User',
+      city,
+      content
+    );
+
+    if (emailSent) {
+      res.json({ 
+        success: true,
+        message: `Test monthly digest sent to ${email} for ${city}`,
+        content: {
+          newBusinesses: content.newBusinesses.length,
+          featuredBusinesses: content.featuredBusinesses.length,
+          events: content.events.length,
+          month: content.month
+        }
+      });
+    } else {
+      res.status(500).json({ 
+        success: false,
+        error: 'Failed to send test digest - check email configuration' 
+      });
+    }
+    
+  } catch (error) {
+    console.error('Error sending test monthly digest:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to send test digest',
+      details: error.message 
+    });
+  }
+});
+
+// Get Monthly Digest Content Preview (without sending email)
+router.get('/monthly-digest-preview/:city', requireAdminAuth, async (req, res) => {
+  try {
+    const { city } = req.params;
+    
+    // Import the automation system
+    const { monthlyDigestAutomation } = await import('../../monthly-digest-automation.js');
+    
+    // Get content for the specified city
+    const content = await monthlyDigestAutomation.getMonthlyContent(city);
+    
+    res.json({
+      success: true,
+      city: city,
+      month: content.month,
+      content: {
+        newBusinesses: content.newBusinesses.map(b => ({
+          name: b.businessName,
+          category: b.category,
+          address: b.address,
+          openingDate: b.openingDate,
+          description: b.description?.slice(0, 120) || null
+        })),
+        featuredBusinesses: content.featuredBusinesses.map(b => ({
+          name: b.businessName,
+          category: b.category,
+          address: b.address,
+          tier: b.tier
+        })),
+        events: content.events.map(e => ({
+          name: e.businessName,
+          category: e.category,
+          address: e.address,
+          date: e.openingDate,
+          description: e.description?.slice(0, 100) || null
+        }))
+      },
+      summary: {
+        totalNewBusinesses: content.newBusinesses.length,
+        totalFeaturedBusinesses: content.featuredBusinesses.length,
+        totalEvents: content.events.length
+      }
+    });
+    
+  } catch (error) {
+    console.error('Error getting monthly digest preview:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to get digest preview',
+      details: error.message 
+    });
+  }
+});
+
+// Get all active monthly digest subscribers
+router.get('/monthly-digest-subscribers', requireAdminAuth, async (req, res) => {
+  try {
+    const subscribers = await storage.getMonthlyDigests();
+    const activeSubscribers = (subscribers || []).filter(s => s.isActive);
+    
+    res.json({
+      success: true,
+      totalSubscribers: activeSubscribers.length,
+      subscribers: activeSubscribers.map(s => ({
+        id: s.id,
+        name: s.name,
+        email: s.email,
+        city: s.city,
+        subscribedAt: s.createdAt
+      }))
+    });
+  } catch (error) {
+    console.error('Error getting monthly digest subscribers:', error);
+    res.status(500).json({ 
+      success: false,
+      error: 'Failed to get subscribers' 
+    });
+  }
+});
+
 export default router;
