@@ -1,7 +1,16 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
-import { HOME_PAGE_CATEGORIES, HOME_PAGE_COPY, validateHomeConfig } from "@shared/home-config";
+import { useQuery } from "@tanstack/react-query";
+import { HOME_PAGE_COPY, validateHomeConfig } from "@shared/home-config";
+
+interface Category {
+  id: string;
+  name: string;
+  icon: string;
+  count: number;
+  color: string;
+}
 
 export default function Categories() {
   const [, setLocation] = useLocation();
@@ -10,6 +19,11 @@ export default function Categories() {
   if (process.env.NODE_ENV === 'development') {
     validateHomeConfig();
   }
+
+  // Fetch categories with live counts from API
+  const { data: categories = [], isLoading } = useQuery<Category[]>({
+    queryKey: ['/api/categories']
+  });
 
   const handleCategoryClick = (categoryId: string) => {
     setLocation(`/categories?category=${categoryId}`);
@@ -27,28 +41,36 @@ export default function Categories() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          {HOME_PAGE_CATEGORIES.slice(0, 4).map((category) => (
-            <button
-              key={category.id}
-              onClick={() => handleCategoryClick(category.id)}
-              className={`${category.color} rounded-2xl p-4 sm:p-6 text-center hover:shadow-md transition-all group border border-gray-100`}
-              data-testid={`category-${category.id}`}
-            >
-              <div className="text-2xl sm:text-3xl lg:text-4xl mb-2 sm:mb-4">{category.icon}</div>
-              <h3 className="text-sm sm:text-base lg:text-lg font-bold text-num-black mb-1 sm:mb-2 group-hover:text-num-teal transition-colors leading-tight">
-                {category.name}
-              </h3>
-              <p className="text-num-medium-gray text-xs sm:text-sm mb-2 sm:mb-3">
-                {category.count} upcoming
-              </p>
-              <div className="flex items-center justify-center text-num-teal text-xs sm:text-sm font-medium">
-                <span>Explore</span>
-                <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </button>
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="bg-gray-100 animate-pulse rounded-2xl p-4 sm:p-6 h-32"></div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {categories.slice(0, 4).map((category) => (
+              <button
+                key={category.id}
+                onClick={() => handleCategoryClick(category.id)}
+                className={`${category.color} rounded-2xl p-4 sm:p-6 text-center hover:shadow-md transition-all group border border-gray-100`}
+                data-testid={`category-${category.id}`}
+              >
+                <div className="text-2xl sm:text-3xl lg:text-4xl mb-2 sm:mb-4">{category.icon}</div>
+                <h3 className="text-sm sm:text-base lg:text-lg font-bold text-num-black mb-1 sm:mb-2 group-hover:text-num-teal transition-colors leading-tight">
+                  {category.name}
+                </h3>
+                <p className="text-num-medium-gray text-xs sm:text-sm mb-2 sm:mb-3">
+                  {category.count} upcoming
+                </p>
+                <div className="flex items-center justify-center text-num-teal text-xs sm:text-sm font-medium">
+                  <span>Explore</span>
+                  <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* View All Categories */}
         <div className="text-center mt-12">

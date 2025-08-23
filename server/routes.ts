@@ -383,13 +383,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Public Categories API - CRITICAL: Must be early to avoid Vite middleware conflicts
+  // Public Categories API with live counts - CRITICAL: Must be early to avoid Vite middleware conflicts
   app.get('/api/categories', async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     
     try {
-      // Use existing pool from db.ts - same as other working endpoints
-      const { rows: categories } = await pool.query('SELECT * FROM categories WHERE is_active = true ORDER BY category ASC, subcategory ASC');
+      const businesses = await storage.getAllBusinesses();
+      const events = await storage.getAllEvents();
+      
+      // Define category mapping for both businesses and events
+      const categoryMap: Record<string, string[]> = {
+        'food-drink': ['Restaurant', 'Food & Beverage', 'Bar', 'Cafe', 'Catering', 'Food Truck', 'Bakery', 'Brewery', 'Deli', 'Pizza'],
+        'retail': ['Retail', 'Shopping', 'Store', 'Boutique', 'Market', 'Mall', 'Shop', 'Clothing', 'Fashion', 'Electronics'],
+        'services': ['Services', 'Personal Care', 'Professional Services', 'Cleaning', 'Repair', 'Salon', 'Beauty', 'Hair', 'Nail'],
+        'fitness': ['Fitness', 'Gym', 'Wellness', 'Health', 'Spa', 'Yoga', 'Sports', 'Training', 'Studio', 'Dance'],
+        'entertainment': ['Entertainment', 'Theater', 'Music', 'Arts', 'Recreation', 'Gaming', 'Cinema', 'Event', 'Movie'],
+        'automotive': ['Automotive', 'Car', 'Auto', 'Vehicle', 'Repair Shop', 'Dealership', 'Gas Station'],
+        'health': ['Healthcare', 'Medical', 'Dental', 'Clinic', 'Hospital', 'Pharmacy', 'Doctor', 'Therapy'],
+        'professional': ['Professional Services', 'Office', 'Legal', 'Financial', 'Consulting', 'Real Estate', 'Insurance']
+      };
+      
+      // Count businesses and events by category
+      const categoryCounts: Record<string, number> = {};
+      
+      // Initialize counts
+      Object.keys(categoryMap).forEach(key => {
+        categoryCounts[key] = 0;
+      });
+      
+      // Count businesses (approved, featured, coming_soon, recently_opened)
+      businesses.filter((b: any) => 
+        ['approved', 'featured', 'coming_soon', 'recently_opened'].includes(b.status)
+      ).forEach((business: any) => {
+        const category = business.category?.toLowerCase() || '';
+        
+        for (const [key, keywords] of Object.entries(categoryMap)) {
+          if (keywords.some(keyword => category.includes(keyword.toLowerCase()))) {
+            categoryCounts[key]++;
+            break;
+          }
+        }
+      });
+      
+      // Count events (approved, featured, coming_soon)
+      events.filter((e: any) => 
+        ['approved', 'featured', 'coming_soon'].includes(e.status)
+      ).forEach((event: any) => {
+        const category = event.category?.toLowerCase() || '';
+        
+        for (const [key, keywords] of Object.entries(categoryMap)) {
+          if (keywords.some(keyword => category.includes(keyword.toLowerCase()))) {
+            categoryCounts[key]++;
+            break;
+          }
+        }
+      });
+      
+      // Build category response with live counts
+      const categories = [
+        { id: 'food-drink', name: 'Food & Drink', icon: '🍕', count: categoryCounts['food-drink'], color: 'bg-red-50 hover:bg-red-100' },
+        { id: 'retail', name: 'Retail & Shopping', icon: '🛍️', count: categoryCounts['retail'], color: 'bg-purple-50 hover:bg-purple-100' },
+        { id: 'services', name: 'Services', icon: '✂️', count: categoryCounts['services'], color: 'bg-blue-50 hover:bg-blue-100' },
+        { id: 'fitness', name: 'Fitness & Wellness', icon: '💪', count: categoryCounts['fitness'], color: 'bg-green-50 hover:bg-green-100' },
+        { id: 'entertainment', name: 'Entertainment', icon: '🎬', count: categoryCounts['entertainment'], color: 'bg-yellow-50 hover:bg-yellow-100' },
+        { id: 'automotive', name: 'Automotive', icon: '🚗', count: categoryCounts['automotive'], color: 'bg-gray-50 hover:bg-gray-100' },
+        { id: 'health', name: 'Healthcare', icon: '🏥', count: categoryCounts['health'], color: 'bg-teal-50 hover:bg-teal-100' },
+        { id: 'professional', name: 'Professional Services', icon: '💼', count: categoryCounts['professional'], color: 'bg-indigo-50 hover:bg-indigo-100' }
+      ];
+      
       res.json(categories);
     } catch (error) {
       console.error('Failed to fetch categories:', error);

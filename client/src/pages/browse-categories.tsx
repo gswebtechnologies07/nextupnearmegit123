@@ -36,80 +36,57 @@ interface Listing {
   type: "business" | "event";
 }
 
-const CATEGORIES = [
-  { 
-    id: 'food-drink', 
-    name: 'Food & Drink', 
-    icon: '🍕', 
-    count: 245, 
-    color: 'bg-gradient-to-br from-orange-50 to-red-50',
+interface Category {
+  id: string;
+  name: string;
+  icon: string;
+  count: number;
+  color: string;
+}
+
+// Static category details for descriptions and subcategories
+const CATEGORY_DETAILS: Record<string, { description: string; subcategories: string[]; gradientColor: string; }> = {
+  'food-drink': {
     description: 'Restaurants, cafes, bars, and food trucks',
-    subcategories: ['Coffee Store', 'Restaurant', 'Bar & Lounge', 'Food Truck', 'Bakery', 'Fast Casual', 'Fine Dining']
+    subcategories: ['Coffee Store', 'Restaurant', 'Bar & Lounge', 'Food Truck', 'Bakery', 'Fast Casual', 'Fine Dining'],
+    gradientColor: 'bg-gradient-to-br from-orange-50 to-red-50'
   },
-  { 
-    id: 'retail', 
-    name: 'Retail & Stores', 
-    icon: '🛍️', 
-    count: 189, 
-    color: 'bg-gradient-to-br from-pink-50 to-purple-50',
+  'retail': {
     description: 'Stores, boutiques, and shopping centers',
-    subcategories: ['Clothing Store', 'Electronics', 'Home & Garden', 'Bookstore', 'Jewelry', 'Specialty Store', 'Department Store']
+    subcategories: ['Clothing Store', 'Electronics', 'Home & Garden', 'Bookstore', 'Jewelry', 'Specialty Store', 'Department Store'],
+    gradientColor: 'bg-gradient-to-br from-pink-50 to-purple-50'
   },
-  { 
-    id: 'fitness', 
-    name: 'Fitness & Wellness', 
-    icon: '💪', 
-    count: 98, 
-    color: 'bg-gradient-to-br from-green-50 to-emerald-50',
+  'fitness': {
     description: 'Gyms, spas, yoga studios, and wellness centers',
-    subcategories: ['Gym', 'Yoga Studio', 'Spa', 'Martial Arts', 'Dance Studio', 'Pilates', 'Wellness Center']
+    subcategories: ['Gym', 'Yoga Studio', 'Spa', 'Martial Arts', 'Dance Studio', 'Pilates', 'Wellness Center'],
+    gradientColor: 'bg-gradient-to-br from-green-50 to-emerald-50'
   },
-  { 
-    id: 'entertainment', 
-    name: 'Entertainment', 
-    icon: '🎬', 
-    count: 76, 
-    color: 'bg-gradient-to-br from-blue-50 to-indigo-50',
+  'entertainment': {
     description: 'Movie theaters, clubs, bars, and venues',
-    subcategories: ['Movie Theater', 'Live Music Venue', 'Comedy Club', 'Gaming Center', 'Bowling Alley', 'Arcade', 'Event Venue']
+    subcategories: ['Movie Theater', 'Live Music Venue', 'Comedy Club', 'Gaming Center', 'Bowling Alley', 'Arcade', 'Event Venue'],
+    gradientColor: 'bg-gradient-to-br from-blue-50 to-indigo-50'
   },
-  { 
-    id: 'services', 
-    name: 'Services', 
-    icon: '✂️', 
-    count: 134, 
-    color: 'bg-gradient-to-br from-yellow-50 to-orange-50',
+  'services': {
     description: 'Salons, repair shops, and professional services',
-    subcategories: ['Hair Salon', 'Barber Shop', 'Nail Salon', 'Repair Shop', 'Cleaning Service', 'Pet Grooming', 'Laundry Service']
+    subcategories: ['Hair Salon', 'Barber Shop', 'Nail Salon', 'Repair Shop', 'Cleaning Service', 'Pet Grooming', 'Laundry Service'],
+    gradientColor: 'bg-gradient-to-br from-yellow-50 to-orange-50'
   },
-  { 
-    id: 'health', 
-    name: 'Healthcare', 
-    icon: '🏥', 
-    count: 67, 
-    color: 'bg-gradient-to-br from-teal-50 to-cyan-50',
+  'health': {
     description: 'Clinics, dental offices, and medical centers',
-    subcategories: ['Dental Office', 'Medical Clinic', 'Pharmacy', 'Urgent Care', 'Veterinary Clinic', 'Eye Care', 'Physical Therapy']
+    subcategories: ['Dental Office', 'Medical Clinic', 'Pharmacy', 'Urgent Care', 'Veterinary Clinic', 'Eye Care', 'Physical Therapy'],
+    gradientColor: 'bg-gradient-to-br from-teal-50 to-cyan-50'
   },
-  { 
-    id: 'automotive', 
-    name: 'Automotive', 
-    icon: '🚗', 
-    count: 45, 
-    color: 'bg-gradient-to-br from-gray-50 to-slate-50',
+  'automotive': {
     description: 'Car dealerships, repair shops, and services',
-    subcategories: ['Auto Repair', 'Car Dealership', 'Car Wash', 'Auto Parts', 'Gas Station', 'Tire Shop', 'Oil Change']
+    subcategories: ['Auto Repair', 'Car Dealership', 'Car Wash', 'Auto Parts', 'Gas Station', 'Tire Shop', 'Oil Change'],
+    gradientColor: 'bg-gradient-to-br from-gray-50 to-slate-50'
   },
-  { 
-    id: 'professional', 
-    name: 'Professional Services', 
-    icon: '💼', 
-    count: 112, 
-    color: 'bg-gradient-to-br from-violet-50 to-purple-50',
+  'professional': {
     description: 'Law firms, consultancies, and business services',
-    subcategories: ['Law Firm', 'Accounting', 'Real Estate', 'Insurance', 'Consulting', 'Marketing Agency', 'Financial Services']
-  },
-];
+    subcategories: ['Law Firm', 'Accounting', 'Real Estate', 'Insurance', 'Consulting', 'Marketing Agency', 'Financial Services'],
+    gradientColor: 'bg-gradient-to-br from-violet-50 to-purple-50'
+  }
+};
 
 const MOCK_LISTINGS: Listing[] = [
   {
@@ -193,8 +170,21 @@ export default function BrowseCategories() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const { toast } = useToast();
 
+  // Fetch categories with live counts from API
+  const { data: apiCategories = [], isLoading: categoriesLoading } = useQuery<Category[]>({
+    queryKey: ['/api/categories']
+  });
+
+  // Combine API categories with static category details
+  const categories = apiCategories.map(cat => ({
+    ...cat,
+    description: CATEGORY_DETAILS[cat.id]?.description || '',
+    subcategories: CATEGORY_DETAILS[cat.id]?.subcategories || [],
+    gradientColor: CATEGORY_DETAILS[cat.id]?.gradientColor || 'bg-gradient-to-br from-gray-50 to-slate-50'
+  }));
+
   // Get all subcategories for autocomplete
-  const allSubcategories = CATEGORIES.flatMap(category => category.subcategories);
+  const allSubcategories = categories.flatMap(category => category.subcategories);
   const uniqueSubcategories = Array.from(new Set(allSubcategories));
 
   // Update suggestions based on search term
@@ -229,11 +219,13 @@ export default function BrowseCategories() {
 
   // Get URL parameters for selected category
   useEffect(() => {
+    if (!categories.length) return;
+    
     // First check for path parameter (e.g., /categories/food-drink)
     const pathMatch = location.match(/^\/categories\/(.+)$/);
     if (pathMatch) {
       const categorySlug = pathMatch[1];
-      const category = CATEGORIES.find(cat => cat.id === categorySlug);
+      const category = categories.find(cat => cat.id === categorySlug);
       if (category) {
         setSelectedCategory(category.name);
         setSelectedSubcategory("All Subcategories");
@@ -245,16 +237,16 @@ export default function BrowseCategories() {
     const urlParams = new URLSearchParams(window.location.search);
     const categoryParam = urlParams.get('category');
     if (categoryParam) {
-      const category = CATEGORIES.find(cat => cat.id === categoryParam);
+      const category = categories.find(cat => cat.id === categoryParam);
       if (category) {
         setSelectedCategory(category.name);
         setSelectedSubcategory("All Subcategories");
       }
     }
-  }, [location]);
+  }, [location, categories]);
 
   const handleCategoryClick = (categoryId: string) => {
-    const category = CATEGORIES.find(cat => cat.id === categoryId);
+    const category = categories.find(cat => cat.id === categoryId);
     if (category) {
       setSelectedCategory(category.name);
       setSelectedSubcategory("All Subcategories"); // Reset subcategory when category changes
@@ -263,14 +255,14 @@ export default function BrowseCategories() {
 
   const handleSuggestionClick = (suggestion: string) => {
     // Check if it's a category or subcategory
-    const isCategory = CATEGORIES.find(cat => cat.name === suggestion);
+    const isCategory = categories.find(cat => cat.name === suggestion);
     
     if (isCategory) {
       setSelectedCategory(suggestion);
       setSelectedSubcategory("All Subcategories");
     } else {
       // It's a subcategory - find which category it belongs to
-      const parentCategory = CATEGORIES.find(cat => 
+      const parentCategory = categories.find(cat => 
         cat.subcategories.includes(suggestion)
       );
       if (parentCategory) {
