@@ -277,6 +277,10 @@ export default function AdminDashboard() {
               <Database className="w-4 h-4 mr-2" />
               About Stats
             </TabsTrigger>
+            <TabsTrigger value="bing" data-testid="tab-bing">
+              <Settings className="w-4 h-4 mr-2" />
+              Bing Setup
+            </TabsTrigger>
             <TabsTrigger value="settings" data-testid="tab-settings">
               <Settings className="w-4 h-4 mr-2" />
               Settings
@@ -986,6 +990,21 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <AboutPageStats />
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* Bing Webmaster Tools Setup Tab */}
+          <TabsContent value="bing" className="mt-8">
+            <div className="space-y-6">
+              <Card data-testid="card-bing-setup">
+                <CardHeader>
+                  <CardTitle>Bing Webmaster Tools Integration</CardTitle>
+                  <CardDescription>Set up Bing search engine integration and URL submission</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <BingSetup />
                 </CardContent>
               </Card>
             </div>
