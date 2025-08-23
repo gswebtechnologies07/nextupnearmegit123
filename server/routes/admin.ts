@@ -28,8 +28,8 @@ const ADMIN_CREDENTIALS = {
 };
 
 const ADMIN_EMAILS = {
-  admin: 'openingnearme@gmail.com',
-  nextupnearme: 'openingnearme@gmail.com'
+  admin: 'support@nextupnearme.com',
+  nextupnearme: 'support@nextupnearme.com'
 };
 
 // Admin login endpoint

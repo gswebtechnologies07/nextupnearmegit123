@@ -56,8 +56,8 @@ export default function EmailSettingsManagement() {
   const form = useForm<EmailSettingsForm>({
     resolver: zodResolver(emailSettingsSchema),
     defaultValues: {
-      fromEmail: 'openingnearme@gmail.com',
-      inboundEmail: 'openingnearme@gmail.com',
+      fromEmail: 'support@nextupnearme.com',
+      inboundEmail: 'contact@nextupnearme.com',
     },
   });
 
@@ -186,7 +186,7 @@ export default function EmailSettingsManagement() {
                 id="supportEmail"
                 {...form.register('supportEmail')}
                 disabled={!isEditing}
-                placeholder="openingnearme@gmail.com"
+                placeholder="support@nextupnearme.com"
                 data-testid="input-support-email"
               />
               {form.formState.errors.supportEmail && (
@@ -264,7 +264,7 @@ export default function EmailSettingsManagement() {
                 id="fromEmail"
                 {...form.register('fromEmail')}
                 disabled={!isEditing}
-                placeholder="openingnearme@gmail.com"
+                placeholder="support@nextupnearme.com"
                 data-testid="input-from-email"
               />
               {form.formState.errors.fromEmail && (
