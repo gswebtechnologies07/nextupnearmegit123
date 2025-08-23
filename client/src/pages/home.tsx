@@ -30,9 +30,9 @@ export default function Home() {
   // Format stats for display with fallbacks
   const formatNumber = (num: number | undefined) => (num || 0).toLocaleString();
   const stats = {
-    totalListings: formatNumber(platformStats?.totalListings),
-    featuredBusinesses: formatNumber(platformStats?.featuredBusinesses),
-    totalCities: formatNumber(platformStats?.totalCities)
+    totalListings: formatNumber((platformStats as any)?.totalListings),
+    featuredBusinesses: formatNumber((platformStats as any)?.featuredBusinesses),
+    totalCities: formatNumber((platformStats as any)?.totalCities)
   };
   
   // Enhanced SEO data with real platform stats
