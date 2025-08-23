@@ -98,7 +98,7 @@ export default function Advertising() {
     },
     {
       label: "Cities Covered", 
-      value: ((platformStats as any).activeCities || 6).toString(),
+      value: ((platformStats as any).totalCities || 7).toString(),
       icon: MapPin
     },
     {

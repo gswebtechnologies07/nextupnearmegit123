@@ -2,9 +2,18 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import PageBackNav from "@/components/ui/page-back-nav";
 import { Users, MapPin, Building, Calendar } from "lucide-react";
-import { FORMATTED_STATS } from "@shared/stats-config";
+import { useQuery } from "@tanstack/react-query";
 
 export default function About() {
+  // Fetch live statistics from about-stats API
+  const { data: stats, isLoading } = useQuery({
+    queryKey: ['/api/about-stats'],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  // Format numbers for display
+  const formatStat = (value: number | undefined) => (value || 0).toLocaleString();
+
   return (
     <div className="min-h-screen bg-white text-slate-custom">
       <Header />
@@ -50,22 +59,30 @@ export default function About() {
           <div className="grid md:grid-cols-4 gap-8 text-center">
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-businesses">
               <Building className="mx-auto text-primary mb-4" size={48} />
-              <div className="text-3xl font-bold text-dark-navy">{FORMATTED_STATS.totalListings}</div>
+              <div className="text-3xl font-bold text-dark-navy">
+                {isLoading ? "..." : formatStat(stats?.totalListings)}
+              </div>
               <div className="text-slate-custom">Businesses Listed</div>
             </div>
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-cities">
               <MapPin className="mx-auto text-primary mb-4" size={48} />
-              <div className="text-3xl font-bold text-dark-navy">{FORMATTED_STATS.totalCities}</div>
+              <div className="text-3xl font-bold text-dark-navy">
+                {isLoading ? "..." : formatStat(stats?.totalCities)}
+              </div>
               <div className="text-slate-custom">Cities Covered</div>
             </div>
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-subscribers">
               <Users className="mx-auto text-primary mb-4" size={48} />
-              <div className="text-3xl font-bold text-dark-navy">{FORMATTED_STATS.weeklySubscribers}</div>
+              <div className="text-3xl font-bold text-dark-navy">
+                {isLoading ? "..." : formatStat(stats?.weeklySubscribers)}
+              </div>
               <div className="text-slate-custom">Weekly Subscribers</div>
             </div>
             <div className="bg-white p-6 rounded-xl shadow-sm" data-testid="stat-events">
               <Calendar className="mx-auto text-primary mb-4" size={48} />
-              <div className="text-3xl font-bold text-dark-navy">1,205</div>
+              <div className="text-3xl font-bold text-dark-navy">
+                {isLoading ? "..." : formatStat(stats?.eventsThisMonth)}
+              </div>
               <div className="text-slate-custom">Events This Month</div>
             </div>
           </div>
