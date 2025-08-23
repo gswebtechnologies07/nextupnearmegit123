@@ -2,6 +2,15 @@ import { db } from "./db";
 import { businesses } from "@shared/schema";
 
 export async function seedTestBusinesses() {
+  // PRODUCTION SAFETY: This function contains test/sample data
+  // DO NOT run this in production! Use import-production-data.js instead
+  console.warn('⚠️ WARNING: seedTestBusinesses contains test data - do not use in production!');
+  
+  if (process.env.NODE_ENV === 'production') {
+    console.error('❌ BLOCKED: Test data seeding prevented in production environment');
+    return;
+  }
+  
   try {
     // Add some sample businesses for testing duplicate detection
     const testBusinesses = [

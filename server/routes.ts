@@ -508,8 +508,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Development endpoint to seed test data
   app.post("/api/dev/seed-businesses", async (req, res) => {
+    // PRODUCTION SAFETY: Block test data seeding in production  
     if (process.env.NODE_ENV !== "development") {
-      return res.status(403).json({ message: "Only available in development" });
+      return res.status(403).json({ 
+        message: "Test data seeding not allowed in production",
+        instructions: "Use the production data import scripts instead"
+      });
     }
     
     try {
@@ -517,7 +521,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const success = await seedTestBusinesses();
       
       if (success) {
-        res.json({ message: "Test businesses seeded successfully" });
+        res.json({ message: "Test businesses seeded successfully (development only)" });
       } else {
         res.status(500).json({ message: "Failed to seed test businesses" });
       }
