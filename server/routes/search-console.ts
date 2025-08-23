@@ -24,8 +24,9 @@ export function registerSearchConsoleRoutes(app: Express) {
   // Dynamic sitemap generation with real business data
   app.get('/sitemap-businesses.xml', async (req, res) => {
     try {
-      // Get all approved businesses from database
-      const businesses = await storage.getAllBusinesses();
+      // Get all businesses from database
+      const businessesResult = await storage.getBusinessesPaginated({ page: 1, limit: 1000 });
+      const businesses = businessesResult.businesses || [];
       
       let businessUrls = '';
       if (businesses && businesses.length > 0) {
@@ -57,7 +58,7 @@ ${businessUrls}
   // City-specific sitemap
   app.get('/sitemap-cities.xml', async (req, res) => {
     try {
-      const cities = await storage.getAllCities();
+      const cities = await storage.getAllPopularCities();
       
       let cityUrls = '';
       cities.forEach(city => {
