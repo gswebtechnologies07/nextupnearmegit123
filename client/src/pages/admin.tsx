@@ -14,6 +14,7 @@ import { apiRequest } from "@/lib/queryClient";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import NewsletterManagement from "@/components/admin/newsletter-management";
 import { AboutPageStats } from "@/components/admin/about-page-stats";
+import { BingSetup } from "@/components/admin/bing-setup";
 import { 
   BarChart3, 
   Users, 
