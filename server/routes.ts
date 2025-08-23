@@ -40,6 +40,7 @@ import {
 } from "./middleware/antiSpam";
 import { validateBusinessEmail, requireDoubleOptIn, confirmOptIn } from "./middleware/emailValidation";
 import { reputationCheck, getReputationData, adjustReputation, ReputationSystem } from "./middleware/reputationSystem";
+import { getAnalyticsConfig, injectAnalyticsIds } from "./analytics-middleware";
 import { 
   sendAdminNotificationEmail, 
   sendBusinessAccountCreatedEmail, 
@@ -92,8 +93,14 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Apply analytics middleware to inject tracking IDs
+  app.use(injectAnalyticsIds);
+  
   // Apply general rate limiting to all routes - Temporarily disabled for development
   // app.use(generalRateLimit);
+  
+  // Analytics configuration endpoint
+  app.get('/api/analytics/config', getAnalyticsConfig);
   
   // Register Places API routes
   app.use("/api/places", placesRouter);
