@@ -24,7 +24,9 @@ import {
   type EmailSettings,
   type InsertEmailSettings,
   type InboundEmail,
-  type InsertInboundEmail
+  type InsertInboundEmail,
+  type AboutPageStats,
+  type InsertAboutPageStats
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -45,7 +47,8 @@ import {
   paymentIntents,
   pricingConfig,
   emailSettings,
-  inboundEmails
+  inboundEmails,
+  aboutPageStats
 } from "@shared/schema";
 
 export interface IStorage {
@@ -194,6 +197,11 @@ export interface IStorage {
   // Email Settings
   getEmailSettings(): Promise<EmailSettings>;
   updateEmailSettings(settings: Partial<EmailSettings>): Promise<EmailSettings>;
+  
+  // About Page Statistics
+  getAboutPageStats(): Promise<AboutPageStats | null>;
+  updateAboutPageStats(stats: Partial<InsertAboutPageStats>, updatedBy?: string): Promise<AboutPageStats>;
+  getLiveAboutPageStats(): Promise<Partial<AboutPageStats>>;
 }
 
 export class MemStorage implements IStorage {
@@ -2782,6 +2790,100 @@ export class DatabaseStorage implements IStorage {
       unread: unreadCount.count,
       replied: repliedCount.count,
     };
+  }
+
+  // About Page Statistics methods
+  async getAboutPageStats(): Promise<AboutPageStats | null> {
+    try {
+      const [stats] = await db.select().from(aboutPageStats).limit(1);
+      return stats || null;
+    } catch (error) {
+      console.error('Error fetching about page stats:', error);
+      return null;
+    }
+  }
+
+  async updateAboutPageStats(stats: Partial<InsertAboutPageStats>, updatedBy?: string): Promise<AboutPageStats> {
+    try {
+      const existing = await this.getAboutPageStats();
+      
+      if (existing) {
+        const [updated] = await db
+          .update(aboutPageStats)
+          .set({
+            ...stats,
+            updatedBy,
+            lastUpdated: new Date()
+          })
+          .where(eq(aboutPageStats.id, existing.id))
+          .returning();
+        return updated;
+      } else {
+        const [created] = await db
+          .insert(aboutPageStats)
+          .values({
+            ...stats,
+            updatedBy,
+            lastUpdated: new Date()
+          })
+          .returning();
+        return created;
+      }
+    } catch (error) {
+      console.error('Error updating about page stats:', error);
+      throw error;
+    }
+  }
+
+  async getLiveAboutPageStats(): Promise<Partial<AboutPageStats>> {
+    try {
+      // Calculate live statistics from database
+      const [businessCount] = await db
+        .select({ count: count() })
+        .from(businessTable);
+
+      const [cityCount] = await db
+        .select({ count: count() })
+        .from(cities)
+        .where(eq(cities.isActive, true));
+
+      const [subscriberCount] = await db
+        .select({ count: count() })
+        .from(monthlyDigestsTable)
+        .where(sql`created_at >= NOW() - INTERVAL '7 days'`);
+
+      // Events this month (businesses with opening dates this month)
+      const startOfMonth = new Date();
+      startOfMonth.setDate(1);
+      startOfMonth.setHours(0, 0, 0, 0);
+      
+      const endOfMonth = new Date(startOfMonth);
+      endOfMonth.setMonth(endOfMonth.getMonth() + 1);
+      
+      const [eventsCount] = await db
+        .select({ count: count() })
+        .from(businessTable)
+        .where(and(
+          sql`opening_date >= ${startOfMonth}`,
+          sql`opening_date < ${endOfMonth}`,
+          eq(businessTable.listingType, 'event')
+        ));
+
+      return {
+        totalListings: businessCount.count || 0,
+        totalCities: cityCount.count || 0,
+        weeklySubscribers: subscriberCount.count || 0,
+        eventsThisMonth: eventsCount.count || 0
+      };
+    } catch (error) {
+      console.error('Error calculating live about page stats:', error);
+      return {
+        totalListings: 0,
+        totalCities: 0,
+        weeklySubscribers: 0,
+        eventsThisMonth: 0
+      };
+    }
   }
 }
 

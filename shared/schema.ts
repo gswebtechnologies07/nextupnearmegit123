@@ -412,6 +412,19 @@ export const adminAccounts = pgTable("admin_accounts", {
   createdBy: varchar("created_by"), // ID of admin who created this account
 });
 
+// About page statistics configuration
+export const aboutPageStats = pgTable("about_page_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  totalListings: integer("total_listings").notNull().default(0),
+  totalCities: integer("total_cities").notNull().default(0),
+  weeklySubscribers: integer("weekly_subscribers").notNull().default(0),
+  eventsThisMonth: integer("events_this_month").notNull().default(0),
+  useLiveData: boolean("use_live_data").notNull().default(true),
+  isVisible: boolean("is_visible").notNull().default(true),
+  lastUpdated: timestamp("last_updated").notNull().defaultNow(),
+  updatedBy: varchar("updated_by"), // Admin who last updated
+});
+
 // Customer and business testimonials/success stories
 export const testimonials = pgTable("testimonials", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -483,6 +496,14 @@ export const insertStaticContentSchema = createInsertSchema(staticContent).omit(
 
 export type StaticContent = typeof staticContent.$inferSelect;
 export type InsertStaticContent = z.infer<typeof insertStaticContentSchema>;
+
+export const insertAboutPageStatsSchema = createInsertSchema(aboutPageStats).omit({
+  id: true,
+  lastUpdated: true,
+});
+
+export type AboutPageStats = typeof aboutPageStats.$inferSelect;
+export type InsertAboutPageStats = z.infer<typeof insertAboutPageStatsSchema>;
 
 export const insertSubmissionRateLimitSchema = createInsertSchema(submissionRateLimit).omit({
   id: true,

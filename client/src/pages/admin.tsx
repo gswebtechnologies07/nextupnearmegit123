@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import NewsletterManagement from "@/components/admin/newsletter-management";
+import { AboutPageStats } from "@/components/admin/about-page-stats";
 import { 
   BarChart3, 
   Users, 
@@ -238,7 +239,7 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid grid-cols-5 lg:grid-cols-10 w-full">
+          <TabsList className="grid grid-cols-5 lg:grid-cols-11 w-full">
             <TabsTrigger value="overview" data-testid="tab-overview">
               <BarChart3 className="w-4 h-4 mr-2" />
               Overview
@@ -270,6 +271,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="analytics" data-testid="tab-analytics">
               <Activity className="w-4 h-4 mr-2" />
               Analytics
+            </TabsTrigger>
+            <TabsTrigger value="about-stats" data-testid="tab-about-stats">
+              <Database className="w-4 h-4 mr-2" />
+              About Stats
             </TabsTrigger>
             <TabsTrigger value="settings" data-testid="tab-settings">
               <Settings className="w-4 h-4 mr-2" />
@@ -965,6 +970,21 @@ export default function AdminDashboard() {
                       </div>
                     </div>
                   </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* About Page Statistics Tab */}
+          <TabsContent value="about-stats" className="mt-8">
+            <div className="space-y-6">
+              <Card data-testid="card-about-stats-management">
+                <CardHeader>
+                  <CardTitle>About Page Statistics Management</CardTitle>
+                  <CardDescription>Configure the statistics displayed on the About page</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <AboutPageStats />
                 </CardContent>
               </Card>
             </div>
