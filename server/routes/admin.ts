@@ -261,14 +261,19 @@ router.get('/stats', async (req, res) => {
       .where(sql`${businesses.city} IS NOT NULL AND ${businesses.city} != ''`);
 
     // Calculate revenue (mock for now - will be real when Stripe is integrated)
-    const featuredCount = stats['featured'] || 0;
+    // Count tier3 businesses as featured (not status='featured')
+    const [tier3Result] = await db
+      .select({ count: count() })
+      .from(businesses)
+      .where(eq(businesses.tier, 'tier3'));
+    const featuredCount = tier3Result.count;
     const enhancedCount = stats['enhanced'] || 0;
     const totalRevenue = (featuredCount * 29.99) + (enhancedCount * 9.99);
 
     const adminStats = {
       totalListings: totalListings[0].count,
       liveListings: stats['approved'] || 0,
-      featuredListings: stats['featured'] || 0,
+      featuredListings: featuredCount,
       comingSoonListings: stats['coming_soon'] || 0,
       recentlyOpenedListings: stats['recently_opened'] || 0,
       pendingListings: stats['pending'] || 0,

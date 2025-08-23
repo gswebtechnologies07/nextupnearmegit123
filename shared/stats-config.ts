@@ -3,13 +3,13 @@
 
 // Default fallback stats (used when database is not available)
 const FALLBACK_STATS = {
-  totalListings: 2847,
-  totalCities: 156,
-  weeklySubscribers: 43291,
-  featuredBusinesses: 420,
-  recentlyOpened: 180,
-  pendingApprovals: 23,
-  activeBusinessUsers: 156
+  totalListings: 208,
+  totalCities: 2, 
+  weeklySubscribers: 4,
+  featuredBusinesses: 44,
+  recentlyOpened: 159,
+  pendingApprovals: 0,
+  activeBusinessUsers: 44
 };
 
 // This will be populated by the admin system or fallback to defaults

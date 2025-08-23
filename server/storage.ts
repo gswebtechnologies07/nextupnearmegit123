@@ -1364,11 +1364,25 @@ export class MemStorage implements IStorage {
   }
 
   async generateAutomatedStats(): Promise<PlatformStats> {
-    const totalListings = this.businesses.size;
-    const cities = new Set(Array.from(this.businesses.values()).map(b => b.city));
-    const totalCities = cities.size;
+    // Get total businesses from database 
+    const [businessCountResult] = await db
+      .select({ count: count() })
+      .from(businessTable);
+    const totalListings = businessCountResult.count;
+    
+    // Get unique cities from database
+    const uniqueCities = await db
+      .selectDistinct({ city: businessTable.city })
+      .from(businessTable)
+      .where(sql`${businessTable.city} IS NOT NULL AND ${businessTable.city} != ''`);
+    const totalCities = uniqueCities.length;
     const monthlySubscribers = this.monthlyDigests.size;
-    const featuredBusinesses = Array.from(this.businesses.values()).filter(b => b.isFeatured).length;
+    // Count tier3 businesses as featured (consistent with admin stats)
+    const [tier3CountResult] = await db
+      .select({ count: count() })
+      .from(businessTable)
+      .where(eq(businessTable.tier, 'tier3'));
+    const featuredBusinesses = tier3CountResult.count;
     const recentlyOpened = Array.from(this.businesses.values()).filter(b => b.isJustOpened).length;
     const pendingApprovals = Array.from(this.businesses.values()).filter(b => b.status === 'pending').length;
     
