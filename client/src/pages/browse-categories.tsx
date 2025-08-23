@@ -438,7 +438,7 @@ export default function BrowseCategories() {
                 className="inline-flex items-center gap-2 text-sm text-gray-700 font-medium hover:text-gray-800 transition-colors"
                 data-testid="button-show-more"
               >
-                <span>{filtersExpanded ? 'Show Less' : 'Show More'}</span>
+                <span>{filtersExpanded ? 'Hide Filters' : 'Show Filters'}</span>
                 {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </button>
             </div>
