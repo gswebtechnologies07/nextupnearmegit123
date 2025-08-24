@@ -141,7 +141,7 @@ export default function HowItWorks() {
                 className="bg-primary hover:bg-primary/90 text-white px-8 py-3 text-lg font-semibold"
                 data-testid="button-browse-businesses"
               >
-                Browse Upcoming Businesses
+                Browse Upcoming Businesses and Events
               </Button>
               <Button 
                 variant="outline"

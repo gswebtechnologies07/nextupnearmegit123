@@ -108,24 +108,24 @@ export default function Home() {
                 {/* Action Buttons */}
                 <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
                   <a
-                    href="/list-business"
+                    href="/city/all"
                     className="bg-num-teal hover:bg-num-dark-teal text-white px-8 py-4 text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
+                    data-testid="button-browse-businesses"
+                  >
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    Browse Upcoming Businesses and Events for Free
+                  </a>
+                  <a
+                    href="/list-business"
+                    className="border-2 border-num-teal text-num-teal hover:bg-num-teal hover:text-white px-8 py-4 text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
                     data-testid="button-list-business"
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                     </svg>
-                    List New Business or Event for Free
-                  </a>
-                  <a
-                    href="/city/all"
-                    className="border-2 border-num-teal text-num-teal hover:bg-num-teal hover:text-white px-8 py-4 text-base font-semibold rounded-xl w-full sm:w-auto flex items-center justify-center gap-2 transition-colors no-underline"
-                    data-testid="button-search-businesses"
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                    Search Businesses or Events for Free
+                    List Your Business or Event for Free
                   </a>
                 </div>
               </div>
