@@ -2254,8 +2254,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/admin/businesses", async (req, res) => {
     try {
-      const businesses = await storage.getBusinesses({});
-      res.json(businesses);
+      const { status, search, page, limit } = req.query;
+      let businesses = await storage.getBusinesses({});
+      
+      // Apply status filter
+      if (status && status !== 'all') {
+        businesses = businesses.filter(b => b.status === status);
+      }
+      
+      // Apply search filter
+      if (search && search.trim()) {
+        const searchTerm = search.toLowerCase();
+        businesses = businesses.filter(b => 
+          b.name.toLowerCase().includes(searchTerm) ||
+          b.city.toLowerCase().includes(searchTerm) ||
+          b.category.toLowerCase().includes(searchTerm)
+        );
+      }
+      
+      // Calculate pagination
+      const pageNum = parseInt(page as string) || 1;
+      const limitNum = parseInt(limit as string) || 20;
+      const startIndex = (pageNum - 1) * limitNum;
+      const endIndex = startIndex + limitNum;
+      
+      const paginatedBusinesses = businesses.slice(startIndex, endIndex);
+      
+      res.json({
+        businesses: paginatedBusinesses,
+        total: businesses.length,
+        page: pageNum,
+        limit: limitNum,
+        totalPages: Math.ceil(businesses.length / limitNum)
+      });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch businesses for admin" });
     }
