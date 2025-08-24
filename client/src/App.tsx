@@ -71,6 +71,7 @@ function Router() {
       <Route path="/search" component={SearchPage} />
       <Route path="/city/:cityName" component={CityListings} />
       <Route path="/coming-soon" component={ComingSoonPage} />
+      <Route path="/just-opened" component={JustOpenedPage} />
       <Route path="/how-it-works" component={HowItWorksFull} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/reset-password" component={AdminResetPassword} />
