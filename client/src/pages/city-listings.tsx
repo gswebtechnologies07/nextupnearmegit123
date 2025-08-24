@@ -1239,16 +1239,6 @@ export default function CityListings() {
                                     ⭐ Featured
                                   </Badge>
                                 )}
-                                {listing.tier === "tier2" && (
-                                  <Badge className="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-medium shrink-0 shadow-sm">
-                                    Premium
-                                  </Badge>
-                                )}
-                                {listing.tier === "free" && (
-                                  <Badge variant="secondary" className="bg-gray-100 text-gray-700 text-xs font-medium shrink-0">
-                                    Free
-                                  </Badge>
-                                )}
                               </div>
                               
                               <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">

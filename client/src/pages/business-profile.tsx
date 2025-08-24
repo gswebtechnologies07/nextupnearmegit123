@@ -203,8 +203,8 @@ export default function BusinessProfile() {
     switch (tier) {
       case "tier1":
       case "free": return "Free";
-      case "tier2": return "Enhanced ($9.99)";
-      case "tier3": return "Featured ($29.99)";
+      case "tier2": return "Enhanced";
+      case "tier3": return "Featured";
       default: return tier;
     }
   };
@@ -287,9 +287,11 @@ export default function BusinessProfile() {
                         <CardTitle className="text-2xl font-bold text-gray-900">
                           {business.name}
                         </CardTitle>
-                        <Badge className={getTierColor(business.tier)}>
-                          {getTierDisplayName(business.tier)}
-                        </Badge>
+                        {business.tier === "tier3" && (
+                          <Badge className={getTierColor(business.tier)}>
+                            Featured
+                          </Badge>
+                        )}
                       </div>
                       <div className="flex items-center space-x-2 text-gray-600">
                         <Badge className={getStatusColor(business.status)}>
