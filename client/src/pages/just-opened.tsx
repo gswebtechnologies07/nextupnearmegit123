@@ -6,7 +6,7 @@ import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, ArrowLeft, ChevronDown, ChevronUp, Bell, Share2, Clock, Search, TrendingUp } from "lucide-react";
+import { MapPin, Calendar, Star, ArrowLeft, ChevronDown, ChevronUp, Bell, Share2, Clock, Search, TrendingUp, Heart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { SEOTemplates } from "@/lib/seo";
@@ -262,6 +262,104 @@ export default function JustOpenedPage() {
           <div className="grid lg:grid-cols-4 gap-8">
             {/* Main Content */}
             <section className="lg:col-span-3">
+              {/* Featured Listings Horizontal Scroll Section */}
+              {listings.filter(listing => listing.tier === 'tier3').length > 0 && (
+                <section className="mb-12">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
+                      <Star className="text-white" size={20} />
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-bold text-dark-navy">
+                        Featured Listings
+                      </h2>
+                      <p className="text-gray-600 text-sm">Premium businesses and events across all cities</p>
+                    </div>
+                  </div>
+
+                  {/* Horizontal Scrolling Container */}
+                  <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
+                    <div className="flex overflow-x-auto gap-4 md:gap-6 pb-4">
+                      <div className="flex gap-4 md:gap-6 min-w-max">
+                        {listings.filter(listing => listing.tier === 'tier3').slice(0, 8).map((listing) => (
+                          <Card 
+                            key={listing.id} 
+                            className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[240px] md:min-w-[280px] flex-shrink-0 cursor-pointer"
+                            onClick={() => setLocation(`/business/${listing.id}`)}
+                          >
+                            <CardContent className="p-4 md:p-5">
+                              {/* Business Image - Show real images for tier 2/3 */}
+                              <div className="w-full h-28 md:h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-3 md:mb-4 overflow-hidden relative">
+                                {listing.tier === 'tier2' || listing.tier === 'tier3' ? (
+                                  <div className="w-full h-full bg-gradient-to-r from-primary/20 to-accent/20 flex items-center justify-center">
+                                    <div className="text-3xl md:text-4xl">{listing.image}</div>
+                                    <div className="absolute bottom-2 right-2 bg-white/90 px-2 py-1 rounded text-xs font-medium">
+                                      📷 Gallery Available
+                                    </div>
+                                  </div>
+                                ) : (
+                                  <div className="w-full h-full bg-gray-100 flex items-center justify-center">
+                                    <div className="text-xl md:text-2xl opacity-50">{listing.image}</div>
+                                  </div>
+                                )}
+                              </div>
+                              
+                              <div className="flex items-start gap-3 md:gap-4 mb-3 md:mb-4">
+                                <div className="flex-1">
+                                  <div className="flex items-start justify-between gap-2 mb-1">
+                                    <h3 className="font-bold text-sm md:text-base text-dark-navy group-hover:text-primary transition-colors">
+                                      {listing.name}
+                                    </h3>
+                                    <Badge className="bg-gradient-to-r from-num-teal to-num-teal/80 text-white text-xs font-medium">
+                                      Featured
+                                    </Badge>
+                                  </div>
+                                  <p className="text-xs text-gray-600 mb-2">{listing.subcategory}</p>
+                                  <div className="flex items-center gap-1 mb-2 md:mb-3">
+                                    <Calendar size={10} className="text-primary" />
+                                    <span className="text-xs text-gray-700">
+                                      {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString() : 'Recently Opened'}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              {/* Action Buttons */}
+                              <div className="flex gap-2">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleNotifyMe(listing.id);
+                                  }}
+                                  className="px-2 md:px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300 flex-1 text-xs md:text-sm"
+                                  data-testid={`button-follow-${listing.id}`}
+                                >
+                                  <Heart size={14} className="mr-1" />
+                                  Follow
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setLocation(`/business/${listing.id}`);
+                                  }}
+                                  className="px-2 md:px-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-xs md:text-sm"
+                                  data-testid={`button-view-${listing.id}`}
+                                >
+                                  View
+                                </Button>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+              )}
+
               {/* Results Header */}
               <div className="flex items-center justify-between mb-8">
                 <div>
@@ -269,7 +367,7 @@ export default function JustOpenedPage() {
                     Recently Opened Businesses
                   </h2>
                   <p className="text-sm text-gray-600">
-                    Showing {listings.length} business{listings.length !== 1 ? 'es' : ''} that recently opened
+                    Showing {listings.filter(listing => listing.tier !== 'tier3').length} business{listings.filter(listing => listing.tier !== 'tier3').length !== 1 ? 'es' : ''} that recently opened
                   </p>
                 </div>
               </div>
@@ -312,7 +410,7 @@ export default function JustOpenedPage() {
                 </div>
               ) : (
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {listings.map((listing: Listing) => (
+                  {listings.filter(listing => listing.tier !== 'tier3').map((listing: Listing) => (
                     <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
                       <CardContent className="p-0">
                         {/* Card Header */}
