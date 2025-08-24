@@ -602,9 +602,22 @@ export default function CityListings() {
       const response = await fetch(`/api/businesses?${params.toString()}`);
       const businesses = await response.json();
       
-      // Convert API data to Listing format - Filter out all events
+      // Convert API data to Listing format - Filter out events and future dates for just-opened
       return businesses
-        .filter((business: any) => business.listingType !== 'event') // Remove all events
+        .filter((business: any) => {
+          // Remove all events
+          if (business.listingType === 'event') return false;
+          
+          // For just-opened filter, only show businesses that have actually opened
+          if (sortBy === 'just-opened' && business.openingDate) {
+            const openingDate = new Date(business.openingDate);
+            const today = new Date();
+            today.setHours(23, 59, 59, 999); // End of today
+            return openingDate <= today; // Only show if opened today or earlier
+          }
+          
+          return true;
+        })
         .map((business: any) => ({
           id: business.id,
           name: business.name,
@@ -923,7 +936,7 @@ export default function CityListings() {
       {!showComingSoon && (
         <>
         <div className="pt-28 md:pt-52 min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-8">
           <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
@@ -1145,12 +1158,12 @@ export default function CityListings() {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 px-2 sm:px-0">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
                   {listings.map((listing: any) => (
                     <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden cursor-pointer" onClick={() => setLocation(`/business/${listing.id}`)}>
                       <CardContent className="p-0">
                         {/* Card Header */}
-                        <div className="p-6 pb-4">
+                        <div className="p-4 sm:p-6 pb-3 sm:pb-4">
                           <div className="flex items-start gap-4 mb-4">
                             <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
                               {listing.image}
@@ -1205,7 +1218,7 @@ export default function CityListings() {
                         </div>
 
                         {/* Card Actions */}
-                        <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
+                        <div className="px-4 sm:px-6 pb-4 sm:pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
                           <div className="flex gap-3">
                             <Button
                               size="sm"
