@@ -922,7 +922,7 @@ export default function CityListings() {
       {/* Main content with proper top spacing for fixed search section */}
       {!showComingSoon && (
         <>
-        <div className="pt-44 md:pt-52 min-h-screen">
+        <div className="pt-28 md:pt-52 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="grid lg:grid-cols-4 gap-8">
           {/* Main Content */}
@@ -982,16 +982,16 @@ export default function CityListings() {
                   </div>
                 </div>
                 
-                {/* Horizontal Scrolling Container */}
-                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
-                  <div className="flex overflow-x-auto gap-4 md:gap-6 pb-4">
-                    <div className="flex gap-4 md:gap-6 min-w-max">
+                {/* Horizontal Scrolling Container - Mobile Optimized */}
+                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-3 md:p-6">
+                  <div className="overflow-x-auto scrollbar-hide -mx-1">
+                    <div className="flex gap-3 md:gap-6 min-w-max px-1 pb-2">
                       {listings.filter(listing => listing.tier === 'tier3').slice(0, 8).map((listing) => (
-                        <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[240px] md:min-w-[280px] flex-shrink-0 cursor-pointer"
+                        <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[200px] md:min-w-[280px] flex-shrink-0 cursor-pointer"
                               onClick={() => setLocation(`/business/${listing.id}`)}>
                           <CardContent className="p-4 md:p-5">
                             {/* Business Image - Show real images for tier 2/3 */}
-                            <div className="w-full h-28 md:h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-3 md:mb-4 overflow-hidden relative">
+                            <div className="w-full h-20 md:h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-2 md:mb-4 overflow-hidden relative">
                               {listing.tier === 'tier2' || listing.tier === 'tier3' ? (
                                 <div className="w-full h-full bg-gradient-to-r from-primary/20 to-accent/20 flex items-center justify-center">
                                   <div className="text-3xl md:text-4xl">{listing.image}</div>
