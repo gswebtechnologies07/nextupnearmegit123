@@ -714,15 +714,12 @@ export default function BrowseCategories() {
               {/* Horizontal Scroll Container for Mobile */}
               <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
                 {/* Mobile: Horizontal scroll */}
-                <div className="md:hidden horizontal-scroll-container">
-                  <div className="horizontal-scroll-content gap-4 pb-2">
-                    {(listings.filter(listing => listing.tier === 'tier3').length > 0 
-                      ? listings.filter(listing => listing.tier === 'tier3')
-                      : listings.slice(0, 6)
-                    ).slice(0, 6).map((listing) => (
+                <div className="md:hidden overflow-x-auto scrollbar-hide" style={{ WebkitOverflowScrolling: 'touch' }}>
+                  <div className="flex gap-4 pb-2" style={{ width: 'max-content' }}>
+                    {listings.slice(0, 6).map((listing) => (
                       <div
                         key={listing.id} 
-                        className="horizontal-scroll-item group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
+                        className="flex-none w-72 group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
                         onClick={() => setLocation(`/business/${listing.id}`)}
                       >
                         <div className="p-4">
@@ -811,10 +808,7 @@ export default function BrowseCategories() {
                 {/* Desktop: Grid layout */}
                 <div className="hidden md:block">
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                  {(listings.filter(listing => listing.tier === 'tier3').length > 0 
-                      ? listings.filter(listing => listing.tier === 'tier3')
-                      : listings.slice(0, 6)
-                    ).slice(0, 6).map((listing) => (
+                  {listings.slice(0, 6).map((listing) => (
                     <Card 
                       key={listing.id} 
                       className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
