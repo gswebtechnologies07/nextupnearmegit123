@@ -1256,21 +1256,19 @@ export default function CityListings() {
                 </div>
               ) : (
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {listings.filter(listing => 
-                    // Filter out tier3 listings if featured section is showing
-                    !(statusFilter === "all" && selectedCategory === "All Categories" && sortBy !== "just-opened" && listing.tier === 'tier3')
-                  ).map((listing) => (
+                  {listings.map((listing) => (
                     <Card 
-                          className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
-                            listing.tier === "tier3" 
-                              ? "border-2 border-accent/30 shadow-accent/10" 
-                              : listing.tier === "tier2"
-                              ? "border-2 border-blue-200 shadow-blue-100"
-                              : "border border-gray-200"
-                          }`}
-                          onClick={() => setLocation(`/business/${listing.id}`)}
-                          data-testid={`card-business-${listing.id}`}
-                        >
+                      key={listing.id}
+                      className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
+                        listing.tier === "tier3" 
+                          ? "border-2 border-accent/30 shadow-accent/10" 
+                          : listing.tier === "tier2"
+                          ? "border-2 border-blue-200 shadow-blue-100"
+                          : "border border-gray-200"
+                      }`}
+                      onClick={() => setLocation(`/business/${listing.id}`)}
+                      data-testid={`card-business-${listing.id}`}
+                    >
                           <CardContent className="p-0">
                             {/* Card Header */}
                             <div className="p-6 pb-4">
@@ -1383,9 +1381,7 @@ export default function CityListings() {
                 </div>
               ) : (
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                    <div className="flex overflow-x-auto pb-4 gap-6 scrollbar-hide" data-testid="business-horizontal-scroll">
-                      {listings.filter(listing => listing.type !== 'event').map((listing) => (
-                        <div key={listing.id} className="flex-none w-80">
+                  {listings.filter(listing => listing.type !== 'event').map((listing) => (
                           <Card 
                             className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
                               listing.tier === "tier3" 
@@ -1447,11 +1443,9 @@ export default function CityListings() {
                               </div>
                             </CardContent>
                           </Card>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                  ))}
+                </div>
+              )}
                 {/* Regular grid layout for other views */
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {listings.filter(listing => 
