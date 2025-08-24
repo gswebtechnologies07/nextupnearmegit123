@@ -695,16 +695,16 @@ export default function CityListings() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           {/* Header with Back Arrow */}
           <div className="text-center mb-4">
-            <div className="relative mb-4">
+            <div className="relative mb-4 flex items-center justify-center">
               <Button
                 variant="ghost"
                 onClick={() => setLocation('/')}
-                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-num-black hover:text-gray-700"
+                className="absolute left-0 p-2 text-num-black hover:text-gray-700"
                 data-testid="button-back-home"
               >
                 <ArrowLeft size={20} />
               </Button>
-              <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
+              <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy mx-12">
                 {displayCityName}
               </h1>
             </div>
