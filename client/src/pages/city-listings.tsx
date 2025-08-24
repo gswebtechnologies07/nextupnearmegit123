@@ -980,8 +980,8 @@ export default function CityListings() {
             )}
 
 
-            {/* Featured Listings Section - Only show if not filtering and has featured listings */}
-            {statusFilter === "all" && selectedCategory === "All Categories" && sortBy !== "just-opened" && listings.filter(l => l.tier === 'tier3').length > 0 && (
+            {/* Featured Listings Section - Show if has featured listings */}
+            {statusFilter === "all" && selectedCategory === "All Categories" && listings.filter(l => l.tier === 'tier3').length > 0 && (
               <section className="mb-10">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
@@ -1025,7 +1025,7 @@ export default function CityListings() {
                                   <h3 className="font-bold text-sm md:text-base text-dark-navy group-hover:text-primary transition-colors">
                                     {listing.name}
                                   </h3>
-                                  <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
+                                  <Badge className="bg-gradient-to-r from-num-teal to-num-teal/80 text-white text-xs font-medium">
                                     Featured
                                   </Badge>
                                 </div>
@@ -1159,7 +1159,7 @@ export default function CityListings() {
                 </div>
               ) : (
                 <div className="space-y-3 sm:grid sm:grid-cols-2 xl:grid-cols-3 sm:gap-6 sm:space-y-0">
-                  {listings.map((listing: any) => (
+                  {listings.filter(listing => listing.tier !== 'tier3').map((listing: any) => (
                     <div key={listing.id} className="bg-white rounded-xl border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => setLocation(`/business/${listing.id}`)}>
                       {/* Mobile-optimized compact layout */}
                       <div className="p-4">
