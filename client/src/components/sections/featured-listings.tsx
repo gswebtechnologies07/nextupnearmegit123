@@ -229,11 +229,11 @@ export default function FeaturedListings() {
         </div>
 
         <div className="relative">
-          <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide max-w-7xl mx-auto px-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 max-w-7xl mx-auto px-4">
           {filteredBusinesses.slice(0, 8).map((business) => (
             <div 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 flex-shrink-0 w-72 snap-start overflow-hidden"
+              className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
               data-testid={`featured-business-${business.id}`}
             >
               {/* Gallery Icon Section */}

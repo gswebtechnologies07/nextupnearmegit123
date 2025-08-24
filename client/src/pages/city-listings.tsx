@@ -1280,32 +1280,28 @@ export default function CityListings() {
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="p-0">
-                  <div className="overflow-x-auto scrollbar-hide">
-                    <div className="flex gap-3 p-4 min-w-max">
-                      {listings.slice(0, 8).map((listing, index) => (
-                        <div 
-                          key={listing.id} 
-                          className="flex-shrink-0 w-32 p-2 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200 group cursor-pointer"
-                          onClick={() => setLocation(`/business/${listing.id}`)}
-                        >
-                          <div className="flex items-center gap-2 mb-2">
-                            <div className="w-6 h-6 bg-gray-100 rounded-lg flex items-center justify-center text-sm group-hover:scale-110 transition-transform duration-200">
-                              {listing.image}
-                            </div>
-                            <div className="w-4 h-4 bg-primary/10 rounded-full flex items-center justify-center text-xs font-bold text-primary">
-                              {index + 1}
-                            </div>
-                          </div>
-                          <div className="space-y-1">
-                            <h4 className="font-semibold text-xs text-dark-navy truncate group-hover:text-primary transition-colors">
-                              {listing.name}
-                            </h4>
-                            <p className="text-xs text-gray-600 truncate">{listing.subcategory}</p>
-                          </div>
+                <CardContent className="p-4">
+                  <div className="space-y-3">
+                    {listings.slice(0, 5).map((listing, index) => (
+                      <div 
+                        key={listing.id} 
+                        className="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200 group cursor-pointer"
+                        onClick={() => setLocation(`/business/${listing.id}`)}
+                      >
+                        <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-sm group-hover:scale-110 transition-transform duration-200 flex-shrink-0">
+                          {listing.image}
                         </div>
-                      ))}
-                    </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-semibold text-sm text-dark-navy truncate group-hover:text-primary transition-colors">
+                            {listing.name}
+                          </h4>
+                          <p className="text-xs text-gray-600 truncate">{listing.subcategory}</p>
+                        </div>
+                        <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
+                          {index + 1}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                   {listings.length === 0 && (
                     <div className="text-center py-4">

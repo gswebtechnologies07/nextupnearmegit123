@@ -668,32 +668,30 @@ export default function BrowseCategories() {
                 </button>
                 
                 {categoriesExpanded && (
-                <div className="flex overflow-x-auto gap-4 pb-4">
-                  <div className="flex gap-4 min-w-max">
-                    {categories.map((category) => (
-                      <button
-                        key={category.id}
-                        onClick={() => handleCategoryClick(category.id)}
-                        className={`${category.color} rounded-2xl p-4 md:p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 min-w-[160px] md:min-w-[200px] flex-shrink-0`}
-                        data-testid={`category-${category.id}`}
-                      >
-                      <div className="text-2xl md:text-3xl mb-2 md:mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
-                      <h3 className="text-base md:text-lg font-bold text-dark-navy mb-1 md:mb-2 group-hover:text-primary transition-colors">
-                        {category.name}
-                      </h3>
-                      <p className="text-gray-600 text-xs md:text-sm mb-1 md:mb-2">
-                        {category.count} upcoming
-                      </p>
-                      <p className="text-xs text-gray-500 mb-2 md:mb-3 hidden sm:block">
-                        {category.description}
-                      </p>
-                      <div className="flex items-center justify-center text-primary text-sm font-medium">
-                        <span>Explore</span>
-                        <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
-                      </div>
-                      </button>
-                    ))}
-                  </div>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {categories.map((category) => (
+                    <button
+                      key={category.id}
+                      onClick={() => handleCategoryClick(category.id)}
+                      className={`${category.color} rounded-2xl p-4 md:p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1`}
+                      data-testid={`category-${category.id}`}
+                    >
+                    <div className="text-2xl md:text-3xl mb-2 md:mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
+                    <h3 className="text-base md:text-lg font-bold text-dark-navy mb-1 md:mb-2 group-hover:text-primary transition-colors">
+                      {category.name}
+                    </h3>
+                    <p className="text-gray-600 text-xs md:text-sm mb-1 md:mb-2">
+                      {category.count} upcoming
+                    </p>
+                    <p className="text-xs text-gray-500 mb-2 md:mb-3 hidden sm:block">
+                      {category.description}
+                    </p>
+                    <div className="flex items-center justify-center text-primary text-sm font-medium">
+                      <span>Explore</span>
+                      <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                    </div>
+                    </button>
+                  ))}
                 </div>
                 )}
               </section>
@@ -713,16 +711,15 @@ export default function BrowseCategories() {
                 </div>
               </div>
 
-              {/* Horizontal Scrolling Container */}
+              {/* Vertical Grid Container */}
               <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
-                <div className="flex overflow-x-auto gap-4 md:gap-6 pb-4">
-                  <div className="flex gap-4 md:gap-6 min-w-max">
-                    {listings.filter(listing => listing.tier === 'tier3').slice(0, 8).map((listing) => (
-                      <Card 
-                        key={listing.id} 
-                        className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[240px] md:min-w-[280px] flex-shrink-0 cursor-pointer"
-                        onClick={() => setLocation(`/business/${listing.id}`)}
-                      >
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+                  {listings.filter(listing => listing.tier === 'tier3').slice(0, 6).map((listing) => (
+                    <Card 
+                      key={listing.id} 
+                      className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
+                      onClick={() => setLocation(`/business/${listing.id}`)}
+                    >
                         <CardContent className="p-4 md:p-5">
                           {/* Business Image - Show real images for tier 2/3 */}
                           <div className="w-full h-28 md:h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-3 md:mb-4 overflow-hidden relative">
@@ -805,7 +802,6 @@ export default function BrowseCategories() {
                     ))}
                   </div>
                 </div>
-              </div>
             </section>
 
             {/* Main Listings Grid */}

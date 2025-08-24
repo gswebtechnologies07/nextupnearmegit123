@@ -65,13 +65,12 @@ export default function RecentOpenings() {
           </div>
         </div>
         
-        {/* Horizontal Scrolling Container */}
+        {/* Vertical Grid Container */}
         <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-6">
-          <div className="flex overflow-x-auto gap-6 pb-4 scrollbar-hide" data-testid="recent-openings-grid">
-            <div className="flex gap-6 min-w-max">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="recent-openings-grid">
               {recentBusinesses && recentBusinesses.length > 0 ? (
                 recentBusinesses.map((business) => (
-                  <div key={business.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow min-w-[320px] flex-shrink-0" data-testid={`recent-business-card-${business.id}`}>
+                  <div key={business.id} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow" data-testid={`recent-business-card-${business.id}`}>
                 {/* Map Preview for Recently Opened Businesses - Only Tier 2+ */}
                 <div className="h-48 relative">
                   {(business.tier === 'tier2' || business.tier === 'tier3') && business.address && import.meta.env.VITE_GOOGLE_MAPS_API_KEY ? (
@@ -126,7 +125,7 @@ export default function RecentOpenings() {
               </div>
                 ))
               ) : (
-                <div className="text-center py-12 min-w-[320px]" data-testid="no-recent-message">
+                <div className="text-center py-12 col-span-full" data-testid="no-recent-message">
                   <p className="text-slate-custom text-lg">No recently opened businesses at the moment.</p>
                   <p className="text-slate-400">Check back soon for exciting new openings!</p>
                 </div>
