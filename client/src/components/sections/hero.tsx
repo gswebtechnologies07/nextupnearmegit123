@@ -61,7 +61,7 @@ export default function Hero() {
               </Button>
             </NewsletterPopup>
             <p className="text-gray-400 text-xs sm:text-sm mt-2">
-              Stay in the loop about new businesses in your city
+              Stay in the loop about new businesses and events in your city
             </p>
           </div>
 
