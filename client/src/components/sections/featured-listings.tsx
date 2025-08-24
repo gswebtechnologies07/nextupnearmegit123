@@ -243,7 +243,7 @@ export default function FeaturedListings() {
                   <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                 </div>
                 {(business.tier === 'tier3' || business.isFeatured) && (
-                  <Badge className="absolute top-2 right-2 bg-num-teal text-white text-xs font-medium">
+                  <Badge className="absolute top-2 right-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
                     Featured
                   </Badge>
                 )}
