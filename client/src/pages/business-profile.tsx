@@ -63,6 +63,20 @@ export default function BusinessProfile() {
     enabled: !!id
   });
 
+  // Fetch all businesses for navigation
+  const { data: allBusinesses = [] } = useQuery({
+    queryKey: ['/api/businesses'],
+    queryFn: async () => {
+      const response = await fetch('/api/businesses');
+      return response.json();
+    }
+  });
+
+  // Find current business index and get previous/next
+  const currentIndex = allBusinesses.findIndex((b: any) => b.id === id);
+  const previousBusiness = currentIndex > 0 ? allBusinesses[currentIndex - 1] : null;
+  const nextBusiness = currentIndex < allBusinesses.length - 1 ? allBusinesses[currentIndex + 1] : null;
+
   // Disabled old mock data query
   const { data: businessData, isLoading: oldIsLoading } = useQuery({
     queryKey: ['/api/businesses_old', id],
@@ -248,6 +262,53 @@ export default function BusinessProfile() {
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to {business.city} Listings
               </Link>
+              
+              {/* Navigation arrows for browsing between businesses */}
+              <div className="flex items-center space-x-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!previousBusiness}
+                  asChild={!!previousBusiness}
+                  className="flex items-center"
+                >
+                  {previousBusiness ? (
+                    <Link href={`/business/${previousBusiness.id}`}>
+                      <ChevronLeft className="h-4 w-4" />
+                      Previous
+                    </Link>
+                  ) : (
+                    <>
+                      <ChevronLeft className="h-4 w-4" />
+                      Previous
+                    </>
+                  )}
+                </Button>
+                
+                <span className="text-sm text-gray-500 px-2">
+                  {currentIndex + 1} of {allBusinesses.length}
+                </span>
+                
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!nextBusiness}
+                  asChild={!!nextBusiness}
+                  className="flex items-center"
+                >
+                  {nextBusiness ? (
+                    <Link href={`/business/${nextBusiness.id}`}>
+                      Next
+                      <ChevronRight className="h-4 w-4" />
+                    </Link>
+                  ) : (
+                    <>
+                      Next
+                      <ChevronRight className="h-4 w-4" />
+                    </>
+                  )}
+                </Button>
+              </div>
               
               <div className="flex items-center space-x-3">
                 <Button
