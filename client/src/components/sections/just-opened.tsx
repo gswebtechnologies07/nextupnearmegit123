@@ -162,11 +162,13 @@ export default function JustOpened() {
       const response = await fetch(`/api/businesses?${params.toString()}`);
       const businesses = await response.json();
       
-      // Show all businesses from the just-opened API call (they're already sorted by opening date)
-      console.log('Just opened businesses from API:', businesses.length);
-      console.log('Sample business dates:', businesses.slice(0, 3).map((b: any) => ({ name: b.name, openingDate: b.openingDate })));
+      // Filter out all events - only show businesses that can be "just opened"
+      const businessesOnly = businesses.filter((business: any) => business.listingType !== 'event');
       
-      return businesses;
+      console.log('Just opened businesses from API:', businesses.length, 'total,', businessesOnly.length, 'businesses after filtering out events');
+      console.log('Sample business dates:', businessesOnly.slice(0, 3).map((b: any) => ({ name: b.name, openingDate: b.openingDate })));
+      
+      return businessesOnly;
     },
     enabled: !!selectedCity
   });
