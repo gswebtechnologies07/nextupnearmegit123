@@ -43,13 +43,17 @@ import ShareModal from "@/components/ui/share-modal";
 
 const CATEGORIES = [
   "Food & Drink",
-  "Retail & Stores", 
+  "Retail & Shopping", 
   "Fitness & Wellness",
   "Entertainment",
   "Services",
-  "Healthcare",
+  "Health & Beauty",
+  "Technology",
   "Automotive",
-  "Professional Services"
+  "Professional Services",
+  "Education",
+  "Arts & Culture",
+  "Travel & Hospitality"
 ];
 
 const SORT_OPTIONS = [
