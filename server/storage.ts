@@ -2009,7 +2009,14 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Database storage implementation continues below
+// Additional imports for database implementation
+import { eq as eqDb, and as andDb, desc as descDb, asc, ilike as ilikeDb, or, sql as sqlDb, count as countDb } from "drizzle-orm";
+import { 
+  businesses as businessTable, 
+  monthlyDigests as monthlyDigestsTable,
+  platformStats as platformStatsTable,
+  users as usersTable
+} from "@shared/schema";
 
 // Database storage implementation
 export class DatabaseStorage implements IStorage {
@@ -2020,33 +2027,33 @@ export class DatabaseStorage implements IStorage {
     const conditions = [];
     
     if (filters.city) {
-      conditions.push(ilike(businessTable.city, `%${filters.city}%`));
+      conditions.push(ilikeDb(businessTable.city, `%${filters.city}%`));
     }
     if (filters.category) {
-      conditions.push(ilike(businessTable.category, `%${filters.category}%`));
+      conditions.push(ilikeDb(businessTable.category, `%${filters.category}%`));
     }
     if (filters.status) {
-      conditions.push(eq(businessTable.status, filters.status));
+      conditions.push(eqDb(businessTable.status, filters.status));
     }
     if (filters.isFeatured !== undefined) {
-      conditions.push(eq(businessTable.isFeatured, filters.isFeatured));
+      conditions.push(eqDb(businessTable.isFeatured, filters.isFeatured));
     }
     if (filters.isJustOpened !== undefined) {
-      conditions.push(eq(businessTable.isJustOpened, filters.isJustOpened));
+      conditions.push(eqDb(businessTable.isJustOpened, filters.isJustOpened));
     }
     
     if (conditions.length > 0) {
-      query = query.where(and(...conditions));
+      query = query.where(andDb(...conditions));
     }
     
     // Apply sorting
     if (filters.sortBy === "featured") {
-      query = query.orderBy(desc(businessTable.isFeatured), desc(businessTable.submittedAt));
+      query = query.orderBy(descDb(businessTable.isFeatured), descDb(businessTable.submittedAt));
     } else if (filters.sortBy === "opening-date") {
       query = query.orderBy(asc(businessTable.openingDate));
     } else {
       // Default: most recent
-      query = query.orderBy(desc(businessTable.submittedAt));
+      query = query.orderBy(descDb(businessTable.submittedAt));
     }
     
     if (filters.limit) {
@@ -2057,7 +2064,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getBusiness(id: string): Promise<Business | undefined> {
-    const [business] = await db.select().from(businessTable).where(eq(businessTable.id, id));
+    const [business] = await db.select().from(businessTable).where(eqDb(businessTable.id, id));
     return business;
   }
 
