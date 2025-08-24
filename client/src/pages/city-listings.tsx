@@ -597,7 +597,7 @@ export default function CityListings() {
         city: business.city,
         neighborhood: business.city,
         openingDate: business.openingDate,
-        image: "🏢", // Default business icon
+        image: business.listingType === 'event' ? "🎉" : "🏢", // Use event icon for events
         description: business.description || "New business opening soon",
         tier: business.tier,
         status: business.status === 'approved' ? 'upcoming' : business.status,
