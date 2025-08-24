@@ -522,15 +522,15 @@ export default function CityListings() {
   
   // Format city name for display  
   const displayCityName = cityName === 'all' ? 'All Cities' : 
-                         cityName === 'austin' ? 'Austin, Texas' : 
-                         cityName === 'atlanta' ? 'Atlanta, GA' :
-                         cityName === 'new-york' ? 'New York, New York' : 
-                         cityName === 'san-francisco' ? 'San Francisco, California' : 
-                         cityName === 'chicago' ? 'Chicago, Illinois' :
-                         cityName === 'houston' ? 'Houston, Texas' :
-                         cityName === 'philadelphia' ? 'Philadelphia, Pennsylvania' :
-                         cityName === 'phoenix' ? 'Phoenix, Arizona' :
-                         cityName === 'los-angeles' ? 'Los Angeles, California' :
+                         cityName === 'austin-tx' ? 'Austin, Texas' : 
+                         cityName === 'atlanta-ga' ? 'Atlanta, GA' :
+                         cityName === 'new-york-ny' ? 'New York, New York' : 
+                         cityName === 'san-francisco-ca' ? 'San Francisco, California' : 
+                         cityName === 'chicago-il' ? 'Chicago, Illinois' :
+                         cityName === 'houston-tx' ? 'Houston, Texas' :
+                         cityName === 'philadelphia-pa' ? 'Philadelphia, Pennsylvania' :
+                         cityName === 'phoenix-az' ? 'Phoenix, Arizona' :
+                         cityName === 'los-angeles-ca' ? 'Los Angeles, California' :
                          cityName ? cityName.replace('-', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'Your City';
 
   // Generate SEO data based on page context
@@ -564,8 +564,19 @@ export default function CityListings() {
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ['/api/businesses', cityName, selectedCategory, sortBy, listingType, statusFilter],
     queryFn: async () => {
-      // Convert city slug back to city name for API call
-      const actualCityName = cityName.replace(/-/g, ' ');
+      // Convert city slug to actual database city name for API call
+      const cityNameMap: Record<string, string> = {
+        'atlanta-ga': 'Atlanta',
+        'austin-tx': 'Austin',
+        'new-york-ny': 'New York',
+        'san-francisco-ca': 'San Francisco',
+        'chicago-il': 'Chicago',
+        'houston-tx': 'Houston',
+        'philadelphia-pa': 'Philadelphia',
+        'phoenix-az': 'Phoenix',
+        'los-angeles-ca': 'Los Angeles'
+      };
+      const actualCityName = cityNameMap[cityName] || cityName.replace(/-/g, ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
       
       // Build query parameters
       const params = new URLSearchParams();
