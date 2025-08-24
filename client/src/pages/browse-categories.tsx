@@ -761,7 +761,7 @@ export default function BrowseCategories() {
                           </div>
                           
                           {/* Action Buttons */}
-                          <div className="flex gap-2">
+                          <div className="flex gap-1 md:gap-2">
                             <Button
                               size="sm"
                               variant="outline"
@@ -769,22 +769,35 @@ export default function BrowseCategories() {
                                 e.stopPropagation();
                                 // Handle follow action
                               }}
-                              className="px-2 md:px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300 flex-1 text-xs md:text-sm"
+                              className="px-2 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300 flex-1 text-xs"
                               data-testid={`button-follow-${listing.id}`}
                             >
-                              <Heart size={14} className="mr-1" />
+                              <Heart size={12} className="mr-1" />
                               Follow
                             </Button>
                             <Button
                               size="sm"
+                              variant="outline"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setLocation(`/business/${listing.id}`);
+                                // handleLike logic
                               }}
-                              className="px-2 md:px-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-xs md:text-sm"
-                              data-testid={`button-view-${listing.id}`}
+                              className="px-2 rounded-xl border-gray-300 hover:border-red-300 hover:text-red-500 transition-all duration-300"
+                              data-testid={`button-like-${listing.id}`}
                             >
-                              View
+                              <Heart size={12} className="text-red-500" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShare(listing);
+                              }}
+                              className="px-2 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
+                              data-testid={`button-share-${listing.id}`}
+                            >
+                              <Share2 size={12} />
                             </Button>
                           </div>
                         </CardContent>
