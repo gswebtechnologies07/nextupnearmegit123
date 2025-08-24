@@ -343,8 +343,100 @@ export default function BusinessProfile() {
                       </a>
                     </div>
                   )}
+                  
+                  {/* Social Media Links */}
+                  {(business.socialMedia?.facebook || business.socialMedia?.instagram || business.socialMedia?.twitter || business.socialMedia?.linkedin) && (
+                    <div className="pt-4 border-t border-gray-200">
+                      <h4 className="text-sm font-medium text-gray-900 mb-3">Follow Us</h4>
+                      <div className="flex space-x-4">
+                        {business.socialMedia?.facebook && (
+                          <a 
+                            href={business.socialMedia.facebook.startsWith('http') ? business.socialMedia.facebook : `https://${business.socialMedia.facebook}`}
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-blue-600 hover:text-blue-800 transition-colors"
+                            title="Facebook"
+                          >
+                            <SiFacebook size={24} />
+                          </a>
+                        )}
+                        {business.socialMedia?.instagram && (
+                          <a 
+                            href={business.socialMedia.instagram.startsWith('http') ? business.socialMedia.instagram : `https://${business.socialMedia.instagram}`}
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-pink-600 hover:text-pink-800 transition-colors"
+                            title="Instagram"
+                          >
+                            <SiInstagram size={24} />
+                          </a>
+                        )}
+                        {business.socialMedia?.twitter && (
+                          <a 
+                            href={business.socialMedia.twitter.startsWith('http') ? business.socialMedia.twitter : `https://${business.socialMedia.twitter}`}
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-black hover:text-gray-700 transition-colors"
+                            title="X (Twitter)"
+                          >
+                            <SiX size={24} />
+                          </a>
+                        )}
+                        {business.socialMedia?.linkedin && (
+                          <a 
+                            href={business.socialMedia.linkedin.startsWith('http') ? business.socialMedia.linkedin : `https://${business.socialMedia.linkedin}`}
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="text-blue-700 hover:text-blue-900 transition-colors"
+                            title="LinkedIn"
+                          >
+                            <SiLinkedin size={24} />
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
+
+              {/* Image Gallery - Tier 2+ Only */}
+              {(business.tier === "tier2" || business.tier === "tier3") && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Photos</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                      {/* Placeholder images for now - would be actual business photos */}
+                      <div className="aspect-square bg-gradient-to-br from-teal-100 to-teal-50 rounded-lg flex items-center justify-center">
+                        <span className="text-4xl">🏢</span>
+                      </div>
+                      <div className="aspect-square bg-gradient-to-br from-blue-100 to-blue-50 rounded-lg flex items-center justify-center">
+                        <span className="text-4xl">📸</span>
+                      </div>
+                      <div className="aspect-square bg-gradient-to-br from-green-100 to-green-50 rounded-lg flex items-center justify-center">
+                        <span className="text-4xl">✨</span>
+                      </div>
+                      {business.tier === "tier3" && (
+                        <>
+                          <div className="aspect-square bg-gradient-to-br from-purple-100 to-purple-50 rounded-lg flex items-center justify-center">
+                            <span className="text-4xl">⭐</span>
+                          </div>
+                          <div className="aspect-square bg-gradient-to-br from-orange-100 to-orange-50 rounded-lg flex items-center justify-center">
+                            <span className="text-4xl">🎯</span>
+                          </div>
+                          <div className="aspect-square bg-gradient-to-br from-pink-100 to-pink-50 rounded-lg flex items-center justify-center">
+                            <span className="text-4xl">🚀</span>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    <p className="text-sm text-gray-500 mt-3">
+                      {business.tier === "tier3" ? "Featured businesses can showcase up to 6 photos" : "Enhanced businesses can showcase up to 3 photos"}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Description */}
               {business.description && (
