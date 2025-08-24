@@ -325,7 +325,35 @@ export default function JustOpenedPage() {
                               </div>
                               
                               {/* Action Buttons */}
-                              <div className="flex gap-2">
+                              <div className="flex gap-1 md:gap-2">
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    // Like functionality (placeholder)
+                                    toast({
+                                      title: "Liked!",
+                                      description: `You liked ${listing.name}`,
+                                    });
+                                  }}
+                                  className="px-2 md:px-3 rounded-xl border-red-300 hover:border-red-500 hover:bg-red-50 transition-all duration-300 flex-1 text-xs"
+                                  data-testid={`button-like-${listing.id}`}
+                                >
+                                  <Heart size={12} className="text-red-500" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleShare(listing);
+                                  }}
+                                  className="px-2 md:px-3 rounded-xl border-gray-300 hover:border-gray-500 hover:bg-gray-50 transition-all duration-300 flex-1 text-xs"
+                                  data-testid={`button-share-${listing.id}`}
+                                >
+                                  <Share2 size={12} />
+                                </Button>
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -333,22 +361,10 @@ export default function JustOpenedPage() {
                                     e.stopPropagation();
                                     handleNotifyMe(listing.id);
                                   }}
-                                  className="px-2 md:px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300 flex-1 text-xs md:text-sm"
-                                  data-testid={`button-follow-${listing.id}`}
+                                  className="px-2 md:px-3 rounded-xl border-orange-300 hover:border-orange-500 hover:bg-orange-50 transition-all duration-300 flex-1 text-xs"
+                                  data-testid={`button-notify-${listing.id}`}
                                 >
-                                  <Heart size={14} className="mr-1" />
-                                  Follow
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setLocation(`/business/${listing.id}`);
-                                  }}
-                                  className="px-2 md:px-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-xs md:text-sm"
-                                  data-testid={`button-view-${listing.id}`}
-                                >
-                                  View
+                                  <Bell size={12} className="text-orange-500" />
                                 </Button>
                               </div>
                             </CardContent>
