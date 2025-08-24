@@ -717,17 +717,10 @@ export default function CityListings() {
               >
                 <ArrowLeft size={20} />
               </Button>
-              <div className="flex items-center justify-center gap-3 mx-12">
-                {statusFilter === 'featured' && (
-                  <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
-                    <Star className="text-white" size={16} />
-                  </div>
-                )}
-                <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
-                  {statusFilter === 'featured' ? `Featured Listings in ${displayCityName}` : 
-                   sortBy === 'just-opened' ? `Just Opened in ${displayCityName}` : displayCityName}
-                </h1>
-              </div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy mx-12">
+                {statusFilter === 'featured' ? `Featured Listings in ${displayCityName}` : 
+                 sortBy === 'just-opened' ? `Just Opened in ${displayCityName}` : displayCityName}
+              </h1>
             </div>
 
 
@@ -1086,19 +1079,28 @@ export default function CityListings() {
             {/* Main Listings Grid */}
             <section>
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
-                <div>
-                  <h2 className="text-2xl font-bold text-dark-navy mb-1">
-                    {statusFilter === "recently-opened" || sortBy === "just-opened" ? 
-                      (cityName === 'all' ? "Just Opened" : "Just Opened in ") : 
-                     statusFilter === "featured" ? 
-                      (cityName === 'all' ? "Featured Listings" : "Featured Listings in ") :
-                     selectedCategory === "All Categories" ? 
-                      (cityName === 'all' ? "All Businesses & Events" : "All Businesses & Events in ") : 
-                      (cityName === 'all' ? selectedCategory : selectedCategory + " in ")}{cityName === 'all' ? '' : displayCityName}
-                  </h2>
-                  <p className="text-gray-600 text-sm">
-                    {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
-                  </p>
+                <div className="flex items-center gap-3">
+                  {statusFilter === 'featured' && (
+                    <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                      <Star className="text-white" size={20} />
+                    </div>
+                  )}
+                  <div>
+                    <h2 className="text-2xl font-bold text-dark-navy mb-1">
+                      {statusFilter === "recently-opened" || sortBy === "just-opened" ? 
+                        (cityName === 'all' ? "Just Opened" : "Just Opened in ") : 
+                       statusFilter === "featured" ? 
+                        (cityName === 'all' ? "Featured Listings" : "Featured Listings in ") :
+                       selectedCategory === "All Categories" ? 
+                        (cityName === 'all' ? "All Businesses & Events" : "All Businesses & Events in ") : 
+                        (cityName === 'all' ? selectedCategory : selectedCategory + " in ")}{cityName === 'all' ? '' : displayCityName}
+                    </h2>
+                    <p className="text-gray-600 text-sm">
+                      {statusFilter === 'featured' 
+                        ? 'Featured businesses with enhanced visibility' 
+                        : `${listings.length} ${listings.length === 1 ? 'listing' : 'listings'} found`}
+                    </p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Building size={16} className="text-gray-400" />
