@@ -991,7 +991,7 @@ export default function CityListings() {
                     <h2 className="text-2xl font-bold text-dark-navy">
                       Featured Listings{cityName === 'all' ? '' : ` in ${displayCityName}`}
                     </h2>
-                    <p className="text-gray-600 text-sm">Premium businesses with enhanced visibility</p>
+                    <p className="text-gray-600 text-sm">Featured businesses with enhanced visibility</p>
                   </div>
                 </div>
                 

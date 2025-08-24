@@ -709,7 +709,7 @@ export default function BrowseCategories() {
                   <h2 className="text-2xl font-bold text-dark-navy">
                     Featured Listings
                   </h2>
-                  <p className="text-gray-600 text-sm">Premium businesses and events across all cities</p>
+                  <p className="text-gray-600 text-sm">Featured businesses and events across all cities</p>
                 </div>
               </div>
 
