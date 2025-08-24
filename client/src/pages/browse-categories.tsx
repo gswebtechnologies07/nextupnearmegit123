@@ -804,7 +804,7 @@ export default function BrowseCategories() {
                      selectedSubcategory !== "All Subcategories" ? selectedSubcategory : selectedCategory}
                   </h2>
                   <p className="text-gray-600 text-sm">
-                    {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
+                    {listings.filter(listing => listing.tier !== 'tier3').length} {listings.filter(listing => listing.tier !== 'tier3').length === 1 ? 'listing' : 'listings'} found
                     {(selectedCategory !== "All Categories" || selectedSubcategory !== "All Subcategories") && (
                       <button 
                         onClick={() => {
@@ -821,7 +821,7 @@ export default function BrowseCategories() {
                 <div className="flex items-center gap-2">
                   <Building size={16} className="text-gray-400" />
                   <span className="text-sm text-gray-600">
-                    Showing {listings.length > 0 ? '1' : '0'}-{listings.length} of {listings.length}
+                    Showing {listings.filter(listing => listing.tier !== 'tier3').length > 0 ? '1' : '0'}-{listings.filter(listing => listing.tier !== 'tier3').length} of {listings.filter(listing => listing.tier !== 'tier3').length}
                   </span>
                 </div>
               </div>
@@ -850,7 +850,7 @@ export default function BrowseCategories() {
                     </Card>
                   ))}
                 </div>
-              ) : listings.length === 0 ? (
+              ) : listings.filter(listing => listing.tier !== 'tier3').length === 0 ? (
                 <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
                   <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center">
                     <div className="text-4xl">🔍</div>
@@ -887,7 +887,7 @@ export default function BrowseCategories() {
                 </div>
               ) : (
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {listings.map((listing) => (
+                  {listings.filter(listing => listing.tier !== 'tier3').map((listing) => (
                     <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
                       <CardContent className="p-0">
                         {/* Card Header */}
