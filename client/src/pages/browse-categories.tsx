@@ -718,7 +718,11 @@ export default function BrowseCategories() {
                 <div className="flex overflow-x-auto gap-4 md:gap-6 pb-4">
                   <div className="flex gap-4 md:gap-6 min-w-max">
                     {listings.filter(listing => listing.tier === 'tier3').slice(0, 8).map((listing) => (
-                      <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[240px] md:min-w-[280px] flex-shrink-0">
+                      <Card 
+                        key={listing.id} 
+                        className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[240px] md:min-w-[280px] flex-shrink-0 cursor-pointer"
+                        onClick={() => setLocation(`/business/${listing.id}`)}
+                      >
                         <CardContent className="p-4 md:p-5">
                           {/* Business Image - Show real images for tier 2/3 */}
                           <div className="w-full h-28 md:h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-3 md:mb-4 overflow-hidden relative">

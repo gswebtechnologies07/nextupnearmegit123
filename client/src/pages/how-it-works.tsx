@@ -602,7 +602,7 @@ export default function HowItWorks() {
           <div className="grid md:grid-cols-4 gap-8 text-center">
             <div>
               <div className="text-4xl md:text-5xl font-bold mb-2">{stats.featuredBusinesses}</div>
-              <p className="text-primary-light">Businesses Featured</p>
+              <p className="text-primary-light">Featured Listings</p>
             </div>
             <div>
               <div className="text-4xl md:text-5xl font-bold mb-2">{stats.totalCities}</div>

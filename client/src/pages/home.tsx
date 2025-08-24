@@ -83,7 +83,7 @@ export default function Home() {
               </div>
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
                 <div className="text-xl sm:text-2xl font-bold text-num-black">{stats.featuredBusinesses}</div>
-                <div className="text-sm sm:text-base text-num-medium-gray mt-1">Businesses Featured</div>
+                <div className="text-sm sm:text-base text-num-medium-gray mt-1">Featured Listings</div>
               </div>
               <div className="bg-white/60 rounded-lg p-4 sm:p-6">
                 <div className="text-xl sm:text-2xl font-bold text-num-black">{stats.totalCities}</div>
