@@ -1205,11 +1205,12 @@ export default function CityListings() {
                   </div>
                 </div>
               ) : (
-                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-                  {listings.map((listing) => (
+                <div className="overflow-x-auto scrollbar-hide">
+                  <div className="flex gap-6 pb-4">
+                    {listings.map((listing) => (
                     <Card 
                       key={listing.id} 
-                      className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
+                      className={`flex-shrink-0 w-80 group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
                         listing.tier === "tier3" 
                           ? "border-2 border-accent/30 shadow-accent/10" 
                           : listing.tier === "tier2"
@@ -1325,7 +1326,8 @@ export default function CityListings() {
                         </div>
                       </CardContent>
                     </Card>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               )}
             </section>
