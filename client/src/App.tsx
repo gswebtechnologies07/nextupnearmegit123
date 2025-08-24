@@ -43,6 +43,7 @@ import Terms from "@/pages/terms";
 import UpgradePayment from "@/pages/upgrade-payment";
 import UpgradeSuccess from "@/pages/upgrade-success";
 import AnalyticsTest from "@/pages/analytics-test";
+import JustOpenedPage from "@/pages/just-opened";
 
 function Router() {
   const [location] = useLocation();
@@ -93,6 +94,7 @@ function Router() {
       <Route path="/upgrade-payment/:businessId/:tier" component={UpgradePayment} />
       <Route path="/upgrade-success" component={UpgradeSuccess} />
       <Route path="/analytics-test" component={AnalyticsTest} />
+      <Route path="/just-opened" component={JustOpenedPage} />
       <Route component={NotFound} />
     </Switch>
   );

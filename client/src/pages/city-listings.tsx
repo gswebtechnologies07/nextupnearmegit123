@@ -635,20 +635,18 @@ export default function CityListings() {
       if (statusFilter === 'just-opened' || sortBy === 'just-opened') {
         const now = new Date();
         converted = converted.filter(listing => {
+          // Only include businesses (not events)
+          if (listing.type === 'event') return false;
+          
+          // Only include businesses that have already opened
           if (!listing.openingDate) return false;
           const openingDate = new Date(listing.openingDate);
           return openingDate <= now;
         });
-        console.log('Filtered to past opening dates:', converted.length, 'businesses');
+        console.log('Filtered to businesses with past opening dates:', converted.length, 'businesses');
       }
       
-      // Debug logging for just-opened filter
-      console.log('City listings debug:', {
-        statusFilter,
-        sortBy,
-        totalBusinesses: converted.length,
-        filterParam: new URLSearchParams(window.location.search).get('filter')
-      });
+      console.log('Filtered to businesses with past opening dates:', converted.length, 'businesses');
       
       if (selectedCategory !== "All Categories") {
         // Map UI categories to API categories
@@ -1257,6 +1255,204 @@ export default function CityListings() {
                   </div>
                 </div>
               ) : (
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {listings.filter(listing => 
+                    // Filter out tier3 listings if featured section is showing
+                    !(statusFilter === "all" && selectedCategory === "All Categories" && sortBy !== "just-opened" && listing.tier === 'tier3')
+                  ).map((listing) => (
+                    <Card 
+                          className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
+                            listing.tier === "tier3" 
+                              ? "border-2 border-accent/30 shadow-accent/10" 
+                              : listing.tier === "tier2"
+                              ? "border-2 border-blue-200 shadow-blue-100"
+                              : "border border-gray-200"
+                          }`}
+                          onClick={() => setLocation(`/business/${listing.id}`)}
+                          data-testid={`card-business-${listing.id}`}
+                        >
+                          <CardContent className="p-0">
+                            {/* Card Header */}
+                            <div className="p-6 pb-4">
+                              <div className="flex items-start gap-4 mb-4">
+                                <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                                  {listing.image}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-start justify-between gap-2 mb-2">
+                                    <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
+                                      {listing.name}
+                                    </h3>
+                                    {listing.tier === "tier3" && (
+                                      <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium shrink-0 shadow-sm">
+                                        ⭐ Featured
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
+                                    {listing.subcategory}
+                                  </Badge>
+                                </div>
+                              </div>
+                              <div className="space-y-2 mb-4">
+                                <div className="flex items-center gap-2 text-sm text-gray-600">
+                                  <MapPin size={14} className="text-gray-400" />
+                                  <span className="font-medium">{listing.neighborhood || listing.city}</span>
+                                </div>
+                                <div className="flex items-center gap-2 text-sm text-gray-600">
+                                  <Clock size={14} className="text-gray-400" />
+                                  <span>
+                                    {listing.openingDate 
+                                      ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
+                                          month: 'short', 
+                                          day: 'numeric',
+                                          year: 'numeric'
+                                        })
+                                      : listing.estimatedTimeframe
+                                    }
+                                  </span>
+                                </div>
+                              </div>
+                              {listing.description && (
+                                <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
+                                  {listing.description}
+                                </p>
+                              )}
+                            </div>
+                          </CardContent>
+                        </Card>
+                    ))}
+                  </div>
+              )}
+              {/* Regular grid layout for other views */}
+              <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {[...Array(6)].map((_, i) => (
+                    <Card key={i} className="animate-pulse bg-white rounded-2xl shadow-sm">
+                      <CardContent className="p-6">
+                        <div className="flex items-start gap-4 mb-4">
+                          <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                          <div className="flex-1 space-y-2">
+                            <div className="h-4 bg-gray-200 rounded"></div>
+                            <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="h-3 bg-gray-200 rounded"></div>
+                          <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                        </div>
+                        <div className="flex gap-2 mt-4">
+                          <div className="h-8 bg-gray-200 rounded flex-1"></div>
+                          <div className="h-8 w-8 bg-gray-200 rounded"></div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : listings.length === 0 ? (
+                <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
+                  <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center">
+                    <div className="text-4xl">🔍</div>
+                  </div>
+                  <h3 className="text-2xl font-bold text-dark-navy mb-3">
+                    Be the first to discover!
+                  </h3>
+                  <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
+                    Get notified when new businesses and events launch in {cityName.replace('-', ' ')}. 
+                    You'll be among the first to know about the next big thing in your area.
+                  </p>
+                  <div className="flex flex-col sm:flex-row justify-center gap-4">
+                    <Button 
+                      onClick={() => setShowNotificationDialog(true)}
+                      variant="outline"
+                      size="sm"
+                      className="px-3 py-2 rounded-xl"
+                      data-testid="button-get-notified"
+                    >
+                      <Bell size={16} className="text-gray-600" />
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      onClick={() => setLocation('/list-business')}
+                      className="border-2 border-gray-300 hover:border-primary hover:text-primary px-6 py-3 rounded-xl font-medium transition-all duration-300"
+                      data-testid="button-suggest-business"
+                    >
+                      <Plus className="mr-2" size={18} />
+                      Suggest a Business
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                    <div className="flex overflow-x-auto pb-4 gap-6 scrollbar-hide" data-testid="business-horizontal-scroll">
+                      {listings.filter(listing => listing.type !== 'event').map((listing) => (
+                        <div key={listing.id} className="flex-none w-80">
+                          <Card 
+                            className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
+                              listing.tier === "tier3" 
+                                ? "border-2 border-accent/30 shadow-accent/10" 
+                                : listing.tier === "tier2"
+                                ? "border-2 border-blue-200 shadow-blue-100"
+                                : "border border-gray-200"
+                            }`}
+                            onClick={() => setLocation(`/business/${listing.id}`)}
+                            data-testid={`card-business-${listing.id}`}
+                          >
+                            <CardContent className="p-0">
+                              {/* Card Header */}
+                              <div className="p-6 pb-4">
+                                <div className="flex items-start gap-4 mb-4">
+                                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                                    {listing.image}
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-start justify-between gap-2 mb-2">
+                                      <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
+                                        {listing.name}
+                                      </h3>
+                                      {listing.tier === "tier3" && (
+                                        <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium shrink-0 shadow-sm">
+                                          ⭐ Featured
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
+                                      {listing.subcategory}
+                                    </Badge>
+                                  </div>
+                                </div>
+                                <div className="space-y-2 mb-4">
+                                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                                    <MapPin size={14} className="text-gray-400" />
+                                    <span className="font-medium">{listing.neighborhood || listing.city}</span>
+                                  </div>
+                                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                                    <Clock size={14} className="text-gray-400" />
+                                    <span>
+                                      {listing.openingDate 
+                                        ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
+                                            month: 'short', 
+                                            day: 'numeric',
+                                            year: 'numeric'
+                                          })
+                                        : listing.estimatedTimeframe
+                                      }
+                                    </span>
+                                  </div>
+                                </div>
+                                {listing.description && (
+                                  <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
+                                    {listing.description}
+                                  </p>
+                                )}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {/* Regular grid layout for other views */
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {listings.filter(listing => 
                     // Filter out tier3 listings if featured section is showing

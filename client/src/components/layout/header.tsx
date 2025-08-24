@@ -80,7 +80,7 @@ export default function Header() {
                   <Link href="/categories" className="text-num-medium-gray hover:text-num-black px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-browse">
                     Browse
                   </Link>
-                  <Link href="/city/all?filter=just-opened" className="text-num-medium-gray hover:text-num-black px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
+                  <Link href="/just-opened" className="text-num-medium-gray hover:text-num-black px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-just-opened">
                     Just Opened
                   </Link>
                   <Link href="/how-it-works" className="text-num-medium-gray hover:text-num-black px-3 py-2 rounded-md text-sm font-medium transition-colors" data-testid="nav-how-it-works">
