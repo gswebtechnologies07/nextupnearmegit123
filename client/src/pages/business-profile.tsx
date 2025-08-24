@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useParams, Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import Header from "@/components/layout/header";
@@ -49,6 +49,8 @@ export default function BusinessProfile() {
   const [alertEmail, setAlertEmail] = useState("");
   const [flagReason, setFlagReason] = useState("");
   const [isUpgrading, setIsUpgrading] = useState(false);
+  const [hasLiked, setHasLiked] = useState(false);
+  const [currentLikes, setCurrentLikes] = useState(0);
 
   // Fetch business data from API
   const { data: business, isLoading, error } = useQuery({
@@ -63,6 +65,28 @@ export default function BusinessProfile() {
     enabled: !!id
   });
 
+  const likeMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest(`/api/businesses/${id}/like`, 'POST', {});
+      return response;
+    },
+    onSuccess: (data) => {
+      setCurrentLikes(data.likeCount);
+      setHasLiked(true);
+      toast({
+        title: "Thank you!",
+        description: `You liked ${business?.name}!`,
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Could not like this business. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Fetch all businesses for navigation
   const { data: allBusinesses = [] } = useQuery({
     queryKey: ['/api/businesses'],
@@ -73,9 +97,16 @@ export default function BusinessProfile() {
   });
 
   // Find current business index and get previous/next
-  const currentIndex = allBusinesses.findIndex((b: any) => b.id === id);
-  const previousBusiness = currentIndex > 0 ? allBusinesses[currentIndex - 1] : null;
-  const nextBusiness = currentIndex < allBusinesses.length - 1 ? allBusinesses[currentIndex + 1] : null;
+  const currentIndex = Array.isArray(allBusinesses) ? allBusinesses.findIndex((b: any) => b.id === id) : -1;
+  const previousBusiness = currentIndex > 0 && Array.isArray(allBusinesses) ? allBusinesses[currentIndex - 1] : null;
+  const nextBusiness = currentIndex < (Array.isArray(allBusinesses) ? allBusinesses.length - 1 : 0) && Array.isArray(allBusinesses) ? allBusinesses[currentIndex + 1] : null;
+
+  // Set initial like count when business data loads
+  React.useEffect(() => {
+    if (business?.likeCount !== undefined) {
+      setCurrentLikes(business.likeCount);
+    }
+  }, [business?.likeCount]);
 
   // Disabled old mock data query
   const { data: businessData, isLoading: oldIsLoading } = useQuery({
@@ -554,6 +585,16 @@ export default function BusinessProfile() {
                   >
                     <Bell className="mr-2 h-4 w-4" />
                     Get Notified When Open
+                  </Button>
+                  
+                  <Button
+                    onClick={() => likeMutation.mutate()}
+                    disabled={hasLiked || likeMutation.isPending}
+                    variant="outline"
+                    className="w-full flex items-center justify-center hover:bg-red-50 border-red-200 text-red-600 hover:text-red-700"
+                  >
+                    <Heart className={`mr-2 h-4 w-4 ${hasLiked ? 'fill-red-500 text-red-500' : ''}`} />
+                    {hasLiked ? 'Liked!' : 'Like'} ({currentLikes})
                   </Button>
                   
                   <Button

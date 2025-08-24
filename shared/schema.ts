@@ -70,6 +70,7 @@ export const businesses = pgTable("businesses", {
   flagReasons: json("flag_reasons").$type<string[]>(),
   images: json("images").$type<string[]>(),
   specialOffers: text("special_offers"),
+  likeCount: integer("like_count").notNull().default(0),
   submittedAt: timestamp("submitted_at").notNull().defaultNow(),
   listDate: timestamp("list_date").notNull().defaultNow(), // Date when listing gets posted/goes live
   expiresAt: timestamp("expires_at"),

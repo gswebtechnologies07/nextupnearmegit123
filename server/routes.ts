@@ -203,6 +203,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Like a business
+  app.post("/api/businesses/:businessId/like", async (req, res) => {
+    try {
+      const { businessId } = req.params;
+      
+      // Get current business
+      const business = await storage.getBusiness(businessId);
+      if (!business) {
+        return res.status(404).json({ message: "Business not found" });
+      }
+      
+      // Increment like count
+      const newLikeCount = (business.likeCount || 0) + 1;
+      
+      // Update business with new like count
+      await db.update(businesses)
+        .set({ likeCount: newLikeCount })
+        .where(eq(businesses.id, businessId));
+      
+      res.json({ likeCount: newLikeCount });
+    } catch (error) {
+      console.error('Like business error:', error);
+      res.status(500).json({ message: "Failed to like business" });
+    }
+  });
+
   // Create payment intent for business tier upgrade
   app.post("/api/create-payment-intent", async (req, res) => {
     try {
