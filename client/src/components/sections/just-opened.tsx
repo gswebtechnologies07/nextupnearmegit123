@@ -162,13 +162,9 @@ export default function JustOpened() {
       const response = await fetch(`/api/businesses?${params.toString()}`);
       const businesses = await response.json();
       
-      // Filter out all events - only show businesses that can be "just opened"
-      const businessesOnly = businesses.filter((business: any) => business.listingType !== 'event');
+      console.log('Just opened businesses from API:', businesses.length);
       
-      console.log('Just opened businesses from API:', businesses.length, 'total,', businessesOnly.length, 'businesses after filtering out events');
-      console.log('Sample business dates:', businessesOnly.slice(0, 3).map((b: any) => ({ name: b.name, openingDate: b.openingDate })));
-      
-      return businessesOnly;
+      return businesses;
     },
     enabled: !!selectedCity
   });
@@ -262,11 +258,11 @@ export default function JustOpened() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto">
+        <div className="flex gap-6 overflow-x-auto pb-4 px-4 -mx-4 scrollbar-hide">
           {filteredBusinesses.slice(0, displayCount).map((business: any) => (
             <div 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
+              className="flex-none w-80 bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-shadow"
               data-testid={`just-opened-business-${business.id}`}
             >
               {/* Header */}
