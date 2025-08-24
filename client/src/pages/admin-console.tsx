@@ -376,10 +376,6 @@ export default function AdminConsole() {
               <BarChart3 className="w-4 h-4 mr-2" />
               Analytics & Stats
             </TabsTrigger>
-            <TabsTrigger value="settings" data-testid="tab-settings">
-              <Settings className="w-4 h-4 mr-2" />
-              Settings
-            </TabsTrigger>
           </TabsList>
 
           {/* A) LISTINGS & MODERATION - Submission Queues */}
@@ -768,7 +764,10 @@ export default function AdminConsole() {
           </TabsContent>
 
           <TabsContent value="payments">
-            <PaymentManagement />
+            <div className="space-y-6">
+              <PaymentManagement />
+              <PricingConfiguration />
+            </div>
           </TabsContent>
 
           <TabsContent value="categories">
@@ -791,9 +790,6 @@ export default function AdminConsole() {
             <StatisticsManagement />
           </TabsContent>
 
-          <TabsContent value="settings">
-            <PricingConfiguration />
-          </TabsContent>
         </Tabs>
 
         {/* Business Detail Panel */}
