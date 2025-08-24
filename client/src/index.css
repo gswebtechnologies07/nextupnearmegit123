@@ -163,6 +163,27 @@
   .min-w-max {
     min-width: max-content;
   }
+  
+  /* Force horizontal scroll container to enable scrolling */
+  @media (max-width: 768px) {
+    .horizontal-scroll-container {
+      overflow-x: auto !important;
+      overflow-y: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      display: block !important;
+    }
+    
+    .horizontal-scroll-content {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      min-width: max-content !important;
+    }
+    
+    .horizontal-scroll-item {
+      flex-shrink: 0 !important;
+      width: 280px !important;
+    }
+  }
 }
 
 @layer utilities {
