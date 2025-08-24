@@ -569,7 +569,7 @@ export default function CityListings() {
     }
   }, []);
 
-  // Real API query for listings
+  // Simple API query for listings - following just-opened.tsx pattern
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ['/api/businesses', cityName, selectedCategory, sortBy, listingType, statusFilter],
     queryFn: async () => {
@@ -598,122 +598,27 @@ export default function CityListings() {
         params.append('sortBy', sortBy);
       }
       
-      // Debug logging
-      console.log('Frontend city query:', {
-        cityName,
-        actualCityName,
-        url: `/api/businesses?${params.toString()}`
-      });
-      
       // Fetch real data from API
       const response = await fetch(`/api/businesses?${params.toString()}`);
       const businesses = await response.json();
       
-      console.log('API response:', businesses.length, 'businesses found');
-      
       // Convert API data to Listing format - Filter out all events
-      let converted: Listing[] = businesses
+      return businesses
         .filter((business: any) => business.listingType !== 'event') // Remove all events
         .map((business: any) => ({
-        id: business.id,
-        name: business.name,
-        category: business.category,
-        subcategory: business.category,
-        city: business.city,
-        neighborhood: business.city,
-        openingDate: business.openingDate,
-        image: "🏢", // All remaining items are businesses
-        description: business.description || "New business opening soon",
-        tier: business.tier,
-        status: business.status === 'approved' ? 'upcoming' : business.status,
-        type: 'business' // All remaining items are businesses
-      }));
-      
-      console.log('Converted listings:', converted.length, 'after filtering out events');
-      
-      // Apply client-side filtering for categories and sorting
-      let filtered = converted;
-      console.log('Starting client-side filtering with:', filtered.length, 'listings');
-      
-      // Filter out future dates for just-opened - only show businesses that have already opened
-      if (statusFilter === 'just-opened' || sortBy === 'just-opened') {
-        const now = new Date();
-        filtered = filtered.filter(listing => {
-          // Only include businesses that have already opened
-          if (!listing.openingDate) return false;
-          const openingDate = new Date(listing.openingDate);
-          return openingDate <= now;
-        });
-        console.log('Filtered to businesses with past opening dates:', filtered.length, 'businesses');
-      }
-      
-      if (selectedCategory !== "All Categories") {
-        // Map UI categories to API categories
-        const categoryMapping: { [key: string]: string } = {
-          "Food & Drink": "Restaurant",
-          "Fitness & Wellness": "Fitness", 
-          "Professional Services": "Professional Services"
-        };
-        const apiCategory = categoryMapping[selectedCategory] || selectedCategory;
-        filtered = filtered.filter(listing => 
-          listing.category === apiCategory || 
-          listing.category === selectedCategory
-        );
-      }
-      
-      // Apply listing type filter (only businesses remain)
-      if (listingType === "Businesses") {
-        filtered = filtered.filter(listing => listing.type === "business");
-      }
-      
-      // Apply status filter
-      if (statusFilter === "recently-opened") {
-        // Only filter by status when explicitly set, not when sortBy is just-opened
-        filtered = filtered.filter(listing => listing.status === "recently-opened");
-      } else if (statusFilter === "featured") {
-        filtered = filtered.filter(listing => listing.tier === "tier3");
-      } else if (statusFilter === "just-opened") {
-        // For just-opened filter, don't filter by status - trust API sorting
-        console.log('Just-opened filter applied, showing all businesses:', filtered.length);
-      }
-      // Note: When sortBy is "just-opened", we trust the API sorting and don't filter by status
-      
-      // Sort listings with featured businesses always at the top
-      filtered.sort((a, b) => {
-        // Featured businesses (tier3) always come first regardless of sort option
-        const aTier = a.tier === "tier3" ? 0 : 1;
-        const bTier = b.tier === "tier3" ? 0 : 1;
-        
-        if (aTier !== bTier) {
-          return aTier - bTier;
-        }
-        
-        // If both have same tier, apply the selected sort
-        if (sortBy === "recent") {
-          // Show most recently opened businesses first
-          const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2020-01-01");
-          const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2020-01-01");
-          return dateB.getTime() - dateA.getTime();
-        } else if (sortBy === "soonest") {
-          // Show soonest opening businesses first
-          const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2025-12-31");
-          const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2025-12-31");
-          return dateA.getTime() - dateB.getTime();
-        } else if (sortBy === "featured") {
-          // Secondary sort by tier level
-          const tierOrder = { tier3: 0, tier2: 1, free: 2 } as any;
-          return tierOrder[a.tier] - tierOrder[b.tier];
-        } else if (sortBy === "just-opened") {
-          // Sort by recently opened date, most recent first
-          const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2020-01-01");
-          const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2020-01-01");
-          return dateB.getTime() - dateA.getTime();
-        }
-        return 0;
-      });
-      
-      console.log('Final filtered listings:', filtered.length, 'businesses to display');
-      return filtered;
+          id: business.id,
+          name: business.name,
+          category: business.category,
+          subcategory: business.category,
+          city: business.city,
+          neighborhood: business.city,
+          openingDate: business.openingDate,
+          image: "🏢", // All remaining items are businesses
+          description: business.description || "New business opening soon",
+          tier: business.tier,
+          status: business.status === 'approved' ? 'upcoming' : business.status,
+          type: 'business' // All remaining items are businesses
+        }));
     },
     enabled: !!cityName,
   });
@@ -1252,7 +1157,7 @@ export default function CityListings() {
                   </div>
                 </div>
               ) : (
-                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                   {listings.map((listing) => (
                     <Card 
                       key={listing.id}
