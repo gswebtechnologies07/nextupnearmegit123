@@ -122,7 +122,7 @@ export const HOME_PAGE_COPY: HomePageCopy = {
     viewAllButton: "View All Categories"
   },
   featured: {
-    title: "Featured Upcoming Businesses in {city}",
+    title: "Featured Listings",
     subtitle: "Don't miss these exciting new businesses opening in cities across the country",
     viewAllButton: "View All Featured"
   },

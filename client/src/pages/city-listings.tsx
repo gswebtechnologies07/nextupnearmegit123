@@ -601,7 +601,7 @@ export default function CityListings() {
         description: business.description || "New business opening soon",
         tier: business.tier,
         status: business.status === 'approved' ? 'upcoming' : business.status,
-        type: business.listingType || 'business'
+        type: business.listingType === 'event' ? 'event' : 'business'
       }));
       
       // Apply client-side filtering for categories and sorting
@@ -1018,8 +1018,8 @@ export default function CityListings() {
               </section>
             )}
 
-            {/* Upcoming Events Section - Only show if not filtering */}
-            {upcomingEvents.length > 0 && statusFilter === "all" && selectedCategory === "All Categories" && sortBy !== "just-opened" && (
+            {/* Upcoming Events Section - Only show if not filtering and not Atlanta */}
+            {upcomingEvents.length > 0 && statusFilter === "all" && selectedCategory === "All Categories" && sortBy !== "just-opened" && cityName !== "atlanta" && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
@@ -1060,10 +1060,7 @@ export default function CityListings() {
                         
                         {/* Event Action Buttons */}
                         <div className="border-t border-gray-100 pt-3 mt-3">
-                          <div className="flex items-center text-xs text-gray-500 mb-3">
-                            <Heart size={12} className="mr-1" />
-                            <span>{Math.floor(Math.random() * 1000) + 200} interested</span>
-                          </div>
+                          {/* Removed static liked data as requested */}
                           <div className="flex gap-2">
                             {/* Follow button - Only for Tier 2+ */}
                             {(listing.tier === 'tier2' || listing.tier === 'tier3') && (

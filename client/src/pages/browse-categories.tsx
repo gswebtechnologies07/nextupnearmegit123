@@ -6,7 +6,7 @@ import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingUp, Bell, Share2, Clock, ArrowLeft, ChevronDown, ChevronUp } from "lucide-react";
+import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingUp, Bell, Share2, Clock, ArrowLeft, ChevronDown, ChevronUp, Heart } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { SEOTemplates } from "@/lib/seo";
@@ -148,15 +148,17 @@ const MOCK_LISTINGS: Listing[] = [
 ];
 
 const SORT_OPTIONS = [
-  { value: "recent", label: "Most Recent" },
-  { value: "featured", label: "Featured First" },
-  { value: "soonest", label: "Soonest Opening" }
+  { value: "recent", label: "Most Recent (default)" },
+  { value: "just-opened", label: "Just Opened" },
+  { value: "business-first", label: "Business First" },
+  { value: "event-first", label: "Event First" },
+  { value: "opening-date", label: "Opening Date" }
 ];
 
 const LISTING_TYPE_OPTIONS = [
-  { value: "All", label: "All" },
-  { value: "Businesses", label: "Businesses" },
-  { value: "Events/Promotions", label: "Events/Promotions" }
+  { value: "All", label: "All Businesses and Events" },
+  { value: "Businesses", label: "Businesses Only" },
+  { value: "Events/Promotions", label: "Events Only" }
 ];
 
 export default function BrowseCategories() {
@@ -340,16 +342,27 @@ export default function BrowseCategories() {
             
             // If both have same tier, apply the selected sort
             if (sortBy === "recent") {
-              // Show most recently opened businesses first
+              // Show most recently listed first
               const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2020-01-01");
               const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2020-01-01");
               return dateB.getTime() - dateA.getTime();
-            } else if (sortBy === "featured") {
-              // Secondary sort by tier level
-              const tierOrder = { tier3: 0, tier2: 1, free: 2 };
-              return tierOrder[a.tier] - tierOrder[b.tier];
-            } else if (sortBy === "soonest") {
-              // Show soonest opening businesses first
+            } else if (sortBy === "just-opened") {
+              // Show recently opened first
+              if (a.status === "recently-opened" && b.status !== "recently-opened") return -1;
+              if (b.status === "recently-opened" && a.status !== "recently-opened") return 1;
+              return 0;
+            } else if (sortBy === "business-first") {
+              // Show businesses before events
+              if (a.type === "business" && b.type === "event") return -1;
+              if (a.type === "event" && b.type === "business") return 1;
+              return 0;
+            } else if (sortBy === "event-first") {
+              // Show events before businesses
+              if (a.type === "event" && b.type === "business") return -1;
+              if (a.type === "business" && b.type === "event") return 1;
+              return 0;
+            } else if (sortBy === "opening-date") {
+              // Show soonest opening first
               const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2025-12-31");
               const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2025-12-31");
               return dateA.getTime() - dateB.getTime();
@@ -426,7 +439,7 @@ export default function BrowseCategories() {
                 <ArrowLeft size={20} />
               </Button>
               <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
-                Browse by Category
+                Upcoming businesses and events in all cities
               </h1>
             </div>
 
@@ -634,12 +647,91 @@ export default function BrowseCategories() {
               </section>
             )}
 
+            {/* Featured Businesses Horizontal Scroll Section */}
+            <section className="mb-12">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
+                  <Star className="text-white" size={20} />
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-dark-navy">
+                    Featured Listings
+                  </h2>
+                  <p className="text-gray-600 text-sm">Premium businesses and events across all cities</p>
+                </div>
+              </div>
+
+              {/* Horizontal Scrolling Container with Bidirectional Animation */}
+              <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-6">
+                <div className="flex overflow-x-auto gap-6 pb-4 scrollbar-hide animate-scroll-right">
+                  <div className="flex gap-6 min-w-max">
+                    {listings.filter(listing => listing.tier === 'tier3').slice(0, 8).map((listing) => (
+                      <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[280px] flex-shrink-0">
+                        <CardContent className="p-5">
+                          <div className="flex items-start gap-4 mb-4">
+                            <div className="w-12 h-12 rounded-xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-xl group-hover:scale-110 transition-transform duration-300">
+                              {listing.image}
+                            </div>
+                            <div className="flex-1">
+                              <div className="flex items-start justify-between gap-2 mb-1">
+                                <h3 className="font-bold text-base text-dark-navy group-hover:text-primary transition-colors">
+                                  {listing.name}
+                                </h3>
+                                <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium">
+                                  Featured
+                                </Badge>
+                              </div>
+                              <p className="text-xs text-gray-600 mb-2">{listing.subcategory}</p>
+                              <div className="flex items-center gap-1 mb-3">
+                                <Calendar size={12} className="text-primary" />
+                                <span className="text-xs text-gray-700">
+                                  {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString() : listing.estimatedTimeframe}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          {/* Action Buttons */}
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                // Handle follow action
+                              }}
+                              className="px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300 flex-1"
+                              data-testid={`button-follow-${listing.id}`}
+                            >
+                              <Heart size={14} className="mr-1" />
+                              Follow
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setLocation(`/business/${listing.id}`);
+                              }}
+                              className="px-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80"
+                              data-testid={`button-view-${listing.id}`}
+                            >
+                              View
+                            </Button>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </section>
+
             {/* Main Listings Grid */}
             <section>
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
                 <div>
                   <h2 className="text-2xl font-bold text-dark-navy mb-1">
-                    {selectedCategory === "All Categories" ? "Featured Listings" : 
+                    {selectedCategory === "All Categories" ? "All Listings" : 
                      selectedSubcategory !== "All Subcategories" ? selectedSubcategory : selectedCategory}
                   </h2>
                   <p className="text-gray-600 text-sm">

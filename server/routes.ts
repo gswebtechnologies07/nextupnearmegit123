@@ -7,6 +7,7 @@ import { getAnalyticsData, estimatePageViewsFromPlatformData } from "./google-an
 import placesRouter from "./routes/places";
 import adminRoutes from "./routes/admin";
 import { registerSearchConsoleRoutes } from "./routes/search-console";
+import { registerAboutStatsRoutes } from "./routes/about-stats";
 import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials, pricingConfig } from "@shared/schema";
 
 // Add business context to testimonials without changing the user's story
@@ -120,6 +121,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Register Search Console and SEO routes
   registerSearchConsoleRoutes(app);
+  
+  // Register About Stats routes
+  registerAboutStatsRoutes(app);
   
   // Platform Statistics Management Routes - MUST BE BEFORE ADMIN ROUTER
   app.put('/api/admin/statistics/:key', async (req, res) => {
