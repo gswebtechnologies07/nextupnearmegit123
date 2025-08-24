@@ -124,7 +124,7 @@ export default function JustOpened() {
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [notificationModalOpen, setNotificationModalOpen] = useState(false);
   const [followModalOpen, setFollowModalOpen] = useState(false);
-  const [selectedBusiness, setSelectedBusiness] = useState<typeof RECENTLY_OPENED[0] | null>(null);
+  const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
   const [displayCount, setDisplayCount] = useState(3);
 
   // Fetch popular cities from API with no caching  
@@ -134,6 +134,47 @@ export default function JustOpened() {
     gcTime: 0, // Don't cache
   });
 
+  // Fetch just opened businesses from API
+  const { data: justOpenedBusinesses = [], isLoading: businessesLoading } = useQuery({
+    queryKey: ['/api/businesses', 'just-opened', selectedCity],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      params.append('sortBy', 'just-opened');
+      params.append('limit', '20');
+      
+      // Filter by city if not 'all'
+      if (selectedCity && selectedCity !== 'all') {
+        const cityNameMap: Record<string, string> = {
+          'atlanta-ga': 'Atlanta',
+          'austin-tx': 'Austin',
+          'new-york-ny': 'New York',
+          'san-francisco-ca': 'San Francisco',
+          'chicago-il': 'Chicago',
+          'houston-tx': 'Houston',
+          'philadelphia-pa': 'Philadelphia',
+          'phoenix-az': 'Phoenix',
+          'los-angeles-ca': 'Los Angeles'
+        };
+        const actualCityName = cityNameMap[selectedCity] || selectedCity.replace(/-/g, ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        params.append('city', actualCityName);
+      }
+      
+      const response = await fetch(`/api/businesses?${params.toString()}`);
+      const businesses = await response.json();
+      
+      // Filter to show only businesses that have already opened (opening date in the past)
+      const now = new Date();
+      const openedBusinesses = businesses.filter((business: any) => {
+        if (!business.openingDate) return false;
+        const openingDate = new Date(business.openingDate);
+        return openingDate <= now;
+      });
+      
+      return openedBusinesses;
+    },
+    enabled: !!selectedCity
+  });
+  
   // Set first popular city as default when data loads
   useEffect(() => {
     if (popularCities.length > 0 && !selectedCity) {
@@ -156,24 +197,15 @@ export default function JustOpened() {
     setFollowModalOpen(true);
   };
 
-  // Rotate businesses from all cities when "all" is selected, or filter by specific city
+  // Use real API data
   const filteredBusinesses = useMemo(() => {
-    // Reset display count when city changes
+    return justOpenedBusinesses;
+  }, [justOpenedBusinesses]);
+  
+  // Reset display count when city changes
+  useEffect(() => {
     setDisplayCount(3);
-    
-    if (selectedCity === 'all') {
-      // Rotate/shuffle businesses from all cities for variety
-      const shuffled = [...RECENTLY_OPENED].sort(() => Math.random() - 0.5);
-      return shuffled;
-    } else {
-      // Filter by specific city
-      const city = popularCities.find(c => c.value === selectedCity);
-      const targetCityName = city ? city.label.split(',')[0].trim() : selectedCity;
-      return RECENTLY_OPENED.filter(business => 
-        business.city.toLowerCase() === targetCityName.toLowerCase()
-      );
-    }
-  }, [selectedCity]);
+  }, [selectedCity, justOpenedBusinesses]);
 
 
 
@@ -218,11 +250,17 @@ export default function JustOpened() {
           </div>
         </div>
 
+        {/* Loading state */}
+        {businessesLoading && (
+          <div className="text-center py-8">
+            <p className="text-gray-500">Loading recently opened businesses...</p>
+          </div>
+        )}
+        
         {/* Debug Info */}
-        {filteredBusinesses.length === 0 && (
+        {!businessesLoading && filteredBusinesses.length === 0 && (
           <div className="text-center py-8">
             <p className="text-gray-500">No recently opened businesses found in {popularCities.find(city => city.value === selectedCity)?.label}.</p>
-            <p className="text-sm text-gray-400 mt-2">Selected: {selectedCity} | Available cities: {RECENTLY_OPENED.map(b => b.city).join(', ')}</p>
           </div>
         )}
 
@@ -235,12 +273,10 @@ export default function JustOpened() {
             >
               {/* Header */}
               <div className="flex items-center justify-between mb-3 sm:mb-4">
-                <div className="text-3xl sm:text-4xl lg:text-5xl">{business.image}</div>
-                {business.isJustOpened && (
-                  <Badge className="bg-primary/10 text-primary hover:bg-primary/20" data-testid="new-badge">
-                    New!
-                  </Badge>
-                )}
+                <div className="text-3xl sm:text-4xl lg:text-5xl">{business.listingType === 'event' ? '🎉' : '🏢'}</div>
+                <Badge className="bg-primary/10 text-primary hover:bg-primary/20" data-testid="new-badge">
+                  Just Opened!
+                </Badge>
               </div>
 
               {/* Content - Clickable Area */}
@@ -255,27 +291,33 @@ export default function JustOpened() {
                 
                 <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-2">
                   <MapPin size={14} className="mr-1" />
-                  <span>{business.location}</span>
+                  <span>{business.city}</span>
                 </div>
                 
                 <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-3 sm:mb-4">
                   <Calendar size={14} className="mr-1" />
-                  <span>Opened {business.openedDate}</span>
+                  <span>Opened {business.openingDate ? new Date(business.openingDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Recently'}</span>
                 </div>
               </div>
 
-              {/* Tags */}
+              {/* Category Badge */}
               <div className="flex flex-wrap gap-1 sm:gap-2 mb-3 sm:mb-4">
-                {business.tags.map((tag, index) => (
+                <Badge 
+                  variant="outline" 
+                  className="text-xs px-2 py-1"
+                  data-testid={`category-${business.category?.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  {business.category}
+                </Badge>
+                {business.tier && business.tier !== 'free' && (
                   <Badge 
-                    key={index}
                     variant="outline" 
                     className="text-xs px-2 py-1"
-                    data-testid={`tag-${tag.toLowerCase().replace(/\s+/g, '-')}`}
+                    data-testid={`tier-${business.tier}`}
                   >
-                    {tag}
+                    {business.tier === 'tier2' ? 'Basic' : business.tier === 'tier3' ? 'Featured' : business.tier}
                   </Badge>
-                ))}
+                )}
               </div>
 
               {/* Actions and Stats */}

@@ -521,17 +521,25 @@ export default function CityListings() {
   }, [comingSoonCity, showComingSoonDialog, notificationForm]);
   
   // Format city name for display  
-  const displayCityName = cityName === 'all' ? 'All Cities' : 
-                         cityName === 'austin-tx' ? 'Austin, Texas' : 
-                         cityName === 'atlanta-ga' ? 'Atlanta, GA' :
-                         cityName === 'new-york-ny' ? 'New York, New York' : 
-                         cityName === 'san-francisco-ca' ? 'San Francisco, California' : 
-                         cityName === 'chicago-il' ? 'Chicago, Illinois' :
-                         cityName === 'houston-tx' ? 'Houston, Texas' :
-                         cityName === 'philadelphia-pa' ? 'Philadelphia, Pennsylvania' :
-                         cityName === 'phoenix-az' ? 'Phoenix, Arizona' :
-                         cityName === 'los-angeles-ca' ? 'Los Angeles, California' :
-                         cityName ? cityName.replace('-', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'Your City';
+  const displayCityName = (() => {
+    if (cityName === 'all') {
+      return statusFilter === 'recently-opened' || sortBy === 'just-opened' ? 'Just Opened in All Cities' : 'All Cities';
+    }
+    
+    const cityDisplayMap: Record<string, string> = {
+      'austin-tx': 'Austin, Texas',
+      'atlanta-ga': 'Atlanta, GA',
+      'new-york-ny': 'New York, New York',
+      'san-francisco-ca': 'San Francisco, California',
+      'chicago-il': 'Chicago, Illinois',
+      'houston-tx': 'Houston, Texas',
+      'philadelphia-pa': 'Philadelphia, Pennsylvania',
+      'phoenix-az': 'Phoenix, Arizona',
+      'los-angeles-ca': 'Los Angeles, California'
+    };
+    
+    return cityDisplayMap[cityName] || (cityName ? cityName.replace('-', ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : 'Your City');
+  })();
 
   // Generate SEO data based on page context
   const getSEOData = () => {
