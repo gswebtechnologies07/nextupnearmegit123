@@ -1094,15 +1094,31 @@ router.get('/categories', async (req, res) => {
       ORDER BY category ASC
     `);
     
+    // Get business counts per category
+    const { rows: businessCounts } = await pool.query(`
+      SELECT 
+        category,
+        COUNT(*) as business_count
+      FROM businesses 
+      WHERE status = 'live' OR status = 'approved'
+      GROUP BY category
+    `);
+    
     await pool.end();
     
+    // Create a map for easy lookup
+    const businessCountMap = businessCounts.reduce((acc, row) => {
+      acc[row.category] = parseInt(row.business_count);
+      return acc;
+    }, {});
+
     // Transform to admin console format
     const categories = categoryData.map((cat, index) => ({
       id: (index + 1).toString(),
       name: cat.category,
       isPopular: cat.is_popular,
       subcategoryCount: parseInt(cat.subcategory_count),
-      businessCount: 0, // Will be calculated from actual businesses
+      businessCount: businessCountMap[cat.category] || 0,
       isActive: cat.is_active
     }));
     

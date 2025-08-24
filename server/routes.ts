@@ -407,16 +407,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const businesses = allBusinesses.filter(b => b.listingType !== 'event');
       const events = allBusinesses.filter(b => b.listingType === 'event');
       
-      // Define category mapping for both businesses and events
+      // Define category mapping for both businesses and events - match actual business categories
       const categoryMap: Record<string, string[]> = {
-        'food-drink': ['Restaurant', 'Food & Beverage', 'Bar', 'Cafe', 'Catering', 'Food Truck', 'Bakery', 'Brewery', 'Deli', 'Pizza'],
-        'retail': ['Retail', 'Shopping', 'Store', 'Boutique', 'Market', 'Mall', 'Shop', 'Clothing', 'Fashion', 'Electronics'],
-        'services': ['Services', 'Personal Care', 'Professional Services', 'Cleaning', 'Repair', 'Salon', 'Beauty', 'Hair', 'Nail'],
-        'fitness': ['Fitness', 'Gym', 'Wellness', 'Health', 'Spa', 'Yoga', 'Sports', 'Training', 'Studio', 'Dance'],
-        'entertainment': ['Entertainment', 'Theater', 'Music', 'Arts', 'Recreation', 'Gaming', 'Cinema', 'Event', 'Movie'],
+        'food-drink': ['Food & Drink', 'Restaurant', 'Food & Beverage', 'Bar', 'Cafe', 'Catering', 'Food Truck', 'Bakery', 'Brewery', 'Deli', 'Pizza'],
+        'retail': ['Shopping', 'Retail', 'Store', 'Boutique', 'Market', 'Mall', 'Shop', 'Clothing', 'Fashion', 'Electronics'],
+        'services': ['Services', 'Personal Care', 'Professional Services', 'Pet Services', 'Cleaning', 'Repair', 'Salon', 'Beauty', 'Hair', 'Nail'],
+        'fitness': ['Fitness', 'Gym', 'Wellness', 'Health & Beauty', 'Spa', 'Yoga', 'Sports', 'Training', 'Studio', 'Dance'],
+        'entertainment': ['Entertainment', 'Theater', 'Music', 'Arts', 'Cultural', 'Recreation', 'Gaming', 'Cinema', 'Event', 'Movie'],
         'automotive': ['Automotive', 'Car', 'Auto', 'Vehicle', 'Repair Shop', 'Dealership', 'Gas Station'],
         'health': ['Healthcare', 'Medical', 'Dental', 'Clinic', 'Hospital', 'Pharmacy', 'Doctor', 'Therapy'],
-        'professional': ['Professional Services', 'Office', 'Legal', 'Financial', 'Consulting', 'Real Estate', 'Insurance']
+        'professional': ['Professional Services', 'Office', 'Legal', 'Financial', 'Consulting', 'Real Estate', 'Insurance', 'Hotels']
       };
       
       // Count businesses and events by category
@@ -427,28 +427,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         categoryCounts[key] = 0;
       });
       
-      // Count businesses (approved, featured, coming_soon, recently_opened)
+      // Count businesses (approved, featured, coming_soon, recently_opened, live)
       businesses.filter((b: any) => 
-        ['approved', 'featured', 'coming_soon', 'recently_opened'].includes(b.status)
+        ['approved', 'featured', 'coming_soon', 'recently_opened', 'live'].includes(b.status)
       ).forEach((business: any) => {
-        const category = business.category?.toLowerCase() || '';
+        const category = business.category || '';
         
         for (const [key, keywords] of Object.entries(categoryMap)) {
-          if (keywords.some(keyword => category.includes(keyword.toLowerCase()))) {
+          if (keywords.some(keyword => keyword.toLowerCase() === category.toLowerCase() || category.toLowerCase().includes(keyword.toLowerCase()))) {
             categoryCounts[key]++;
             break;
           }
         }
       });
       
-      // Count events (approved, featured, coming_soon)
+      // Count events (approved, featured, coming_soon, live)
       events.filter((e: any) => 
-        ['approved', 'featured', 'coming_soon'].includes(e.status)
+        ['approved', 'featured', 'coming_soon', 'live'].includes(e.status)
       ).forEach((event: any) => {
-        const category = event.category?.toLowerCase() || '';
+        const category = event.category || '';
         
         for (const [key, keywords] of Object.entries(categoryMap)) {
-          if (keywords.some(keyword => category.includes(keyword.toLowerCase()))) {
+          if (keywords.some(keyword => keyword.toLowerCase() === category.toLowerCase() || category.toLowerCase().includes(keyword.toLowerCase()))) {
             categoryCounts[key]++;
             break;
           }

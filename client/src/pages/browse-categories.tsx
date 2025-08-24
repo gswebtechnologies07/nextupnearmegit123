@@ -603,14 +603,15 @@ export default function BrowseCategories() {
                 </button>
                 
                 {categoriesExpanded && (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {filteredCategories.map((category) => (
-                    <button
-                      key={category.id}
-                      onClick={() => handleCategoryClick(category.id)}
-                      className={`${category.color} rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1`}
-                      data-testid={`category-${category.id}`}
-                    >
+                <div className="flex overflow-x-auto gap-4 pb-4 scrollbar-hide">
+                  <div className="flex gap-4 min-w-max">
+                    {categories.map((category) => (
+                      <button
+                        key={category.id}
+                        onClick={() => handleCategoryClick(category.id)}
+                        className={`${category.color} rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 min-w-[200px] flex-shrink-0`}
+                        data-testid={`category-${category.id}`}
+                      >
                       <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
                       <h3 className="text-lg font-bold text-dark-navy mb-2 group-hover:text-primary transition-colors">
                         {category.name}
@@ -625,8 +626,9 @@ export default function BrowseCategories() {
                         <span>Explore</span>
                         <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
                       </div>
-                    </button>
-                  ))}
+                      </button>
+                    ))}
+                  </div>
                 </div>
                 )}
               </section>
