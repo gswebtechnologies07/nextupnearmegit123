@@ -127,7 +127,7 @@ export const HOME_PAGE_COPY: HomePageCopy = {
     viewAllButton: "View All Featured"
   },
   justOpened: {
-    title: "Just Opened This Month in {city}",
+    title: "Just Opened in {city}",
     subtitle: "Check out these exciting new businesses that recently opened their doors",
     viewAllButton: "View All Recently Opened"
   },

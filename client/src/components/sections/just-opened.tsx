@@ -83,9 +83,18 @@ export default function JustOpened() {
     setFollowModalOpen(true);
   };
 
-  // Use real API data
+  // Use real API data - Filter out future dates for just-opened
   const filteredBusinesses = useMemo(() => {
-    return justOpenedBusinesses;
+    return justOpenedBusinesses.filter((business: any) => {
+      // For just-opened filter, only show businesses that have actually opened
+      if (business.openingDate) {
+        const openingDate = new Date(business.openingDate);
+        const today = new Date();
+        today.setHours(23, 59, 59, 999); // End of today
+        return openingDate <= today; // Only show if opened today or earlier
+      }
+      return true;
+    });
   }, [justOpenedBusinesses]);
   
   // Reset display count when city changes
