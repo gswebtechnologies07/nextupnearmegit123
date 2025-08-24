@@ -13,7 +13,7 @@ export const SEOTemplates = {
     title: "Discover New Businesses & Events Opening Near You | NextUpNearMe",
     description: "Find businesses and events opening soon in your city. NextUpNearMe helps you explore what's coming, from restaurants to concerts. List your business or event for free today!",
     keywords: "new businesses near me, events near me, business openings, coming soon businesses, local events, launch offers",
-    canonical: "https://www.nextupnearme.com/",
+    canonical: "https://www.nextupnearme.com",
     schema: {
       "@context": "https://schema.org",
       "@type": "WebSite",
@@ -32,7 +32,7 @@ export const SEOTemplates = {
     title: `Coming Soon Businesses & Events in ${city} | NextUpNearMe`,
     description: `Explore businesses opening soon in ${city}. Discover restaurants, stores, and events happening near you. Find what's next with NextUpNearMe.`,
     keywords: `new businesses in ${city}, events in ${city}, ${city} coming soon, ${city} business directory`,
-    canonical: `https://www.nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}/`,
+    canonical: `https://www.nextupnearme.com/city/${city.toLowerCase().replace(/\s+/g, '-')}`,
     schema: {
       "@context": "https://schema.org",
       "@type": "ItemList",
@@ -48,7 +48,7 @@ export const SEOTemplates = {
       title: `New ${category} in ${city} | NextUpNearMe`,
       description: `Find ${category} businesses and events opening soon in ${city}. From ${subcategoryExamples} to more, discover what's launching near you with NextUpNearMe.`,
       keywords: `${category.toLowerCase()} opening soon ${city}, new ${category.toLowerCase()} ${city}, ${city} ${category.toLowerCase()} events`,
-      canonical: `https://www.nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}/${category.toLowerCase().replace(/\s+/g, '-')}/`,
+      canonical: `https://www.nextupnearme.com/city/${city.toLowerCase().replace(/\s+/g, '-')}?category=${encodeURIComponent(category)}`,
       schema: {
         "@context": "https://schema.org",
         "@type": "ItemList",
@@ -62,7 +62,7 @@ export const SEOTemplates = {
     title: `New ${subcategory} in ${city} | NextUpNearMe`,
     description: `Check out the newest ${subcategory.toLowerCase()} businesses opening soon in ${city}. Discover what's next near you.`,
     keywords: `new ${subcategory.toLowerCase()} in ${city}, ${subcategory.toLowerCase()} opening soon ${city}, upcoming ${subcategory.toLowerCase()} ${city}`,
-    canonical: `https://www.nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}/${category.toLowerCase().replace(/\s+/g, '-')}/${subcategory.toLowerCase().replace(/\s+/g, '-')}/`,
+    canonical: `https://www.nextupnearme.com/city/${city.toLowerCase().replace(/\s+/g, '-')}?category=${encodeURIComponent(category)}&subcategory=${encodeURIComponent(subcategory)}`,
     schema: {
       "@context": "https://schema.org",
       "@type": "ItemList",
@@ -75,7 +75,7 @@ export const SEOTemplates = {
     title: `Featured Businesses in ${city} | NextUpNearMe`,
     description: `Top-rated and promoted businesses opening soon in ${city}. Discover featured spots first.`,
     keywords: `featured businesses ${city}, top businesses opening ${city}, promoted businesses ${city}`,
-    canonical: `https://www.nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}/featured/`,
+    canonical: `https://www.nextupnearme.com/city/${city.toLowerCase().replace(/\s+/g, '-')}?featured=true`,
     schema: {
       "@context": "https://schema.org",
       "@type": "ItemList",

@@ -35,8 +35,11 @@ Allow: /*.jpeg
 Allow: /*.gif
 Allow: /*.svg
 
-# Sitemap location
+# Sitemap locations  
 Sitemap: https://www.nextupnearme.com/sitemap.xml
+Sitemap: https://www.nextupnearme.com/sitemap-businesses.xml
+Sitemap: https://www.nextupnearme.com/sitemap-cities.xml
+Sitemap: https://www.nextupnearme.com/sitemap-index.xml
 
 # Crawl-delay for respectful crawling
 Crawl-delay: 1

@@ -3,7 +3,7 @@ import path from "path";
 import fs from "fs/promises";
 
 export function registerSEORoutes(app: Express) {
-  // Serve sitemap.xml
+  // Main sitemap.xml route (serves static content)
   app.get('/sitemap.xml', async (req, res) => {
     try {
       const sitemapPath = path.join(process.cwd(), 'public', 'sitemap.xml');
@@ -29,31 +29,8 @@ export function registerSEORoutes(app: Express) {
     }
   });
 
-  // Generate dynamic sitemap for businesses
-  app.get('/sitemap-businesses.xml', async (req, res) => {
-    try {
-      // This would fetch actual businesses from database
-      // For now, using placeholder structure
-      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <!-- Business profiles would be dynamically generated here -->
-  <!-- Example structure:
-  <url>
-    <loc>https://www.nextupnearme.com/business/123</loc>
-    <lastmod>2025-08-23</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  -->
-</urlset>`;
-      
-      res.set('Content-Type', 'application/xml');
-      res.send(sitemap);
-    } catch (error) {
-      console.error('Error generating business sitemap:', error);
-      res.status(500).send('Error generating sitemap');
-    }
-  });
+  // Dynamic business sitemap is handled by search-console.ts
+  // Removed duplicate implementation to prevent conflicts
 
   // Submit sitemap to search engines (trigger endpoint)
   app.post('/api/submit-sitemap', async (req, res) => {

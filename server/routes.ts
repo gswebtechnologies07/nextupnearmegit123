@@ -8,6 +8,7 @@ import placesRouter from "./routes/places";
 import adminRoutes from "./routes/admin";
 import { registerSearchConsoleRoutes } from "./routes/search-console";
 import { registerAboutStatsRoutes } from "./routes/about-stats";
+import { registerSEORoutes } from "./routes/seo";
 import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials, pricingConfig } from "@shared/schema";
 
 // Add business context to testimonials without changing the user's story
@@ -119,8 +120,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Places API routes
   app.use("/api/places", placesRouter);
   
-  // Register Search Console and SEO routes
+  // Register Search Console and dynamic SEO routes FIRST
   registerSearchConsoleRoutes(app);
+  
+  // Register basic SEO routes (robots.txt, static sitemap.xml)
+  registerSEORoutes(app);
   
   // Register About Stats routes
   registerAboutStatsRoutes(app);

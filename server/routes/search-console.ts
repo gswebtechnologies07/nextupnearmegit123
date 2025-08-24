@@ -24,7 +24,7 @@ export function registerSearchConsoleRoutes(app: Express) {
   // Dynamic sitemap generation with real business data
   app.get('/sitemap-businesses.xml', async (req, res) => {
     try {
-      // Get all businesses from database
+      // Get all businesses from database  
       const businesses = await storage.getBusinesses({ limit: 1000 });
       
       let businessUrls = '';
@@ -42,6 +42,17 @@ export function registerSearchConsoleRoutes(app: Express) {
   </url>`;
           }
         });
+      }
+      
+      // Add fallback URLs if no businesses found to prevent empty sitemap
+      if (!businessUrls) {
+        businessUrls = `
+  <url>
+    <loc>https://www.nextupnearme.com/categories</loc>
+    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`;
       }
 
       const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -79,6 +90,20 @@ ${businessUrls}
     <priority>0.9</priority>
   </url>`;
           }
+        });
+      }
+      
+      // Add fallback URLs if no cities found to prevent empty sitemap
+      if (!cityUrls) {
+        const fallbackCities = ['atlanta-ga', 'austin-tx', 'miami-fl', 'denver-co'];
+        fallbackCities.forEach(citySlug => {
+          cityUrls += `
+  <url>
+    <loc>https://www.nextupnearme.com/city/${citySlug}</loc>
+    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>`;
         });
       }
 
