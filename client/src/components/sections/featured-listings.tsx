@@ -275,11 +275,12 @@ export default function FeaturedListings() {
                   </Button>
                   <Button 
                     size="sm" 
-                    className="flex-1 text-xs bg-num-teal hover:bg-num-dark-teal text-white"
-                    data-testid="button-view"
-                    onClick={() => window.open(`/business/${business.id}`, '_blank')}
+                    variant="outline"
+                    className="px-3 text-xs border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
+                    data-testid="button-share"
+                    onClick={() => handleShare(business)}
                   >
-                    View
+                    <Share2 size={14} />
                   </Button>
                 </div>
               </div>

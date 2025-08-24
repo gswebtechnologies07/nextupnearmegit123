@@ -470,22 +470,23 @@ export default function JustOpenedPage() {
 
                         {/* Card Actions */}
                         <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
-                          <div className="flex gap-3">
-                            <Button
-                              size="sm"
+                          <div className="flex gap-2">
+                            <Button 
+                              size="sm" 
                               variant="outline"
+                              className="flex-1 text-xs"
+                              data-testid="button-follow"
                               onClick={() => handleNotifyMe(listing.id)}
-                              className="px-2 rounded-xl"
-                              data-testid={`button-notify-${listing.id}`}
                             >
-                              <Bell size={14} className="text-gray-600" />
+                              <Heart size={14} className="mr-1" />
+                              Follow
                             </Button>
-                            <Button
-                              size="sm"
+                            <Button 
+                              size="sm" 
                               variant="outline"
+                              className="px-3 text-xs border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
+                              data-testid="button-share"
                               onClick={() => handleShare(listing)}
-                              className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
-                              data-testid={`button-share-${listing.id}`}
                             >
                               <Share2 size={14} />
                             </Button>
