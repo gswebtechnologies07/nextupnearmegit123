@@ -1127,10 +1127,11 @@ export default function CityListings() {
                 
                 {/* Horizontal Scrolling Container */}
                 <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-6">
-                  <div className="flex overflow-x-auto gap-6 pb-4 scrollbar-hide">
+                  <div className="flex overflow-x-auto gap-6 pb-4">
                     <div className="flex gap-6 min-w-max">
                       {listings.filter(listing => listing.tier === 'tier3').slice(0, 8).map((listing) => (
-                        <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[280px] flex-shrink-0">
+                        <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[280px] flex-shrink-0 cursor-pointer"
+                              onClick={() => setLocation(`/business/${listing.id}`)}>
                           <CardContent className="p-5">
                             {/* Business Image - Show real images for tier 2/3 */}
                             <div className="w-full h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-4 overflow-hidden relative">
