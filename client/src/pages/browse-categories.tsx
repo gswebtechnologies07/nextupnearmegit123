@@ -207,7 +207,7 @@ export default function BrowseCategories() {
   const hasBusinesses = businessesData.some((business: any) => business.listingType === 'business' || !business.listingType);
 
   const SORT_OPTIONS = [
-    { value: "recent", label: "Most Recent (default)" },
+    { value: "recent", label: "Most Recent" },
     ...(hasRecentlyOpened ? [{ value: "just-opened", label: "Just Opened" }] : []),
     ...(hasBusinesses ? [{ value: "business-first", label: "Business First" }] : []),
     ...(hasEvents ? [{ value: "event-first", label: "Event First" }] : []),
