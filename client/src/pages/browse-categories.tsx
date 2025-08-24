@@ -664,9 +664,9 @@ export default function BrowseCategories() {
                 </div>
               </div>
 
-              {/* Horizontal Scrolling Container with Bidirectional Animation */}
-              <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-6">
-                <div className="flex overflow-x-auto gap-6 pb-4 scrollbar-hide animate-scroll-right">
+              {/* Horizontal Scrolling Container */}
+              <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-6">
+                <div className="flex overflow-x-auto gap-6 pb-4 scrollbar-hide">
                   <div className="flex gap-6 min-w-max">
                     {listings.filter(listing => listing.tier === 'tier3').slice(0, 8).map((listing) => (
                       <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[280px] flex-shrink-0">
