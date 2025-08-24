@@ -631,6 +631,17 @@ export default function CityListings() {
       // Apply client-side filtering for categories and sorting
       let filtered = converted;
       
+      // Filter out future dates for just-opened - only show businesses that have already opened
+      if (statusFilter === 'just-opened' || sortBy === 'just-opened') {
+        const now = new Date();
+        converted = converted.filter(listing => {
+          if (!listing.openingDate) return false;
+          const openingDate = new Date(listing.openingDate);
+          return openingDate <= now;
+        });
+        console.log('Filtered to past opening dates:', converted.length, 'businesses');
+      }
+      
       // Debug logging for just-opened filter
       console.log('City listings debug:', {
         statusFilter,
