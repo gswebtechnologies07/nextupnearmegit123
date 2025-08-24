@@ -58,9 +58,8 @@ const CATEGORIES = [
 
 const SORT_OPTIONS = [
   { value: "recent", label: "Most Recent" },
-  { value: "featured", label: "Featured First" },
   { value: "just-opened", label: "Just Opened" },
-  { value: "soonest", label: "Opening Soonest" }
+  { value: "opening-date", label: "Opening Date" }
 ];
 
 const LISTING_TYPE_OPTIONS = [
