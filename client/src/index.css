@@ -152,6 +152,17 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none; /* Chrome, Safari and Opera */
   }
+  
+  /* Ensure smooth horizontal scrolling on mobile */
+  .touch-pan-x {
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* Ensure flexbox containers don't shrink */
+  .min-w-max {
+    min-width: max-content;
+  }
 }
 
 @layer utilities {

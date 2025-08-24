@@ -40,9 +40,11 @@ export default function GoogleMap({
 
   // Load Google Maps API
   useEffect(() => {
-    // Check if API key is available
-    if (!import.meta.env.VITE_GOOGLE_MAPS_API_KEY) {
-      setError('Google Maps API key not configured');
+    // Check if API key is available and not a placeholder
+    const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+    if (!apiKey || apiKey === 'your_google_maps_key') {
+      console.log('Google Maps API key not configured - showing fallback');
+      setError('Maps unavailable - view on Google Maps instead');
       return;
     }
 

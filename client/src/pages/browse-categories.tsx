@@ -714,12 +714,12 @@ export default function BrowseCategories() {
               {/* Horizontal Scroll Container for Mobile */}
               <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
                 {/* Mobile: Horizontal scroll */}
-                <div className="md:hidden overflow-x-auto scrollbar-hide">
-                  <div className="flex gap-4 pb-2" style={{ width: 'max-content' }}>
+                <div className="block md:hidden overflow-x-auto scrollbar-hide touch-pan-x">
+                  <div className="flex gap-4 pb-2 min-w-max">
                     {listings.filter(listing => listing.tier === 'tier3').slice(0, 6).map((listing) => (
                       <div
                         key={listing.id} 
-                        className="flex-none w-72 group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
+                        className="flex-none w-80 group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
                         onClick={() => setLocation(`/business/${listing.id}`)}
                       >
                         <div className="p-4">
