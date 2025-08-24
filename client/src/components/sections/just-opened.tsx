@@ -162,15 +162,11 @@ export default function JustOpened() {
       const response = await fetch(`/api/businesses?${params.toString()}`);
       const businesses = await response.json();
       
-      // Filter to show only businesses that have already opened (opening date in the past)
-      const now = new Date();
-      const openedBusinesses = businesses.filter((business: any) => {
-        if (!business.openingDate) return false;
-        const openingDate = new Date(business.openingDate);
-        return openingDate <= now;
-      });
+      // Show all businesses from the just-opened API call (they're already sorted by opening date)
+      console.log('Just opened businesses from API:', businesses.length);
+      console.log('Sample business dates:', businesses.slice(0, 3).map((b: any) => ({ name: b.name, openingDate: b.openingDate })));
       
-      return openedBusinesses;
+      return businesses;
     },
     enabled: !!selectedCity
   });
