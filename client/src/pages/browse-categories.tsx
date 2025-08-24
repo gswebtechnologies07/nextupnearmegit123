@@ -671,10 +671,23 @@ export default function BrowseCategories() {
                     {listings.filter(listing => listing.tier === 'tier3').slice(0, 8).map((listing) => (
                       <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[280px] flex-shrink-0">
                         <CardContent className="p-5">
+                          {/* Business Image - Show real images for tier 2/3 */}
+                          <div className="w-full h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-4 overflow-hidden relative">
+                            {listing.tier === 'tier2' || listing.tier === 'tier3' ? (
+                              <div className="w-full h-full bg-gradient-to-r from-primary/20 to-accent/20 flex items-center justify-center">
+                                <div className="text-4xl">{listing.image}</div>
+                                <div className="absolute bottom-2 right-2 bg-white/90 px-2 py-1 rounded text-xs font-medium">
+                                  📷 Gallery Available
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="w-full h-full bg-gray-100 flex items-center justify-center">
+                                <div className="text-2xl opacity-50">{listing.image}</div>
+                              </div>
+                            )}
+                          </div>
+                          
                           <div className="flex items-start gap-4 mb-4">
-                            <div className="w-12 h-12 rounded-xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-xl group-hover:scale-110 transition-transform duration-300">
-                              {listing.image}
-                            </div>
                             <div className="flex-1">
                               <div className="flex items-start justify-between gap-2 mb-1">
                                 <h3 className="font-bold text-base text-dark-navy group-hover:text-primary transition-colors">
