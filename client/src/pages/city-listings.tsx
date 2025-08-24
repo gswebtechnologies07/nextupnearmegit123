@@ -1077,18 +1077,6 @@ export default function CityListings() {
                   </h2>
                   <p className="text-gray-600 text-sm">
                     {listings.length} {listings.length === 1 ? 'listing' : 'listings'} found
-                    {(statusFilter !== "all" || sortBy === "just-opened") && (
-                      <button 
-                        onClick={() => {
-                          setStatusFilter("all");
-                          setSortBy("soonest");
-                          window.history.replaceState({}, '', `/city/${cityName}`);
-                        }}
-                        className="ml-2 text-primary hover:underline text-sm"
-                      >
-                        • Show all listings
-                      </button>
-                    )}
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -1124,7 +1112,7 @@ export default function CityListings() {
                   ))}
                 </div>
               ) : listings.length === 0 ? (
-                <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
+                <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-6 sm:p-12 text-center border border-gray-100 shadow-sm mx-4 sm:mx-0">
                   <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center">
                     <div className="text-4xl">🔍</div>
                   </div>
@@ -1157,9 +1145,9 @@ export default function CityListings() {
                   </div>
                 </div>
               ) : (
-                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 px-2 sm:px-0">
                   {listings.map((listing: any) => (
-                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
+                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden cursor-pointer" onClick={() => setLocation(`/business/${listing.id}`)}>
                       <CardContent className="p-0">
                         {/* Card Header */}
                         <div className="p-6 pb-4">
@@ -1169,7 +1157,7 @@ export default function CityListings() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-start justify-between gap-2 mb-2">
-                                <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
+                                <h3 className="font-bold text-base sm:text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300 truncate">
                                   {listing.name}
                                 </h3>
                                 {listing.tier === "tier3" && (
@@ -1210,7 +1198,7 @@ export default function CityListings() {
                           </div>
 
                           {listing.description && (
-                            <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
+                            <p className="text-xs sm:text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4 overflow-hidden">
                               {listing.description}
                             </p>
                           )}
