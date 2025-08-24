@@ -149,7 +149,7 @@ export default function HowItWorks() {
                 className="px-8 py-3 text-lg font-semibold border-2"
                 data-testid="button-list-your-business"
               >
-                List Your Business
+                List Your Business or Event
               </Button>
             </div>
           </div>
