@@ -717,9 +717,17 @@ export default function CityListings() {
               >
                 <ArrowLeft size={20} />
               </Button>
-              <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy mx-12">
-                {sortBy === 'just-opened' ? `Just Opened in ${displayCityName}` : displayCityName}
-              </h1>
+              <div className="flex items-center justify-center gap-3 mx-12">
+                {statusFilter === 'featured' && (
+                  <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                    <Star className="text-white" size={16} />
+                  </div>
+                )}
+                <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
+                  {statusFilter === 'featured' ? `Featured Listings in ${displayCityName}` : 
+                   sortBy === 'just-opened' ? `Just Opened in ${displayCityName}` : displayCityName}
+                </h1>
+              </div>
             </div>
 
 
@@ -1159,7 +1167,7 @@ export default function CityListings() {
                 </div>
               ) : (
                 <div className="space-y-3 sm:grid sm:grid-cols-2 xl:grid-cols-3 sm:gap-6 sm:space-y-0">
-                  {listings.filter(listing => listing.tier !== 'tier3').map((listing: any) => (
+                  {(statusFilter === 'featured' ? listings.filter(listing => listing.tier === 'tier3') : listings.filter(listing => listing.tier !== 'tier3')).map((listing: any) => (
                     <div key={listing.id} className="bg-white rounded-xl border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => setLocation(`/business/${listing.id}`)}>
                       {/* Mobile-optimized compact layout */}
                       <div className="p-4">

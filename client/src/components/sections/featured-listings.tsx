@@ -297,7 +297,7 @@ export default function FeaturedListings() {
             data-testid="button-view-all-featured"
           >
             <span className="sm:hidden">View All</span>
-            <span className="hidden sm:inline">{HOME_PAGE_COPY.featured.viewAllButton} Businesses in {popularCities.find(city => city.value === selectedCity)?.label}</span>
+            <span className="hidden sm:inline">View All Featured Listings in {popularCities.find(city => city.value === selectedCity)?.label}</span>
           </Button>
         </div>
 
