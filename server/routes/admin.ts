@@ -272,7 +272,7 @@ router.get('/stats', async (req, res) => {
 
     const adminStats = {
       totalListings: totalListings[0].count,
-      liveListings: stats['approved'] || 0,
+      liveListings: (stats['approved'] || 0) + (stats['live'] || 0),
       featuredListings: featuredCount,
       comingSoonListings: stats['coming_soon'] || 0,
       recentlyOpenedListings: stats['recently_opened'] || 0,
