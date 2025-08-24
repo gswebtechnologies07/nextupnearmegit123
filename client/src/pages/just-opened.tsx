@@ -4,9 +4,9 @@ import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
 import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, ArrowLeft, ChevronDown, ChevronUp, Bell, Share2, Clock, Search } from "lucide-react";
+import { MapPin, Calendar, Star, ArrowLeft, ChevronDown, ChevronUp, Bell, Share2, Clock, Search, TrendingUp } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { SEOTemplates } from "@/lib/seo";
@@ -177,7 +177,7 @@ export default function JustOpenedPage() {
                 <ArrowLeft size={20} />
               </Button>
               <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
-                Just Opened
+                Just Opened in All Cities
               </h1>
             </div>
 
@@ -259,143 +259,222 @@ export default function JustOpenedPage() {
       {/* Main content with proper top spacing for fixed search section */}
       <div className="pt-44 md:pt-52 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Results Header */}
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-xl font-semibold text-dark-navy mb-1">
-                Recently Opened Businesses
-              </h2>
-              <p className="text-sm text-gray-600">
-                Showing {listings.length} business{listings.length !== 1 ? 'es' : ''} that recently opened
-              </p>
-            </div>
-          </div>
-
-          {isLoading ? (
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <Card key={i} className="animate-pulse bg-white rounded-2xl shadow-sm">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
-                      <div className="flex-1 space-y-2">
-                        <div className="h-4 bg-gray-200 rounded"></div>
-                        <div className="h-3 bg-gray-200 rounded w-2/3"></div>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <div className="h-3 bg-gray-200 rounded"></div>
-                      <div className="h-3 bg-gray-200 rounded w-3/4"></div>
-                    </div>
-                    <div className="flex gap-2 mt-4">
-                      <div className="h-8 bg-gray-200 rounded flex-1"></div>
-                      <div className="h-8 w-8 bg-gray-200 rounded"></div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : listings.length === 0 ? (
-            <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
-              <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center">
-                <div className="text-4xl">🏢</div>
+          <div className="grid lg:grid-cols-4 gap-8">
+            {/* Main Content */}
+            <section className="lg:col-span-3">
+              {/* Results Header */}
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <h2 className="text-xl font-semibold text-dark-navy mb-1">
+                    Recently Opened Businesses
+                  </h2>
+                  <p className="text-sm text-gray-600">
+                    Showing {listings.length} business{listings.length !== 1 ? 'es' : ''} that recently opened
+                  </p>
+                </div>
               </div>
-              <h3 className="text-2xl font-bold text-dark-navy mb-3">
-                No recently opened businesses found
-              </h3>
-              <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
-                Check back soon! New businesses are opening all the time and we'll feature them here as soon as they launch.
-              </p>
-            </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {listings.map((listing: Listing) => (
-                <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
-                  <CardContent className="p-0">
-                    {/* Card Header */}
-                    <div className="p-6 pb-4">
-                      <div className="flex items-start gap-4 mb-4">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
-                          {listing.image}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2 mb-2">
-                            <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
-                              {listing.name}
-                            </h3>
-                            {listing.tier === "tier3" && (
-                              <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium shrink-0 shadow-sm">
-                                Featured
-                              </Badge>
-                            )}
+
+              {isLoading ? (
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {[...Array(6)].map((_, i) => (
+                    <Card key={i} className="animate-pulse bg-white rounded-2xl shadow-sm">
+                      <CardContent className="p-6">
+                        <div className="flex items-start gap-4 mb-4">
+                          <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                          <div className="flex-1 space-y-2">
+                            <div className="h-4 bg-gray-200 rounded"></div>
+                            <div className="h-3 bg-gray-200 rounded w-2/3"></div>
                           </div>
-                          
-                          {listing.subcategory && (
-                            <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
-                              {listing.subcategory}
-                            </Badge>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="h-3 bg-gray-200 rounded"></div>
+                          <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                        </div>
+                        <div className="flex gap-2 mt-4">
+                          <div className="h-8 bg-gray-200 rounded flex-1"></div>
+                          <div className="h-8 w-8 bg-gray-200 rounded"></div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : listings.length === 0 ? (
+                <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
+                  <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center">
+                    <div className="text-4xl">🏢</div>
+                  </div>
+                  <h3 className="text-2xl font-bold text-dark-navy mb-3">
+                    No recently opened businesses found
+                  </h3>
+                  <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
+                    Check back soon! New businesses are opening all the time and we'll feature them here as soon as they launch.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {listings.map((listing: Listing) => (
+                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
+                      <CardContent className="p-0">
+                        {/* Card Header */}
+                        <div className="p-6 pb-4">
+                          <div className="flex items-start gap-4 mb-4">
+                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                              {listing.image}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2 mb-2">
+                                <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
+                                  {listing.name}
+                                </h3>
+                                {listing.tier === "tier3" && (
+                                  <Badge className="bg-gradient-to-r from-num-teal to-num-teal/80 text-white text-xs font-medium shrink-0 shadow-sm">
+                                    Featured
+                                  </Badge>
+                                )}
+                              </div>
+                              
+                              {listing.subcategory && (
+                                <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
+                                  {listing.subcategory}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Location and Date */}
+                          <div className="space-y-2 mb-4">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <MapPin size={14} className="text-gray-400" />
+                              <span className="font-medium">{listing.city}, {listing.neighborhood ? listing.neighborhood + ' • ' : ''}</span>
+                            </div>
+                            
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <Clock size={14} className="text-gray-400" />
+                              <span>
+                                {listing.openingDate 
+                                  ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
+                                      month: 'short', 
+                                      day: 'numeric',
+                                      year: 'numeric'
+                                    })
+                                  : 'Recently Opened'
+                                }
+                              </span>
+                            </div>
+                          </div>
+
+                          {listing.description && (
+                            <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
+                              {listing.description}
+                            </p>
                           )}
                         </div>
-                      </div>
 
-                      {/* Location and Date */}
-                      <div className="space-y-2 mb-4">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <MapPin size={14} className="text-gray-400" />
-                          <span className="font-medium">{listing.city}, {listing.neighborhood ? listing.neighborhood + ' • ' : ''}</span>
+                        {/* Card Actions */}
+                        <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
+                          <div className="flex gap-3">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleNotifyMe(listing.id)}
+                              className="px-2 rounded-xl"
+                              data-testid={`button-notify-${listing.id}`}
+                            >
+                              <Bell size={14} className="text-gray-600" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleShare(listing)}
+                              className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
+                              data-testid={`button-share-${listing.id}`}
+                            >
+                              <Share2 size={14} />
+                            </Button>
+                          </div>
                         </div>
-                        
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Clock size={14} className="text-gray-400" />
-                          <span>
-                            {listing.openingDate 
-                              ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
-                                  month: 'short', 
-                                  day: 'numeric',
-                                  year: 'numeric'
-                                })
-                              : 'Recently Opened'
-                            }
-                          </span>
-                        </div>
-                      </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </section>
 
-                      {listing.description && (
-                        <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
-                          {listing.description}
-                        </p>
-                      )}
+            {/* Sidebar */}
+            <div className="lg:col-span-1">
+              <div className="sticky top-32 space-y-6">
+                {/* Popular Categories */}
+                <Card className="bg-white rounded-2xl shadow-sm border border-gray-100">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-gradient-to-r from-primary to-primary/80 rounded-lg flex items-center justify-center">
+                        <TrendingUp size={16} className="text-white" />
+                      </div>
+                      <div>
+                        <CardTitle className="text-lg text-dark-navy">
+                          Popular Categories
+                        </CardTitle>
+                        <p className="text-xs text-gray-600">Most searched this week</p>
+                      </div>
                     </div>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    {categories.slice(0, 4).map((category: any, index: number) => (
+                      <button
+                        key={category.id}
+                        onClick={() => setSelectedCategory(category.name)}
+                        className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors duration-200 group cursor-pointer w-full"
+                      >
+                        <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-200">
+                          {category.icon}
+                        </div>
+                        <div className="flex-1 min-w-0 text-left">
+                          <h4 className="font-semibold text-sm text-dark-navy truncate group-hover:text-primary transition-colors">
+                            {category.name}
+                          </h4>
+                          <p className="text-xs text-gray-600 truncate">{category.count} listings</p>
+                        </div>
+                        <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-xs font-bold text-primary">
+                          {index + 1}
+                        </div>
+                      </button>
+                    ))}
+                  </CardContent>
+                </Card>
 
-                    {/* Card Actions */}
-                    <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
-                      <div className="flex gap-3">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleNotifyMe(listing.id)}
-                          className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300 flex-1"
-                          data-testid={`button-notify-${listing.id}`}
-                        >
-                          <Bell size={14} className="mr-2" />
-                          Follow
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleShare(listing)}
-                          className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
-                          data-testid={`button-share-${listing.id}`}
-                        >
-                          <Share2 size={14} />
-                        </Button>
+                {/* Help Card */}
+                <Card className="bg-gradient-to-br from-primary/10 via-white to-accent/10 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-8 h-8 bg-gradient-to-r from-num-teal to-num-teal/80 rounded-lg flex items-center justify-center">
+                        <Star size={16} className="text-white" />
                       </div>
+                      <h3 className="font-bold text-dark-navy">Need Help?</h3>
+                    </div>
+                    <p className="text-sm text-gray-700 mb-4 leading-relaxed">
+                      Can't find what you're looking for? We're always adding new categories and businesses.
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      <Button 
+                        size="sm"
+                        onClick={() => setLocation('/list-business')}
+                        className="bg-gradient-to-r from-num-teal to-num-teal/90 hover:from-num-teal/90 hover:to-num-teal/80 text-white font-medium rounded-xl"
+                      >
+                        List Your Business
+                      </Button>
+                      <Button 
+                        size="sm"
+                        variant="outline"
+                        className="border-gray-300 hover:border-primary hover:text-primary rounded-xl"
+                      >
+                        Suggest Category
+                      </Button>
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
 
