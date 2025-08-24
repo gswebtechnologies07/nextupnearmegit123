@@ -229,96 +229,57 @@ export default function FeaturedListings() {
         </div>
 
         <div className="relative">
-          <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory max-w-7xl mx-auto px-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+          <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide max-w-7xl mx-auto px-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
           {filteredBusinesses.slice(0, 8).map((business) => (
             <div 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02] flex-shrink-0 w-80 snap-start"
+              className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 flex-shrink-0 w-72 snap-start overflow-hidden"
               data-testid={`featured-business-${business.id}`}
             >
-              {/* Header */}
-              <div className="flex items-center justify-between mb-3 sm:mb-4">
-                <div className="text-3xl sm:text-4xl lg:text-5xl">{business.image}</div>
-                <div className="flex items-center space-x-1 sm:space-x-2">
-                  {(business.tier === 'tier3' || business.isFeatured) && (
-                    <Badge className="bg-gradient-to-r from-orange-400 to-orange-500 text-white font-semibold shadow-sm" data-testid="featured-badge">
-                      <Star size={14} className="mr-1 fill-current" />
-                      Featured
-                    </Badge>
-                  )}
+              {/* Gallery Icon Section */}
+              <div className="relative bg-gray-50 h-32 flex items-center justify-center">
+                <div className="text-center">
+                  <div className="text-4xl mb-2">{business.image}</div>
+                  <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                 </div>
-              </div>
-
-              {/* Content - Clickable Area */}
-              <Link href={`/business/${business.id}`}>
-                <div className="mb-3 sm:mb-4 cursor-pointer">
-                  <h3 className="text-lg sm:text-xl font-bold text-num-black mb-2" data-testid="business-name">
-                    {business.name}
-                  </h3>
-                  <p className="text-num-medium-gray text-sm sm:text-base mb-3">{business.description}</p>
-                  
-                  <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-2">
-                    <MapPin size={14} className="mr-1 flex-shrink-0" />
-                    <span className="truncate">{business.location}</span>
-                  </div>
-                  
-                  <div className="flex items-center text-xs sm:text-sm text-num-medium-gray mb-3 sm:mb-4">
-                    <Calendar size={14} className="mr-1 flex-shrink-0" />
-                    <span>Opening {business.opening}</span>
-                  </div>
-                </div>
-              </Link>
-
-              {/* Tags */}
-              <div className="flex flex-wrap gap-2 mb-4">
-                {(business.tags || []).map((tag: string, index: number) => (
-                  <Badge 
-                    key={index}
-                    variant="outline" 
-                    className="text-xs"
-                    data-testid={`tag-${tag.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    {tag}
+                {(business.tier === 'tier3' || business.isFeatured) && (
+                  <Badge className="absolute top-2 right-2 bg-num-teal text-white text-xs font-medium">
+                    Featured
                   </Badge>
-                ))}
+                )}
               </div>
 
-              {/* Actions and Stats */}
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
-                <div className="flex items-center text-xs sm:text-sm text-num-medium-gray">
-                  <Heart size={14} className="mr-1" />
-                  <span>{business.followers.toLocaleString()} following</span>
-                </div>
-                <div className="flex gap-2">
-                  {/* Follow button - Only for Tier 2+ */}
-                  {(business.tier === 'tier2' || business.tier === 'tier3' || business.tier === 'enhanced' || business.tier === 'featured') && (
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      className="flex items-center text-xs sm:text-sm px-3 py-2"
-                      data-testid="button-follow"
-                      onClick={() => handleFollow(business)}
-                    >
-                      <Heart size={14} />
-                    </Button>
-                  )}
+              {/* Content */}
+              <div className="p-4">
+                <Link href={`/business/${business.id}`}>
+                  <div className="cursor-pointer mb-3">
+                    <h3 className="font-bold text-lg text-num-black mb-2 line-clamp-2" data-testid="business-name">
+                      {business.name}
+                    </h3>
+                    <p className="text-sm text-gray-600 mb-2">{business.category}</p>
+                    <p className="text-sm text-gray-500">📅 {business.openingDate ? new Date(business.openingDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }) : 'Coming Soon'}</p>
+                  </div>
+                </Link>
+
+                {/* Actions */}
+                <div className="flex gap-2 mt-4">
                   <Button 
                     size="sm" 
                     variant="outline"
-                    className="flex items-center text-xs sm:text-sm px-3 py-2"
-                    data-testid="button-notify"
-                    onClick={() => handleNotify(business)}
+                    className="flex-1 text-xs"
+                    data-testid="button-follow"
+                    onClick={() => handleFollow(business)}
                   >
-                    <Bell size={14} />
+                    <Heart size={14} className="mr-1" />
+                    Follow
                   </Button>
                   <Button 
                     size="sm" 
-                    variant="outline"
-                    className="flex items-center text-xs sm:text-sm px-3 py-2"
-                    data-testid="button-share"
-                    onClick={() => handleShare(business)}
+                    className="flex-1 text-xs bg-num-teal hover:bg-num-dark-teal text-white"
+                    data-testid="button-view"
+                    onClick={() => window.open(`/business/${business.id}`, '_blank')}
                   >
-                    <Share2 size={14} />
+                    View
                   </Button>
                 </div>
               </div>
