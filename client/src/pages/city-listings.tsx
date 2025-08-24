@@ -63,9 +63,8 @@ const SORT_OPTIONS = [
 ];
 
 const LISTING_TYPE_OPTIONS = [
-  { value: "All", label: "All businesses and events" },
-  { value: "Businesses", label: "Business only" },
-  { value: "Events/Promotions", label: "Events only" }
+  { value: "All", label: "All businesses" },
+  { value: "Businesses", label: "Business only" }
 ];
 
 // Live cities - cities that have NextUpNearMe available
@@ -612,8 +611,10 @@ export default function CityListings() {
       
       console.log('API response:', businesses.length, 'businesses found');
       
-      // Convert API data to Listing format
-      let converted: Listing[] = businesses.map((business: any) => ({
+      // Convert API data to Listing format - Filter out all events
+      let converted: Listing[] = businesses
+        .filter((business: any) => business.listingType !== 'event') // Remove all events
+        .map((business: any) => ({
         id: business.id,
         name: business.name,
         category: business.category,
@@ -621,11 +622,11 @@ export default function CityListings() {
         city: business.city,
         neighborhood: business.city,
         openingDate: business.openingDate,
-        image: business.listingType === 'event' ? "🎉" : "🏢", // Use event icon for events
+        image: "🏢", // All remaining items are businesses
         description: business.description || "New business opening soon",
         tier: business.tier,
         status: business.status === 'approved' ? 'upcoming' : business.status,
-        type: business.listingType === 'event' ? 'event' : 'business'
+        type: 'business' // All remaining items are businesses
       }));
       
       // Apply client-side filtering for categories and sorting
@@ -635,9 +636,6 @@ export default function CityListings() {
       if (statusFilter === 'just-opened' || sortBy === 'just-opened') {
         const now = new Date();
         converted = converted.filter(listing => {
-          // Only include businesses (not events)
-          if (listing.type === 'event') return false;
-          
           // Only include businesses that have already opened
           if (!listing.openingDate) return false;
           const openingDate = new Date(listing.openingDate);
@@ -662,11 +660,9 @@ export default function CityListings() {
         );
       }
       
-      // Apply listing type filter
+      // Apply listing type filter (only businesses remain)
       if (listingType === "Businesses") {
         filtered = filtered.filter(listing => listing.type === "business");
-      } else if (listingType === "Events/Promotions") {
-        filtered = filtered.filter(listing => listing.type === "event");
       }
       
       // Apply status filter
@@ -777,7 +773,6 @@ export default function CityListings() {
     return citySlug === cityName.toLowerCase() || listing.city.toLowerCase() === cityName.toLowerCase();
   }) || [];
 
-  const upcomingEvents = listings?.filter(listing => listing.type === "event") || [];
   const upcomingBusinesses = listings?.filter(listing => listing.type === "business" && listing.status === "upcoming") || [];
 
   return (
