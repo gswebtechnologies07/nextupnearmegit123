@@ -40,6 +40,12 @@ export default function GoogleMap({
 
   // Load Google Maps API
   useEffect(() => {
+    // Check if API key is available
+    if (!import.meta.env.VITE_GOOGLE_MAPS_API_KEY) {
+      setError('Google Maps API key not configured');
+      return;
+    }
+
     if (window.google && window.google.maps) {
       setMapLoaded(true);
       return;
@@ -56,7 +62,7 @@ export default function GoogleMap({
     };
     
     script.onerror = () => {
-      setError('Failed to load Google Maps');
+      setError('Failed to load Google Maps - check API key and network connection');
     };
 
     document.head.appendChild(script);
