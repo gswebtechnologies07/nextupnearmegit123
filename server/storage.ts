@@ -26,7 +26,9 @@ import {
   type InboundEmail,
   type InsertInboundEmail,
   type AboutPageStats,
-  type InsertAboutPageStats
+  type InsertAboutPageStats,
+  type Category,
+  type PricingConfig
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -2007,15 +2009,7 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Import database instance
-import { db } from "./db";
-import { eq, and, desc, asc, ilike, or, sql } from "drizzle-orm";
-import { 
-  businesses as businessTable, 
-  monthlyDigests as monthlyDigestsTable,
-  platformStats as platformStatsTable,
-  users as usersTable
-} from "@shared/schema";
+// Database storage implementation continues below
 
 // Database storage implementation
 export class DatabaseStorage implements IStorage {
