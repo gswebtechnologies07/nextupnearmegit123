@@ -229,7 +229,7 @@ export default function FeaturedListings() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto">
-          {filteredBusinesses.slice(0, displayCount).map((business) => (
+          {filteredBusinesses.map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02]"
@@ -239,13 +239,13 @@ export default function FeaturedListings() {
               <div className="flex items-center justify-between mb-3 sm:mb-4">
                 <div className="text-3xl sm:text-4xl lg:text-5xl">{business.image}</div>
                 <div className="flex items-center space-x-1 sm:space-x-2">
-                  {business.tier === 'featured' && (
-                    <Badge className="bg-primary/10 text-primary hover:bg-primary/20" data-testid="featured-badge">
-                      <Star size={14} className="mr-1" />
+                  {(business.tier === 'tier3' || business.isFeatured) && (
+                    <Badge className="bg-gradient-to-r from-amber-400 to-amber-500 text-white font-semibold shadow-sm" data-testid="featured-badge">
+                      <Star size={14} className="mr-1 fill-current" />
                       Featured
                     </Badge>
                   )}
-                  {business.tier === 'enhanced' && (
+                  {business.tier === 'tier2' && (
                     <Badge className="bg-accent/10 text-accent hover:bg-accent/20" data-testid="enhanced-badge">
                       Enhanced
                     </Badge>
@@ -330,20 +330,8 @@ export default function FeaturedListings() {
           ))}
         </div>
 
-        {/* Load More / View All Buttons */}
-        <div className="text-center mt-12 space-y-4">
-          {displayCount < filteredBusinesses.length && (
-            <div className="mb-4">
-              <Button 
-                variant="outline" 
-                onClick={() => setDisplayCount(prev => prev + 3)}
-                className="px-6 py-2 text-base font-medium border-2 mr-4"
-                data-testid="button-load-more-featured"
-              >
-                Load More ({filteredBusinesses.length - displayCount} remaining)
-              </Button>
-            </div>
-          )}
+        {/* View All Button */}
+        <div className="text-center mt-12">
           <Button 
             onClick={handleViewAll}
             variant="outline" 
