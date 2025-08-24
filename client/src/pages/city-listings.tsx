@@ -1353,7 +1353,11 @@ export default function CityListings() {
                   <div className="overflow-x-auto">
                     <div className="flex gap-3 p-4 min-w-max">
                       {listings.slice(0, 6).map((listing, index) => (
-                        <div key={listing.id} className="flex-shrink-0 w-48 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200 group cursor-pointer">
+                        <div 
+                          key={listing.id} 
+                          className="flex-shrink-0 w-48 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200 group cursor-pointer"
+                          onClick={() => setLocation(`/business/${listing.id}`)}
+                        >
                           <div className="flex items-center gap-3 mb-2">
                             <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-200">
                               {listing.image}

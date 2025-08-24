@@ -491,7 +491,7 @@ export default function BrowseCategories() {
                 <ArrowLeft size={20} />
               </Button>
               <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
-                Upcoming businesses and events in all cities
+                Browse by Category
               </h1>
             </div>
 
