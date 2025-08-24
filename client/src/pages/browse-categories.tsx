@@ -674,17 +674,17 @@ export default function BrowseCategories() {
                       <button
                         key={category.id}
                         onClick={() => handleCategoryClick(category.id)}
-                        className={`${category.color} rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 min-w-[200px] flex-shrink-0`}
+                        className={`${category.color} rounded-2xl p-4 md:p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 min-w-[160px] md:min-w-[200px] flex-shrink-0`}
                         data-testid={`category-${category.id}`}
                       >
-                      <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
-                      <h3 className="text-lg font-bold text-dark-navy mb-2 group-hover:text-primary transition-colors">
+                      <div className="text-2xl md:text-3xl mb-2 md:mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
+                      <h3 className="text-base md:text-lg font-bold text-dark-navy mb-1 md:mb-2 group-hover:text-primary transition-colors">
                         {category.name}
                       </h3>
-                      <p className="text-gray-600 text-sm mb-2">
+                      <p className="text-gray-600 text-xs md:text-sm mb-1 md:mb-2">
                         {category.count} upcoming
                       </p>
-                      <p className="text-xs text-gray-500 mb-3">
+                      <p className="text-xs text-gray-500 mb-2 md:mb-3 hidden sm:block">
                         {category.description}
                       </p>
                       <div className="flex items-center justify-center text-primary text-sm font-medium">
@@ -714,32 +714,32 @@ export default function BrowseCategories() {
               </div>
 
               {/* Horizontal Scrolling Container */}
-              <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-6">
-                <div className="flex overflow-x-auto gap-6 pb-4">
-                  <div className="flex gap-6 min-w-max">
+              <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
+                <div className="flex overflow-x-auto gap-4 md:gap-6 pb-4">
+                  <div className="flex gap-4 md:gap-6 min-w-max">
                     {listings.filter(listing => listing.tier === 'tier3').slice(0, 8).map((listing) => (
-                      <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[280px] flex-shrink-0">
-                        <CardContent className="p-5">
+                      <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 min-w-[240px] md:min-w-[280px] flex-shrink-0">
+                        <CardContent className="p-4 md:p-5">
                           {/* Business Image - Show real images for tier 2/3 */}
-                          <div className="w-full h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-4 overflow-hidden relative">
+                          <div className="w-full h-28 md:h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-3 md:mb-4 overflow-hidden relative">
                             {listing.tier === 'tier2' || listing.tier === 'tier3' ? (
                               <div className="w-full h-full bg-gradient-to-r from-primary/20 to-accent/20 flex items-center justify-center">
-                                <div className="text-4xl">{listing.image}</div>
+                                <div className="text-3xl md:text-4xl">{listing.image}</div>
                                 <div className="absolute bottom-2 right-2 bg-white/90 px-2 py-1 rounded text-xs font-medium">
                                   📷 Gallery Available
                                 </div>
                               </div>
                             ) : (
                               <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                                <div className="text-2xl opacity-50">{listing.image}</div>
+                                <div className="text-xl md:text-2xl opacity-50">{listing.image}</div>
                               </div>
                             )}
                           </div>
                           
-                          <div className="flex items-start gap-4 mb-4">
+                          <div className="flex items-start gap-3 md:gap-4 mb-3 md:mb-4">
                             <div className="flex-1">
                               <div className="flex items-start justify-between gap-2 mb-1">
-                                <h3 className="font-bold text-base text-dark-navy group-hover:text-primary transition-colors">
+                                <h3 className="font-bold text-sm md:text-base text-dark-navy group-hover:text-primary transition-colors">
                                   {listing.name}
                                 </h3>
                                 <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium">
@@ -747,8 +747,8 @@ export default function BrowseCategories() {
                                 </Badge>
                               </div>
                               <p className="text-xs text-gray-600 mb-2">{listing.subcategory}</p>
-                              <div className="flex items-center gap-1 mb-3">
-                                <Calendar size={12} className="text-primary" />
+                              <div className="flex items-center gap-1 mb-2 md:mb-3">
+                                <Calendar size={10} className="text-primary" />
                                 <span className="text-xs text-gray-700">
                                   {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString() : listing.estimatedTimeframe}
                                 </span>
@@ -765,7 +765,7 @@ export default function BrowseCategories() {
                                 e.stopPropagation();
                                 // Handle follow action
                               }}
-                              className="px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300 flex-1"
+                              className="px-2 md:px-3 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300 flex-1 text-xs md:text-sm"
                               data-testid={`button-follow-${listing.id}`}
                             >
                               <Heart size={14} className="mr-1" />
@@ -777,7 +777,7 @@ export default function BrowseCategories() {
                                 e.stopPropagation();
                                 setLocation(`/business/${listing.id}`);
                               }}
-                              className="px-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80"
+                              className="px-2 md:px-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 text-xs md:text-sm"
                               data-testid={`button-view-${listing.id}`}
                             >
                               View
