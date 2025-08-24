@@ -1,421 +1,282 @@
-import React, { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
-import Header from "@/components/layout/header";
-import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, ArrowLeft, ChevronDown, ChevronUp, Bell, Share2, Clock, Search } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { useToast } from "@/hooks/use-toast";
-import { SEOTemplates } from "@/lib/seo";
-import NotificationModal from "@/components/ui/notification-modal";
+import { MapPin, Calendar, Share2, ChevronDown, Bell, Heart } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useState, useMemo, useEffect } from "react";
+import { useLocation } from "wouter";
+import { DEFAULT_CITY, HOME_PAGE_COPY } from "@shared/home-config";
+import { useQuery } from "@tanstack/react-query";
 import ShareModal from "@/components/ui/share-modal";
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from "@/components/ui/select";
-
-interface Listing {
-  id: string;
-  name: string;
-  category: string;
-  subcategory: string;
-  city: string;
-  neighborhood?: string;
-  description: string;
-  openingDate?: string;
-  estimatedTimeframe?: string;
-  image: string;
-  tier: "free" | "tier2" | "tier3";
-  status: "upcoming" | "recently-opened" | "relocating";
-  type: "business" | "event";
-}
+import NotificationModal from "@/components/ui/notification-modal";
+import { FollowModal } from "@/components/ui/follow-modal";
 
 export default function JustOpened() {
-  const [location, setLocation] = useLocation();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All Categories");
-  const [sortBy, setSortBy] = useState("recent");
-  const [filtersExpanded, setFiltersExpanded] = useState(false);
-  const [selectedListing, setSelectedListing] = useState<Listing | null>(null);
-  const [notificationModalOpen, setNotificationModalOpen] = useState(false);
+  const [selectedCity, setSelectedCity] = useState(''); // Will be set to first popular city
+  const [, setLocation] = useLocation();
   const [shareModalOpen, setShareModalOpen] = useState(false);
-  const [selectedBusinessForShare, setSelectedBusinessForShare] = useState<Listing | null>(null);
-  const { toast } = useToast();
+  const [notificationModalOpen, setNotificationModalOpen] = useState(false);
+  const [followModalOpen, setFollowModalOpen] = useState(false);
+  const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
+  const [displayCount, setDisplayCount] = useState(3);
 
-  // SEO data for just opened page
-  const seoData = SEOTemplates.categoryPage('Just Opened', 'Discover businesses that just opened near you. Be the first to experience the newest restaurants, shops, and services.');
-
-  // Fetch categories with live counts from API
-  const { data: apiCategories = [], isLoading: categoriesLoading } = useQuery<any[]>({
-    queryKey: ['/api/categories'],
-    staleTime: 0,
-    gcTime: 30000,
-    refetchOnMount: true,
-    refetchOnWindowFocus: true
+  // Fetch popular cities from API with no caching  
+  const { data: popularCities = [], isLoading: citiesLoading } = useQuery<{value: string, label: string}[]>({
+    queryKey: ['/api/popular-cities'],
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 0, // Don't cache
   });
 
-  // Fetch just opened businesses from API (filter out events)
-  const { data: businessesData = [], isLoading } = useQuery({
-    queryKey: ["/api/businesses", "just-opened"],
+  // Fetch just opened businesses from API
+  const { data: justOpenedBusinesses = [], isLoading: businessesLoading } = useQuery({
+    queryKey: ['/api/businesses', 'just-opened', selectedCity],
     queryFn: async () => {
       const params = new URLSearchParams();
       params.append('sortBy', 'just-opened');
-      params.append('limit', '50');
+      params.append('limit', '20');
+      
+      // Filter by city if not 'all'
+      if (selectedCity && selectedCity !== 'all') {
+        const cityNameMap: Record<string, string> = {
+          'atlanta-ga': 'Atlanta',
+          'austin-tx': 'Austin',
+          'new-york-ny': 'New York',
+          'san-francisco-ca': 'San Francisco',
+          'chicago-il': 'Chicago',
+          'houston-tx': 'Houston',
+          'philadelphia-pa': 'Philadelphia',
+          'phoenix-az': 'Phoenix',
+          'los-angeles-ca': 'Los Angeles'
+        };
+        const actualCityName = cityNameMap[selectedCity] || selectedCity.replace(/-/g, ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+        params.append('city', actualCityName);
+      }
       
       const response = await fetch(`/api/businesses?${params.toString()}`);
       const businesses = await response.json();
       
-      // Filter out events - only show businesses
-      const businessesOnly = businesses.filter((business: any) => 
-        business.listingType !== 'event' && business.type !== 'event'
-      );
+      console.log('Just opened businesses from API:', businesses.length);
       
-      console.log('Just opened businesses from API:', businessesOnly.length);
-      return businessesOnly;
+      return businesses;
     },
-    enabled: true,
+    enabled: !!selectedCity
   });
-
-  const handleNotifyMe = (listingId: string) => {
-    const listing = listings.find(l => l.id === listingId);
-    if (listing) {
-      setSelectedListing(listing);
-      setNotificationModalOpen(true);
-    } else {
-      toast({
-        title: "Error",
-        description: "Could not find listing details.",
-        variant: "destructive"
-      });
+  
+  // Set first popular city as default when data loads
+  useEffect(() => {
+    if (popularCities.length > 0 && !selectedCity) {
+      setSelectedCity(popularCities[0].value);
     }
-  };
+  }, [popularCities, selectedCity]);
 
-  const handleShare = (listing: Listing) => {
-    setSelectedBusinessForShare(listing);
+  const handleShare = (business: any) => {
+    setSelectedBusiness(business);
     setShareModalOpen(true);
   };
 
-  // Convert API data to Listing format and apply filters
-  const listings: Listing[] = React.useMemo(() => {
-    let converted: Listing[] = businessesData.map((business: any) => ({
-      id: business.id,
-      name: business.name,
-      category: business.category,
-      subcategory: business.subcategory || business.category,
-      city: business.city,
-      neighborhood: business.neighborhood || business.city,
-      description: business.description || "New business recently opened",
-      openingDate: business.openingDate,
-      estimatedTimeframe: business.estimatedTimeframe,
-      image: "🏢", // Default business icon
-      tier: business.tier || "free",
-      status: business.status === 'approved' ? 'recently-opened' : business.status || 'recently-opened',
-      type: 'business' // Force to business type since we filtered out events
-    }));
+  const handleNotify = (business: any) => {
+    setSelectedBusiness(business);
+    setNotificationModalOpen(true);
+  };
 
-    // Filter by category
-    if (selectedCategory !== "All Categories") {
-      converted = converted.filter(listing => listing.category === selectedCategory);
-    }
-    
-    // Apply sorting - Featured businesses always come first
-    converted.sort((a, b) => {
-      if (a.tier === "tier3" && b.tier !== "tier3") return -1;
-      if (a.tier !== "tier3" && b.tier === "tier3") return 1;
-      
-      // Then sort by opening date (most recent first)
-      return new Date(b.openingDate || "2025-01-01").getTime() - new Date(a.openingDate || "2025-01-01").getTime();
-    });
-    
-    return converted;
-  }, [businessesData, selectedCategory, sortBy]);
+  const handleFollow = (business: any) => {
+    setSelectedBusiness(business);
+    setFollowModalOpen(true);
+  };
 
-  const categories = apiCategories.map(cat => ({
-    ...cat,
-    name: cat.name
-  }));
+  // Use real API data
+  const filteredBusinesses = useMemo(() => {
+    return justOpenedBusinesses;
+  }, [justOpenedBusinesses]);
+  
+  // Reset display count when city changes
+  useEffect(() => {
+    setDisplayCount(3);
+  }, [selectedCity, justOpenedBusinesses]);
 
-  const handleSearchSubmit = () => {
-    if (searchTerm.trim()) {
-      // Check if search term matches a category
-      const matchedCategory = categories.find((cat: any) => 
-        cat.name.toLowerCase() === searchTerm.toLowerCase()
-      );
-      if (matchedCategory) {
-        setSelectedCategory(matchedCategory.name);
-        setSearchTerm("");
-      }
+  const handleViewAll = () => {
+    if (selectedCity === 'all') {
+      setLocation('/city/austin?filter=just-opened');
+    } else {
+      setLocation(`/city/${selectedCity}?filter=just-opened`);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white" style={{ paddingTop: 0 }}>
-      <SEOHead seoData={seoData} />
-      {/* Hide header on mobile for subpages to maximize screen space */}
-      <div className="hidden md:block">
-        <Header />
-      </div>
-      
-      {/* Hero Section with Fixed Search - always stays at top */}
-      <section className="fixed top-0 md:top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md" data-testid="search-filter-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          {/* Header with Back Arrow */}
-          <div className="text-center mb-4">
-            <div className="relative mb-4">
-              <Button
-                variant="ghost"
-                onClick={() => setLocation('/')}
-                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 text-num-black hover:text-gray-700"
-                data-testid="button-back-home"
-              >
-                <ArrowLeft size={20} />
-              </Button>
-              <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy">
-                Just Opened
-              </h1>
-            </div>
-
-            {/* Show More / Show Less Toggle */}
-            <div className="text-center mb-4">
-              <button
-                onClick={() => setFiltersExpanded(!filtersExpanded)}
-                className="inline-flex items-center gap-2 text-sm text-gray-700 font-medium hover:text-gray-800 transition-colors"
-                data-testid="button-show-more"
-              >
-                <span>{filtersExpanded ? 'Hide Filters' : 'Show Filters'}</span>
-                {filtersExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-              </button>
-            </div>
-            
-            {/* Everything below Show More button is collapsible */}
-            {filtersExpanded && (
-              <div className="animate-in slide-in-from-top-2 duration-200">
-                <div className="max-w-2xl mx-auto relative mb-6">
-                  {/* Unified search bar */}
-                  <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm">
-                    <div className="relative flex-1">
-                      <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-                      <Input
-                        placeholder="Search categories or business types..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && handleSearchSubmit()}
-                        className="pl-12 pr-4 py-4 text-lg border-0 rounded-none focus:ring-0 focus:border-0"
-                        data-testid="input-search"
-                      />
-                    </div>
-                    <Button 
-                      onClick={handleSearchSubmit}
-                      className="px-8 py-4 bg-num-teal hover:bg-num-teal/90 text-white rounded-none rounded-r-2xl border-0"
-                      data-testid="button-search"
-                    >
-                      Search
-                    </Button>
-                  </div>
-                </div>
-                
-                {/* Filters */}
-                <div className="mb-6">
-                  <div className="flex flex-col gap-3 justify-center items-center">
-                    <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto justify-center">
-                      <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                        <SelectTrigger className="w-full sm:w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="All Categories">All Categories</SelectItem>
-                          {categories.map((category: any) => (
-                            <SelectItem key={category.id} value={category.name}>
-                              {category.name} ({category.count})
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-
-                      <Select value={sortBy} onValueChange={setSortBy}>
-                        <SelectTrigger className="w-full sm:w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="recent">Most Recent</SelectItem>
-                          <SelectItem value="opening-date">Opening Date</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+    <section className="py-16" data-testid="just-opened-section">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="just-opened-title">
+            {HOME_PAGE_COPY.justOpened.title.replace('{city}', popularCities.find(city => city.value === selectedCity)?.label || 'Your Area')}
+          </h2>
+          <p className="text-xl text-num-medium-gray max-w-3xl mx-auto mb-8" data-testid="just-opened-subtitle">
+            {HOME_PAGE_COPY.justOpened.subtitle}
+          </p>
+          
+          {/* City selector */}
+          <div className="max-w-sm mx-auto mb-8">
+            <Select value={selectedCity} onValueChange={setSelectedCity} disabled={citiesLoading}>
+              <SelectTrigger className="w-full" data-testid="select-city-just-opened">
+                <SelectValue placeholder={citiesLoading ? "Loading cities..." : "Select a city"} />
+              </SelectTrigger>
+              <SelectContent>
+                {popularCities.map((city) => (
+                  <SelectItem key={city.value} value={city.value}>
+                    {city.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
-      </section>
 
-      {/* Main content with proper top spacing for fixed search section */}
-      <div className="pt-44 md:pt-52 min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          {/* Results Header */}
-          <div className="flex items-center justify-between mb-8">
-            <div>
-              <h2 className="text-xl font-semibold text-dark-navy mb-1">
-                Recently Opened Businesses
-              </h2>
-              <p className="text-sm text-gray-600">
-                Showing {listings.length} business{listings.length !== 1 ? 'es' : ''} that recently opened
-              </p>
-            </div>
-          </div>
-
-          {isLoading ? (
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <Card key={i} className="animate-pulse bg-white rounded-2xl shadow-sm">
-                  <CardContent className="p-6">
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
-                      <div className="flex-1 space-y-2">
-                        <div className="h-4 bg-gray-200 rounded"></div>
-                        <div className="h-3 bg-gray-200 rounded w-2/3"></div>
-                      </div>
+        {businessesLoading ? (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(3)].map((_, i) => (
+              <div key={i} className="animate-pulse">
+                <div className="bg-white rounded-2xl shadow-lg p-6">
+                  <div className="flex items-start gap-4 mb-4">
+                    <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                    <div className="flex-1 space-y-2">
+                      <div className="h-4 bg-gray-200 rounded"></div>
+                      <div className="h-3 bg-gray-200 rounded w-2/3"></div>
                     </div>
-                    <div className="space-y-2">
-                      <div className="h-3 bg-gray-200 rounded"></div>
-                      <div className="h-3 bg-gray-200 rounded w-3/4"></div>
-                    </div>
-                    <div className="flex gap-2 mt-4">
-                      <div className="h-8 bg-gray-200 rounded flex-1"></div>
-                      <div className="h-8 w-8 bg-gray-200 rounded"></div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : listings.length === 0 ? (
-            <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-12 text-center border border-gray-100 shadow-sm">
-              <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center">
-                <div className="text-4xl">🏢</div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-3 bg-gray-200 rounded"></div>
+                    <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                  </div>
+                  <div className="flex gap-2 mt-4">
+                    <div className="h-8 bg-gray-200 rounded flex-1"></div>
+                    <div className="h-8 w-8 bg-gray-200 rounded"></div>
+                  </div>
+                </div>
               </div>
-              <h3 className="text-2xl font-bold text-dark-navy mb-3">
-                No recently opened businesses found
-              </h3>
-              <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
-                Check back soon! New businesses are opening all the time and we'll feature them here as soon as they launch.
-              </p>
-            </div>
-          ) : (
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
-              {listings.map((listing: Listing) => (
-                <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
-                  <CardContent className="p-0">
-                    {/* Card Header */}
-                    <div className="p-6 pb-4">
-                      <div className="flex items-start gap-4 mb-4">
-                        <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
-                          {listing.image}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2 mb-2">
-                            <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
-                              {listing.name}
-                            </h3>
-                            {listing.tier === "tier3" && (
-                              <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium shrink-0 shadow-sm">
-                                Featured
-                              </Badge>
-                            )}
-                          </div>
-                          
-                          {listing.subcategory && (
-                            <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
-                              {listing.subcategory}
+            ))}
+          </div>
+        ) : filteredBusinesses.length === 0 ? (
+          <div className="text-center py-12">
+            <div className="text-6xl mb-4">🏢</div>
+            <h3 className="text-xl font-semibold text-num-black mb-2">No recently opened businesses yet</h3>
+            <p className="text-num-medium-gray mb-6">Check back soon! New businesses are opening all the time.</p>
+            <Button
+              onClick={() => setLocation('/list-business')}
+              className="bg-num-teal hover:bg-num-dark-teal text-white"
+              data-testid="button-list-business"
+            >
+              List Your Business
+            </Button>
+          </div>
+        ) : (
+          <>
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+              {filteredBusinesses.slice(0, displayCount).map((business: any) => (
+                <div key={business.id} className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden group" data-testid={`business-card-${business.id}`}>
+                  <div className="p-6">
+                    <div className="flex items-start gap-4 mb-4">
+                      <div className="text-3xl">🏢</div>
+                      <div className="flex-1">
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <h3 className="font-bold text-lg text-num-black group-hover:text-num-teal transition-colors">
+                            {business.name}
+                          </h3>
+                          {business.tier === "tier3" && (
+                            <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
+                              Featured
                             </Badge>
                           )}
                         </div>
-                      </div>
-
-                      {/* Location and Date */}
-                      <div className="space-y-2 mb-4">
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <MapPin size={14} className="text-gray-400" />
-                          <span className="font-medium">{listing.city}, {listing.neighborhood ? listing.neighborhood + ' • ' : ''}</span>
+                        <p className="text-sm text-num-medium-gray mb-2">{business.subcategory || business.category}</p>
+                        <div className="flex items-center gap-2 text-sm text-num-medium-gray mb-2">
+                          <MapPin size={14} />
+                          <span>{business.city}</span>
                         </div>
-                        
-                        <div className="flex items-center gap-2 text-sm text-gray-600">
-                          <Clock size={14} className="text-gray-400" />
-                          <span>
-                            {listing.openingDate 
-                              ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
-                                  month: 'short', 
-                                  day: 'numeric',
-                                  year: 'numeric'
-                                })
-                              : 'Recently Opened'
-                            }
-                          </span>
-                        </div>
-                      </div>
-
-                      {listing.description && (
-                        <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
-                          {listing.description}
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Card Actions */}
-                    <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
-                      <div className="flex gap-3">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleNotifyMe(listing.id)}
-                          className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300 flex-1"
-                          data-testid={`button-notify-${listing.id}`}
-                        >
-                          <Bell size={14} className="mr-2" />
-                          Follow
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleShare(listing)}
-                          className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
-                          data-testid={`button-share-${listing.id}`}
-                        >
-                          <Share2 size={14} />
-                        </Button>
+                        {business.openingDate && (
+                          <div className="flex items-center gap-2 text-sm text-num-medium-gray">
+                            <Calendar size={14} />
+                            <span>Opened {new Date(business.openingDate).toLocaleDateString()}</span>
+                          </div>
+                        )}
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
+                    
+                    {business.description && (
+                      <p className="text-sm text-num-medium-gray mb-4 line-clamp-2">
+                        {business.description}
+                      </p>
+                    )}
+                    
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleFollow(business)}
+                        className="flex-1"
+                        data-testid={`button-follow-${business.id}`}
+                      >
+                        <Heart size={14} className="mr-2" />
+                        Follow
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleShare(business)}
+                        className="px-3"
+                        data-testid={`button-share-${business.id}`}
+                      >
+                        <Share2 size={14} />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
               ))}
             </div>
-          )}
-        </div>
+
+            {/* Load More / View All */}
+            <div className="text-center">
+              {displayCount < filteredBusinesses.length ? (
+                <Button
+                  onClick={() => setDisplayCount(prev => Math.min(prev + 3, filteredBusinesses.length))}
+                  variant="outline"
+                  className="mr-4"
+                  data-testid="button-load-more"
+                >
+                  Load More
+                </Button>
+              ) : null}
+              
+              <Button
+                onClick={handleViewAll}
+                className="bg-num-teal hover:bg-num-dark-teal text-white"
+                data-testid="button-view-all"
+              >
+                View All Just Opened
+              </Button>
+            </div>
+          </>
+        )}
+
+        {/* Modals */}
+        {selectedBusiness && (
+          <>
+            <ShareModal
+              open={shareModalOpen}
+              onOpenChange={setShareModalOpen}
+              business={selectedBusiness}
+            />
+            <NotificationModal
+              open={notificationModalOpen}
+              onOpenChange={setNotificationModalOpen}
+              businessName={selectedBusiness.name}
+              businessId={selectedBusiness.id}
+            />
+            <FollowModal
+              open={followModalOpen}
+              onOpenChange={setFollowModalOpen}
+              business={selectedBusiness}
+            />
+          </>
+        )}
       </div>
-
-      {/* Modals */}
-      {selectedListing && (
-        <NotificationModal
-          open={notificationModalOpen}
-          onOpenChange={setNotificationModalOpen}
-          businessName={selectedListing.name}
-          businessId={selectedListing.id}
-        />
-      )}
-
-      {selectedBusinessForShare && (
-        <ShareModal
-          open={shareModalOpen}
-          onOpenChange={setShareModalOpen}
-          business={selectedBusinessForShare}
-        />
-      )}
-    </div>
+    </section>
   );
 }
