@@ -8,7 +8,11 @@ import type { Business } from "@shared/schema";
 
 export default function RecentOpenings() {
   const { data: recentBusinesses, isLoading } = useQuery<Business[]>({
-    queryKey: ["/api/businesses", { isJustOpened: true, limit: 3 }],
+    queryKey: ["/api/businesses", "recent-openings"],
+    queryFn: async () => {
+      const response = await fetch('/api/businesses?isJustOpened=true&limit=3');
+      return response.json();
+    }
   });
 
   if (isLoading) {

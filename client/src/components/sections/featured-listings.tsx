@@ -133,8 +133,29 @@ export default function FeaturedListings() {
   }, [popularCities, selectedCity]);
 
   const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery<typeof FEATURED_BUSINESSES>({
-    queryKey: ['/api/businesses/featured'],
-    enabled: false // Using static data for now
+    queryKey: ['/api/businesses', 'featured'],
+    queryFn: async () => {
+      const response = await fetch('/api/businesses?isFeatured=true&limit=20');
+      const apiBusinesses = await response.json();
+      
+      // Transform API data to match component interface
+      return apiBusinesses.map((business: any) => ({
+        id: business.id,
+        name: business.name,
+        category: business.category,
+        city: business.city || 'Unknown',
+        location: `${business.city || 'Unknown'}, ${business.state || ''}`,
+        opening: business.openingDate ? new Date(business.openingDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Soon',
+        openingDate: business.openingDate || new Date().toISOString(),
+        image: "🏢",
+        description: business.description || business.genericDescription || "New business opening soon",
+        tags: [business.category, business.tier?.toUpperCase()].filter(Boolean),
+        tier: business.tier,
+        isFeatured: business.isFeatured,
+        isJustOpened: business.isJustOpened,
+        followers: Math.floor(Math.random() * 500) + 50 // Random followers for now
+      }));
+    }
   });
 
   // Rotate businesses from all cities when "all" is selected, or filter by specific city
@@ -151,7 +172,7 @@ export default function FeaturedListings() {
       const city = popularCities.find(c => c.value === selectedCity);
       const targetCityName = city ? city.label.split(',')[0].trim() : selectedCity;
       return businesses.filter(business => 
-        business.city.toLowerCase() === targetCityName.toLowerCase()
+        business.city?.toLowerCase() === targetCityName?.toLowerCase()
       );
     }
   }, [selectedCity, businesses]);
@@ -254,7 +275,7 @@ export default function FeaturedListings() {
 
               {/* Tags */}
               <div className="flex flex-wrap gap-2 mb-4">
-                {business.tags.map((tag: string, index: number) => (
+                {(business.tags || []).map((tag: string, index: number) => (
                   <Badge 
                     key={index}
                     variant="outline" 
