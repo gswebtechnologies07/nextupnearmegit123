@@ -718,7 +718,7 @@ export default function CityListings() {
                 <ArrowLeft size={20} />
               </Button>
               <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy mx-12">
-                {displayCityName}
+                {sortBy === 'just-opened' ? `Just Opened in ${displayCityName}` : displayCityName}
               </h1>
             </div>
 

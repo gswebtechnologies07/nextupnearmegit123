@@ -258,7 +258,7 @@ export default function JustOpened() {
                 className="bg-num-teal hover:bg-num-dark-teal text-white"
                 data-testid="button-view-all"
               >
-                View All Just Opened
+                View All Just Opened{selectedCity ? ` in ${popularCities.find(city => city.value === selectedCity)?.label?.split(',')[0] || 'Your Area'}` : ''}
               </Button>
             </div>
           </>

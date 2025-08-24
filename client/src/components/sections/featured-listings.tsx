@@ -228,11 +228,12 @@ export default function FeaturedListings() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto">
+        <div className="relative">
+          <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide max-w-7xl mx-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
           {filteredBusinesses.slice(0, 3).map((business) => (
             <div 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02]"
+              className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02] flex-shrink-0 w-80 snap-start"
               data-testid={`featured-business-${business.id}`}
             >
               {/* Header */}
@@ -323,6 +324,7 @@ export default function FeaturedListings() {
               </div>
             </div>
           ))}
+          </div>
         </div>
 
         {/* View All Button */}
