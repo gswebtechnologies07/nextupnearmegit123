@@ -64,9 +64,9 @@ const SORT_OPTIONS = [
 ];
 
 const LISTING_TYPE_OPTIONS = [
-  { value: "All", label: "All" },
-  { value: "Businesses", label: "Businesses" },
-  { value: "Events/Promotions", label: "Events/Promotions" }
+  { value: "All", label: "All businesses and events" },
+  { value: "Businesses", label: "Business only" },
+  { value: "Events/Promotions", label: "Events only" }
 ];
 
 // Live cities - cities that have NextUpNearMe available
