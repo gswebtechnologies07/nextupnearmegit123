@@ -229,7 +229,7 @@ export default function FeaturedListings() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 max-w-7xl mx-auto">
-          {filteredBusinesses.map((business) => (
+          {filteredBusinesses.slice(0, displayCount).map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02]"
@@ -240,7 +240,7 @@ export default function FeaturedListings() {
                 <div className="text-3xl sm:text-4xl lg:text-5xl">{business.image}</div>
                 <div className="flex items-center space-x-1 sm:space-x-2">
                   {(business.tier === 'tier3' || business.isFeatured) && (
-                    <Badge className="bg-gradient-to-r from-amber-400 to-amber-500 text-white font-semibold shadow-sm" data-testid="featured-badge">
+                    <Badge className="bg-gradient-to-r from-orange-400 to-orange-500 text-white font-semibold shadow-sm" data-testid="featured-badge">
                       <Star size={14} className="mr-1 fill-current" />
                       Featured
                     </Badge>
@@ -330,8 +330,18 @@ export default function FeaturedListings() {
           ))}
         </div>
 
-        {/* View All Button */}
+        {/* Load More / View All Button */}
         <div className="text-center mt-12">
+          {displayCount < filteredBusinesses.length ? (
+            <Button 
+              onClick={() => setDisplayCount(prev => prev + 3)}
+              variant="outline" 
+              className="px-8 py-3 text-lg font-semibold border-2 mr-4"
+              data-testid="button-load-more-featured"
+            >
+              Load More ({filteredBusinesses.length - displayCount} remaining)
+            </Button>
+          ) : null}
           <Button 
             onClick={handleViewAll}
             variant="outline" 

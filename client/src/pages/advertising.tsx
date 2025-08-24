@@ -137,7 +137,11 @@ export default function Advertising() {
             Connect with engaged audiences ready to explore what's opening next.
           </p>
           <Button 
-            className="bg-num-teal hover:bg-num-teal/90 text-white text-lg px-8 py-4 rounded-lg"
+            className="bg-orange-500 hover:bg-orange-600 text-white text-lg px-8 py-4 rounded-lg"
+            onClick={() => {
+              // Navigate to contact form with advertising pre-selected
+              window.location.href = '/contact?type=advertising';
+            }}
             data-testid="button-contact-advertising"
           >
             Get Started Today
@@ -222,6 +226,9 @@ export default function Advertising() {
                   </ul>
                   <Button 
                     className="w-full mt-6 bg-num-teal hover:bg-num-teal/90 text-white"
+                    onClick={() => {
+                      window.location.href = '/contact?type=advertising&service=' + encodeURIComponent(option.title);
+                    }}
                     data-testid={`button-learn-more-${index}`}
                   >
                     Learn More
