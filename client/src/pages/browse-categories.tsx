@@ -198,7 +198,11 @@ export default function BrowseCategories() {
   const uniqueSubcategories = Array.from(new Set(allRealSubcategories));
 
   // Generate dynamic sort options based on real data
-  const hasRecentlyOpened = businessesData.some((business: any) => business.status === 'recently-opened');
+  const now = new Date();
+  const thirtyDaysAgo = new Date(now.getTime() - (30 * 24 * 60 * 60 * 1000));
+  const hasRecentlyOpened = businessesData.some((business: any) => 
+    business.openingDate && new Date(business.openingDate) >= thirtyDaysAgo && new Date(business.openingDate) <= now
+  );
   const hasEvents = businessesData.some((business: any) => business.listingType === 'event');
   const hasBusinesses = businessesData.some((business: any) => business.listingType === 'business' || !business.listingType);
 
@@ -370,6 +374,17 @@ export default function BrowseCategories() {
       converted = converted.filter(listing => listing.type === "event");
     }
     
+    // Filter for just-opened when that sort is selected
+    if (sortBy === "just-opened") {
+      const now = new Date();
+      const thirtyDaysAgo = new Date(now.getTime() - (30 * 24 * 60 * 60 * 1000));
+      converted = converted.filter(listing => 
+        listing.openingDate && 
+        new Date(listing.openingDate) >= thirtyDaysAgo && 
+        new Date(listing.openingDate) <= now
+      );
+    }
+    
     // Apply sorting
     converted.sort((a, b) => {
       // Featured businesses always come first
@@ -379,8 +394,20 @@ export default function BrowseCategories() {
       if (sortBy === "recent") {
         return new Date(b.openingDate || "2025-01-01").getTime() - new Date(a.openingDate || "2025-01-01").getTime();
       } else if (sortBy === "just-opened") {
-        if (a.status === "recently-opened" && b.status !== "recently-opened") return -1;
-        if (a.status !== "recently-opened" && b.status === "recently-opened") return 1;
+        // Calculate which businesses opened in the last 30 days
+        const now = new Date();
+        const thirtyDaysAgo = new Date(now.getTime() - (30 * 24 * 60 * 60 * 1000));
+        
+        const aIsJustOpened = a.openingDate && new Date(a.openingDate) >= thirtyDaysAgo && new Date(a.openingDate) <= now;
+        const bIsJustOpened = b.openingDate && new Date(b.openingDate) >= thirtyDaysAgo && new Date(b.openingDate) <= now;
+        
+        if (aIsJustOpened && !bIsJustOpened) return -1;
+        if (!aIsJustOpened && bIsJustOpened) return 1;
+        
+        // If both are just opened, sort by most recent opening date
+        if (aIsJustOpened && bIsJustOpened) {
+          return new Date(b.openingDate || "2025-01-01").getTime() - new Date(a.openingDate || "2025-01-01").getTime();
+        }
         return 0;
       } else if (sortBy === "business-first") {
         if (a.type === "business" && b.type === "event") return -1;
