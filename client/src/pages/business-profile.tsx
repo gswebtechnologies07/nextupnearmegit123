@@ -488,33 +488,67 @@ export default function BusinessProfile() {
                     <CardTitle>Photos</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      {/* Placeholder images for now - would be actual business photos */}
-                      <div className="aspect-square bg-gradient-to-br from-teal-100 to-teal-50 rounded-lg flex items-center justify-center">
-                        <span className="text-4xl">🏢</span>
-                      </div>
-                      <div className="aspect-square bg-gradient-to-br from-blue-100 to-blue-50 rounded-lg flex items-center justify-center">
-                        <span className="text-4xl">📸</span>
-                      </div>
-                      <div className="aspect-square bg-gradient-to-br from-green-100 to-green-50 rounded-lg flex items-center justify-center">
-                        <span className="text-4xl">✨</span>
-                      </div>
-                      {business.tier === "tier3" && (
-                        <>
-                          <div className="aspect-square bg-gradient-to-br from-purple-100 to-purple-50 rounded-lg flex items-center justify-center">
+                    {business.tier === "tier3" ? (
+                      // Featured businesses: Horizontal scroll with 5 photos
+                      <div className="flex overflow-x-auto gap-4 pb-4">
+                        <div className="flex gap-4 min-w-max">
+                          <div 
+                            className="aspect-square bg-gradient-to-br from-teal-100 to-teal-50 rounded-lg flex items-center justify-center min-w-[120px] w-[120px] cursor-pointer hover:scale-105 transition-transform"
+                            onClick={() => {/* TODO: Add photo expansion modal */}}
+                          >
+                            <span className="text-4xl">🏢</span>
+                          </div>
+                          <div 
+                            className="aspect-square bg-gradient-to-br from-blue-100 to-blue-50 rounded-lg flex items-center justify-center min-w-[120px] w-[120px] cursor-pointer hover:scale-105 transition-transform"
+                            onClick={() => {/* TODO: Add photo expansion modal */}}
+                          >
+                            <span className="text-4xl">📸</span>
+                          </div>
+                          <div 
+                            className="aspect-square bg-gradient-to-br from-green-100 to-green-50 rounded-lg flex items-center justify-center min-w-[120px] w-[120px] cursor-pointer hover:scale-105 transition-transform"
+                            onClick={() => {/* TODO: Add photo expansion modal */}}
+                          >
+                            <span className="text-4xl">✨</span>
+                          </div>
+                          <div 
+                            className="aspect-square bg-gradient-to-br from-purple-100 to-purple-50 rounded-lg flex items-center justify-center min-w-[120px] w-[120px] cursor-pointer hover:scale-105 transition-transform"
+                            onClick={() => {/* TODO: Add photo expansion modal */}}
+                          >
                             <span className="text-4xl">⭐</span>
                           </div>
-                          <div className="aspect-square bg-gradient-to-br from-orange-100 to-orange-50 rounded-lg flex items-center justify-center">
+                          <div 
+                            className="aspect-square bg-gradient-to-br from-orange-100 to-orange-50 rounded-lg flex items-center justify-center min-w-[120px] w-[120px] cursor-pointer hover:scale-105 transition-transform"
+                            onClick={() => {/* TODO: Add photo expansion modal */}}
+                          >
                             <span className="text-4xl">🎯</span>
                           </div>
-                          <div className="aspect-square bg-gradient-to-br from-pink-100 to-pink-50 rounded-lg flex items-center justify-center">
-                            <span className="text-4xl">🚀</span>
-                          </div>
-                        </>
-                      )}
-                    </div>
+                        </div>
+                      </div>
+                    ) : (
+                      // Enhanced businesses: Regular grid with 3 photos
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div 
+                          className="aspect-square bg-gradient-to-br from-teal-100 to-teal-50 rounded-lg flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
+                          onClick={() => {/* TODO: Add photo expansion modal */}}
+                        >
+                          <span className="text-4xl">🏢</span>
+                        </div>
+                        <div 
+                          className="aspect-square bg-gradient-to-br from-blue-100 to-blue-50 rounded-lg flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
+                          onClick={() => {/* TODO: Add photo expansion modal */}}
+                        >
+                          <span className="text-4xl">📸</span>
+                        </div>
+                        <div 
+                          className="aspect-square bg-gradient-to-br from-green-100 to-green-50 rounded-lg flex items-center justify-center cursor-pointer hover:scale-105 transition-transform"
+                          onClick={() => {/* TODO: Add photo expansion modal */}}
+                        >
+                          <span className="text-4xl">✨</span>
+                        </div>
+                      </div>
+                    )}
                     <p className="text-sm text-gray-500 mt-3">
-                      {business.tier === "tier3" ? "Featured businesses can showcase up to 6 photos" : "Enhanced businesses can showcase up to 3 photos"}
+                      {business.tier === "tier3" ? "Featured businesses can showcase up to 5 photos" : "Enhanced businesses can showcase up to 3 photos"}
                     </p>
                   </CardContent>
                 </Card>
