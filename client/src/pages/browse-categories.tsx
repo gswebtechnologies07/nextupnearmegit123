@@ -181,6 +181,12 @@ export default function BrowseCategories() {
     refetchOnWindowFocus: true // Refetch when window gains focus
   });
 
+  // Fetch real businesses from API
+  const { data: businessesData = [], isLoading } = useQuery({
+    queryKey: ["/api/businesses"],
+    enabled: true,
+  });
+
   // Combine API categories with static category details and real subcategories from business data
   const categories = apiCategories.map(cat => {
     // Get real subcategories from actual business data
@@ -317,12 +323,6 @@ export default function BrowseCategories() {
       description: "Share this listing with friends.",
     });
   };
-
-  // Fetch real businesses from API
-  const { data: businessesData = [], isLoading } = useQuery({
-    queryKey: ["/api/businesses"],
-    enabled: true,
-  });
 
   // Convert API data to Listing format and apply filters
   const listings: Listing[] = React.useMemo(() => {
