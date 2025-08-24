@@ -720,7 +720,7 @@ export default function CityListings() {
               <h1 className="text-2xl sm:text-3xl font-bold text-dark-navy mx-12">
                 {statusFilter === 'featured' ? `Featured Listings in ${displayCityName}` : 
                  sortBy === 'just-opened' ? `Just Opened in ${displayCityName}` : 
-                 cityName === 'all' ? 'All Businesses and Events' : `All Businesses and Events in ${displayCityName}`}
+                 cityName === 'all' ? 'Businesses and Events in All Cities' : `All Businesses and Events in ${displayCityName}`}
               </h1>
             </div>
 
