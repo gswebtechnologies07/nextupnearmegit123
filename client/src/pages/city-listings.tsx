@@ -1157,70 +1157,90 @@ export default function CityListings() {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-                  {listings.map((listing) => (
-                    <Card 
-                      key={listing.id}
-                      className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
-                        listing.tier === "tier3" 
-                          ? "border-2 border-orange-200 shadow-orange-100" 
-                          : listing.tier === "tier2"
-                          ? "border-2 border-blue-200 shadow-blue-100"
-                          : "border border-gray-200"
-                      }`}
-                      onClick={() => setLocation(`/business/${listing.id}`)}
-                      data-testid={`card-business-${listing.id}`}
-                    >
-                          <CardContent className="p-0">
-                            {/* Card Header */}
-                            <div className="p-6 pb-4">
-                              <div className="flex items-start gap-4 mb-4">
-                                <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
-                                  {listing.image}
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-start justify-between gap-2 mb-2">
-                                    <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
-                                      {listing.name}
-                                    </h3>
-                                    {listing.tier === "tier3" && (
-                                      <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium shrink-0 shadow-sm">
-                                        ⭐ Featured
-                                      </Badge>
-                                    )}
-                                  </div>
-                                  <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
-                                    {listing.subcategory}
+                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                  {listings.map((listing: any) => (
+                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
+                      <CardContent className="p-0">
+                        {/* Card Header */}
+                        <div className="p-6 pb-4">
+                          <div className="flex items-start gap-4 mb-4">
+                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
+                              {listing.image}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between gap-2 mb-2">
+                                <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
+                                  {listing.name}
+                                </h3>
+                                {listing.tier === "tier3" && (
+                                  <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium shrink-0 shadow-sm">
+                                    Featured
                                   </Badge>
-                                </div>
+                                )}
                               </div>
-                              <div className="space-y-2 mb-4">
-                                <div className="flex items-center gap-2 text-sm text-gray-600">
-                                  <MapPin size={14} className="text-gray-400" />
-                                  <span className="font-medium">{listing.neighborhood || listing.city}</span>
-                                </div>
-                                <div className="flex items-center gap-2 text-sm text-gray-600">
-                                  <Clock size={14} className="text-gray-400" />
-                                  <span>
-                                    {listing.openingDate 
-                                      ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
-                                          month: 'short', 
-                                          day: 'numeric',
-                                          year: 'numeric'
-                                        })
-                                      : listing.estimatedTimeframe
-                                    }
-                                  </span>
-                                </div>
-                              </div>
-                              {listing.description && (
-                                <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
-                                  {listing.description}
-                                </p>
+                              
+                              {listing.subcategory && (
+                                <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
+                                  {listing.subcategory}
+                                </Badge>
                               )}
                             </div>
-                          </CardContent>
-                        </Card>
+                          </div>
+
+                          {/* Location and Date */}
+                          <div className="space-y-2 mb-4">
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <MapPin size={14} className="text-gray-400" />
+                              <span className="font-medium">{listing.city}, {listing.neighborhood ? listing.neighborhood + ' • ' : ''}</span>
+                            </div>
+                            
+                            <div className="flex items-center gap-2 text-sm text-gray-600">
+                              <Clock size={14} className="text-gray-400" />
+                              <span>
+                                {listing.openingDate 
+                                  ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
+                                      month: 'short', 
+                                      day: 'numeric',
+                                      year: 'numeric'
+                                    })
+                                  : 'Opening Soon'
+                                }
+                              </span>
+                            </div>
+                          </div>
+
+                          {listing.description && (
+                            <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
+                              {listing.description}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Card Actions */}
+                        <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
+                          <div className="flex gap-3">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleNotifyMe(listing.id)}
+                              className="px-2 rounded-xl"
+                              data-testid={`button-notify-${listing.id}`}
+                            >
+                              <Bell size={14} className="text-gray-600" />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handleShare(listing)}
+                              className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
+                              data-testid={`button-share-${listing.id}`}
+                            >
+                              <Share2 size={14} />
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
                     ))}
                 </div>
               )}
