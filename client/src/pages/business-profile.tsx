@@ -527,9 +527,6 @@ export default function BusinessProfile() {
                         )}
                       </div>
                     </div>
-                    <p className="text-sm text-gray-500 mt-3">
-                      {business.tier === "tier3" ? "Featured businesses can showcase up to 5 photos" : "Enhanced businesses can showcase up to 3 photos"}
-                    </p>
                   </CardContent>
                 </Card>
               )}
