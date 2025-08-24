@@ -285,7 +285,80 @@ export default function BusinessProfile() {
         {/* Header Section */}
         <div className="bg-white shadow-sm border-b sticky top-0 z-40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between h-16">
+            {/* Mobile Layout */}
+            <div className="md:hidden">
+              {/* Top Row - Back link and Report */}
+              <div className="flex items-center justify-between h-14 border-b border-gray-100">
+                <Link 
+                  href={`/city/${business.city.toLowerCase()}`}
+                  className="flex items-center text-num-black hover:text-gray-700 transition-colors text-sm"
+                >
+                  <ArrowLeft className="mr-1 h-4 w-4" />
+                  Back to {business.city}
+                </Link>
+                
+                <Button
+                  variant="outline"  
+                  size="sm"
+                  onClick={() => setFlagDialogOpen(true)}
+                  className="flex items-center text-red-600 hover:text-red-700 px-2"
+                >
+                  <Flag className="h-4 w-4" />
+                </Button>
+              </div>
+              
+              {/* Bottom Row - Navigation */}
+              <div className="flex items-center justify-center h-12">
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!previousBusiness}
+                    asChild={!!previousBusiness}
+                    className="flex items-center px-3"
+                  >
+                    {previousBusiness ? (
+                      <Link href={`/business/${previousBusiness.id}`}>
+                        <ChevronLeft className="h-4 w-4" />
+                        Previous
+                      </Link>
+                    ) : (
+                      <>
+                        <ChevronLeft className="h-4 w-4" />
+                        Previous
+                      </>
+                    )}
+                  </Button>
+                  
+                  <span className="text-sm text-gray-500 px-2">
+                    {currentIndex + 1} of {allBusinesses.length}
+                  </span>
+                  
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!nextBusiness}
+                    asChild={!!nextBusiness}
+                    className="flex items-center px-3"
+                  >
+                    {nextBusiness ? (
+                      <Link href={`/business/${nextBusiness.id}`}>
+                        Next
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
+                    ) : (
+                      <>
+                        Next
+                        <ChevronRight className="h-4 w-4" />
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </div>
+            
+            {/* Desktop Layout */}
+            <div className="hidden md:flex items-center justify-between h-16">
               <Link 
                 href={`/city/${business.city.toLowerCase()}`}
                 className="flex items-center text-num-black hover:text-gray-700 transition-colors"
@@ -356,17 +429,17 @@ export default function BusinessProfile() {
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-8">
             {/* Main Content */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="lg:col-span-2 space-y-4 sm:space-y-6">
               {/* Business Header */}
               <Card>
-                <CardHeader>
-                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between space-y-4 sm:space-y-0">
+                <CardHeader className="pb-4">
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between space-y-3 sm:space-y-0">
                     <div className="space-y-2">
                       <div className="flex items-center space-x-2">
-                        <CardTitle className="text-2xl font-bold text-gray-900">
+                        <CardTitle className="text-xl sm:text-2xl font-bold text-gray-900 leading-tight">
                           {business.name}
                         </CardTitle>
                         {business.tier === "tier3" && (
@@ -375,12 +448,12 @@ export default function BusinessProfile() {
                           </Badge>
                         )}
                       </div>
-                      <div className="flex items-center space-x-2 text-gray-600">
+                      <div className="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-2 text-gray-600">
                         <Badge className={getStatusColor(business.status)}>
                           {business.status.replace('_', ' ').toUpperCase()}
                         </Badge>
                         {business.openingDate && (
-                          <span className="flex items-center">
+                          <span className="flex items-center text-sm">
                             <Calendar className="mr-1 h-4 w-4" />
                             Opens {formatDate(business.openingDate)}
                           </span>
@@ -390,36 +463,36 @@ export default function BusinessProfile() {
                   </div>
                 </CardHeader>
                 
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-3 sm:space-y-4">
                   <div className="flex items-start space-x-2">
-                    <MapPin className="h-5 w-5 text-gray-400 mt-0.5 flex-shrink-0" />
-                    <span className="text-gray-700">
+                    <MapPin className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400 mt-0.5 flex-shrink-0" />
+                    <span className="text-sm sm:text-base text-gray-700 leading-relaxed">
                       {business.address}, {business.city}, {business.state} {business.zipCode}
                     </span>
                   </div>
                   
                   {business.phone && (
                     <div className="flex items-center space-x-2">
-                      <Phone className="h-5 w-5 text-gray-400" />
-                      <span className="text-gray-700">{business.phone}</span>
+                      <Phone className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
+                      <a href={`tel:${business.phone}`} className="text-sm sm:text-base text-gray-700 hover:text-primary transition-colors">{business.phone}</a>
                     </div>
                   )}
                   
                   {business.email && (
                     <div className="flex items-center space-x-2">
-                      <Mail className="h-5 w-5 text-gray-400" />
-                      <span className="text-gray-700">{business.email}</span>
+                      <Mail className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
+                      <a href={`mailto:${business.email}`} className="text-sm sm:text-base text-gray-700 hover:text-primary transition-colors break-all">{business.email}</a>
                     </div>
                   )}
                   
                   {business.website && (
                     <div className="flex items-center space-x-2">
-                      <Globe className="h-5 w-5 text-gray-400" />
+                      <Globe className="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" />
                       <a 
                         href={business.website} 
                         target="_blank" 
                         rel="noopener noreferrer"
-                        className="text-teal-600 hover:text-teal-700 transition-colors"
+                        className="text-sm sm:text-base text-teal-600 hover:text-teal-700 transition-colors break-all"
                       >
                         {business.website}
                       </a>
@@ -430,7 +503,7 @@ export default function BusinessProfile() {
                   {(business.socialMedia?.facebook || business.socialMedia?.instagram || business.socialMedia?.twitter || business.socialMedia?.linkedin) && (
                     <div className="pt-4 border-t border-gray-200">
                       <h4 className="text-sm font-medium text-gray-900 mb-3">Follow Us</h4>
-                      <div className="flex space-x-4">
+                      <div className="flex space-x-3 sm:space-x-4">
                         {business.socialMedia?.facebook && (
                           <a 
                             href={business.socialMedia.facebook.startsWith('http') ? business.socialMedia.facebook : `https://${business.socialMedia.facebook}`}
@@ -439,7 +512,7 @@ export default function BusinessProfile() {
                             className="text-blue-600 hover:text-blue-800 transition-colors"
                             title="Facebook"
                           >
-                            <SiFacebook size={24} />
+                            <SiFacebook size={20} className="sm:w-6 sm:h-6" />
                           </a>
                         )}
                         {business.socialMedia?.instagram && (
@@ -450,7 +523,7 @@ export default function BusinessProfile() {
                             className="text-pink-600 hover:text-pink-800 transition-colors"
                             title="Instagram"
                           >
-                            <SiInstagram size={24} />
+                            <SiInstagram size={20} className="sm:w-6 sm:h-6" />
                           </a>
                         )}
                         {business.socialMedia?.twitter && (
@@ -573,18 +646,18 @@ export default function BusinessProfile() {
             </div>
 
             {/* Sidebar */}
-            <div className="space-y-6">
+            <div className="space-y-4 sm:space-y-6">
               {/* Quick Actions */}
               <Card>
-                <CardHeader>
-                  <CardTitle>Quick Actions</CardTitle>
+                <CardHeader className="pb-3 sm:pb-4">
+                  <CardTitle className="text-base sm:text-lg">Quick Actions</CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2 sm:space-y-3">
                   <Button
                     onClick={() => setNotificationModalOpen(true)}
-                    className="w-full flex items-center justify-center bg-teal-500 hover:bg-teal-600"
+                    className="w-full flex items-center justify-center bg-teal-500 hover:bg-teal-600 text-sm sm:text-base py-2 sm:py-3"
                   >
-                    <Bell className="mr-2 h-4 w-4" />
+                    <Bell className="mr-1 sm:mr-2 h-4 w-4" />
                     Get Notified When Open
                   </Button>
                   
@@ -592,27 +665,27 @@ export default function BusinessProfile() {
                     onClick={() => likeMutation.mutate()}
                     disabled={hasLiked || likeMutation.isPending}
                     variant="outline"
-                    className="w-full flex items-center justify-center hover:bg-red-50 border-red-200 text-red-600 hover:text-red-700"
+                    className="w-full flex items-center justify-center hover:bg-red-50 border-red-200 text-red-600 hover:text-red-700 text-sm sm:text-base py-2 sm:py-3"
                   >
-                    <Heart className={`mr-2 h-4 w-4 ${hasLiked ? 'fill-red-500 text-red-500' : ''}`} />
+                    <Heart className={`mr-1 sm:mr-2 h-4 w-4 ${hasLiked ? 'fill-red-500 text-red-500' : ''}`} />
                     {hasLiked ? 'Liked!' : 'Like'} ({currentLikes})
                   </Button>
                   
                   <Button
                     variant="outline"
                     onClick={() => setShareModalOpen(true)}
-                    className="w-full flex items-center justify-center"
+                    className="w-full flex items-center justify-center text-sm sm:text-base py-2 sm:py-3"
                   >
-                    <Share2 className="mr-2 h-4 w-4" />
+                    <Share2 className="mr-1 sm:mr-2 h-4 w-4" />
                     Share This Business
                   </Button>
                   
                   <NewsletterPopup defaultCity={business?.city || ""} variant="inline">
                     <Button
                       variant="outline"
-                      className="w-full flex items-center justify-center border-teal-600 text-teal-600 hover:bg-teal-50"
+                      className="w-full flex items-center justify-center border-teal-600 text-teal-600 hover:bg-teal-50 text-sm sm:text-base py-2 sm:py-3"
                     >
-                      <Mail className="mr-2 h-4 w-4" />
+                      <Mail className="mr-1 sm:mr-2 h-4 w-4" />
                       Monthly Newsletter
                     </Button>
                   </NewsletterPopup>
@@ -621,11 +694,11 @@ export default function BusinessProfile() {
 
               {/* Business Category */}
               <Card>
-                <CardHeader>
-                  <CardTitle>Category</CardTitle>
+                <CardHeader className="pb-3 sm:pb-4">
+                  <CardTitle className="text-base sm:text-lg">Category</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Badge variant="secondary" className="text-sm">
+                  <Badge variant="secondary" className="text-xs sm:text-sm">
                     {business.category}
                   </Badge>
                 </CardContent>
