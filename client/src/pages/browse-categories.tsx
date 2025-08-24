@@ -181,17 +181,28 @@ export default function BrowseCategories() {
     refetchOnWindowFocus: true // Refetch when window gains focus
   });
 
-  // Combine API categories with static category details
-  const categories = apiCategories.map(cat => ({
-    ...cat,
-    description: CATEGORY_DETAILS[cat.id]?.description || '',
-    subcategories: CATEGORY_DETAILS[cat.id]?.subcategories || [],
-    gradientColor: CATEGORY_DETAILS[cat.id]?.gradientColor || 'bg-gradient-to-br from-gray-50 to-slate-50'
-  }));
+  // Combine API categories with static category details and real subcategories from business data
+  const categories = apiCategories.map(cat => {
+    // Get real subcategories from actual business data
+    const realSubcategories = businessesData
+      .filter((business: any) => business.category === cat.name)
+      .map((business: any) => business.subcategory || business.category)
+      .filter(Boolean);
+    const uniqueRealSubcategories = Array.from(new Set(realSubcategories));
+    
+    return {
+      ...cat,
+      description: CATEGORY_DETAILS[cat.id]?.description || '',
+      subcategories: uniqueRealSubcategories.length > 0 ? uniqueRealSubcategories : CATEGORY_DETAILS[cat.id]?.subcategories || [],
+      gradientColor: CATEGORY_DETAILS[cat.id]?.gradientColor || 'bg-gradient-to-br from-gray-50 to-slate-50'
+    };
+  });
 
-  // Get all subcategories for autocomplete
-  const allSubcategories = categories.flatMap(category => category.subcategories);
-  const uniqueSubcategories = Array.from(new Set(allSubcategories));
+  // Get all subcategories for autocomplete from real business data
+  const allRealSubcategories = businessesData
+    .map((business: any) => business.subcategory || business.category)
+    .filter(Boolean);
+  const uniqueSubcategories = Array.from(new Set(allRealSubcategories));
 
   // Update suggestions based on search term
   useEffect(() => {
