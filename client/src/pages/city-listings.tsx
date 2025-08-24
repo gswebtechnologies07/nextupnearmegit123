@@ -629,6 +629,14 @@ export default function CityListings() {
       // Apply client-side filtering for categories and sorting
       let filtered = converted;
       
+      // Debug logging for just-opened filter
+      console.log('City listings debug:', {
+        statusFilter,
+        sortBy,
+        totalBusinesses: converted.length,
+        filterParam: new URLSearchParams(window.location.search).get('filter')
+      });
+      
       if (selectedCategory !== "All Categories") {
         // Map UI categories to API categories
         const categoryMapping: { [key: string]: string } = {
@@ -650,12 +658,14 @@ export default function CityListings() {
         filtered = filtered.filter(listing => listing.type === "event");
       }
       
-      // Apply status filter or sort filter
-      if (statusFilter === "recently-opened" || sortBy === "just-opened") {
+      // Apply status filter
+      if (statusFilter === "recently-opened") {
+        // Only filter by status when explicitly set, not when sortBy is just-opened
         filtered = filtered.filter(listing => listing.status === "recently-opened");
       } else if (statusFilter === "featured") {
         filtered = filtered.filter(listing => listing.tier === "tier3");
       }
+      // Note: When sortBy is "just-opened", we trust the API sorting and don't filter by status
       
       // Sort listings with featured businesses always at the top
       filtered.sort((a, b) => {
