@@ -1571,7 +1571,7 @@ export default function ListBusiness() {
                 <Card className="border-2 border-gray-200">
                   <CardHeader>
                     <div className="flex items-center justify-between">
-                      <Badge variant="outline">Free Tier Preview</Badge>
+                      <!-- Tier badge removed -->
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">

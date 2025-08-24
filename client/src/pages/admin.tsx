@@ -565,7 +565,7 @@ export default function AdminDashboard() {
                             <p className="text-sm text-gray-600">{business.category} • {business.city}, {business.state}</p>
                             <div className="flex gap-2 mt-2">
                               <Badge className="bg-purple-100 text-purple-800">Featured</Badge>
-                              {business.tier === 'tier3' && <Badge className="bg-teal-100 text-teal-800">Tier 3</Badge>}
+                              {/* Tier 3 badge removed */}
                             </div>
                           </div>
                           <div className="flex gap-2">
