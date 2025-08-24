@@ -38,14 +38,14 @@ export default function MonthlyDigest() {
   const [formStartTime] = useState(Date.now());
   const { toast } = useToast();
 
-  // Fetch platform stats
-  const { data: platformStats } = useQuery({
-    queryKey: ['/api/admin/platform-stats'],
+  // Fetch admin stats for accurate numbers
+  const { data: adminStats } = useQuery({
+    queryKey: ['/api/admin/stats'],
     staleTime: 5 * 60 * 1000, // Cache for 5 minutes
     retry: false
   });
 
-  const subscriberCount = ((platformStats as any)?.monthlySubscribers || (platformStats as any)?.weeklyDigestSubscribers || 0).toLocaleString();
+  const subscriberCount = ((adminStats as any)?.weeklySubscribers || 0).toLocaleString();
 
   const subscribeToDigest = useMutation({
     mutationFn: async (data: { name: string; email: string; city: string }) => {
@@ -253,15 +253,15 @@ export default function MonthlyDigest() {
         {/* Stats */}
         <div className="grid md:grid-cols-3 gap-8 mt-16 text-center">
           <div data-testid="stat-listings">
-            <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.totalListings || 0).toLocaleString()}</div>
+            <div className="text-3xl font-bold text-num-teal">{((adminStats as any)?.totalListings || 0).toLocaleString()}</div>
             <div className="text-num-medium-gray">Total Listings</div>
           </div>
           <div data-testid="stat-businesses">
-            <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.featuredBusinesses || 0).toLocaleString()}</div>
+            <div className="text-3xl font-bold text-num-teal">{((adminStats as any)?.featuredListings || 0).toLocaleString()}</div>
             <div className="text-num-medium-gray">Featured Listings</div>
           </div>
           <div data-testid="stat-cities">
-            <div className="text-3xl font-bold text-num-teal">{((platformStats as any)?.totalCities || 0).toLocaleString()}</div>
+            <div className="text-3xl font-bold text-num-teal">{((adminStats as any)?.totalCities || 0).toLocaleString()}</div>
             <div className="text-num-medium-gray">Cities Covered</div>
           </div>
         </div>
