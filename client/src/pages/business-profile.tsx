@@ -67,8 +67,8 @@ export default function BusinessProfile() {
 
   const likeMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest(`/api/businesses/${id}/like`, 'POST', {});
-      return response;
+      const response = await apiRequest('POST', `/api/businesses/${id}/like`, {});
+      return response.json();
     },
     onSuccess: (data) => {
       setCurrentLikes(data.likeCount);
