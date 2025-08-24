@@ -23,8 +23,8 @@ export default function Home() {
   // Fetch live admin stats - same endpoint as admin dashboard
   const { data: adminStats } = useQuery({
     queryKey: ['/api/admin/stats'],
-    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
-    retry: false
+    staleTime: 30000, // Cache for 30 seconds
+    retry: 3
   });
 
   // Format stats for display with fallbacks

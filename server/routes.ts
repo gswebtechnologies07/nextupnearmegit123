@@ -2230,7 +2230,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const stats = {
         totalListings: businesses.length,
         pendingApproval: businesses.filter(b => b.status === "pending").length,
+        featuredListings: businesses.filter(b => b.tier === "tier3" || b.isFeatured).length,
         featuredSlots: businesses.filter(b => b.tier === "tier3" || b.isFeatured).length,
+        totalCities: [...new Set(businesses.map(b => b.city))].length,
         monthlyRevenue: businesses.filter(b => b.tier === "tier2").length * 9.99 + 
                        businesses.filter(b => b.tier === "tier3").length * 29.99,
         activeUsers: 43291, // Mock data for now
