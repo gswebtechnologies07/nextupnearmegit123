@@ -3,9 +3,9 @@
  * Automatically sends monthly newsletters on the 1st of each month
  */
 
-import { storage } from './server/storage.js';
-import { sendMonthlyDigestEmail } from './server/email/digest-templates.js';
-import type { Business, MonthlyDigest } from './shared/schema.js';
+import { storage } from './server/storage';
+import { sendMonthlyDigestEmail } from './server/email/digest-templates';
+import type { Business, MonthlyDigest } from './shared/schema';
 
 interface MonthlyContent {
   newBusinesses: Business[];
