@@ -15,7 +15,7 @@ import fs from 'fs';
 // Configuration
 const CONFIG = {
   BASE_URL: 'https://nextupnearme.com',
-  DELAY_BETWEEN_REQUESTS: 30000, // 30 seconds
+  DELAY_BETWEEN_REQUESTS: 120000, // 120 seconds - very conservative to avoid all rate limits
   MAX_RETRIES: 3,
   RETRY_DELAY_BASE: 5000, // 5 seconds base for exponential backoff
   BATCH_SIZE: 10, // Progress update frequency
