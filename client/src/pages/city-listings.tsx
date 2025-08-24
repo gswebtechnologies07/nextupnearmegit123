@@ -520,7 +520,7 @@ export default function CityListings() {
   // Format city name for display  
   const displayCityName = cityName === 'all' ? 'All Cities' : 
                          cityName === 'austin' ? 'Austin, Texas' : 
-                         cityName === 'atlanta' ? 'Atlanta, Georgia' :
+                         cityName === 'atlanta' ? 'Atlanta, GA' :
                          cityName === 'new-york' ? 'New York, New York' : 
                          cityName === 'san-francisco' ? 'San Francisco, California' : 
                          cityName === 'chicago' ? 'Chicago, Illinois' :
@@ -1343,16 +1343,16 @@ export default function CityListings() {
                     </div>
                     <div>
                       <CardTitle className="text-lg text-dark-navy">
-                        Trending in {cityName === 'austin' ? 'Austin, TX' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
+                        Trending in {cityName === 'austin' ? 'Austin, TX' : cityName === 'atlanta' ? 'Atlanta, GA' : cityName === 'new-york' ? 'New York, NY' : cityName === 'san-francisco' ? 'San Francisco, CA' : cityName.replace('-', ' ')}
                       </CardTitle>
                       <p className="text-xs text-gray-600">Most viewed this week</p>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <div className="overflow-x-auto">
+                  <div className="overflow-x-auto scrollbar-hide">
                     <div className="flex gap-3 p-4 min-w-max">
-                      {listings.slice(0, 6).map((listing, index) => (
+                      {listings.slice(0, 8).map((listing, index) => (
                         <div 
                           key={listing.id} 
                           className="flex-shrink-0 w-48 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200 group cursor-pointer"
