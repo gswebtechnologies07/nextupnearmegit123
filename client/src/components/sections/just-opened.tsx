@@ -359,20 +359,8 @@ export default function JustOpened() {
           ))}
         </div>
 
-        {/* Load More / View All Buttons */}
-        <div className="text-center mt-12 space-y-4">
-          {displayCount < filteredBusinesses.length && (
-            <div className="mb-4">
-              <Button 
-                variant="outline" 
-                onClick={() => setDisplayCount(prev => prev + 3)}
-                className="px-6 py-2 text-base font-medium border-2 mr-4"
-                data-testid="button-load-more-opened"
-              >
-                Load More ({filteredBusinesses.length - displayCount} remaining)
-              </Button>
-            </div>
-          )}
+        {/* View All Button */}
+        <div className="text-center mt-12">
           <Button 
             variant="outline" 
             onClick={handleViewAll}
