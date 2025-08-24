@@ -240,19 +240,8 @@ export default function JustOpened() {
               ))}
             </div>
 
-            {/* Load More / View All */}
+            {/* View All */}
             <div className="text-center">
-              {displayCount < filteredBusinesses.length ? (
-                <Button
-                  onClick={() => setDisplayCount(prev => Math.min(prev + 3, filteredBusinesses.length))}
-                  variant="outline"
-                  className="mr-4"
-                  data-testid="button-load-more"
-                >
-                  Load More
-                </Button>
-              ) : null}
-              
               <Button
                 onClick={handleViewAll}
                 className="bg-num-teal hover:bg-num-dark-teal text-white"

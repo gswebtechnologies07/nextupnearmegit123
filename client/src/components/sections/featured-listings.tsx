@@ -229,8 +229,8 @@ export default function FeaturedListings() {
         </div>
 
         <div className="relative">
-          <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide max-w-7xl mx-auto" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
-          {filteredBusinesses.slice(0, 3).map((business) => (
+          <div className="flex gap-6 overflow-x-auto pb-4 snap-x snap-mandatory max-w-7xl mx-auto px-4" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+          {filteredBusinesses.slice(0, 8).map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 hover:shadow-lg transition-all duration-200 hover:scale-[1.02] flex-shrink-0 w-80 snap-start"
