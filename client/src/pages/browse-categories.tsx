@@ -147,19 +147,6 @@ const MOCK_LISTINGS: Listing[] = [
   },
 ];
 
-const SORT_OPTIONS = [
-  { value: "recent", label: "Most Recent (default)" },
-  { value: "just-opened", label: "Just Opened" },
-  { value: "business-first", label: "Business First" },
-  { value: "event-first", label: "Event First" },
-  { value: "opening-date", label: "Opening Date" }
-];
-
-const LISTING_TYPE_OPTIONS = [
-  { value: "All", label: "All Businesses and Events" },
-  { value: "Businesses", label: "Businesses Only" },
-  { value: "Events/Promotions", label: "Events Only" }
-];
 
 export default function BrowseCategories() {
   const [location, setLocation] = useLocation();
@@ -209,6 +196,30 @@ export default function BrowseCategories() {
     .map((business: any) => business.subcategory || business.category)
     .filter(Boolean);
   const uniqueSubcategories = Array.from(new Set(allRealSubcategories));
+
+  // Generate dynamic sort options based on real data
+  const hasRecentlyOpened = businessesData.some((business: any) => business.status === 'recently-opened');
+  const hasEvents = businessesData.some((business: any) => business.listingType === 'event');
+  const hasBusinesses = businessesData.some((business: any) => business.listingType === 'business' || !business.listingType);
+
+  const SORT_OPTIONS = [
+    { value: "recent", label: "Most Recent (default)" },
+    ...(hasRecentlyOpened ? [{ value: "just-opened", label: "Just Opened" }] : []),
+    ...(hasBusinesses ? [{ value: "business-first", label: "Business First" }] : []),
+    ...(hasEvents ? [{ value: "event-first", label: "Event First" }] : []),
+    { value: "opening-date", label: "Opening Date" }
+  ];
+
+  // Generate dynamic listing type options based on real data
+  const totalCount = businessesData.length;
+  const businessCount = businessesData.filter((business: any) => business.listingType === 'business' || !business.listingType).length;
+  const eventCount = businessesData.filter((business: any) => business.listingType === 'event').length;
+
+  const LISTING_TYPE_OPTIONS = [
+    { value: "All", label: `All Businesses and Events (${totalCount})` },
+    ...(businessCount > 0 ? [{ value: "Businesses Only", label: `Businesses Only (${businessCount})` }] : []),
+    ...(eventCount > 0 ? [{ value: "Events Only", label: `Events Only (${eventCount})` }] : [])
+  ];
 
   // Update suggestions based on search term
   useEffect(() => {
