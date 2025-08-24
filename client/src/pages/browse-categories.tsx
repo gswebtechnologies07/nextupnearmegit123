@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
@@ -21,7 +21,7 @@ import {
 
 // Mock data similar to city listings
 interface Listing {
-  id: number;
+  id: string;
   name: string;
   category: string;
   subcategory: string;
@@ -285,7 +285,7 @@ export default function BrowseCategories() {
 
 
 
-  const handleNotifyMe = (listingId: number) => {
+  const handleNotifyMe = (listingId: string) => {
     const listing = listings.find(l => l.id === listingId);
     if (listing) {
       setSelectedListing(listing);
@@ -307,74 +307,77 @@ export default function BrowseCategories() {
     });
   };
 
-  // Mock query for listings - show all listings across cities when category is selected
-  const { data: listings = [], isLoading } = useQuery({
-    queryKey: ['/api/listings', selectedCategory, selectedSubcategory, sortBy, listingType],
-    queryFn: () => {
-      return new Promise<Listing[]>((resolve) => {
-        setTimeout(() => {
-          let filtered = MOCK_LISTINGS;
-          
-          if (selectedCategory !== "All Categories") {
-            filtered = filtered.filter(listing => listing.category === selectedCategory);
-          }
-          
-          if (selectedSubcategory !== "All Subcategories") {
-            filtered = filtered.filter(listing => listing.subcategory === selectedSubcategory);
-          }
-          
-          // Apply listing type filter
-          if (listingType === "Businesses") {
-            filtered = filtered.filter(listing => listing.type === "business");
-          } else if (listingType === "Events/Promotions") {
-            filtered = filtered.filter(listing => listing.type === "event");
-          }
-          
-          // Sort listings with featured businesses always at the top
-          filtered.sort((a, b) => {
-            // Featured businesses (tier3) always come first regardless of sort option
-            const aTier = a.tier === "tier3" ? 0 : 1;
-            const bTier = b.tier === "tier3" ? 0 : 1;
-            
-            if (aTier !== bTier) {
-              return aTier - bTier;
-            }
-            
-            // If both have same tier, apply the selected sort
-            if (sortBy === "recent") {
-              // Show most recently listed first
-              const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2020-01-01");
-              const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2020-01-01");
-              return dateB.getTime() - dateA.getTime();
-            } else if (sortBy === "just-opened") {
-              // Show recently opened first
-              if (a.status === "recently-opened" && b.status !== "recently-opened") return -1;
-              if (b.status === "recently-opened" && a.status !== "recently-opened") return 1;
-              return 0;
-            } else if (sortBy === "business-first") {
-              // Show businesses before events
-              if (a.type === "business" && b.type === "event") return -1;
-              if (a.type === "event" && b.type === "business") return 1;
-              return 0;
-            } else if (sortBy === "event-first") {
-              // Show events before businesses
-              if (a.type === "event" && b.type === "business") return -1;
-              if (a.type === "business" && b.type === "event") return 1;
-              return 0;
-            } else if (sortBy === "opening-date") {
-              // Show soonest opening first
-              const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2025-12-31");
-              const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2025-12-31");
-              return dateA.getTime() - dateB.getTime();
-            }
-            return 0;
-          });
-          
-          resolve(filtered);
-        }, 300);
-      });
-    },
+  // Fetch real businesses from API
+  const { data: businessesData = [], isLoading } = useQuery({
+    queryKey: ["/api/businesses"],
+    enabled: true,
   });
+
+  // Convert API data to Listing format and apply filters
+  const listings: Listing[] = React.useMemo(() => {
+    let converted: Listing[] = businessesData.map((business: any) => ({
+      id: business.id,
+      name: business.name,
+      category: business.category,
+      subcategory: business.subcategory || business.category,
+      city: business.city,
+      neighborhood: business.neighborhood || business.city,
+      description: business.description || "New business opening soon",
+      openingDate: business.openingDate,
+      estimatedTimeframe: business.estimatedTimeframe,
+      image: business.listingType === 'event' ? "🎉" : "🏢", // Use event icon for events
+      tier: business.tier || "free",
+      status: business.status === 'approved' ? 'upcoming' : business.status || 'upcoming',
+      type: business.listingType === 'event' ? 'event' : 'business'
+    }));
+
+    // Filter by category
+    if (selectedCategory !== "All Categories") {
+      converted = converted.filter(listing => listing.category === selectedCategory);
+    }
+    
+    // Filter by subcategory
+    if (selectedSubcategory !== "All Subcategories") {
+      converted = converted.filter(listing => listing.subcategory === selectedSubcategory);
+    }
+    
+    // Filter by type
+    if (listingType === "Businesses Only") {
+      converted = converted.filter(listing => listing.type === "business");
+    } else if (listingType === "Events Only") {
+      converted = converted.filter(listing => listing.type === "event");
+    }
+    
+    // Apply sorting
+    converted.sort((a, b) => {
+      // Featured businesses always come first
+      if (a.tier === "tier3" && b.tier !== "tier3") return -1;
+      if (a.tier !== "tier3" && b.tier === "tier3") return 1;
+      
+      if (sortBy === "recent") {
+        return new Date(b.openingDate || "2025-01-01").getTime() - new Date(a.openingDate || "2025-01-01").getTime();
+      } else if (sortBy === "just-opened") {
+        if (a.status === "recently-opened" && b.status !== "recently-opened") return -1;
+        if (a.status !== "recently-opened" && b.status === "recently-opened") return 1;
+        return 0;
+      } else if (sortBy === "business-first") {
+        if (a.type === "business" && b.type === "event") return -1;
+        if (a.type === "event" && b.type === "business") return 1;
+        return 0;
+      } else if (sortBy === "event-first") {
+        if (a.type === "event" && b.type === "business") return -1;
+        if (a.type === "business" && b.type === "event") return 1;
+        return 0;
+      } else if (sortBy === "opening-date") {
+        const dateA = a.openingDate ? new Date(a.openingDate) : new Date("2025-12-31");
+        const dateB = b.openingDate ? new Date(b.openingDate) : new Date("2025-12-31");
+        return dateA.getTime() - dateB.getTime();
+      }
+      return 0;
+    });
+    
+    return converted;
+  }, [businessesData, selectedCategory, selectedSubcategory, listingType, sortBy]);
 
   // Remove duplicate category fetch - using the one above
 
