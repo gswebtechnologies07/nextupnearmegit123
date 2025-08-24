@@ -266,7 +266,7 @@ export default function JustOpenedPage() {
               {listings.filter(listing => listing.tier === 'tier3').length > 0 && (
                 <section className="mb-12">
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
+                    <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
                       <Star className="text-white" size={20} />
                     </div>
                     <div>
@@ -310,7 +310,7 @@ export default function JustOpenedPage() {
                                     <h3 className="font-bold text-sm md:text-base text-dark-navy group-hover:text-primary transition-colors">
                                       {listing.name}
                                     </h3>
-                                    <Badge className="bg-gradient-to-r from-num-teal to-num-teal/80 text-white text-xs font-medium">
+                                    <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
                                       Featured
                                     </Badge>
                                   </div>

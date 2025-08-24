@@ -1025,7 +1025,7 @@ export default function CityListings() {
                                   <h3 className="font-bold text-sm md:text-base text-dark-navy group-hover:text-primary transition-colors">
                                     {listing.name}
                                   </h3>
-                                  <Badge className="bg-gradient-to-r from-num-teal to-num-teal/80 text-white text-xs font-medium">
+                                  <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
                                     Featured
                                   </Badge>
                                 </div>
