@@ -560,8 +560,10 @@ export default function CityListings() {
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const filterParam = urlParams.get('filter');
+    console.log('URL filter param:', filterParam);
     if (filterParam === 'just-opened') {
-      setStatusFilter('recently-opened');
+      console.log('Setting just-opened filter');
+      setStatusFilter('just-opened'); // Change this to match the logic
       setSortBy('just-opened');
     } else if (filterParam === 'featured') {
       setStatusFilter('featured');
@@ -664,6 +666,9 @@ export default function CityListings() {
         filtered = filtered.filter(listing => listing.status === "recently-opened");
       } else if (statusFilter === "featured") {
         filtered = filtered.filter(listing => listing.tier === "tier3");
+      } else if (statusFilter === "just-opened") {
+        // For just-opened filter, don't filter by status - trust API sorting
+        console.log('Just-opened filter applied, showing all businesses:', filtered.length);
       }
       // Note: When sortBy is "just-opened", we trust the API sorting and don't filter by status
       
