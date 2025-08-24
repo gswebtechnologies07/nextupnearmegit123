@@ -1029,7 +1029,7 @@ export default function CityListings() {
             {recentlyOpened.length > 0 && statusFilter === "all" && selectedCategory === "All Categories" && sortBy !== "just-opened" && (
               <section>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-gradient-to-r from-accent to-accent/80 rounded-xl flex items-center justify-center">
+                  <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
                     <Star className="text-white" size={20} />
                   </div>
                   <div>
@@ -1041,7 +1041,7 @@ export default function CityListings() {
                 </div>
                 <div className="grid md:grid-cols-2 gap-4">
                   {recentlyOpened.slice(0, 4).map((listing) => (
-                    <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-accent bg-gradient-to-r from-accent/5 to-transparent">
+                    <Card key={listing.id} className="group hover:shadow-lg transition-all duration-300 border-l-4 border-l-orange-500 bg-gradient-to-r from-orange-50 to-transparent">
                       <CardContent className="p-5">
                         <div className="flex items-start gap-4">
                           <div className="text-3xl group-hover:scale-110 transition-transform duration-300">
@@ -1069,7 +1069,7 @@ export default function CityListings() {
             {statusFilter === "all" && selectedCategory === "All Categories" && sortBy !== "just-opened" && listings.filter(l => l.tier === 'tier3').length > 0 && (
               <section className="mb-10">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-gradient-to-r from-accent to-accent/80 rounded-xl flex items-center justify-center">
+                  <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
                     <Star className="text-white" size={20} />
                   </div>
                   <div>
@@ -1110,7 +1110,7 @@ export default function CityListings() {
                                   <h3 className="font-bold text-sm md:text-base text-dark-navy group-hover:text-primary transition-colors">
                                     {listing.name}
                                   </h3>
-                                  <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium">
+                                  <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
                                     Featured
                                   </Badge>
                                 </div>
@@ -1255,13 +1255,14 @@ export default function CityListings() {
                   </div>
                 </div>
               ) : (
-                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div className="overflow-x-auto pb-4">
+                  <div className="flex gap-6 min-w-max">
                   {listings.map((listing) => (
                     <Card 
                       key={listing.id}
-                      className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer ${
+                      className={`group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl overflow-hidden shadow-lg cursor-pointer min-w-[300px] flex-shrink-0 ${
                         listing.tier === "tier3" 
-                          ? "border-2 border-accent/30 shadow-accent/10" 
+                          ? "border-2 border-orange-200 shadow-orange-100" 
                           : listing.tier === "tier2"
                           ? "border-2 border-blue-200 shadow-blue-100"
                           : "border border-gray-200"
@@ -1282,7 +1283,7 @@ export default function CityListings() {
                                       {listing.name}
                                     </h3>
                                     {listing.tier === "tier3" && (
-                                      <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium shrink-0 shadow-sm">
+                                      <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium shrink-0 shadow-sm">
                                         ⭐ Featured
                                       </Badge>
                                     )}
@@ -1321,6 +1322,7 @@ export default function CityListings() {
                         </Card>
                     ))}
                   </div>
+                </div>
               )}
             </section>
           </div>
@@ -1382,7 +1384,7 @@ export default function CityListings() {
               <Card className="bg-gradient-to-br from-primary/10 via-white to-accent/10 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-2 mb-4">
-                    <div className="w-8 h-8 bg-gradient-to-r from-accent to-accent/80 rounded-lg flex items-center justify-center">
+                    <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-orange-600 rounded-lg flex items-center justify-center">
                       <Star size={16} className="text-white" />
                     </div>
                     <h3 className="font-bold text-dark-navy">Success Story</h3>
