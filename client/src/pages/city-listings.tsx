@@ -1349,23 +1349,29 @@ export default function CityListings() {
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  {listings.slice(0, 3).map((listing, index) => (
-                    <div key={listing.id} className="flex items-center gap-3 p-3 rounded-xl hover:bg-gray-50 transition-colors duration-200 group cursor-pointer">
-                      <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-200">
-                        {listing.image}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold text-sm text-dark-navy truncate group-hover:text-primary transition-colors">
-                          {listing.name}
-                        </h4>
-                        <p className="text-xs text-gray-600 truncate">{listing.subcategory}</p>
-                      </div>
-                      <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-xs font-bold text-primary">
-                        {index + 1}
-                      </div>
+                <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <div className="flex gap-3 p-4 min-w-max">
+                      {listings.slice(0, 6).map((listing, index) => (
+                        <div key={listing.id} className="flex-shrink-0 w-48 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200 group cursor-pointer">
+                          <div className="flex items-center gap-3 mb-2">
+                            <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center text-lg group-hover:scale-110 transition-transform duration-200">
+                              {listing.image}
+                            </div>
+                            <div className="w-6 h-6 bg-primary/10 rounded-full flex items-center justify-center text-xs font-bold text-primary">
+                              {index + 1}
+                            </div>
+                          </div>
+                          <div className="space-y-1">
+                            <h4 className="font-semibold text-sm text-dark-navy truncate group-hover:text-primary transition-colors">
+                              {listing.name}
+                            </h4>
+                            <p className="text-xs text-gray-600 truncate">{listing.subcategory}</p>
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  </div>
                   {listings.length === 0 && (
                     <div className="text-center py-4">
                       <p className="text-sm text-gray-500">No trending listings yet</p>
