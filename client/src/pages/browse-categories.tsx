@@ -716,7 +716,10 @@ export default function BrowseCategories() {
                 {/* Mobile: Horizontal scroll */}
                 <div className="block md:hidden overflow-x-auto scrollbar-hide touch-pan-x">
                   <div className="flex gap-4 pb-2 min-w-max">
-                    {listings.filter(listing => listing.tier === 'tier3').slice(0, 6).map((listing) => (
+                    {(listings.filter(listing => listing.tier === 'tier3' || listing.tier === 'Featured').length > 0 
+                      ? listings.filter(listing => listing.tier === 'tier3' || listing.tier === 'Featured')
+                      : listings.slice(0, 6)
+                    ).slice(0, 6).map((listing) => (
                       <div
                         key={listing.id} 
                         className="flex-none w-80 group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
@@ -808,7 +811,10 @@ export default function BrowseCategories() {
                 {/* Desktop: Grid layout */}
                 <div className="hidden md:block">
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                  {listings.filter(listing => listing.tier === 'tier3').slice(0, 6).map((listing) => (
+                  {(listings.filter(listing => listing.tier === 'tier3' || listing.tier === 'Featured').length > 0 
+                      ? listings.filter(listing => listing.tier === 'tier3' || listing.tier === 'Featured')
+                      : listings.slice(0, 6)
+                    ).slice(0, 6).map((listing) => (
                     <Card 
                       key={listing.id} 
                       className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"

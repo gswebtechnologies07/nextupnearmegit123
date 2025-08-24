@@ -483,6 +483,7 @@ export default function CityListings() {
     
     // Convert city name to slug format
     const citySlug = city.name.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
+    console.log("City slug:", citySlug, "LIVE_CITIES:", LIVE_CITIES);
     
     // Check if the city is live
     if (!LIVE_CITIES.includes(citySlug)) {
@@ -492,8 +493,12 @@ export default function CityListings() {
       return;
     }
 
-    // Navigate to the city page
-    setLocation(`/city/${citySlug}`);
+    // Navigate to the city page - for Atlanta, go to the existing route
+    if (citySlug === 'atlanta') {
+      setLocation('/city/atlanta');
+    } else {
+      setLocation(`/city/${citySlug}`);
+    }
   };
 
   // Notification form schema
