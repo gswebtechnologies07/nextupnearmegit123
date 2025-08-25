@@ -962,14 +962,14 @@ export default function BrowseCategories() {
                     </div>
                     <div>
                       <CardTitle className="text-lg text-dark-navy">
-                        Popular Categories
+                        All Categories
                       </CardTitle>
-                      <p className="text-xs text-gray-600">Most searched this week</p>
+                      <p className="text-xs text-gray-600">Browse all available categories</p>
                     </div>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {categories.slice(0, 4).map((category: any, index: number) => (
+                  {categories.map((category: any, index: number) => (
                     <button
                       key={category.id}
                       onClick={() => handleCategoryClick(category.id)}
