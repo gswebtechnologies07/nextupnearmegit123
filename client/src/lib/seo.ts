@@ -10,9 +10,9 @@ export interface SEOData {
 // SEO Templates based on the comprehensive specification
 export const SEOTemplates = {
   homepage: (): SEOData => ({
-    title: "Discover New Businesses & Events Opening Near You | NextUpNearMe",
-    description: "Find businesses and events opening soon in your city. NextUpNearMe helps you explore what's coming, from restaurants to concerts. List your business or event for free today!",
-    keywords: "new businesses near me, events near me, business openings, coming soon businesses, local events, launch offers",
+    title: "New Restaurants, Shops & Events Opening Soon Near You | NextUpNearMe",
+    description: "Discover businesses opening soon in your city. Find new restaurants, shops, services, and events before they launch. Get exclusive early access to what's coming next.",
+    keywords: "businesses opening soon, new restaurants opening, shops opening soon, upcoming events, local discovery, restaurant comings, store openings, city events, business listings",
     canonical: "https://www.nextupnearme.com",
     schema: {
       "@context": "https://schema.org",
@@ -45,9 +45,9 @@ export const SEOTemplates = {
   categoryPage: (city: string, category: string): SEOData => {
     const subcategoryExamples = getSubcategoryExamples(category);
     return {
-      title: `New ${category} in ${city} | NextUpNearMe`,
+      title: `Upcoming ${category} Businesses Opening Soon in ${city} | NextUpNearMe`,
       description: `Find ${category} businesses and events opening soon in ${city}. From ${subcategoryExamples} to more, discover what's launching near you with NextUpNearMe.`,
-      keywords: `${category.toLowerCase()} opening soon ${city}, new ${category.toLowerCase()} ${city}, ${city} ${category.toLowerCase()} events`,
+      keywords: `${category.toLowerCase()} opening soon ${city}, new ${category.toLowerCase()} ${city}, ${city} ${category.toLowerCase()} events, upcoming ${category.toLowerCase()} businesses`,
       canonical: `https://www.nextupnearme.com/city/${city.toLowerCase().replace(/\s+/g, '-')}?category=${encodeURIComponent(category)}`,
       schema: {
         "@context": "https://schema.org",
@@ -237,9 +237,11 @@ export const SEOKeywords = {
     "event venues"
   ],
   "Services": [
-    "service businesses",
-    "professional services",
-    "local services"
+    "service businesses opening soon",
+    "professional services opening",
+    "local services coming soon",
+    "salons opening soon",
+    "repair shops opening"
   ],
   "Automotive": [
     "auto shops opening",
@@ -255,7 +257,7 @@ function getSubcategoryExamples(category: string): string {
     "Retail & Stores": "clothing stores, boutiques, specialty stores",
     "Health & Wellness": "gyms, spas, yoga studios",
     "Entertainment": "theaters, venues, gaming centers",
-    "Services": "salons, professional services, automotive",
+    "Services": "salons, barber shops, repair services, professional services",
     "Events": "concerts, festivals, workshops"
   };
   return examples[category] || "various businesses";
@@ -280,13 +282,14 @@ export const generateURL = {
 
 // H1 heading templates for consistency
 export const H1Templates = {
-  homepage: "Find What's Next Near You",
-  cityPage: (city: string) => `What's Coming Soon in ${city}`,
-  categoryPage: (category: string, city: string) => `Upcoming ${category} in ${city}`,
+  homepage: "Discover What's Opening Soon Near You",
+  cityPage: (city: string) => `Businesses Opening Soon in ${city}`,
+  categoryPage: (category: string, city: string) => `${category} Businesses Opening Soon in ${city}`,
   businessProfile: (businessName: string, openingDate?: string) => 
     `${businessName}${openingDate ? ` – Opening ${openingDate}` : ' – Opening Soon'}`,
   eventProfile: (eventName: string) => eventName,
-  featuredPage: "Featured Businesses & Events",
+  featuredPage: "Featured Businesses Opening Soon",
   justOpenedPage: (city: string) => `Recently Opened in ${city}`,
-  cityComingSoon: (city: string) => `We're Not Live in ${city} Yet – But We're Coming Soon!`
+  cityComingSoon: (city: string) => `We're Not Live in ${city} Yet – But We're Coming Soon!`,
+  servicesCategory: (city: string) => `Service Businesses Opening Soon in ${city}`
 };

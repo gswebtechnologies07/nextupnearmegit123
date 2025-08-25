@@ -251,10 +251,10 @@ export default function BrowseCategories() {
   const seoData = selectedCategory !== "All Categories" ? 
     SEOTemplates.categoryPage("All Cities", selectedCategory) :
     {
-      title: "Browse Business Categories | NextUpNearMe",
-      description: "Discover upcoming businesses organized by category. Find new restaurants, stores, services, and events opening soon near you.",
-      keywords: "browse categories, business types, new businesses, restaurants, stores, services, upcoming openings",
-      canonical: "https://www.nextupnearme.com/browse/"
+      title: "Upcoming Business Categories - Restaurants, Shops & Services Opening Soon | NextUpNearMe",
+      description: "Discover upcoming businesses organized by category. Find new restaurants, stores, services, and events opening soon near you. Browse all categories of businesses coming to your area.",
+      keywords: "browse categories, business types, new businesses, restaurants opening soon, stores opening soon, services opening soon, upcoming openings, business categories",
+      canonical: "https://www.nextupnearme.com/browse-categories"
     };
 
   // Get URL parameters for selected category
