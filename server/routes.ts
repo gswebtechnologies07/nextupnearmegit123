@@ -323,85 +323,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stripe webhook for payment completion
-  app.post("/api/stripe-webhook", express.raw({ type: 'application/json' }), async (req, res) => {
-    console.log('[STRIPE WEBHOOK] Received webhook request');
-    
-    if (!process.env.STRIPE_WEBHOOK_SECRET) {
-      console.error('[STRIPE WEBHOOK] STRIPE_WEBHOOK_SECRET not configured');
-      return res.status(500).send('Webhook not configured');
-    }
-    
-    const sig = req.headers['stripe-signature'];
-    let event;
-    
-    try {
-      event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
-      console.log('[STRIPE WEBHOOK] Signature verified successfully');
-    } catch (err: any) {
-      console.error('[STRIPE WEBHOOK] Signature verification failed:', err.message);
-      return res.status(400).send(`Webhook Error: ${err.message}`);
-    }
-    
-    // Handle the payment_intent.succeeded event
-    if (event.type === 'payment_intent.succeeded') {
-      const paymentIntent = event.data.object;
-      console.log('[STRIPE WEBHOOK] Processing payment_intent.succeeded:', paymentIntent.id);
-      
-      const { businessId, tier } = paymentIntent.metadata;
-      console.log('[STRIPE WEBHOOK] Business metadata:', { businessId, tier });
-      
-      try {
-        // Update business tier
-        const updatedBusiness = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
-        
-        if (updatedBusiness) {
-          console.log(`[STRIPE WEBHOOK] Business ${businessId} upgraded to ${tier}`);
-          
-          // Send confirmation email based on tier
-          if (tier === 'tier2') {
-            await sendFreeListingConfirmationEmail(
-              updatedBusiness.ownerEmail,
-              updatedBusiness.name,
-              tier
-            );
-          } else if (tier === 'tier3') {
-            await sendFeaturedListingConfirmationEmail(
-              updatedBusiness.ownerEmail,
-              updatedBusiness.name
-            );
-            
-            // Create business login for tier3
-            try {
-              await storage.createBusinessLogin(businessId);
-            } catch (loginError) {
-              console.error('Failed to create business login:', loginError);
-            }
-          }
-          
-          // Send admin notification
-          await sendAdminNotificationEmail(
-            'payment-received',
-            {
-              businessName: updatedBusiness.name,
-              tier: tier,
-              amount: paymentIntent.amount / 100,
-              paymentIntentId: paymentIntent.id
-            }
-          );
-        }
-      } catch (error) {
-        console.error('[STRIPE WEBHOOK] Error processing payment:', error);
-        return res.status(500).send('Error processing payment');
-      }
-    } else {
-      console.log('[STRIPE WEBHOOK] Unhandled event type:', event.type);
-    }
-    
-    console.log('[STRIPE WEBHOOK] Webhook processed successfully');
-    res.json({ received: true });
-  });
-
   // Statistics GET route - placed after admin router  
   app.get('/api/admin/statistics', async (req, res) => {
     try {
@@ -3820,42 +3741,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     console.log(`Received Stripe webhook: ${event.type}`);
     
-    if (event.type === 'payment_intent.succeeded') {
-      const paymentIntent = event.data.object as Stripe.PaymentIntent;
-      const { businessId, tier } = paymentIntent.metadata;
+    // Handle checkout session completed events (for Checkout Sessions)
+    if (event.type === 'checkout.session.completed') {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const { businessId, tier, businessName } = session.metadata || {};
       
-      console.log(`Processing successful payment for business ${businessId}, upgrading to ${tier}`);
+      console.log(`Processing successful checkout session for business ${businessId}, upgrading to ${tier}`);
       
       try {
-        // Upgrade business tier
+        // Upgrade business tier and status
         const business = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
         
         if (business) {
           console.log(`✅ Successfully upgraded business ${businessId} to ${tier}`);
           
+          // Update business status to 'live' since it's paid
+          await storage.updateBusinessStatus(businessId, 'live', 'Payment completed - auto-approved', 'system');
+          
           // Send confirmation email
           if (business.ownerEmail) {
             const tierName = tier === 'tier2' ? 'Enhanced' : 'Featured';
+            const emailData = {
+              to: business.ownerEmail,
+              subject: `Payment Confirmed - Your ${tierName} Listing is Live!`,
+              businessName: business.name,
+              tier: tierName,
+              amount: session.amount_total ? (session.amount_total / 100) : (tier === 'tier2' ? 9.99 : 29.99)
+            };
+            
             try {
+              // Send payment confirmation email
+              console.log(`Sending payment confirmation email to ${business.ownerEmail}`);
               await sendBusinessAccountCreatedEmail(
                 business.ownerEmail, 
                 business.name, 
                 tierName
               );
-              console.log(`Confirmation email sent to ${business.ownerEmail}`);
+              console.log(`✅ Confirmation email sent to ${business.ownerEmail}`);
             } catch (emailError) {
-              console.error('Failed to send confirmation email:', emailError);
+              console.error('❌ Failed to send confirmation email:', emailError);
             }
           }
         } else {
           console.error(`❌ Failed to upgrade business ${businessId} - business not found`);
         }
       } catch (error) {
-        console.error('Error processing successful payment:', error);
+        console.error('Error processing successful checkout session:', error);
       }
     }
     
     res.json({ received: true });
+  });
+
+  // Payment success page route
+  app.get('/', (req, res, next) => {
+    const { payment, tier, businessId } = req.query;
+    
+    if (payment === 'success' && tier && businessId) {
+      // Payment success - inject success modal data into page
+      const successData = {
+        tier: tier === 'tier2' ? 'Enhanced' : 'Featured',
+        amount: tier === 'tier2' ? '$9.99' : '$29.99',
+        businessId
+      };
+      
+      // Log the success for debugging
+      console.log(`✅ Payment success page loaded for business ${businessId}, tier: ${tier}`);
+      
+      // Let the normal route handler take over but with success data
+      res.locals.paymentSuccess = successData;
+    }
+    
+    next();
   });
 
   // Test endpoint to simulate successful payment (development only)

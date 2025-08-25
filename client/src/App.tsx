@@ -57,6 +57,28 @@ function Router() {
     window.scrollTo(0, 0);
   }, [location]);
 
+  // Handle payment success redirect from Stripe
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const payment = urlParams.get('payment');
+    const tier = urlParams.get('tier');
+    const businessId = urlParams.get('businessId');
+    
+    if (payment === 'success' && tier && businessId) {
+      // Show success modal
+      const tierName = tier === 'tier2' ? 'Enhanced' : 'Featured';
+      const amount = tier === 'tier2' ? '$9.99' : '$29.99';
+      
+      // Clear URL parameters
+      window.history.replaceState({}, document.title, window.location.pathname);
+      
+      // Show success message
+      setTimeout(() => {
+        alert(`🎉 Payment Successful!\n\nYour ${tierName} listing (${amount}) is now live!\n\nYou should receive a confirmation email shortly.`);
+      }, 1000);
+    }
+  }, []);
+
   return (
     <Switch>
       <Route path="/" component={Home} />
