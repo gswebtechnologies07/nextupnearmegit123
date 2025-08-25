@@ -437,7 +437,7 @@ export default function AdminDashboard() {
                                 {business.name}
                               </TableCell>
                               <TableCell>
-                                {business.city}, {business.state}
+                                {business.city}{business.state ? `, ${business.state}` : ''}
                               </TableCell>
                               <TableCell>{business.category}</TableCell>
                               <TableCell>
@@ -583,7 +583,7 @@ export default function AdminDashboard() {
                         <div key={business.id} className="flex items-center justify-between p-4 border rounded-lg">
                           <div>
                             <h4 className="font-medium">{business.name}</h4>
-                            <p className="text-sm text-gray-600">{business.category} • {business.city}, {business.state}</p>
+                            <p className="text-sm text-gray-600">{business.category} • {business.city}{business.state ? `, ${business.state}` : ''}</p>
                             <div className="flex gap-2 mt-2">
                               <Badge className="bg-purple-100 text-purple-800">Featured</Badge>
                               {/* Tier 3 badge removed */}

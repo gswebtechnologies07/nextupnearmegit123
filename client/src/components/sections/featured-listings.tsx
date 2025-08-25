@@ -146,7 +146,7 @@ export default function FeaturedListings() {
         category: business.category,
         city: business.city || 'Unknown',
         state: business.state || business.stateAbbreviation || '',
-        location: `${business.city || 'Unknown'}, ${business.state || business.stateAbbreviation || ''}`,
+        location: `${business.city || 'Unknown'}${business.state || business.stateAbbreviation ? `, ${business.state || business.stateAbbreviation}` : ''}`,
         opening: business.openingDate ? new Date(business.openingDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Soon',
         openingDate: business.openingDate || new Date().toISOString(),
         image: business.image || "🏢",
