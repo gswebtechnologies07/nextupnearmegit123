@@ -658,9 +658,9 @@ export default function BrowseCategories() {
       </section>
 
       {/* Main content with proper top spacing for fixed search section */}
-      <div className="pt-44 md:pt-52 min-h-screen overflow-x-hidden">
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 overflow-x-hidden">
-          <div className="grid lg:grid-cols-4 gap-8 w-full overflow-x-hidden">
+      <div className="pt-44 md:pt-52 min-h-screen">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="grid lg:grid-cols-4 gap-8 w-full">
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
             
