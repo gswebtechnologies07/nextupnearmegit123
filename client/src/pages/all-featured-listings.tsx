@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
-import { ArrowLeft, Heart, Share2, Bell, Building, MapPin, Calendar } from "lucide-react";
+import { ArrowLeft, Heart, Share2, Bell, Building, MapPin, Calendar, HelpCircle, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -38,21 +38,76 @@ export default function AllFeaturedListings() {
     }
   });
 
+  // Fetch popular cities
+  const { data: popularCities = [] } = useQuery<{value: string, label: string}[]>({
+    queryKey: ['/api/popular-cities'],
+    queryFn: async () => {
+      const response = await fetch('/api/popular-cities');
+      return response.json();
+    }
+  });
+
+  // Fetch categories
+  const { data: categories = [] } = useQuery<{id: string, name: string}[]>({
+    queryKey: ['/api/categories'],
+    queryFn: async () => {
+      const response = await fetch('/api/categories');
+      return response.json();
+    }
+  });
+
   const handleGoBack = () => {
     setLocation('/');
+  };
+
+  const handleCardClick = (listing: FeaturedBusiness) => {
+    // Navigate to business profile page
+    setLocation(`/business/${listing.id}`);
+  };
+
+  const handleLike = (listing: FeaturedBusiness) => {
+    // Handle like functionality
+    console.log('Liked:', listing.name);
+  };
+
+  const handleShare = (listing: FeaturedBusiness) => {
+    // Handle share functionality
+    if (navigator.share) {
+      navigator.share({
+        title: listing.name,
+        text: `Check out ${listing.name} in ${listing.city}!`,
+        url: window.location.origin + `/business/${listing.id}`
+      });
+    } else {
+      // Fallback to copying URL
+      navigator.clipboard.writeText(window.location.origin + `/business/${listing.id}`);
+    }
+  };
+
+  const handleNotify = (listing: FeaturedBusiness) => {
+    // Handle notification functionality
+    console.log('Notify for:', listing.name);
+  };
+
+  const handleCityClick = (cityValue: string) => {
+    setLocation(`/city/${cityValue}`);
+  };
+
+  const handleCategoryClick = (categoryId: string) => {
+    setLocation(`/categories/${categoryId}`);
   };
 
   // SEO data for the page
   const seoData = {
     title: "All Featured Listings - NextUpNearMe",
-    description: "Discover premium businesses and events with enhanced visibility across all cities",
-    keywords: "featured businesses, premium listings, events, NextUpNearMe",
+    description: "Discover highlighted businesses and events with enhanced visibility across all cities",
+    keywords: "featured businesses, highlighted listings, events, NextUpNearMe",
     canonical: "https://www.nextupnearme.com/featured-listings",
     schema: {
       "@context": "https://schema.org",
       "@type": "ItemList",
       "name": "Featured Listings",
-      "description": "Premium businesses and events with enhanced visibility",
+      "description": "Highlighted businesses and events with enhanced visibility",
       "url": "https://www.nextupnearme.com/featured-listings"
     }
   };
@@ -144,7 +199,7 @@ export default function AllFeaturedListings() {
               All Featured Listings ({featuredListings.length})
             </h1>
             <p className="text-lg text-num-medium-gray max-w-2xl mx-auto">
-              Discover premium businesses and events with enhanced visibility across all cities
+              Discover highlighted businesses and events with enhanced visibility across all cities
             </p>
           </div>
 
@@ -158,17 +213,21 @@ export default function AllFeaturedListings() {
                 No Featured Listings Yet
               </h3>
               <p className="text-gray-600 mb-8 max-w-md mx-auto leading-relaxed">
-                Featured listings will appear here when businesses upgrade to premium tiers for enhanced visibility.
+                Featured listings will appear here when businesses upgrade to highlighted tiers for enhanced visibility.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="featured-listings-grid">
-              {featuredListings.map((listing) => (
-                <Card 
-                  key={listing.id} 
-                  className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 border border-gray-100 overflow-hidden cursor-pointer"
-                  data-testid={`featured-listing-card-${listing.id}`}
-                >
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+              {/* Main Content */}
+              <div className="lg:col-span-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6" data-testid="featured-listings-grid">
+                  {featuredListings.map((listing) => (
+                    <Card 
+                      key={listing.id} 
+                      className="bg-white rounded-2xl shadow-sm hover:shadow-md transition-all duration-200 border border-gray-100 overflow-hidden cursor-pointer"
+                      onClick={() => handleCardClick(listing)}
+                      data-testid={`featured-listing-card-${listing.id}`}
+                    >
                   <CardContent className="p-0">
                     {/* Image/Icon Header */}
                     <div className="h-40 bg-gradient-to-br from-teal-50 to-indigo-50 flex items-center justify-center relative">
@@ -230,7 +289,7 @@ export default function AllFeaturedListings() {
                           data-testid={`button-like-${listing.id}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            // Handle like action
+                            handleLike(listing);
                           }}
                         >
                           <Heart size={18} />
@@ -242,7 +301,7 @@ export default function AllFeaturedListings() {
                           data-testid={`button-share-${listing.id}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            // Handle share action
+                            handleShare(listing);
                           }}
                         >
                           <Share2 size={18} />
@@ -254,7 +313,7 @@ export default function AllFeaturedListings() {
                           data-testid={`button-notify-${listing.id}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            // Handle notify action
+                            handleNotify(listing);
                           }}
                         >
                           <Bell size={18} />
@@ -263,8 +322,83 @@ export default function AllFeaturedListings() {
                       </div>
                     </div>
                   </CardContent>
-                </Card>
-              ))}
+                    </Card>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sidebar */}
+              <div className="lg:col-span-1">
+                <div className="space-y-6">
+                  {/* Get Help Section */}
+                  <Card className="bg-white rounded-2xl shadow-sm border-0 p-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <HelpCircle className="w-5 h-5 text-teal-600" />
+                      <h3 className="text-lg font-semibold text-num-black">Get Help</h3>
+                    </div>
+                    <div className="space-y-3">
+                      <button 
+                        onClick={() => setLocation('/contact')}
+                        className="w-full text-left text-sm text-num-medium-gray hover:text-teal-600 transition-colors flex items-center justify-between"
+                        data-testid="link-contact"
+                      >
+                        Contact Support
+                        <ExternalLink size={14} />
+                      </button>
+                      <button 
+                        onClick={() => setLocation('/how-it-works')}
+                        className="w-full text-left text-sm text-num-medium-gray hover:text-teal-600 transition-colors flex items-center justify-between"
+                        data-testid="link-how-it-works"
+                      >
+                        How It Works
+                        <ExternalLink size={14} />
+                      </button>
+                      <button 
+                        onClick={() => setLocation('/list-for-free')}
+                        className="w-full text-left text-sm text-num-medium-gray hover:text-teal-600 transition-colors flex items-center justify-between"
+                        data-testid="link-list-business"
+                      >
+                        List Your Business
+                        <ExternalLink size={14} />
+                      </button>
+                    </div>
+                  </Card>
+
+                  {/* Popular Cities Section */}
+                  <Card className="bg-white rounded-2xl shadow-sm border-0 p-6">
+                    <h3 className="text-lg font-semibold text-num-black mb-4">Popular Cities</h3>
+                    <div className="space-y-2">
+                      {popularCities.slice(0, 8).map((city) => (
+                        <button
+                          key={city.value}
+                          onClick={() => handleCityClick(city.value)}
+                          className="w-full text-left text-sm text-num-medium-gray hover:text-teal-600 transition-colors py-1"
+                          data-testid={`link-city-${city.value}`}
+                        >
+                          {city.label}
+                        </button>
+                      ))}
+                    </div>
+                  </Card>
+
+                  {/* Popular Categories Section */}
+                  <Card className="bg-white rounded-2xl shadow-sm border-0 p-6">
+                    <h3 className="text-lg font-semibold text-num-black mb-4">Popular Categories</h3>
+                    <div className="space-y-2">
+                      {categories.slice(0, 8).map((category) => (
+                        <button
+                          key={category.id}
+                          onClick={() => handleCategoryClick(category.id)}
+                          className="w-full text-left text-sm text-num-medium-gray hover:text-teal-600 transition-colors py-1"
+                          data-testid={`link-category-${category.id}`}
+                        >
+                          {category.name}
+                        </button>
+                      ))}
+                    </div>
+                  </Card>
+                </div>
+              </div>
             </div>
           )}
 
