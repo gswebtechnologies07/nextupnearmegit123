@@ -79,6 +79,7 @@ interface Listing {
   category: string;
   subcategory: string;
   city: string;
+  state?: string;
   neighborhood?: string;
   openingDate?: string;
   estimatedTimeframe?: string;
