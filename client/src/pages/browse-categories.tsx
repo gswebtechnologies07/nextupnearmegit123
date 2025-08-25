@@ -680,41 +680,31 @@ export default function BrowseCategories() {
                 </div>
                 
                 {/* Horizontal Scrolling Categories */}
-                <div className="relative">
-                  <div className="overflow-x-auto scrollbar-hide pb-4">
-                    <div className="flex gap-6 w-max">
-                      {categories.map((category) => (
-                        <button
-                          key={category.id}
-                          onClick={() => handleCategoryClick(category.id)}
-                          className={`${category.gradientColor} rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 flex-shrink-0 w-64`}
-                          data-testid={`category-${category.id}`}
-                        >
-                        <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
-                        <h3 className="text-lg font-bold text-dark-navy mb-2 group-hover:text-primary transition-colors">
-                          {category.name}
-                        </h3>
-                        <p className="text-gray-600 text-sm mb-2">
-                          {category.count} upcoming
-                        </p>
-                        <p className="text-xs text-gray-500 mb-3 line-clamp-2">
-                          {category.description}
-                        </p>
-                        <div className="flex items-center justify-center text-primary text-sm font-medium">
-                          <span>Explore</span>
-                          <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
-                        </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  {/* Scroll indicators */}
-                  <div className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white/90 rounded-full p-2 shadow-md opacity-50 pointer-events-none">
-                    <ArrowLeft size={16} className="text-gray-600" />
-                  </div>
-                  <div className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-white/90 rounded-full p-2 shadow-md opacity-50 pointer-events-none">
-                    <ArrowRight size={16} className="text-gray-600" />
+                <div className="overflow-x-auto scrollbar-hide pb-4">
+                  <div className="flex gap-6 w-max">
+                    {categories.map((category) => (
+                      <button
+                        key={category.id}
+                        onClick={() => handleCategoryClick(category.id)}
+                        className={`${category.gradientColor} rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 flex-shrink-0 w-64`}
+                        data-testid={`category-${category.id}`}
+                      >
+                      <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
+                      <h3 className="text-lg font-bold text-dark-navy mb-2 group-hover:text-primary transition-colors">
+                        {category.name}
+                      </h3>
+                      <p className="text-gray-600 text-sm mb-2">
+                        {category.count} upcoming
+                      </p>
+                      <p className="text-xs text-gray-500 mb-3 line-clamp-2">
+                        {category.description}
+                      </p>
+                      <div className="flex items-center justify-center text-primary text-sm font-medium">
+                        <span>Explore</span>
+                        <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                      </button>
+                    ))}
                   </div>
                 </div>
               </section>
@@ -735,78 +725,68 @@ export default function BrowseCategories() {
               </div>
 
               {/* Horizontal Scrolling Featured Listings */}
-              <div className="relative">
-                <div className="overflow-x-auto scrollbar-hide pb-4">
-                  <div className="flex gap-6 w-max">
-                    {listings.filter(listing => listing.tier === 'tier3').map((listing) => (
-                      <div
-                        key={listing.id} 
-                        className="flex-shrink-0 w-80 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
-                        onClick={() => setLocation(`/business/${listing.id}`)}
-                      >
-                        {/* Gallery Icon Section */}
-                        <div className="relative bg-gray-50 h-48 flex items-center justify-center">
-                          <div className="text-center">
-                            <div className="text-6xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
-                            <div className="text-sm text-gray-600 font-medium">📷 Gallery Available</div>
-                          </div>
-                          <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
-                            Featured
-                          </Badge>
+              <div className="overflow-x-auto scrollbar-hide pb-4">
+                <div className="flex gap-6 w-max">
+                  {listings.filter(listing => listing.tier === 'tier3').map((listing) => (
+                    <div
+                      key={listing.id} 
+                      className="flex-shrink-0 w-80 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
+                      onClick={() => setLocation(`/business/${listing.id}`)}
+                    >
+                      {/* Gallery Icon Section */}
+                      <div className="relative bg-gray-50 h-48 flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-6xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
+                          <div className="text-sm text-gray-600 font-medium">📷 Gallery Available</div>
+                        </div>
+                        <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
+                          Featured
+                        </Badge>
+                      </div>
+                      
+                      {/* Content */}
+                      <div className="p-6">
+                        <h3 className="font-bold text-xl text-dark-navy mb-2 line-clamp-2">
+                          {listing.name}
+                        </h3>
+                        <p className="text-sm text-gray-600 mb-3">{listing.subcategory}</p>
+                        <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
+                          <Calendar size={14} />
+                          <span>
+                            {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : listing.estimatedTimeframe}
+                          </span>
                         </div>
                         
-                        {/* Content */}
-                        <div className="p-6">
-                          <h3 className="font-bold text-xl text-dark-navy mb-2 line-clamp-2">
-                            {listing.name}
-                          </h3>
-                          <p className="text-sm text-gray-600 mb-3">{listing.subcategory}</p>
-                          <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
-                            <Calendar size={14} />
-                            <span>
-                              {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : listing.estimatedTimeframe}
-                            </span>
-                          </div>
-                          
-                          {/* Action Icons */}
-                          <div className="flex items-center justify-center gap-6 pt-4 border-t border-gray-100">
-                            <Heart 
-                              size={18} 
-                              className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Handle like action
-                              }}
-                            />
-                            <Share2 
-                              size={18} 
-                              className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Handle share action
-                              }}
-                            />
-                            <Bell 
-                              size={18} 
-                              className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Handle notify action
-                              }}
-                            />
-                          </div>
+                        {/* Action Icons */}
+                        <div className="flex items-center justify-center gap-6 pt-4 border-t border-gray-100">
+                          <Heart 
+                            size={18} 
+                            className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Handle like action
+                            }}
+                          />
+                          <Share2 
+                            size={18} 
+                            className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Handle share action
+                            }}
+                          />
+                          <Bell 
+                            size={18} 
+                            className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Handle notify action
+                            }}
+                          />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                </div>
-                
-                {/* Scroll indicators */}
-                <div className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white/90 rounded-full p-3 shadow-md opacity-75 pointer-events-none">
-                  <ArrowLeft size={18} className="text-gray-600" />
-                </div>
-                <div className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-white/90 rounded-full p-3 shadow-md opacity-75 pointer-events-none">
-                  <ArrowRight size={18} className="text-gray-600" />
+                    </div>
+                  ))}
                 </div>
               </div>
             </section>
