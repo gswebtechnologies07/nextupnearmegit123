@@ -480,7 +480,7 @@ export default function JustOpenedPage() {
                         </div>
 
                         {/* Action Icons */}
-                        <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                        <div className="flex items-center justify-center gap-8 pt-4 pb-2 border-t border-gray-100">
                           <Heart 
                             size={16} 
                             className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
