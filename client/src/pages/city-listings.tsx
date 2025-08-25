@@ -1202,82 +1202,68 @@ export default function CityListings() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-3 sm:grid sm:grid-cols-2 xl:grid-cols-3 sm:gap-6 sm:space-y-0">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {(statusFilter === 'featured' ? listings.filter(listing => listing.tier === 'tier3') : listings.filter(listing => listing.tier !== 'tier3')).map((listing: any) => (
-                    <div key={listing.id} className="bg-white rounded-xl border border-gray-100 overflow-hidden cursor-pointer hover:shadow-md transition-shadow" onClick={() => setLocation(`/business/${listing.id}`)}>
-                      {/* Mobile-optimized compact layout */}
+                    <div 
+                      key={listing.id} 
+                      className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
+                      onClick={() => setLocation(`/business/${listing.id}`)}
+                    >
+                      {/* Gallery Icon Section */}
+                      <div className="relative bg-gray-50 h-40 flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-5xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
+                          <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
+                        </div>
+                        {(listing.tier === "tier3" || listing.isFeatured) && (
+                          <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
+                            Featured
+                          </Badge>
+                        )}
+                      </div>
+                      
+                      {/* Content */}
                       <div className="p-4">
-                        <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-lg flex-shrink-0">
-                            {listing.image}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between gap-2 mb-1">
-                              <h3 className="font-bold text-sm text-dark-navy leading-tight truncate">
-                                {listing.name}
-                              </h3>
-                              {listing.tier === "tier3" && (
-                                <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium shrink-0">
-                                  Featured
-                                </Badge>
-                              )}
-                            </div>
-                            
-                            <p className="text-xs text-gray-600 mb-1">{listing.subcategory}</p>
-                            
-                            <div className="flex items-center gap-1 text-xs text-gray-500 mb-1">
-                              <MapPin size={10} />
-                              <span>{listing.city}</span>
-                            </div>
-                            
-                            <div className="flex items-center gap-1 text-xs text-gray-500 mb-2">
-                              <Clock size={10} />
-                              <span>
-                                {listing.openingDate 
-                                  ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
-                                      month: 'short', 
-                                      day: 'numeric',
-                                      year: 'numeric'
-                                    })
-                                  : 'Opening Soon'
-                                }
-                              </span>
-                            </div>
-
-                            {listing.description && (
-                              <p className="text-xs text-gray-600 line-clamp-2 mb-3">
-                                {listing.description}
-                              </p>
-                            )}
-                            
-                            {/* Action Icons */}
-                            <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
-                              <Heart 
-                                size={16} 
-                                className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleNotifyMe(listing.id);
-                                }}
-                              />
-                              <Share2 
-                                size={16} 
-                                className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleShare(listing);
-                                }}
-                              />
-                              <Bell 
-                                size={16} 
-                                className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  console.log('Notify clicked for', listing.name);
-                                }}
-                              />
-                            </div>
-                          </div>
+                        <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
+                          {listing.name}
+                        </h3>
+                        <p className="text-sm text-gray-600 mb-3">{listing.subcategory || listing.category}</p>
+                        <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+                          <Calendar size={14} />
+                          <span>
+                            {listing.openingDate 
+                              ? new Date(listing.openingDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })
+                              : listing.estimatedTimeframe || 'Coming Soon'
+                            }
+                          </span>
+                        </div>
+                        
+                        {/* Action Icons */}
+                        <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                          <Heart 
+                            size={16} 
+                            className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleNotifyMe(listing.id);
+                            }}
+                          />
+                          <Share2 
+                            size={16} 
+                            className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShare(listing);
+                            }}
+                          />
+                          <Bell 
+                            size={16} 
+                            className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              console.log('Notify clicked for', listing.name);
+                            }}
+                          />
                         </div>
                       </div>
                     </div>
