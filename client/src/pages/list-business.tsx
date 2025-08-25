@@ -312,15 +312,8 @@ export default function ListBusiness() {
         setShowDuplicateDialog(true);
         setDuplicateFound(true);
       } else {
-        // No duplicates found, proceed normally
-        setListingData({ 
-          ...listingData, 
-          formData: data,
-          city: data.city,
-          zipCode: data.zipCode,
-          cityLaunched: true 
-        });
-        setCurrentStep("preview");
+        // No duplicates found, create FREE listing first
+        await createFreeListingFirst(data);
       }
     } catch (error) {
       console.error("Duplicate check failed:", error);
@@ -330,15 +323,8 @@ export default function ListBusiness() {
         variant: "default"
       });
       
-      // Proceed even if duplicate check fails
-      setListingData({ 
-        ...listingData, 
-        formData: data,
-        city: data.city,
-        zipCode: data.zipCode,
-        cityLaunched: true 
-      });
-      setCurrentStep("preview");
+      // Proceed even if duplicate check fails, create FREE listing first
+      await createFreeListingFirst(data);
     } finally {
       setIsCheckingDuplicates(false);
     }
@@ -354,16 +340,9 @@ export default function ListBusiness() {
       }
 
       if (action === 'different_business') {
-        // Continue with normal submission
+        // Continue with normal submission - create FREE listing first
         const formData = listingData.formData || businessForm.getValues();
-        setListingData({ 
-          ...listingData, 
-          formData,
-          city: 'city' in formData ? formData.city : '',
-          zipCode: 'zipCode' in formData ? formData.zipCode : '',
-          cityLaunched: true 
-        });
-        setCurrentStep("preview");
+        await createFreeListingFirst(formData);
       } else {
         // For other actions, show appropriate message
         let message = "";
@@ -412,35 +391,64 @@ export default function ListBusiness() {
     setShowDuplicateDialog(false);
   };
 
-  const handleListFree = () => {
-    const formData = listingData.formData!;
-    
-    // Transform the form data to match business schema (exclude fields omitted from insertBusinessSchema)
+  const createFreeListingFirst = async (data: any) => {
+    // Transform the form data to match business schema
     const businessData = {
-      name: 'businessName' in formData ? formData.businessName : '',
-      description: formData.description || '',
-      category: 'businessCategory' in formData ? formData.businessCategory : '',
-      address: formData.address || '',
-      city: listingData.city!,
-      state: 'state' in formData ? formData.state : '',
-      zipCode: listingData.zipCode!,
-      phone: 'contactPhone' in formData ? formData.contactPhone : '',
-      email: 'contactEmail' in formData ? formData.contactEmail : '',
-      website: 'website' in formData ? formData.website : '',
+      name: 'businessName' in data ? data.businessName : '',
+      description: data.description || '',
+      category: 'businessCategory' in data ? data.businessCategory : '',
+      address: data.address || '',
+      city: data.city || '',
+      state: 'state' in data ? data.state : '',
+      zipCode: data.zipCode || '',
+      phone: 'contactPhone' in data ? data.contactPhone : '',
+      email: 'contactEmail' in data ? data.contactEmail : '',
+      website: 'website' in data ? data.website : '',
       socialMedia: {
-        facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
-        instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
-        twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
-        linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
+        facebook: 'socialMediaFacebook' in data ? data.socialMediaFacebook : '',
+        instagram: 'socialMediaInstagram' in data ? data.socialMediaInstagram : '',
+        twitter: 'socialMediaTwitter' in data ? data.socialMediaTwitter : '',
+        linkedin: 'socialMediaLinkedin' in data ? data.socialMediaLinkedin : '',
       },
-      tier: "free" as const, // Free tier
-      openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
-      ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
-      ownerName: 'businessName' in formData ? formData.businessName : '',
+      tier: "free" as const, // Always start as FREE
+      openingDate: 'openingDate' in data && data.openingDate ? data.openingDate : null,
+      ownerEmail: 'contactEmail' in data ? data.contactEmail : '',
+      ownerName: 'businessName' in data ? data.businessName : '',
     };
     
-    submitMutation.mutate(businessData);
+    try {
+      const response = await apiRequest("POST", "/api/businesses", businessData);
+      const result = await response.json();
+      
+      // Store the business ID and form data for upgrades
+      setListingData({ 
+        ...listingData, 
+        formData: data,
+        city: data.city,
+        zipCode: data.zipCode,
+        businessId: result.id, // Store business ID for upgrades
+        tier: "free",
+        cityLaunched: true 
+      });
+      
+      // Now show preview with upgrade options
+      setCurrentStep("preview");
+      
+      toast({
+        title: "Free Listing Created!",
+        description: "Your business is now listed. You can upgrade for more features.",
+      });
+      
+    } catch (error) {
+      console.error("Failed to create free listing:", error);
+      toast({
+        title: "Error",
+        description: "Failed to create listing. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
+
 
   const handleUpgradeToTier2 = () => {
     setCurrentStep("tier2-payment");
@@ -1768,23 +1776,19 @@ export default function ListBusiness() {
                   </CardContent>
                 </Card>
 
-                {/* Free Option */}
-                <div className="text-center">
-                  <Button
-                    onClick={handleListFree}
-                    variant="outline"
-                    size="lg"
-                    className="w-full"
-                    disabled={submitMutation.isPending}
-                    data-testid="button-list-free"
-                  >
-                    {submitMutation.isPending ? "Listing..." : "List Free"}
-                  </Button>
-                  <p className="text-sm text-slate-custom mt-2">
-                    Free listings require admin approval before going live
+                {/* Success Message - Business Already Created */}
+                <div className="text-center bg-green-50 border border-green-200 p-4 rounded-lg">
+                  <div className="flex items-center justify-center mb-2">
+                    <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center mr-2">
+                      ✓
+                    </div>
+                    <h3 className="text-lg font-semibold text-green-800">Your Business is Now Listed!</h3>
+                  </div>
+                  <p className="text-sm text-green-700">
+                    Your FREE listing has been created and is pending admin approval.
                   </p>
-                  <p className="text-xs text-gray-500 mt-1">
-                    <strong>Note:</strong> Free listings don't receive performance stats or emails. Business dashboard access is only available with {pricingData.tier3.name} listings ({pricingData.tier3.price})
+                  <p className="text-sm text-green-600 mt-1">
+                    Want more visibility? Upgrade to unlock premium features above.
                   </p>
                 </div>
               </div>
