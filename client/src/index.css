@@ -15,7 +15,7 @@
 
 /* Prevent horizontal overflow */
 html, body {
-  overflow-x: hidden;
+  overflow-x: hidden !important;
   max-width: 100vw;
 }
 
@@ -23,8 +23,25 @@ html, body {
   box-sizing: border-box;
 }
 
+/* Force all containers to respect viewport */
 .container, .max-w-7xl, .max-w-6xl, .max-w-5xl, .max-w-4xl, .max-w-3xl, .max-w-2xl, .max-w-xl {
-  max-width: min(100vw - 2rem, var(--tw-max-width));
+  max-width: min(100vw - 2rem, var(--tw-max-width)) !important;
+}
+
+/* Comprehensive width constraints */
+div, section, main, header, footer, article, aside, nav {
+  max-width: 100vw;
+}
+
+/* Prevent any flex or grid child from exceeding viewport */
+.flex > *, .grid > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Ensure all positioned elements stay within viewport */
+.fixed, .absolute, .relative {
+  max-width: 100vw;
 }
 
 @layer utilities {

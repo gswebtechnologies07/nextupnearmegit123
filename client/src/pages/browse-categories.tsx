@@ -729,14 +729,14 @@ export default function BrowseCategories() {
               </div>
 
               {/* Horizontal Scroll Container for Mobile */}
-              <div className="block md:hidden">
-                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4">
-                  <div className="pb-2" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex gap-4">
+              <div className="block md:hidden overflow-x-hidden">
+                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 overflow-x-hidden">
+                  <div className="pb-2 overflow-x-auto scrollbar-hide" style={{ WebkitOverflowScrolling: 'touch' }}>
+                    <div className="flex gap-4 w-max">
                       {listings.slice(currentListingIndex, currentListingIndex + 3).map((listing) => (
                       <div
                         key={listing.id} 
-                        className="flex-shrink-0 w-64 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
+                        className="flex-shrink-0 w-72 max-w-[calc(100vw-6rem)] bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
                         onClick={() => setLocation(`/business/${listing.id}`)}
                       >
                         {/* Gallery Icon Section */}
@@ -802,9 +802,9 @@ export default function BrowseCategories() {
               </div>
                 
               {/* Desktop: Grid layout */}
-              <div className="hidden md:block">
-                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+              <div className="hidden md:block overflow-x-hidden">
+                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6 overflow-x-hidden">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 w-full overflow-x-hidden">
                   {listings.slice(currentListingIndex, currentListingIndex + 3).map((listing) => (
                     <Card 
                       key={listing.id} 
@@ -916,7 +916,7 @@ export default function BrowseCategories() {
               </div>
 
               {isLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto px-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto px-4 w-full overflow-x-hidden">
                   {[...Array(6)].map((_, i) => (
                     <Card key={i} className="animate-pulse bg-white rounded-2xl shadow-sm">
                       <CardContent className="p-6">
@@ -975,7 +975,7 @@ export default function BrowseCategories() {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto px-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto px-4 w-full overflow-x-hidden">
                   {listings.filter(listing => listing.tier !== 'tier3').map((listing) => (
                     <div 
                       key={listing.id} 
