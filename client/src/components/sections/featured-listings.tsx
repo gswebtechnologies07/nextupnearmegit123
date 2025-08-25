@@ -103,6 +103,7 @@ export default function FeaturedListings() {
   const [followModalOpen, setFollowModalOpen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<typeof FEATURED_BUSINESSES[0] | null>(null);
   const [displayCount, setDisplayCount] = useState(3);
+  const [rotationIndex, setRotationIndex] = useState(0);
 
   const handleShare = (business: typeof FEATURED_BUSINESSES[0]) => {
     setSelectedBusiness(business);
@@ -132,13 +133,13 @@ export default function FeaturedListings() {
     }
   }, [popularCities, selectedCity]);
 
-  const { data: businesses = FEATURED_BUSINESSES, isLoading } = useQuery<typeof FEATURED_BUSINESSES>({
-    queryKey: ['/api/businesses', 'featured'],
+  const { data: businesses = [], isLoading } = useQuery({
+    queryKey: ['/api/businesses', 'all-cities'],
     queryFn: async () => {
-      const response = await fetch('/api/businesses?isFeatured=true&limit=20');
+      const response = await fetch('/api/businesses?limit=50'); // Get more businesses from all cities
       const apiBusinesses = await response.json();
       
-      // Transform API data to match component interface
+      // Transform API data to match component interface  
       return apiBusinesses.map((business: any) => ({
         id: business.id,
         name: business.name,
@@ -147,42 +148,43 @@ export default function FeaturedListings() {
         location: `${business.city || 'Unknown'}, ${business.state || ''}`,
         opening: business.openingDate ? new Date(business.openingDate).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'Soon',
         openingDate: business.openingDate || new Date().toISOString(),
-        image: "🏢",
+        image: business.image || "🏢",
         description: business.description || business.genericDescription || "New business opening soon",
         tags: [business.category, business.tier?.toUpperCase()].filter(Boolean),
         tier: business.tier,
         isFeatured: business.isFeatured,
         isJustOpened: business.isJustOpened,
-        followers: Math.floor(Math.random() * 500) + 50 // Random followers for now
+        followers: Math.floor(Math.random() * 500) + 50
       }));
     }
   });
 
-  // Rotate businesses from all cities when "all" is selected, or filter by specific city
-  const filteredBusinesses = useMemo(() => {
-    // Reset display count when city changes
-    setDisplayCount(3);
-    
-    if (selectedCity === 'all') {
-      // Rotate/shuffle featured businesses from all cities for variety
-      const shuffled = [...businesses].sort(() => Math.random() - 0.5);
-      return shuffled;
-    } else {
-      // Filter by specific city
-      const city = popularCities.find(c => c.value === selectedCity);
-      const targetCityName = city ? city.label.split(',')[0].trim() : selectedCity;
-      return businesses.filter(business => 
-        business.city?.toLowerCase() === targetCityName?.toLowerCase()
-      );
+  // Auto-rotation effect - rotate every 5 seconds
+  useEffect(() => {
+    if (businesses.length > 3) {
+      const interval = setInterval(() => {
+        setRotationIndex(prev => (prev + 3) % businesses.length);
+      }, 5000);
+      
+      return () => clearInterval(interval);
     }
-  }, [selectedCity, businesses]);
+  }, [businesses.length]);
+
+  // Get current 3 businesses from rotation
+  const displayedBusinesses = useMemo(() => {
+    if (businesses.length === 0) return [];
+    
+    // Always show from all cities with rotation
+    const rotated = [];
+    for (let i = 0; i < 3; i++) {
+      const index = (rotationIndex + i) % businesses.length;
+      rotated.push(businesses[index]);
+    }
+    return rotated;
+  }, [businesses, rotationIndex]);
 
   const handleViewAll = () => {
-    if (selectedCity === 'all') {
-      setLocation('/city/austin?filter=featured');
-    } else {
-      setLocation(`/city/${selectedCity}?filter=featured`);
-    }
+    setLocation('/browse-categories');
   };
 
   if (isLoading) {
@@ -200,37 +202,17 @@ export default function FeaturedListings() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-8 sm:mb-12">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-num-black mb-3 sm:mb-4 leading-tight px-2" data-testid="featured-title">
-            {HOME_PAGE_COPY.featured.title.replace('{city}', popularCities.find(city => city.value === selectedCity)?.label || 'Your Area')}
+            Featured Listings
           </h2>
           <p className="text-base sm:text-lg lg:text-xl text-num-medium-gray max-w-3xl mx-auto mb-6 sm:mb-8 px-2" data-testid="featured-subtitle">
             {HOME_PAGE_COPY.featured.subtitle}
           </p>
           
-          {/* City Selector */}
-          <div className="flex justify-center mb-6 sm:mb-8">
-            <div className="text-center max-w-md">
-              <span className="text-sm font-medium text-gray-600 block mb-2">Show in:</span>
-              <div className="bg-gray-50 rounded-xl p-3">
-                <Select value={selectedCity} onValueChange={setSelectedCity}>
-                  <SelectTrigger className="w-48 bg-white border-gray-200" data-testid="featured-city-select">
-                    <SelectValue placeholder="Select a city" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {popularCities.map((city) => (
-                      <SelectItem key={city.value} value={city.value}>
-                        {city.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div className="relative">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 max-w-7xl mx-auto px-4">
-          {filteredBusinesses.slice(0, 8).map((business) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto px-4">
+          {displayedBusinesses.map((business) => (
             <div 
               key={business.id}
               className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
@@ -302,8 +284,7 @@ export default function FeaturedListings() {
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-featured"
           >
-            <span className="sm:hidden">View All</span>
-            <span className="hidden sm:inline">View All Featured Listings in {popularCities.find(city => city.value === selectedCity)?.label}</span>
+            View All Listings
           </Button>
         </div>
 
