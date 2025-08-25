@@ -1202,7 +1202,7 @@ export default function CityListings() {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 gap-6">
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {(statusFilter === 'featured' ? listings.filter(listing => listing.tier === 'tier3') : listings.filter(listing => listing.tier !== 'tier3')).map((listing: any) => (
                     <div 
                       key={listing.id} 
