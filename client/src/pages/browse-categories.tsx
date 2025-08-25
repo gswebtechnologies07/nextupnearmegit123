@@ -485,7 +485,7 @@ export default function BrowseCategories() {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white" style={{ paddingTop: 0 }}>
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white overflow-x-hidden" style={{ paddingTop: 0, maxWidth: '100vw' }}>
       <SEOHead seoData={seoData} />
       {/* Hide header on mobile for subpages to maximize screen space */}
       <div className="hidden md:block">
@@ -493,8 +493,8 @@ export default function BrowseCategories() {
       </div>
       
       {/* Hero Section with Fixed Search - always stays at top */}
-      <section className="fixed top-0 md:top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md" data-testid="search-filter-section">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <section className="fixed top-0 md:top-16 left-0 right-0 z-50 bg-white border-b border-gray-200 shadow-md overflow-x-hidden" data-testid="search-filter-section" style={{ maxWidth: '100vw' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 overflow-x-hidden" style={{ maxWidth: 'min(100vw, 80rem)' }}>
           {/* Header with Back Arrow */}
           <div className="text-center mb-4">
             <div className="relative mb-4">
@@ -527,9 +527,9 @@ export default function BrowseCategories() {
             {/* Everything below Show More button is collapsible */}
             {filtersExpanded && (
               <div className="animate-in slide-in-from-top-2 duration-200">
-                <div className="max-w-2xl mx-auto relative mb-6">
+                <div className="w-full max-w-2xl mx-auto relative mb-6" style={{ maxWidth: 'min(100vw - 2rem, 42rem)' }}>
                   {/* Unified search bar with same design as CitySearch component */}
-                  <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm">
+                  <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm w-full">
                     <div className="relative flex-1">
                       <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                       <Input
@@ -549,16 +549,17 @@ export default function BrowseCategories() {
                         }}
                         onFocus={() => searchTerm.length > 0 && setShowSuggestions(true)}
                         onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-                        className="pl-12 pr-4 py-4 text-lg border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent"
+                        className="pl-12 pr-4 py-4 text-base sm:text-lg border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent min-w-0" style={{ maxWidth: '100%' }}
                         data-testid="input-category-search"
                       />
                     </div>
                     <Button
                       onClick={handleSearchSubmit}
-                      className="px-6 py-4 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-2xl"
+                      className="px-4 sm:px-6 py-4 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-2xl whitespace-nowrap flex-shrink-0"
                       data-testid="button-search"
                     >
-                      Search
+                      <span className="hidden sm:inline">Search</span>
+                      <Search className="sm:hidden" size={16} />
                     </Button>
                   </div>
                     
@@ -589,10 +590,10 @@ export default function BrowseCategories() {
                 
                 {/* Filters */}
                 <div className="mb-6">
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-                    <div className="flex gap-3 flex-wrap justify-center">
+                  <div className="flex flex-col sm:flex-row gap-3 justify-center items-center max-w-full overflow-x-hidden">
+                    <div className="flex gap-3 flex-wrap justify-center w-full max-w-full">
                       <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                        <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-category">
+                        <SelectTrigger className="w-full sm:w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal min-w-0" data-testid="select-category">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -608,7 +609,7 @@ export default function BrowseCategories() {
                       {/* Subcategory Dropdown - Show when a specific category is selected */}
                       {selectedCategory !== "All Categories" && (
                         <Select value={selectedSubcategory} onValueChange={setSelectedSubcategory}>
-                          <SelectTrigger className="w-52 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-subcategory-filter">
+                          <SelectTrigger className="w-full sm:w-52 rounded-lg border-2 border-gray-300 focus:border-num-teal min-w-0" data-testid="select-subcategory-filter">
                             <SelectValue placeholder="Select subcategory..." />
                           </SelectTrigger>
                           <SelectContent>
@@ -623,7 +624,7 @@ export default function BrowseCategories() {
                       )}
                       
                       <Select value={sortBy} onValueChange={setSortBy}>
-                        <SelectTrigger className="w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-sort">
+                        <SelectTrigger className="w-full sm:w-44 rounded-lg border-2 border-gray-300 focus:border-num-teal min-w-0" data-testid="select-sort">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -636,7 +637,7 @@ export default function BrowseCategories() {
                       </Select>
                       
                       <Select value={listingType} onValueChange={setListingType}>
-                        <SelectTrigger className="w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal" data-testid="select-listing-type">
+                        <SelectTrigger className="w-full sm:w-48 rounded-lg border-2 border-gray-300 focus:border-num-teal min-w-0" data-testid="select-listing-type">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -658,8 +659,8 @@ export default function BrowseCategories() {
 
       {/* Main content with proper top spacing for fixed search section */}
       <div className="pt-44 md:pt-52 min-h-screen overflow-x-hidden">
-        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="grid lg:grid-cols-4 gap-8 w-full">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 overflow-x-hidden">
+          <div className="grid lg:grid-cols-4 gap-8 w-full overflow-x-hidden">
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
             
@@ -684,16 +685,16 @@ export default function BrowseCategories() {
                 </button>
                 
                 {categoriesExpanded && (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full overflow-x-hidden">
                   {categories.map((category) => (
                     <button
                       key={category.id}
                       onClick={() => handleCategoryClick(category.id)}
-                      className={`${category.color} rounded-2xl p-4 md:p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1`}
+                      className={`${category.color} rounded-2xl p-4 md:p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 min-w-0 w-full`}
                       data-testid={`category-${category.id}`}
                     >
                     <div className="text-2xl md:text-3xl mb-2 md:mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
-                    <h3 className="text-base md:text-lg font-bold text-dark-navy mb-1 md:mb-2 group-hover:text-primary transition-colors">
+                    <h3 className="text-base md:text-lg font-bold text-dark-navy mb-1 md:mb-2 group-hover:text-primary transition-colors line-clamp-1 min-w-0">
                       {category.name}
                     </h3>
                     <p className="text-gray-600 text-xs md:text-sm mb-1 md:mb-2">
