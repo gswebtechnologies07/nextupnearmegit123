@@ -447,146 +447,102 @@ export default function ListBusiness() {
   };
 
   const handleTier2Payment = async () => {
-    // Check if we have a business ID from a previous free submission
-    if (listingData.businessId) {
-      // This is an upgrade - use payment intent flow
-      try {
-        const response = await apiRequest("POST", "/api/create-payment-intent", {
-          businessId: listingData.businessId,
-          tier: "tier2",
-          amount: 999 // $9.99 in cents
+    // ONLY allow upgrades - business must exist as free first
+    if (!listingData.businessId) {
+      toast({
+        title: "Error",
+        description: "Please submit your free listing first, then upgrade.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // This is an upgrade - use payment intent flow
+    try {
+      const response = await apiRequest("POST", "/api/create-payment-intent", {
+        businessId: listingData.businessId,
+        tier: "tier2",
+        amount: 999 // $9.99 in cents
+      });
+      
+      const data = await response.json();
+      
+      // Redirect to Stripe Checkout
+      if (data.clientSecret) {
+        const stripe = (window as any).Stripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+        const { error } = await stripe.confirmPayment({
+          clientSecret: data.clientSecret,
+          confirmParams: {
+            return_url: `${window.location.origin}/payment-success?tier=tier2&businessId=${listingData.businessId}`,
+          },
         });
         
-        const data = await response.json();
-        
-        // Redirect to Stripe Checkout
-        if (data.clientSecret) {
-          const stripe = (window as any).Stripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
-          const { error } = await stripe.confirmPayment({
-            clientSecret: data.clientSecret,
-            confirmParams: {
-              return_url: `${window.location.origin}/payment-success?tier=tier2&businessId=${listingData.businessId}`,
-            },
+        if (error) {
+          toast({
+            title: "Payment Error",
+            description: error.message,
+            variant: "destructive",
           });
-          
-          if (error) {
-            toast({
-              title: "Payment Error",
-              description: error.message,
-              variant: "destructive",
-            });
-          }
         }
-        
-      } catch (error) {
-        console.error("Failed to create payment intent:", error);
-        toast({
-          title: "Payment Error",
-          description: "Failed to process upgrade payment. Please try again.",
-          variant: "destructive",
-        });
       }
-    } else {
-      // This is a new business with tier2 - create business first
-      const formData = listingData.formData!;
       
-      const businessData = {
-        name: 'businessName' in formData ? formData.businessName : '',
-        description: formData.description || '',
-        category: 'businessCategory' in formData ? formData.businessCategory : '',
-        address: formData.address || '',
-        city: listingData.city!,
-        state: 'state' in formData ? formData.state : '',
-        zipCode: listingData.zipCode!,
-        phone: 'contactPhone' in formData ? formData.contactPhone : '',
-        email: 'contactEmail' in formData ? formData.contactEmail : '',
-        website: 'website' in formData ? formData.website : '',
-        socialMedia: {
-          facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
-          instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
-          twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
-          linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
-        },
-        tier: "tier2" as const,
-        openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
-        ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
-        ownerName: 'businessName' in formData ? formData.businessName : '',
-      };
-      
-      setListingData({ ...listingData, tier: "tier2" });
-      submitMutation.mutate(businessData);
+    } catch (error) {
+      console.error("Failed to create payment intent:", error);
+      toast({
+        title: "Payment Error",
+        description: "Failed to process upgrade payment. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
   const handleUpgradeToTier3 = async () => {
-    // Check if we have a business ID from a previous submission
-    if (listingData.businessId) {
-      // This is an upgrade - use payment intent flow
-      try {
-        const response = await apiRequest("POST", "/api/create-payment-intent", {
-          businessId: listingData.businessId,
-          tier: "tier3",
-          amount: 2999 // $29.99 in cents
+    // ONLY allow upgrades - business must exist as free first
+    if (!listingData.businessId) {
+      toast({
+        title: "Error",
+        description: "Please submit your free listing first, then upgrade.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // This is an upgrade - use payment intent flow
+    try {
+      const response = await apiRequest("POST", "/api/create-payment-intent", {
+        businessId: listingData.businessId,
+        tier: "tier3",
+        amount: 2999 // $29.99 in cents
+      });
+      
+      const data = await response.json();
+      
+      // Redirect to Stripe Checkout
+      if (data.clientSecret) {
+        const stripe = (window as any).Stripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+        const { error } = await stripe.confirmPayment({
+          clientSecret: data.clientSecret,
+          confirmParams: {
+            return_url: `${window.location.origin}/payment-success?tier=tier3&businessId=${listingData.businessId}`,
+          },
         });
         
-        const data = await response.json();
-        
-        // Redirect to Stripe Checkout
-        if (data.clientSecret) {
-          const stripe = (window as any).Stripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
-          const { error } = await stripe.confirmPayment({
-            clientSecret: data.clientSecret,
-            confirmParams: {
-              return_url: `${window.location.origin}/payment-success?tier=tier3&businessId=${listingData.businessId}`,
-            },
+        if (error) {
+          toast({
+            title: "Payment Error", 
+            description: error.message,
+            variant: "destructive",
           });
-          
-          if (error) {
-            toast({
-              title: "Payment Error", 
-              description: error.message,
-              variant: "destructive",
-            });
-          }
         }
-        
-      } catch (error) {
-        console.error("Failed to create payment intent:", error);
-        toast({
-          title: "Payment Error",
-          description: "Failed to process upgrade payment. Please try again.",
-          variant: "destructive",
-        });
       }
-    } else {
-      // This is a new business with tier3 - create business first
-      const formData = listingData.formData!;
       
-      const businessData = {
-        name: 'businessName' in formData ? formData.businessName : '',
-        description: formData.description || '',
-        category: 'businessCategory' in formData ? formData.businessCategory : '',
-        address: formData.address || '',
-        city: listingData.city!,
-        state: 'state' in formData ? formData.state : '',
-        zipCode: listingData.zipCode!,
-        phone: 'contactPhone' in formData ? formData.contactPhone : '',
-        email: 'contactEmail' in formData ? formData.contactEmail : '',
-        website: 'website' in formData ? formData.website : '',
-        socialMedia: {
-          facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
-          instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
-          twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
-          linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
-        },
-        tier: "tier3" as const,
-        isFeatured: true,
-        openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
-        ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
-        ownerName: 'businessName' in formData ? formData.businessName : '',
-      };
-      
-      submitMutation.mutate(businessData);
+    } catch (error) {
+      console.error("Failed to create payment intent:", error);
+      toast({
+        title: "Payment Error",
+        description: "Failed to process upgrade payment. Please try again.",
+        variant: "destructive",
+      });
     }
   };
 
