@@ -200,7 +200,7 @@ export default function ListBusiness() {
 
   const submitMutation = useMutation({
     mutationFn: (data: any) =>
-      apiRequest('/api/businesses', 'POST', data),
+      apiRequest('POST', '/api/businesses', data),
     onSuccess: () => {
       setCurrentStep("thank-you");
       toast({
