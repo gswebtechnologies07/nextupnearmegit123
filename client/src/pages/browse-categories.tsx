@@ -6,7 +6,7 @@ import SEOHead from "@/components/layout/seo-head";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingUp, Bell, Share2, Clock, ArrowLeft, ChevronDown, ChevronUp, Heart } from "lucide-react";
+import { MapPin, Calendar, Star, ArrowRight, Search, Filter, Building, TrendingUp, Bell, Share2, Clock, ArrowLeft, ChevronDown, ChevronUp, Heart, MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { SEOTemplates } from "@/lib/seo";
@@ -773,6 +773,34 @@ export default function BrowseCategories() {
                             </div>
                           </div>
                           
+                          {/* Action Icons */}
+                          <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                            <Heart 
+                              size={16} 
+                              className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                // Handle like action
+                              }}
+                            />
+                            <Share2 
+                              size={16} 
+                              className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                // Handle share action
+                              }}
+                            />
+                            <Bell 
+                              size={16} 
+                              className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                // Handle notify action
+                              }}
+                            />
+                          </div>
+                          
                         </div>
                       </div>
                       ))}
@@ -826,6 +854,34 @@ export default function BrowseCategories() {
                                 </span>
                               </div>
                             </div>
+                          </div>
+                          
+                          {/* Action Icons */}
+                          <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                            <Heart 
+                              size={16} 
+                              className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                // Handle like action
+                              }}
+                            />
+                            <Share2 
+                              size={16} 
+                              className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                // Handle share action
+                              }}
+                            />
+                            <Bell 
+                              size={16} 
+                              className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                // Handle notify action
+                              }}
+                            />
                           </div>
                           
                         </CardContent>
@@ -986,28 +1042,32 @@ export default function BrowseCategories() {
                           )}
                         </div>
 
-                        {/* Card Actions */}
-                        <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
-                          <div className="flex gap-3">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleNotifyMe(listing.id)}
-                              className="px-2 rounded-xl"
-                              data-testid={`button-notify-${listing.id}`}
-                            >
-                              <Bell size={14} className="text-gray-600" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleShare(listing)}
-                              className="px-3 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
-                              data-testid={`button-share-${listing.id}`}
-                            >
-                              <Share2 size={14} />
-                            </Button>
-                          </div>
+                        {/* Action Icons */}
+                        <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                          <Heart 
+                            size={16} 
+                            className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Handle like action
+                            }}
+                          />
+                          <Share2 
+                            size={16} 
+                            className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Handle share action
+                            }}
+                          />
+                          <Bell 
+                            size={16} 
+                            className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // Handle notify action
+                            }}
+                          />
                         </div>
                       </CardContent>
                     </Card>
