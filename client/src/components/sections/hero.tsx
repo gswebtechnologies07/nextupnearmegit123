@@ -13,7 +13,7 @@ export default function Hero() {
     console.log("Selected city:", city);
     
     // Check if city is launched 
-    const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'chicago', 'san francisco', 'miami', 'denver', 'atlanta'];
+    const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'chicago', 'san francisco', 'miami', 'denver', 'atlanta', 'nashville', 'portland', 'cincinnati'];
     const isLaunched = launchedCities.includes(city.name.toLowerCase());
     
     if (isLaunched) {
