@@ -179,41 +179,41 @@ export default function JustOpened() {
           <>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
               {filteredBusinesses.slice(0, displayCount).map((business: any) => (
-                <div key={business.id} className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden group" data-testid={`business-card-${business.id}`}>
-                  <div className="p-6">
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className="text-3xl">🏢</div>
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <h3 className="font-bold text-lg text-num-black group-hover:text-num-teal transition-colors">
-                            {business.name}
-                          </h3>
-                          {business.tier === "tier3" && (
-                            <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
-                              Featured
-                            </Badge>
-                          )}
-                        </div>
-                        <p className="text-sm text-num-medium-gray mb-2">{business.subcategory || business.category}</p>
-                        <div className="flex items-center gap-2 text-sm text-num-medium-gray mb-2">
-                          <MapPin size={14} />
-                          <span>{business.city}</span>
-                        </div>
-                        {business.openingDate && (
-                          <div className="flex items-center gap-2 text-sm text-num-medium-gray">
-                            <Calendar size={14} />
-                            <span>Opened {new Date(business.openingDate).toLocaleDateString()}</span>
-                          </div>
-                        )}
-                      </div>
+                <div 
+                  key={business.id} 
+                  className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer" 
+                  data-testid={`business-card-${business.id}`}
+                  onClick={() => setLocation(`/business/${business.id}`)}
+                >
+                  {/* Gallery Icon Section */}
+                  <div className="relative bg-gray-50 h-40 flex items-center justify-center">
+                    <div className="text-center">
+                      <div className="text-5xl mb-2">{business.listingType === 'event' ? '🎫' : '🏢'}</div>
+                      <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                     </div>
-                    
-                    {business.description && (
-                      <p className="text-sm text-num-medium-gray mb-4 line-clamp-2">
-                        {business.description}
-                      </p>
+                    {business.tier === "tier3" && (
+                      <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
+                        Featured
+                      </Badge>
                     )}
-                    
+                  </div>
+
+                  {/* Content */}
+                  <div className="p-4">
+                    <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
+                      {business.name}
+                    </h3>
+                    <p className="text-sm text-gray-600 mb-3">{business.subcategory || business.category}</p>
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+                      <Calendar size={14} />
+                      <span>
+                        {business.openingDate 
+                          ? `Opened ${new Date(business.openingDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' })}`
+                          : 'Coming Soon'
+                        }
+                      </span>
+                    </div>
+
                     {/* Action Icons */}
                     <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
                       <Heart 

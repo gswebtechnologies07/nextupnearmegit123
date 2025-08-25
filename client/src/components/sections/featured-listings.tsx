@@ -215,17 +215,18 @@ export default function FeaturedListings() {
           {displayedBusinesses.map((business) => (
             <div 
               key={business.id}
-              className="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden"
+              className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
               data-testid={`featured-business-${business.id}`}
+              onClick={() => setLocation(`/business/${business.id}`)}
             >
               {/* Gallery Icon Section */}
-              <div className="relative bg-gray-50 h-32 flex items-center justify-center">
+              <div className="relative bg-gray-50 h-40 flex items-center justify-center">
                 <div className="text-center">
-                  <div className="text-4xl mb-2">{business.image}</div>
+                  <div className="text-5xl mb-2">{business.listingType === 'event' ? '🎫' : '🏢'}</div>
                   <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                 </div>
                 {(business.tier === 'tier3' || business.isFeatured) && (
-                  <Badge className="absolute top-2 right-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
+                  <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
                     Featured
                   </Badge>
                 )}
@@ -233,15 +234,14 @@ export default function FeaturedListings() {
 
               {/* Content */}
               <div className="p-4">
-                <Link href={`/business/${business.id}`}>
-                  <div className="cursor-pointer mb-3">
-                    <h3 className="font-bold text-lg text-num-black mb-2 line-clamp-2" data-testid="business-name">
-                      {business.name}
-                    </h3>
-                    <p className="text-sm text-gray-600 mb-2">{business.category}</p>
-                    <p className="text-sm text-gray-500">📅 {business.openingDate ? new Date(business.openingDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }) : 'Coming Soon'}</p>
-                  </div>
-                </Link>
+                <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2" data-testid="business-name">
+                  {business.name}
+                </h3>
+                <p className="text-sm text-gray-600 mb-3">{business.category}</p>
+                <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+                  <Calendar size={14} />
+                  <span>{business.openingDate ? new Date(business.openingDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }) : 'Coming Soon'}</span>
+                </div>
 
                 {/* Action Icons */}
                 <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
