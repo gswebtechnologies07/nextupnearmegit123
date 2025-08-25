@@ -662,7 +662,7 @@ export default function CityListings() {
   // Removed handleCitySearch - using simple search instead
 
   const handleNotifyMe = (listingId: string) => {
-    const business = listings.find(l => l.id === listingId);
+    const business = listings.find((l: Listing) => l.id === listingId);
     setSelectedBusinessForNotification(business || null);
     setShowNotificationDialog(true);
   };
@@ -709,14 +709,14 @@ export default function CityListings() {
     setShareModalOpen(true);
   };
 
-  const recentlyOpened = listings?.filter(listing => {
+  const recentlyOpened = listings?.filter((listing: Listing) => {
     if (listing.status !== "recently-opened") return false;
     if (cityName === 'all') return true; // Show all recently opened when viewing all cities
     const citySlug = listing.city.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, '-');
     return citySlug === cityName.toLowerCase() || listing.city.toLowerCase() === cityName.toLowerCase();
   }) || [];
 
-  const upcomingBusinesses = listings?.filter(listing => listing.type === "business" && listing.status === "upcoming") || [];
+  const upcomingBusinesses = listings?.filter((listing: Listing) => listing.type === "business" && listing.status === "upcoming") || [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white" style={{ paddingTop: 0 }}>
@@ -1079,7 +1079,7 @@ export default function CityListings() {
                 {/* Vertical Grid Container - Mobile Optimized */}
                 <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-3 md:p-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                    {listings.filter(listing => listing.tier === 'tier3').slice(0, 6).map((listing) => (
+                    {listings.filter((listing: Listing) => listing.tier === 'tier3').slice(0, 6).map((listing: Listing) => (
                       <div 
                         key={listing.id} 
                         className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
