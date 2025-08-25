@@ -664,14 +664,10 @@ export default function BrowseCategories() {
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
             
-            {/* Collapsible Categories Grid - Only show if All Categories selected */}
+            {/* Horizontal Scrolling Categories - Only show if All Categories selected */}
             {selectedCategory === "All Categories" && (
               <section>
-                <button
-                  onClick={() => setCategoriesExpanded(!categoriesExpanded)}
-                  className="flex items-center gap-3 mb-6 hover:text-gray-800 transition-colors w-full text-left"
-                  data-testid="button-toggle-categories"
-                >
+                <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 bg-gradient-to-r from-primary to-primary/80 rounded-xl flex items-center justify-center">
                     <Building className="text-white" size={20} />
                   </div>
@@ -679,38 +675,48 @@ export default function BrowseCategories() {
                     <h2 className="text-2xl font-bold text-dark-navy">
                       All Categories
                     </h2>
-                    <p className="text-gray-600 text-sm">Find exactly what you're looking for</p>
+                    <p className="text-gray-600 text-sm">Scroll to explore all categories</p>
                   </div>
-                  {categoriesExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-                </button>
-                
-                {categoriesExpanded && (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 w-full overflow-x-hidden">
-                  {categories.map((category) => (
-                    <button
-                      key={category.id}
-                      onClick={() => handleCategoryClick(category.id)}
-                      className={`${category.color} rounded-2xl p-4 md:p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 min-w-0 w-full`}
-                      data-testid={`category-${category.id}`}
-                    >
-                    <div className="text-2xl md:text-3xl mb-2 md:mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
-                    <h3 className="text-base md:text-lg font-bold text-dark-navy mb-1 md:mb-2 group-hover:text-primary transition-colors line-clamp-1 min-w-0">
-                      {category.name}
-                    </h3>
-                    <p className="text-gray-600 text-xs md:text-sm mb-1 md:mb-2">
-                      {category.count} upcoming
-                    </p>
-                    <p className="text-xs text-gray-500 mb-2 md:mb-3 hidden sm:block">
-                      {category.description}
-                    </p>
-                    <div className="flex items-center justify-center text-primary text-sm font-medium">
-                      <span>Explore</span>
-                      <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
-                    </div>
-                    </button>
-                  ))}
                 </div>
-                )}
+                
+                {/* Horizontal Scrolling Categories */}
+                <div className="relative">
+                  <div className="overflow-x-auto scrollbar-hide pb-4">
+                    <div className="flex gap-6 w-max">
+                      {categories.map((category) => (
+                        <button
+                          key={category.id}
+                          onClick={() => handleCategoryClick(category.id)}
+                          className={`${category.gradientColor} rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 flex-shrink-0 w-64`}
+                          data-testid={`category-${category.id}`}
+                        >
+                        <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
+                        <h3 className="text-lg font-bold text-dark-navy mb-2 group-hover:text-primary transition-colors">
+                          {category.name}
+                        </h3>
+                        <p className="text-gray-600 text-sm mb-2">
+                          {category.count} upcoming
+                        </p>
+                        <p className="text-xs text-gray-500 mb-3 line-clamp-2">
+                          {category.description}
+                        </p>
+                        <div className="flex items-center justify-center text-primary text-sm font-medium">
+                          <span>Explore</span>
+                          <ArrowRight size={14} className="ml-1 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  
+                  {/* Scroll indicators */}
+                  <div className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white/90 rounded-full p-2 shadow-md opacity-50 pointer-events-none">
+                    <ArrowLeft size={16} className="text-gray-600" />
+                  </div>
+                  <div className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-white/90 rounded-full p-2 shadow-md opacity-50 pointer-events-none">
+                    <ArrowRight size={16} className="text-gray-600" />
+                  </div>
+                </div>
               </section>
             )}
 
@@ -724,51 +730,48 @@ export default function BrowseCategories() {
                   <h2 className="text-2xl font-bold text-dark-navy">
                     Featured Listings
                   </h2>
-                  <p className="text-gray-600 text-sm">Featured businesses and events across all cities</p>
+                  <p className="text-gray-600 text-sm">Scroll through featured businesses and events</p>
                 </div>
               </div>
 
-              {/* Horizontal Scroll Container for Mobile */}
-              <div className="block md:hidden overflow-x-hidden">
-                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 overflow-x-hidden">
-                  <div className="pb-2 overflow-x-auto scrollbar-hide" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex gap-4 w-max">
-                      {listings.slice(currentListingIndex, currentListingIndex + 3).map((listing) => (
+              {/* Horizontal Scrolling Featured Listings */}
+              <div className="relative">
+                <div className="overflow-x-auto scrollbar-hide pb-4">
+                  <div className="flex gap-6 w-max">
+                    {listings.filter(listing => listing.tier === 'tier3').map((listing) => (
                       <div
                         key={listing.id} 
-                        className="flex-shrink-0 w-72 max-w-[calc(100vw-6rem)] bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
+                        className="flex-shrink-0 w-80 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
                         onClick={() => setLocation(`/business/${listing.id}`)}
                       >
                         {/* Gallery Icon Section */}
-                        <div className="relative bg-gray-50 h-40 flex items-center justify-center">
+                        <div className="relative bg-gray-50 h-48 flex items-center justify-center">
                           <div className="text-center">
-                            <div className="text-5xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
-                            <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
+                            <div className="text-6xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
+                            <div className="text-sm text-gray-600 font-medium">📷 Gallery Available</div>
                           </div>
-                          {listing.tier === 'tier3' && (
-                            <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
-                              Featured
-                            </Badge>
-                          )}
+                          <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
+                            Featured
+                          </Badge>
                         </div>
                         
                         {/* Content */}
-                        <div className="p-4">
-                          <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
+                        <div className="p-6">
+                          <h3 className="font-bold text-xl text-dark-navy mb-2 line-clamp-2">
                             {listing.name}
                           </h3>
                           <p className="text-sm text-gray-600 mb-3">{listing.subcategory}</p>
-                          <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+                          <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
                             <Calendar size={14} />
                             <span>
-                              {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }) : listing.estimatedTimeframe}
+                              {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : listing.estimatedTimeframe}
                             </span>
                           </div>
                           
                           {/* Action Icons */}
-                          <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                          <div className="flex items-center justify-center gap-6 pt-4 border-t border-gray-100">
                             <Heart 
-                              size={16} 
+                              size={18} 
                               className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -776,7 +779,7 @@ export default function BrowseCategories() {
                               }}
                             />
                             <Share2 
-                              size={16} 
+                              size={18} 
                               className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -784,7 +787,7 @@ export default function BrowseCategories() {
                               }}
                             />
                             <Bell 
-                              size={16} 
+                              size={18} 
                               className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -792,96 +795,20 @@ export default function BrowseCategories() {
                               }}
                             />
                           </div>
-                          
                         </div>
                       </div>
-                      ))}
-                    </div>
+                    ))}
                   </div>
+                </div>
+                
+                {/* Scroll indicators */}
+                <div className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white/90 rounded-full p-3 shadow-md opacity-75 pointer-events-none">
+                  <ArrowLeft size={18} className="text-gray-600" />
+                </div>
+                <div className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-white/90 rounded-full p-3 shadow-md opacity-75 pointer-events-none">
+                  <ArrowRight size={18} className="text-gray-600" />
                 </div>
               </div>
-                
-              {/* Desktop: Grid layout */}
-              <div className="hidden md:block overflow-x-hidden">
-                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6 overflow-x-hidden">
-                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 w-full overflow-x-hidden">
-                  {listings.slice(currentListingIndex, currentListingIndex + 3).map((listing) => (
-                    <Card 
-                      key={listing.id} 
-                      className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
-                      onClick={() => setLocation(`/business/${listing.id}`)}
-                    >
-                        <CardContent className="p-4 md:p-5">
-                          {/* Business Image - Show real images for tier 2/3 */}
-                          <div className="w-full h-28 md:h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-3 md:mb-4 overflow-hidden relative">
-                            {listing.tier === 'tier2' || listing.tier === 'tier3' ? (
-                              <div className="w-full h-full bg-gradient-to-r from-primary/20 to-accent/20 flex items-center justify-center">
-                                <div className="text-3xl md:text-4xl">{listing.image}</div>
-                                <div className="absolute bottom-2 right-2 bg-white/90 px-2 py-1 rounded text-xs font-medium">
-                                  📷 Gallery Available
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="w-full h-full bg-gray-100 flex items-center justify-center">
-                                <div className="text-xl md:text-2xl opacity-50">{listing.image}</div>
-                              </div>
-                            )}
-                          </div>
-                          
-                          <div className="flex items-start gap-3 md:gap-4 mb-3 md:mb-4">
-                            <div className="flex-1">
-                              <div className="flex items-start justify-between gap-2 mb-1">
-                                <h3 className="font-bold text-sm md:text-base text-dark-navy group-hover:text-primary transition-colors">
-                                  {listing.name}
-                                </h3>
-                                <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
-                                  Featured
-                                </Badge>
-                              </div>
-                              <p className="text-xs text-gray-600 mb-2">{listing.subcategory}</p>
-                              <div className="flex items-center gap-1 mb-2 md:mb-3">
-                                <Calendar size={10} className="text-primary" />
-                                <span className="text-xs text-gray-700">
-                                  {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString() : listing.estimatedTimeframe}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          {/* Action Icons */}
-                          <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
-                            <Heart 
-                              size={16} 
-                              className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Handle like action
-                              }}
-                            />
-                            <Share2 
-                              size={16} 
-                              className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Handle share action
-                              }}
-                            />
-                            <Bell 
-                              size={16} 
-                              className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Handle notify action
-                              }}
-                            />
-                          </div>
-                          
-                        </CardContent>
-                      </Card>
-                    ))}
-                    </div>
-                  </div>
-                </div>
             </section>
 
             {/* Main Listings Grid */}
