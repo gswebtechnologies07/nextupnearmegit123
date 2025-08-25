@@ -458,8 +458,25 @@ export default function ListBusiness() {
         });
         
         const data = await response.json();
-        // Redirect to Stripe checkout or handle payment
-        console.log("Payment intent created for tier2 upgrade:", data);
+        
+        // Redirect to Stripe Checkout
+        if (data.clientSecret) {
+          const stripe = (window as any).Stripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+          const { error } = await stripe.confirmPayment({
+            clientSecret: data.clientSecret,
+            confirmParams: {
+              return_url: `${window.location.origin}/payment-success?tier=tier2&businessId=${listingData.businessId}`,
+            },
+          });
+          
+          if (error) {
+            toast({
+              title: "Payment Error",
+              description: error.message,
+              variant: "destructive",
+            });
+          }
+        }
         
       } catch (error) {
         console.error("Failed to create payment intent:", error);
@@ -513,8 +530,25 @@ export default function ListBusiness() {
         });
         
         const data = await response.json();
-        // Redirect to Stripe checkout or handle payment
-        console.log("Payment intent created for tier3 upgrade:", data);
+        
+        // Redirect to Stripe Checkout
+        if (data.clientSecret) {
+          const stripe = (window as any).Stripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+          const { error } = await stripe.confirmPayment({
+            clientSecret: data.clientSecret,
+            confirmParams: {
+              return_url: `${window.location.origin}/payment-success?tier=tier3&businessId=${listingData.businessId}`,
+            },
+          });
+          
+          if (error) {
+            toast({
+              title: "Payment Error", 
+              description: error.message,
+              variant: "destructive",
+            });
+          }
+        }
         
       } catch (error) {
         console.error("Failed to create payment intent:", error);
