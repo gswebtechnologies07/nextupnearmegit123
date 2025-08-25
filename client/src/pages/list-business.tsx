@@ -411,6 +411,7 @@ export default function ListBusiness() {
         linkedin: 'socialMediaLinkedin' in data ? data.socialMediaLinkedin : '',
       },
       tier: "free" as const, // Always start as FREE
+      status: "draft" as const, // Create in DRAFT status first
       openingDate: 'openingDate' in data && data.openingDate ? data.openingDate : null,
       ownerEmail: 'contactEmail' in data ? data.contactEmail : '',
       ownerName: 'businessName' in data ? data.businessName : '',
@@ -435,15 +436,51 @@ export default function ListBusiness() {
       setCurrentStep("preview");
       
       toast({
-        title: "Free Listing Created!",
-        description: "Your business is now listed. You can upgrade for more features.",
+        title: "Draft Created!",
+        description: "Your listing is ready for preview. Choose to upgrade or post as free.",
       });
       
     } catch (error) {
-      console.error("Failed to create free listing:", error);
+      console.error("Failed to create draft listing:", error);
       toast({
         title: "Error",
         description: "Failed to create listing. Please try again.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handlePostFreeListing = async () => {
+    if (!listingData.businessId) {
+      toast({
+        title: "Error",
+        description: "No draft listing found. Please try again.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      const response = await apiRequest("PATCH", `/api/businesses/${listingData.businessId}/status`, {
+        status: "pending", // Change from draft to pending (awaiting approval)
+        reason: "User posted free listing",
+        triggeredBy: "user"
+      });
+      
+      if (response.ok) {
+        toast({
+          title: "Free Listing Posted!",
+          description: "Your business is now awaiting admin approval.",
+        });
+        setCurrentStep("thank-you");
+      } else {
+        throw new Error("Failed to post listing");
+      }
+    } catch (error) {
+      console.error("Failed to post free listing:", error);
+      toast({
+        title: "Error",
+        description: "Failed to post listing. Please try again.",
         variant: "destructive",
       });
     }
@@ -1776,20 +1813,32 @@ export default function ListBusiness() {
                   </CardContent>
                 </Card>
 
-                {/* Success Message - Business Already Created */}
-                <div className="text-center bg-green-50 border border-green-200 p-4 rounded-lg">
+                {/* Draft Created - Choice Options */}
+                <div className="text-center bg-blue-50 border border-blue-200 p-4 rounded-lg">
                   <div className="flex items-center justify-center mb-2">
-                    <div className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center mr-2">
-                      ✓
+                    <div className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center mr-2">
+                      📝
                     </div>
-                    <h3 className="text-lg font-semibold text-green-800">Your Business is Now Listed!</h3>
+                    <h3 className="text-lg font-semibold text-blue-800">Draft Ready for Review!</h3>
                   </div>
-                  <p className="text-sm text-green-700">
-                    Your FREE listing has been created and is pending admin approval.
+                  <p className="text-sm text-blue-700 mb-4">
+                    Your listing draft has been created. Choose your option below:
                   </p>
-                  <p className="text-sm text-green-600 mt-1">
-                    Want more visibility? Upgrade to unlock premium features above.
-                  </p>
+                  
+                  <div className="space-y-3">
+                    <Button
+                      onClick={handlePostFreeListing}
+                      variant="outline"
+                      size="lg"
+                      className="w-full border-green-500 text-green-700 hover:bg-green-50"
+                      data-testid="button-post-free-listing"
+                    >
+                      📢 Post my Free Listing
+                    </Button>
+                    <p className="text-xs text-blue-600">
+                      Free listings are reviewed by our team before going live
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
