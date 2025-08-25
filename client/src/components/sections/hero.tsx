@@ -39,7 +39,7 @@ export default function Hero() {
           </p>
           
           {/* Smart City Search */}
-          <div className="max-w-2xl mx-auto mb-6 sm:mb-8 px-4 sm:px-2" data-testid="hero-search-form">
+          <div className="max-w-xl mx-auto mb-6 sm:mb-8 px-4 sm:px-2" data-testid="hero-search-form">
             <CitySearch
               onCitySelect={handleCitySelect}
               placeholder={HOME_PAGE_COPY.hero.searchPlaceholder}
