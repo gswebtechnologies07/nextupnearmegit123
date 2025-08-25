@@ -915,7 +915,7 @@ export default function BrowseCategories() {
               </div>
 
               {isLoading ? (
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto px-4">
                   {[...Array(6)].map((_, i) => (
                     <Card key={i} className="animate-pulse bg-white rounded-2xl shadow-sm">
                       <CardContent className="p-6">
@@ -974,7 +974,7 @@ export default function BrowseCategories() {
                   </div>
                 </div>
               ) : (
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto px-4">
                   {listings.filter(listing => listing.tier !== 'tier3').map((listing) => (
                     <div 
                       key={listing.id} 
