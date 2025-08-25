@@ -220,7 +220,7 @@ export default function AllFeaturedListings() {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
               {/* Main Content */}
               <div className="lg:col-span-3">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6" data-testid="featured-listings-grid">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6" data-testid="featured-listings-grid">
                   {featuredListings.map((listing) => (
                     <Card 
                       key={listing.id} 
@@ -275,12 +275,6 @@ export default function AllFeaturedListings() {
                         </div>
                       </div>
 
-                      {/* Description */}
-                      {listing.description && (
-                        <p className="text-sm text-gray-600 mb-4 line-clamp-2">
-                          {listing.description}
-                        </p>
-                      )}
 
                       {/* Action Icons */}
                       <div className="flex items-center justify-center gap-8 pt-4 pb-2" data-testid={`business-actions-${listing.id}`}>
