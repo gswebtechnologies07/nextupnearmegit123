@@ -1,0 +1,15 @@
+Crawlability & Indexation: The site should have a clean robots.txt and XML sitemap. Currently, key pages (home, categories, FAQs, etc.) are indexed as shown by Google results. However, we discovered an indexation issue: an “Admin Dashboard” page is appearing in Google’s index (with snippet showing internal stats). This sensitive page should be blocked from indexing (e.g. via noindex meta tag or robots.txt) to prevent leaking internal info and diluting crawl budget. Overall, NextUpNearMe should ensure only public, valuable pages are indexed – for instance, category and city pages (more on these below) – and that any test pages or admin URLs are excluded. Using Google Search Console (GSC) Coverage reports can help spot indexing errors or pages blocked by mistake. GSC is a free tool to monitor crawl/index status and SEO performance, and the team should use it regularly to catch issues like broken links, server errors, or pages that dropped out of the index.
+
+Site Structure & URLs: The site’s architecture should be optimized for crawl efficiency. It appears NextUpNearMe uses categories (e.g. Food & Drink, Services, etc.) and possibly city filters. Ensure each category page has its own clean URL (e.g. /category/services) and that city-specific content, if available, also has unique URLs (e.g. perhaps /atlanta for Atlanta listings). If the site currently relies on a search query or dynamic loading for city content, consider implementing static city pages that are crawlable. This will allow Google to index “Atlanta opening soon” content easily. Internal linking should connect the homepage to key category pages (the “Browse Business Categories” page lists all categories) – this is good for crawl discovery. Make sure that from the homepage or menu, one can reach city pages or perform an Atlanta-specific search without needing user input (perhaps a default Atlanta page for visitors from that area). A shallow click depth (few clicks from homepage to content) and descriptive anchor text (e.g. “Atlanta” or “Services Opening Soon”) will improve crawlability and context.
+
+Technical Recommendations:
+
+Run PageSpeed tests and address any red flags (slow server response, large JS bundles, non-optimized images). Aim for green scores on mobile and desktop.
+
+Enable compression & CDN: Use Gzip/Brotli and a CDN (if not already via Cloudflare) to speed up global delivery.
+
+Mobile UX: Verify in Google’s Mobile-Friendly test and fix any usability issues (text too small, clickable elements too close, etc.).
+
+Fix Indexing Leaks: Add noindex to pages like the Admin Dashboard and any other non-public pages so they don’t appear in search results.
+
+Use Search Console: Monitor the Coverage and Page Experience reports in GSC to ensure all important pages are indexed and meet Core Web Vitals. GSC will help diagnose technical SEO issues and track improvements.
