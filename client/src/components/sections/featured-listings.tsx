@@ -134,9 +134,9 @@ export default function FeaturedListings() {
   }, [popularCities, selectedCity]);
 
   const { data: businesses = [], isLoading } = useQuery({
-    queryKey: ['/api/businesses', 'all-cities'],
+    queryKey: ['/api/businesses', 'featured-only'],
     queryFn: async () => {
-      const response = await fetch('/api/businesses?limit=50'); // Get more businesses from all cities
+      const response = await fetch('/api/businesses?isFeatured=true&limit=50'); // Get only featured businesses from all cities
       const apiBusinesses = await response.json();
       
       // Transform API data to match component interface  
