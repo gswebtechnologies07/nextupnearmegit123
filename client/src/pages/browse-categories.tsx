@@ -26,6 +26,7 @@ interface Listing {
   category: string;
   subcategory: string;
   city: string;
+  state?: string;
   neighborhood?: string;
   description: string;
   openingDate?: string;
@@ -349,6 +350,7 @@ export default function BrowseCategories() {
       category: business.category,
       subcategory: business.subcategory || business.category,
       city: business.city,
+      state: business.state,
       neighborhood: business.neighborhood || business.city,
       description: business.description || "New business opening soon",
       openingDate: business.openingDate,
@@ -749,7 +751,8 @@ export default function BrowseCategories() {
                         <h3 className="font-bold text-xl text-dark-navy mb-2 line-clamp-2">
                           {listing.name}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-3">{listing.subcategory}</p>
+                        <p className="text-sm text-gray-600 mb-1">{listing.subcategory}</p>
+                        <p className="text-sm text-gray-500 mb-3">{listing.city}{listing.state ? `, ${listing.state}` : ''}</p>
                         <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
                           <Calendar size={14} />
                           <span>
@@ -907,7 +910,8 @@ export default function BrowseCategories() {
                         <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
                           {listing.name}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-3">{listing.subcategory}</p>
+                        <p className="text-sm text-gray-600 mb-1">{listing.subcategory}</p>
+                        <p className="text-sm text-gray-500 mb-3">{listing.city}{listing.state ? `, ${listing.state}` : ''}</p>
                         <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                           <Calendar size={14} />
                           <span>
