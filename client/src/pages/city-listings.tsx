@@ -1210,31 +1210,32 @@ export default function CityListings() {
                               </p>
                             )}
                             
-                            <div className="flex gap-2">
-                              <Button
-                                size="sm"
-                                variant="outline"
+                            {/* Action Icons */}
+                            <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                              <Heart 
+                                size={16} 
+                                className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleNotifyMe(listing.id);
                                 }}
-                                className="h-7 px-2 text-xs rounded-lg"
-                                data-testid={`button-notify-${listing.id}`}
-                              >
-                                <Bell size={12} />
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="outline"
+                              />
+                              <Share2 
+                                size={16} 
+                                className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleShare(listing);
                                 }}
-                                className="h-7 px-2 text-xs rounded-lg"
-                                data-testid={`button-share-${listing.id}`}
-                              >
-                                <Share2 size={12} />
-                              </Button>
+                              />
+                              <Bell 
+                                size={16} 
+                                className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  console.log('Notify clicked for', listing.name);
+                                }}
+                              />
                             </div>
                           </div>
                         </div>
