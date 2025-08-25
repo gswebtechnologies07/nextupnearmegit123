@@ -1822,10 +1822,12 @@ export default function ListBusiness() {
                     <h3 className="text-lg font-semibold text-blue-800">Draft Ready for Review!</h3>
                   </div>
                   <p className="text-sm text-blue-700 mb-4">
-                    Your listing draft has been created. Choose your option below:
+                    Your listing draft has been created. Choose your option:
                   </p>
                   
                   <div className="space-y-3">
+                    <div className="text-sm text-blue-800 font-medium">Option A: Upgrade for premium features (above)</div>
+                    <div className="text-sm text-blue-800 font-medium">Option B: Continue with free listing</div>
                     <Button
                       onClick={handlePostFreeListing}
                       variant="outline"
