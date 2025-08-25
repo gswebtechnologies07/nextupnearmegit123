@@ -323,62 +323,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create payment intent for business tier upgrade
-  app.post("/api/create-payment-intent", async (req, res) => {
-    try {
-      const { businessId, tier } = req.body;
-      
-      if (!businessId || !tier) {
-        return res.status(400).json({ message: "Business ID and tier are required" });
-      }
-      
-      // Get business details
-      const business = await storage.getBusiness(businessId);
-      if (!business) {
-        return res.status(404).json({ message: "Business not found" });
-      }
-      
-      // Calculate amount based on tier
-      // Get dynamic pricing from database
-      const { pricingConfig } = await import('@shared/schema');
-      const configs = await db.select().from(pricingConfig).where(eq(pricingConfig.isActive, true));
-      
-      const amounts: { [key: string]: number } = {};
-      configs.forEach(config => {
-        amounts[config.tier] = config.price; // Already in cents
-      });
-      
-      // Fallback to default prices if not configured
-      if (!amounts.tier2) amounts.tier2 = 999; // $9.99 fallback
-      if (!amounts.tier3) amounts.tier3 = 2999; // $29.99 fallback
-      
-      const amount = amounts[tier as keyof typeof amounts];
-      if (!amount) {
-        return res.status(400).json({ message: "Invalid tier specified" });
-      }
-      
-      // Create payment intent
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount,
-        currency: 'usd',
-        metadata: {
-          businessId,
-          tier,
-          businessName: business.name
-        },
-        description: `NextUpNearMe ${tier === 'tier2' ? 'Enhanced' : 'Featured'} Listing Upgrade for ${business.name}`
-      });
-      
-      res.json({ 
-        clientSecret: paymentIntent.client_secret,
-        amount: amount
-      });
-    } catch (error) {
-      console.error('Payment intent creation error:', error);
-      res.status(500).json({ message: "Failed to create payment intent" });
-    }
-  });
-
   // Stripe webhook for payment completion
   app.post("/api/stripe-webhook", express.raw({ type: 'application/json' }), async (req, res) => {
     console.log('[STRIPE WEBHOOK] Received webhook request');
