@@ -104,7 +104,8 @@ export default function BusinessCard({ business, isFeatured = false, isRecent = 
             <div className="flex items-center text-gray-500 text-sm">
               <MapPin className="w-4 h-4 mr-1 flex-shrink-0" />
               <span className="truncate" data-testid={`business-address-${business.id}`}>
-                {business.city}, {business.state}
+                {business.address ? `${business.address}, ` : ''}{business.city}, {business.state}
+                {business.neighborhood && ` • ${business.neighborhood}`}
               </span>
             </div>
             

@@ -11,8 +11,8 @@ export interface SEOData {
 export const SEOTemplates = {
   homepage: (): SEOData => ({
     title: "New Restaurants, Shops & Events Opening Soon Near You | NextUpNearMe",
-    description: "Discover businesses opening soon in your city. Find new restaurants, shops, services, and events before they launch. Get exclusive early access to what's coming next.",
-    keywords: "businesses opening soon, new restaurants opening, shops opening soon, upcoming events, local discovery, restaurant comings, store openings, city events, business listings",
+    description: "Discover businesses opening soon in your city. Find new restaurants, shops, services, and events before they launch in Atlanta, Nashville, Austin, Denver, and more cities nationwide.",
+    keywords: "businesses opening soon, new restaurants opening, shops opening soon Atlanta, upcoming events Nashville, local discovery Austin, restaurant openings Denver, store openings near me, city events, business listings, coming soon near me",
     canonical: "https://www.nextupnearme.com",
     schema: {
       "@context": "https://schema.org",
@@ -30,8 +30,8 @@ export const SEOTemplates = {
 
   cityPage: (city: string): SEOData => ({
     title: `Coming Soon to ${city} – New Restaurants & Shops Opening Soon | NextUpNearMe`,
-    description: `Discover restaurants opening soon in ${city}, new shops, and businesses launching near you. Get exclusive early access to what's coming next to ${city}.`,
-    keywords: `restaurants opening soon ${city}, new businesses in ${city}, shops opening soon ${city}, ${city} coming soon, ${city} business directory`,
+    description: `Discover the hottest restaurants opening soon in ${city}, exciting new shops, and innovative businesses launching in your neighborhood. Be the first to know what's opening next in ${city} with exclusive early access updates.`,
+    keywords: `restaurants opening soon ${city}, new restaurants ${city}, shops opening soon ${city}, ${city} business openings, new businesses ${city}, ${city} restaurant launches, upcoming ${city} stores, ${city} coming soon, ${city} local business directory, what's opening in ${city}`,
     canonical: `https://www.nextupnearme.com/city/${city.toLowerCase().replace(/\s+/g, '-')}`,
     schema: {
       "@context": "https://schema.org",
@@ -45,9 +45,9 @@ export const SEOTemplates = {
   categoryPage: (city: string, category: string): SEOData => {
     const subcategoryExamples = getSubcategoryExamples(category);
     return {
-      title: `Upcoming ${category} Businesses Opening Soon in ${city} | NextUpNearMe`,
-      description: `Find ${category} businesses and events opening soon in ${city}. From ${subcategoryExamples} to more, discover what's launching near you with NextUpNearMe.`,
-      keywords: `${category.toLowerCase()} opening soon ${city}, new ${category.toLowerCase()} ${city}, ${city} ${category.toLowerCase()} events, upcoming ${category.toLowerCase()} businesses`,
+      title: `New ${category} Businesses Opening Soon in ${city} | NextUpNearMe`,
+      description: `Discover amazing ${category} businesses opening soon in ${city} and surrounding neighborhoods. From ${subcategoryExamples} to unique local favorites, find out what's launching near you first.`,
+      keywords: `${category.toLowerCase()} opening soon ${city}, new ${category.toLowerCase()} ${city}, best ${category.toLowerCase()} ${city}, ${city} ${category.toLowerCase()} openings, upcoming ${category.toLowerCase()} businesses ${city}, ${city} ${category.toLowerCase()} news, local ${category.toLowerCase()} ${city}`,
       canonical: `https://www.nextupnearme.com/city/${city.toLowerCase().replace(/\s+/g, '-')}?category=${encodeURIComponent(category)}`,
       schema: {
         "@context": "https://schema.org",
@@ -85,9 +85,9 @@ export const SEOTemplates = {
   }),
 
   justOpenedPage: (city: string): SEOData => ({
-    title: `Recently Opened in ${city} | NextUpNearMe`,
-    description: `See businesses that just opened in ${city} this month. Stay updated on the newest openings near you.`,
-    keywords: `recently opened ${city}, just opened businesses ${city}, new openings ${city}`,
+    title: `Just Opened: New Restaurants & Businesses in ${city} | NextUpNearMe`,
+    description: `Discover restaurants and businesses that just opened in ${city} this month. Explore the newest hotspots, cafes, shops, and services that recently launched in your neighborhood.`,
+    keywords: `just opened ${city}, recently opened businesses ${city}, new restaurants ${city}, new shops ${city}, latest openings ${city}, brand new ${city}, grand openings ${city}, recently launched ${city}`,
     canonical: `https://www.nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}/just-opened/`,
     schema: {
       "@context": "https://schema.org",
@@ -112,9 +112,9 @@ export const SEOTemplates = {
   }),
 
   businessProfile: (businessName: string, city: string, category: string, openingDate?: string): SEOData => ({
-    title: `${businessName} – Opening Soon in ${city} | NextUpNearMe`,
-    description: `${businessName} is opening soon in ${city}. Learn more about their opening date, location, and upcoming launch details on NextUpNearMe.`,
-    keywords: `${businessName} opening ${city}, new ${category.toLowerCase()} ${city}, ${city} coming soon business`,
+    title: `${businessName} – New ${category} Opening Soon in ${city} | NextUpNearMe`,
+    description: `${businessName} is an exciting new ${category.toLowerCase()} opening soon in ${city}. Get the inside scoop on their opening date, exact location, menu details, and exclusive launch information.`,
+    keywords: `${businessName} ${city}, ${businessName} opening, new ${category.toLowerCase()} ${city}, ${businessName} grand opening, ${city} ${businessName}, when does ${businessName} open, ${businessName} location ${city}`,
     canonical: `https://www.nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}/${category.toLowerCase().replace(/\s+/g, '-')}/${businessName.toLowerCase().replace(/\s+/g, '-')}/`,
     schema: {
       "@context": "https://schema.org",
@@ -250,17 +250,17 @@ export const SEOKeywords = {
   ]
 };
 
-// Helper function to get subcategory examples for meta descriptions
+// Helper function to get subcategory examples for meta descriptions with local appeal
 function getSubcategoryExamples(category: string): string {
   const examples: Record<string, string> = {
-    "Food & Drink": "restaurants, cafes, bars",
-    "Retail & Stores": "clothing stores, boutiques, specialty stores",
-    "Health & Wellness": "gyms, spas, yoga studios",
-    "Entertainment": "theaters, venues, gaming centers",
-    "Services": "salons, barber shops, repair services, professional services",
-    "Events": "concerts, festivals, workshops"
+    "Food & Drink": "trendy restaurants, cozy cafes, craft breweries, local eateries",
+    "Retail & Shopping": "boutique clothing stores, unique specialty shops, local retailers",
+    "Health & Wellness": "fitness studios, luxury spas, wellness centers, yoga studios",
+    "Entertainment": "live music venues, entertainment centers, local theaters",
+    "Services": "full-service salons, professional services, local specialists",
+    "Events": "community events, live concerts, local festivals, workshops"
   };
-  return examples[category] || "various businesses";
+  return examples[category] || "exciting local businesses";
 }
 
 // URL generation utilities (friendly slugs)

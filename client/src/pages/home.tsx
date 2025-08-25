@@ -3,7 +3,7 @@ import Footer from "@/components/layout/footer";
 import SEOHead from "@/components/layout/seo-head";
 import Hero from "@/components/sections/hero";
 import { PageSEO } from "@/components/seo/PageSEO";
-import { WebsiteSchema } from "@/components/seo/StructuredData";
+import { WebsiteSchema, OrganizationSchema } from "@/components/seo/StructuredData";
 import FeaturedListings from "@/components/sections/featured-listings";
 import Categories from "@/components/sections/categories";
 import JustOpened from "@/components/sections/just-opened";
@@ -72,6 +72,7 @@ export default function Home() {
         description="Discover new and upcoming businesses and events in your city"
         url="https://www.nextupnearme.com"
       />
+      <OrganizationSchema />
       <Header />
       <Hero />
       
