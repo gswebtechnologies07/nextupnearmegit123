@@ -40,6 +40,8 @@ interface City {
   approvedAt?: string;
   submissionSource: string;
   adminNotes?: string;
+  hasCustomSEO?: boolean;
+  seoGeneratedAt?: string;
   createdAt: string;
 }
 
@@ -61,6 +63,27 @@ export default function CitiesManagement() {
   });
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Generate SEO mutation
+  const generateSEOMutation = useMutation({
+    mutationFn: async (cityId: string) => {
+      return apiRequest('POST', `/api/admin/cities/${cityId}/generate-seo`);
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/all-cities'] });
+      toast({
+        title: "SEO Generated Successfully",
+        description: `Custom SEO content has been created for ${data.city.name}, ${data.city.state}`,
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "SEO Generation Failed",
+        description: error.message || "Something went wrong",
+        variant: "destructive",
+      });
+    }
+  });
 
   // Fetch all cities
   const { data: cities = [], isLoading } = useQuery<City[]>({
@@ -326,6 +349,7 @@ export default function CitiesManagement() {
                 <TableHead>Popular</TableHead>
                 <TableHead>Active</TableHead>
                 <TableHead>Launched</TableHead>
+                <TableHead>Custom SEO</TableHead>
                 <TableHead>Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -377,6 +401,30 @@ export default function CitiesManagement() {
                       disabled={!city.isApproved}
                       data-testid={`switch-launched-${city.id}`}
                     />
+                  </TableCell>
+                  <TableCell>
+                    {city.hasCustomSEO ? (
+                      <div className="flex items-center space-x-2">
+                        <Badge variant="default" className="bg-green-600">
+                          Generated
+                        </Badge>
+                        {city.seoGeneratedAt && (
+                          <span className="text-xs text-muted-foreground">
+                            {new Date(city.seoGeneratedAt).toLocaleDateString()}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => generateSEOMutation.mutate(city.id)}
+                        disabled={generateSEOMutation.isPending}
+                        data-testid={`button-generate-seo-${city.id}`}
+                      >
+                        {generateSEOMutation.isPending ? 'Generating...' : 'Generate SEO'}
+                      </Button>
+                    )}
                   </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">

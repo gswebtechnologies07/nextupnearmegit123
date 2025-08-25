@@ -18,8 +18,138 @@ import { eq, and, sql, count, ilike, or, desc } from 'drizzle-orm';
 import { statusManager } from '../status-manager';
 import { sendAdminPasswordResetEmail } from '../email';
 import { storage } from '../storage';
+import fs from 'fs/promises';
+import path from 'path';
 
 const router = Router();
+
+// Helper function to generate city-specific SEO content
+function generateCitySEO(cityName: string, state: string) {
+  const nickname = getCityNickname(cityName, state);
+  const neighborhoods = generateNeighborhoods(cityName, state);
+  const citySlug = cityName.toLowerCase().replace(/\s+/g, '-');
+  
+  return {
+    city: cityName,
+    state: state,
+    nickname: nickname,
+    title: `Coming Soon to ${cityName} – New Restaurants & Shops Opening Soon | NextUpNearMe`,
+    description: `Discover ${cityName}'s exciting local business scene with restaurants opening soon, new shops, and businesses launching near you. From ${neighborhoods[0]?.name || 'downtown'} to ${neighborhoods[1]?.name || 'uptown'}, get exclusive early access to what's coming next to ${nickname || cityName}.`,
+    keywords: `restaurants opening soon ${cityName}, new businesses in ${cityName}, shops opening soon ${cityName}, ${cityName} coming soon, ${cityName} business directory, ${nickname || cityName} new openings, ${cityName} local businesses`,
+    neighborhoods: neighborhoods,
+    introText: {
+      heading: `${cityName}'s Most Exciting New Businesses Opening Soon`,
+      mainParagraph: `${nickname || cityName} is buzzing with exciting new restaurants, innovative retail spaces, and creative services launching every week. From ${neighborhoods.map(n => `${n.name}'s ${n.description}`).slice(0, 2).join(' to ')}, discover what's coming next to ${cityName}'s most vibrant neighborhoods.`,
+      subParagraph: `Get early access to grand opening events, exclusive previews, and be the first to experience ${cityName}'s newest additions. Your next favorite ${nickname || cityName} destination is opening soon.`
+    }
+  };
+}
+
+// Helper function to get common city nicknames
+function getCityNickname(cityName: string, state: string): string {
+  const nicknames: Record<string, string> = {
+    'atlanta': 'ATL',
+    'austin': 'ATX', 
+    'chicago': 'Chi-Town',
+    'new york': 'NYC',
+    'nashville': 'Music City',
+    'portland': 'City of Roses',
+    'cincinnati': 'Queen City',
+    'denver': 'Mile High City',
+    'miami': 'Magic City',
+    'seattle': 'Emerald City',
+    'san francisco': 'City by the Bay',
+    'boston': 'Beantown',
+    'detroit': 'Motor City',
+    'las vegas': 'Sin City',
+    'philadelphia': 'City of Brotherly Love'
+  };
+  
+  return nicknames[cityName.toLowerCase()] || cityName;
+}
+
+// Helper function to generate neighborhood data
+function generateNeighborhoods(cityName: string, state: string) {
+  const neighborhoodData: Record<string, Array<{name: string, description: string}>> = {
+    'atlanta': [
+      { name: 'Midtown', description: 'upscale dining scene' },
+      { name: 'Virginia-Highland', description: 'unique shops' },
+      { name: 'Buckhead', description: 'luxury retailers' },
+      { name: 'Inman Park', description: 'artisanal cafes' }
+    ],
+    'austin': [
+      { name: 'South Austin', description: 'food trucks and local eateries' },
+      { name: 'Downtown', description: 'tech startups and modern dining' },
+      { name: 'East Austin', description: 'creative spaces and breweries' },
+      { name: 'West Lake', description: 'upscale shopping and dining' }
+    ],
+    'chicago': [
+      { name: 'Lincoln Park', description: 'trendy restaurants and boutiques' },
+      { name: 'River North', description: 'upscale venues and galleries' },
+      { name: 'Wicker Park', description: 'indie shops and craft breweries' },
+      { name: 'Gold Coast', description: 'luxury retail and fine dining' }
+    ]
+  };
+  
+  // Default neighborhoods for cities not in our database
+  const defaultNeighborhoods = [
+    { name: 'Downtown', description: 'urban dining and shopping' },
+    { name: 'Historic District', description: 'charming local businesses' },
+    { name: 'Arts Quarter', description: 'creative spaces and galleries' },
+    { name: 'Riverside', description: 'scenic cafes and boutiques' }
+  ];
+  
+  return neighborhoodData[cityName.toLowerCase()] || defaultNeighborhoods;
+}
+
+// Helper function to update the SEO config file
+async function updateCitySEOConfig(citySlug: string, seoContent: any) {
+  try {
+    const configPath = path.join(process.cwd(), 'shared', 'city-seo-config.ts');
+    
+    // Read the current file
+    const currentContent = await fs.readFile(configPath, 'utf-8');
+    
+    // Find the insertion point (before the closing brace and comment)
+    const insertionPoint = currentContent.lastIndexOf('  // Template for adding new cities:');
+    
+    if (insertionPoint === -1) {
+      throw new Error('Could not find insertion point in SEO config file');
+    }
+    
+    // Generate the new city configuration
+    const newCityConfig = `
+  '${citySlug}': {
+    city: '${seoContent.city}',
+    state: '${seoContent.state}',
+    nickname: '${seoContent.nickname}',
+    title: '${seoContent.title}',
+    description: '${seoContent.description}',
+    keywords: '${seoContent.keywords}',
+    neighborhoods: [
+${seoContent.neighborhoods.map((n: any) => `      { name: '${n.name}', description: '${n.description}' }`).join(',\n')}
+    ],
+    introText: {
+      heading: '${seoContent.introText.heading}',
+      mainParagraph: '${seoContent.introText.mainParagraph}',
+      subParagraph: '${seoContent.introText.subParagraph}'
+    }
+  },
+
+  `;
+    
+    // Insert the new configuration
+    const updatedContent = currentContent.slice(0, insertionPoint) + newCityConfig + currentContent.slice(insertionPoint);
+    
+    // Write the updated file
+    await fs.writeFile(configPath, updatedContent, 'utf-8');
+    
+    return true;
+  } catch (error) {
+    console.error('Error updating SEO config file:', error);
+    throw error;
+  }
+}
 
 // Admin Authentication & Password Management
 const ADMIN_CREDENTIALS = {
@@ -1001,6 +1131,50 @@ router.post('/seed-cities', async (req, res) => {
   } catch (error) {
     console.error('Error seeding cities:', error);
     res.status(500).json({ error: 'Failed to seed cities' });
+  }
+});
+
+// Generate SEO for city automatically
+router.post('/cities/:id/generate-seo', async (req, res) => {
+  try {
+    const { id } = req.params;
+    
+    // Get the city details
+    const [city] = await db
+      .select()
+      .from(cities)
+      .where(eq(cities.id, id));
+    
+    if (!city) {
+      return res.status(404).json({ error: 'City not found' });
+    }
+    
+    // Generate SEO content automatically
+    const seoContent = generateCitySEO(city.name, city.state);
+    
+    // Write the SEO configuration to the file system
+    await updateCitySEOConfig(city.name.toLowerCase(), seoContent);
+    
+    // Update the city record to mark SEO as generated
+    const [updatedCity] = await db
+      .update(cities)
+      .set({
+        hasCustomSEO: true,
+        seoGeneratedAt: new Date(),
+        updatedAt: new Date()
+      })
+      .where(eq(cities.id, id))
+      .returning();
+    
+    res.json({ 
+      success: true, 
+      message: 'SEO content generated successfully',
+      city: updatedCity,
+      seoContent 
+    });
+  } catch (error) {
+    console.error('Error generating SEO:', error);
+    res.status(500).json({ error: 'Failed to generate SEO content' });
   }
 });
 

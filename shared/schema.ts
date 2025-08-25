@@ -231,6 +231,8 @@ export const cities = pgTable("cities", {
   approvedAt: timestamp("approved_at"), // When it was approved
   submissionSource: text("submission_source").default("business_listing"), // "business_listing", "manual", "import"
   adminNotes: text("admin_notes"), // Admin notes about the city
+  hasCustomSEO: boolean("has_custom_seo").default(false), // Whether custom SEO has been generated
+  seoGeneratedAt: timestamp("seo_generated_at"), // When SEO was last generated
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
