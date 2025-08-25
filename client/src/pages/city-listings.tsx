@@ -1199,7 +1199,7 @@ export default function CityListings() {
                           <p className="text-sm text-gray-500 mb-3">{listing.city}{listing.state ? `, ${listing.state}` : ''}</p>
                           <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                             <MapPin size={14} />
-                            <span className="truncate">{listing.neighborhood || listing.city}, {listing.state}</span>
+                            <span className="truncate">{listing.neighborhood || listing.city}{listing.state ? `, ${listing.state}` : ''}</span>
                           </div>
                           <div className="flex items-center justify-between">
                             <Share2 
