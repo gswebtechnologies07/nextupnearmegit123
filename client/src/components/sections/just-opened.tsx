@@ -209,7 +209,7 @@ export default function JustOpened() {
                     <div className="flex items-center gap-2 text-sm text-gray-500 mb-3">
                       <MapPin size={14} />
                       <span className="truncate">
-                        {business.city}, {business.state}
+                        {business.city}{business.state ? `, ${business.state}` : ''}
                       </span>
                     </div>
                     

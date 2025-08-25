@@ -459,7 +459,7 @@ export default function JustOpenedPage() {
                           <div className="space-y-2 mb-4">
                             <div className="flex items-center gap-2 text-sm text-gray-600">
                               <MapPin size={14} className="text-gray-400" />
-                              <span className="font-medium">{listing.city}, {listing.state}</span>
+                              <span className="font-medium">{listing.city}{listing.state ? `, ${listing.state}` : ''}</span>
                             </div>
                             
                             <div className="flex items-center gap-2 text-sm text-gray-600">
