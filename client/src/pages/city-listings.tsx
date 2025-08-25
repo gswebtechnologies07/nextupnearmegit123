@@ -1026,7 +1026,8 @@ export default function CityListings() {
                         <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
                           {listing.name}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-3">{listing.subcategory}</p>
+                        <p className="text-sm text-gray-600 mb-1">{listing.subcategory}</p>
+                        <p className="text-sm text-gray-500 mb-3">{listing.city}, {listing.state}</p>
                         <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                           <Calendar size={14} />
                           <span>
@@ -1109,7 +1110,8 @@ export default function CityListings() {
                           <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
                             {listing.name}
                           </h3>
-                          <p className="text-sm text-gray-600 mb-3">{listing.subcategory}</p>
+                          <p className="text-sm text-gray-600 mb-1">{listing.subcategory}</p>
+                          <p className="text-sm text-gray-500 mb-3">{listing.city}, {listing.state}</p>
                           <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                             <Calendar size={14} />
                             <span>
@@ -1192,7 +1194,8 @@ export default function CityListings() {
                           <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
                             {listing.name}
                           </h3>
-                          <p className="text-sm text-gray-600 mb-3">{listing.subcategory || listing.category}</p>
+                          <p className="text-sm text-gray-600 mb-1">{listing.subcategory || listing.category}</p>
+                          <p className="text-sm text-gray-500 mb-3">{listing.city}, {listing.state}</p>
                           <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                             <MapPin size={14} />
                             <span className="truncate">{listing.neighborhood || listing.city}, {listing.state}</span>
@@ -1340,7 +1343,8 @@ export default function CityListings() {
                         <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
                           {listing.name}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-3">{listing.subcategory || listing.category}</p>
+                        <p className="text-sm text-gray-600 mb-1">{listing.subcategory || listing.category}</p>
+                        <p className="text-sm text-gray-500 mb-3">{listing.city}, {listing.state}</p>
                         <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                           <Calendar size={14} />
                           <span>
