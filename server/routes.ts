@@ -204,8 +204,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Homepage categories endpoint - returns category data with live counts for homepage display
   app.get('/api/categories', async (req, res) => {
     try {
-      // Import the static configuration
-      const { HOME_PAGE_CATEGORIES } = await import('@shared/home-config');
+      // Import the static configuration - use ALL_CATEGORIES instead of just HOME_PAGE_CATEGORIES
+      const { ALL_CATEGORIES } = await import('@shared/home-config');
       
       // Get business counts per category
       const { Pool } = await import('@neondatabase/serverless');
@@ -234,8 +234,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return acc;
       }, {});
       
-      // Transform homepage categories with live counts
-      const categoriesWithLiveCounts = HOME_PAGE_CATEGORIES.map((category: any, index: number) => ({
+      // Transform all categories with live counts
+      const categoriesWithLiveCounts = ALL_CATEGORIES.map((category: any, index: number) => ({
         id: category.id,
         name: category.name,
         icon: category.icon,
