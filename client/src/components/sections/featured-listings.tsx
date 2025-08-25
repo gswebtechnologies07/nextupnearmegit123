@@ -159,12 +159,12 @@ export default function FeaturedListings() {
     }
   });
 
-  // Auto-rotation effect - rotate every 5 seconds
+  // Auto-rotation effect - rotate every 60 seconds
   useEffect(() => {
     if (businesses.length > 3) {
       const interval = setInterval(() => {
         setRotationIndex(prev => (prev + 3) % businesses.length);
-      }, 5000);
+      }, 60000);
       
       return () => clearInterval(interval);
     }

@@ -431,7 +431,7 @@ export default function BrowseCategories() {
     return converted;
   }, [businessesData, selectedCategory, selectedSubcategory, listingType, sortBy]);
 
-  // Rotation effect for featured listings every 5 seconds
+  // Rotation effect for featured listings every 60 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentListingIndex(prev => {
@@ -439,7 +439,7 @@ export default function BrowseCategories() {
         if (maxListings <= 3) return 0;
         return (prev + 3) % Math.max(maxListings - 2, 1);
       });
-    }, 5000);
+    }, 60000);
 
     return () => clearInterval(interval);
   }, [listings.length]);
@@ -731,7 +731,7 @@ export default function BrowseCategories() {
               <div className="block md:hidden">
                 <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4">
                   <div className="overflow-x-auto scrollbar-hide pb-2" style={{ WebkitOverflowScrolling: 'touch' }}>
-                    <div className="flex gap-4" style={{ width: 'fit-content' }}>
+                    <div className="flex gap-4">
                       {listings.slice(currentListingIndex, currentListingIndex + 3).map((listing) => (
                       <div
                         key={listing.id} 

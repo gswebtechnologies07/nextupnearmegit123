@@ -141,6 +141,23 @@
   html, body {
     height: auto !important;
     overflow-x: hidden;
+    max-width: 100vw;
+  }
+  
+  /* Prevent any element from causing horizontal scroll */
+  * {
+    box-sizing: border-box;
+  }
+  
+  /* Constrain all containers to viewport width */
+  .container, 
+  .max-w-7xl,
+  .max-w-6xl, 
+  .max-w-5xl,
+  .max-w-4xl {
+    max-width: calc(100vw - 2rem) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
   }
   
   /* Hide scrollbars for horizontal scroll containers */
@@ -171,17 +188,20 @@
       overflow-y: hidden !important;
       -webkit-overflow-scrolling: touch !important;
       display: block !important;
+      width: 100% !important;
+      max-width: 100vw !important;
     }
     
     .horizontal-scroll-content {
       display: flex !important;
       flex-wrap: nowrap !important;
-      min-width: max-content !important;
+      width: auto !important;
     }
     
     .horizontal-scroll-item {
       flex-shrink: 0 !important;
       width: 280px !important;
+      max-width: 280px !important;
     }
   }
 }
