@@ -119,6 +119,7 @@ interface ListingData {
   formData: BusinessFormData | EventFormData;
   tier: "free" | "tier2" | "tier3";
   cityLaunched: boolean;
+  businessId?: string; // Store business ID for upgrades
 }
 
 export default function ListBusiness() {
@@ -199,9 +200,15 @@ export default function ListBusiness() {
   });
 
   const submitMutation = useMutation({
-    mutationFn: (data: any) =>
-      apiRequest('POST', '/api/businesses', data),
-    onSuccess: () => {
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/businesses', data);
+      const result = await response.json();
+      return result;
+    },
+    onSuccess: (business) => {
+      // Store business ID for potential upgrades
+      setListingData(prev => ({ ...prev, businessId: business.id }));
+      
       setCurrentStep("thank-you");
       toast({
         title: "Listing submitted successfully!",
@@ -439,66 +446,114 @@ export default function ListBusiness() {
     setCurrentStep("tier2-payment");
   };
 
-  const handleTier2Payment = () => {
-    const formData = listingData.formData!;
-    
-    // Transform the form data to match business schema for Tier 2 (exclude fields omitted from insertBusinessSchema)
-    const businessData = {
-      name: 'businessName' in formData ? formData.businessName : '',
-      description: formData.description || '',
-      category: listingData.businessType || '',
-      address: formData.address || '',
-      city: listingData.city!,
-      state: 'state' in formData ? formData.state : '',
-      zipCode: listingData.zipCode!,
-      phone: 'contactPhone' in formData ? formData.contactPhone : '',
-      email: 'contactEmail' in formData ? formData.contactEmail : '',
-      website: 'website' in formData ? formData.website : '',
-      socialMedia: {
-        facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
-        instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
-        twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
-        linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
-      },
-      tier: "tier2" as const, // Tier 2
-      openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
-      ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
-      ownerName: 'businessName' in formData ? formData.businessName : '',
-    };
-    
-    setListingData({ ...listingData, tier: "tier2" });
-    submitMutation.mutate(businessData);
+  const handleTier2Payment = async () => {
+    // Check if we have a business ID from a previous free submission
+    if (listingData.businessId) {
+      // This is an upgrade - use payment intent flow
+      try {
+        const response = await apiRequest("POST", "/api/create-payment-intent", {
+          businessId: listingData.businessId,
+          tier: "tier2",
+          amount: 999 // $9.99 in cents
+        });
+        
+        const data = await response.json();
+        // Redirect to Stripe checkout or handle payment
+        console.log("Payment intent created for tier2 upgrade:", data);
+        
+      } catch (error) {
+        console.error("Failed to create payment intent:", error);
+        toast({
+          title: "Payment Error",
+          description: "Failed to process upgrade payment. Please try again.",
+          variant: "destructive",
+        });
+      }
+    } else {
+      // This is a new business with tier2 - create business first
+      const formData = listingData.formData!;
+      
+      const businessData = {
+        name: 'businessName' in formData ? formData.businessName : '',
+        description: formData.description || '',
+        category: listingData.businessType || '',
+        address: formData.address || '',
+        city: listingData.city!,
+        state: 'state' in formData ? formData.state : '',
+        zipCode: listingData.zipCode!,
+        phone: 'contactPhone' in formData ? formData.contactPhone : '',
+        email: 'contactEmail' in formData ? formData.contactEmail : '',
+        website: 'website' in formData ? formData.website : '',
+        socialMedia: {
+          facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
+          instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
+          twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
+          linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
+        },
+        tier: "tier2" as const,
+        openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
+        ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
+        ownerName: 'businessName' in formData ? formData.businessName : '',
+      };
+      
+      setListingData({ ...listingData, tier: "tier2" });
+      submitMutation.mutate(businessData);
+    }
   };
 
-  const handleUpgradeToTier3 = () => {
-    const formData = listingData.formData!;
-    
-    // Transform the form data to match business schema for Tier 3 (Featured) (exclude fields omitted from insertBusinessSchema)
-    const businessData = {
-      name: 'businessName' in formData ? formData.businessName : '',
-      description: formData.description || '',
-      category: listingData.businessType || '',
-      address: formData.address || '',
-      city: listingData.city!,
-      state: 'state' in formData ? formData.state : '',
-      zipCode: listingData.zipCode!,
-      phone: 'contactPhone' in formData ? formData.contactPhone : '',
-      email: 'contactEmail' in formData ? formData.contactEmail : '',
-      website: 'website' in formData ? formData.website : '',
-      socialMedia: {
-        facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
-        instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
-        twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
-        linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
-      },
-      tier: "tier3" as const, // Tier 3 Featured
-      isFeatured: true, // This makes it featured
-      openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
-      ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
-      ownerName: 'businessName' in formData ? formData.businessName : '',
-    };
-    
-    submitMutation.mutate(businessData);
+  const handleUpgradeToTier3 = async () => {
+    // Check if we have a business ID from a previous submission
+    if (listingData.businessId) {
+      // This is an upgrade - use payment intent flow
+      try {
+        const response = await apiRequest("POST", "/api/create-payment-intent", {
+          businessId: listingData.businessId,
+          tier: "tier3",
+          amount: 2999 // $29.99 in cents
+        });
+        
+        const data = await response.json();
+        // Redirect to Stripe checkout or handle payment
+        console.log("Payment intent created for tier3 upgrade:", data);
+        
+      } catch (error) {
+        console.error("Failed to create payment intent:", error);
+        toast({
+          title: "Payment Error",
+          description: "Failed to process upgrade payment. Please try again.",
+          variant: "destructive",
+        });
+      }
+    } else {
+      // This is a new business with tier3 - create business first
+      const formData = listingData.formData!;
+      
+      const businessData = {
+        name: 'businessName' in formData ? formData.businessName : '',
+        description: formData.description || '',
+        category: listingData.businessType || '',
+        address: formData.address || '',
+        city: listingData.city!,
+        state: 'state' in formData ? formData.state : '',
+        zipCode: listingData.zipCode!,
+        phone: 'contactPhone' in formData ? formData.contactPhone : '',
+        email: 'contactEmail' in formData ? formData.contactEmail : '',
+        website: 'website' in formData ? formData.website : '',
+        socialMedia: {
+          facebook: 'socialMediaFacebook' in formData ? formData.socialMediaFacebook : '',
+          instagram: 'socialMediaInstagram' in formData ? formData.socialMediaInstagram : '',
+          twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
+          linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
+        },
+        tier: "tier3" as const,
+        isFeatured: true,
+        openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
+        ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
+        ownerName: 'businessName' in formData ? formData.businessName : '',
+      };
+      
+      submitMutation.mutate(businessData);
+    }
   };
 
   const watchedListingType = chooserForm.watch("listingType");
