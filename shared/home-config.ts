@@ -50,6 +50,11 @@ export interface HomePageCopy {
 // You can have 3-6 cities here. Just add/remove cities as needed.
 export const POPULAR_CITIES: City[] = [
   { value: "atlanta-ga", label: "Atlanta, GA" },
+  { value: "nashville-tn", label: "Nashville, TN" },
+  { value: "portland-or", label: "Portland, OR" },
+  { value: "austin-tx", label: "Austin, TX" },
+  { value: "cincinnati-oh", label: "Cincinnati, OH" },
+  { value: "denver-co", label: "Denver, CO" },
 ];
 
 // HOME PAGE CATEGORIES CONFIGURATION  
