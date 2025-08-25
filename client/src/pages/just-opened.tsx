@@ -275,17 +275,17 @@ export default function JustOpenedPage() {
                       <h2 className="text-2xl font-bold text-dark-navy">
                         Featured Listings
                       </h2>
-                      <p className="text-gray-600 text-sm">Featured businesses and events across all cities</p>
+                      <p className="text-gray-600 text-sm">Scroll through featured businesses and events across all cities</p>
                     </div>
                   </div>
 
-                  {/* Vertical Grid Container */}
-                  <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                      {listings.filter(listing => listing.tier === 'tier3').slice(0, 6).map((listing) => (
+                  {/* Horizontal Scrolling Featured Listings */}
+                  <div className="overflow-x-auto scrollbar-hide pb-4" style={{ overflowX: 'auto', width: '100%' }}>
+                    <div className="flex gap-6" style={{ width: 'max-content', minWidth: '100%' }}>
+                      {listings.filter(listing => listing.tier === 'tier3').map((listing) => (
                         <Card 
                           key={listing.id} 
-                          className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
+                          className="flex-shrink-0 w-80 group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
                           onClick={() => setLocation(`/business/${listing.id}`)}
                         >
                             <CardContent className="p-4 md:p-5">
@@ -371,8 +371,8 @@ export default function JustOpenedPage() {
                             </CardContent>
                           </Card>
                         ))}
-                      </div>
                     </div>
+                  </div>
                 </section>
               )}
 
