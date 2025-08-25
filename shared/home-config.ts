@@ -72,12 +72,16 @@ export const HOME_PAGE_CATEGORIES: Category[] = [
 export const ALL_CATEGORIES: Category[] = [
   { id: 'food-drink', name: 'Food & Drink', icon: '🍕', count: 245, color: 'bg-red-50 hover:bg-red-100' },
   { id: 'retail', name: 'Retail & Shopping', icon: '🛍️', count: 189, color: 'bg-purple-50 hover:bg-purple-100' },
-  { id: 'services', name: 'Services', icon: '✂️', count: 134, color: 'bg-blue-50 hover:bg-blue-100' },
   { id: 'fitness', name: 'Fitness & Wellness', icon: '💪', count: 98, color: 'bg-green-50 hover:bg-green-100' },
   { id: 'entertainment', name: 'Entertainment', icon: '🎬', count: 76, color: 'bg-yellow-50 hover:bg-yellow-100' },
+  { id: 'services', name: 'Services', icon: '✂️', count: 134, color: 'bg-blue-50 hover:bg-blue-100' },
+  { id: 'health', name: 'Health & Beauty', icon: '💄', count: 67, color: 'bg-pink-50 hover:bg-pink-100' },
+  { id: 'technology', name: 'Technology', icon: '💻', count: 43, color: 'bg-blue-50 hover:bg-blue-100' },
   { id: 'automotive', name: 'Automotive', icon: '🚗', count: 45, color: 'bg-gray-50 hover:bg-gray-100' },
-  { id: 'health', name: 'Healthcare', icon: '🏥', count: 67, color: 'bg-teal-50 hover:bg-teal-100' },
   { id: 'professional', name: 'Professional Services', icon: '💼', count: 112, color: 'bg-indigo-50 hover:bg-indigo-100' },
+  { id: 'education', name: 'Education', icon: '🎓', count: 38, color: 'bg-emerald-50 hover:bg-emerald-100' },
+  { id: 'arts', name: 'Arts & Culture', icon: '🎨', count: 29, color: 'bg-violet-50 hover:bg-violet-100' },
+  { id: 'travel', name: 'Travel & Hospitality', icon: '🏨', count: 52, color: 'bg-cyan-50 hover:bg-cyan-100' },
 ];
 
 // SOCIAL MEDIA CONFIGURATION
