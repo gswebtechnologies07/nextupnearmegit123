@@ -75,7 +75,8 @@ import {
   sendCustomerEventReminderEmail,
   sendCustomerEventFollowUpEmail,
   sendCustomerCityLaunchAlertEmail,
-  sendCustomerGiftCardCampaignEmail
+  sendCustomerGiftCardCampaignEmail,
+  sendNewCityNotificationEmail
 } from "./email";
 import { Pool } from "@neondatabase/serverless";
 // Temporarily disabled for development
@@ -2035,6 +2036,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
                                req.body._flaggedForSpam || 
                                req.body._forceManualReview;
       
+      // Check if city exists, create it if it doesn't (automatic city creation)
+      let cityCreated = false;
+      try {
+        const existingCities = await storage.getCities();
+        const cityExists = existingCities.some(city => 
+          city.name.toLowerCase() === validatedData.city.toLowerCase() && 
+          city.state?.toLowerCase() === validatedData.state?.toLowerCase()
+        );
+        
+        if (!cityExists) {
+          // Automatically create the new city
+          await storage.createCity({
+            name: validatedData.city,
+            state: validatedData.state || '',
+            isActive: false, // Start inactive, needs admin approval
+            isLaunched: false,
+            isApproved: false, // Requires admin approval
+            submissionSource: 'business_listing',
+            addedBy: 'auto',
+            adminNotes: `Auto-created from business listing: ${validatedData.name}`
+          });
+          cityCreated = true;
+          console.log(`🏙️ New city auto-created: ${validatedData.city}, ${validatedData.state}`);
+        }
+      } catch (cityError) {
+        console.error('Error checking/creating city:', cityError);
+        // Don't fail business creation if city creation fails
+      }
+
       // Add all anti-spam flags to business data
       const businessData = {
         ...validatedData,
@@ -2044,6 +2074,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
       
       const business = await storage.createBusiness(businessData);
+      
+      // Send new city notification email if a city was created
+      if (cityCreated) {
+        try {
+          await sendNewCityNotificationEmail(
+            validatedData.city,
+            validatedData.state || '',
+            business.name,
+            business.category,
+            business.ownerEmail || business.email || 'No email provided'
+          );
+          console.log(`📧 New city notification sent to nextupnearme@gmail.com for ${validatedData.city}, ${validatedData.state}`);
+        } catch (emailError) {
+          console.error('Failed to send new city notification email:', emailError);
+          // Don't fail business creation if email fails
+        }
+      }
       
       // Send appropriate confirmation email based on tier and type
       try {

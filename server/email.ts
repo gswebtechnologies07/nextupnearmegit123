@@ -4940,3 +4940,6 @@ export async function sendCustomerOpeningDateChangedEmail(
     html,
   });
 }
+
+// New city detection notification for admin
+export { sendNewCityNotificationEmail } from './email/new-city-notification';
