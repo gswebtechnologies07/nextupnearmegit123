@@ -1152,6 +1152,77 @@ export default function CityListings() {
               </section>
             )}
 
+            {/* Featured Listings in Just Opened Section */}
+            {(statusFilter === "recently-opened" || sortBy === "just-opened") && listings.filter(l => l.tier === 'tier3').length > 0 && (
+              <section className="mb-10">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl flex items-center justify-center">
+                    <Star className="text-white" size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-2xl font-bold text-dark-navy">
+                      Featured Just Opened{cityName === 'all' ? '' : ` in ${displayCityName}`}
+                    </h2>
+                    <p className="text-gray-600 text-sm">Scroll through featured businesses that just opened</p>
+                  </div>
+                </div>
+                
+                {/* Horizontal Scrolling Featured Just Opened Listings */}
+                <div className="overflow-x-auto scrollbar-hide pb-4" style={{ overflowX: 'auto', width: '100%' }}>
+                  <div className="flex gap-6" style={{ width: 'max-content', minWidth: '100%' }}>
+                    {listings.filter((listing: Listing) => listing.tier === 'tier3').map((listing: Listing) => (
+                      <div 
+                        key={listing.id} 
+                        className="flex-shrink-0 w-80 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
+                        onClick={() => setLocation(`/business/${listing.id}`)}
+                      >
+                        {/* Gallery Icon Section */}
+                        <div className="relative bg-gray-50 h-40 flex items-center justify-center">
+                          <div className="text-center">
+                            <div className="text-5xl mb-2">{listing.type === 'event' ? '🎫' : '🏢'}</div>
+                            <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
+                          </div>
+                          <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
+                            Featured
+                          </Badge>
+                        </div>
+                        
+                        {/* Content */}
+                        <div className="p-4">
+                          <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
+                            {listing.name}
+                          </h3>
+                          <p className="text-sm text-gray-600 mb-3">{listing.subcategory || listing.category}</p>
+                          <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+                            <MapPin size={14} />
+                            <span className="truncate">{listing.neighborhood || listing.city}, {listing.state}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <Share2 
+                              size={16} 
+                              className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleShare(listing);
+                              }}
+                            />
+                            <Bell 
+                              size={16} 
+                              className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleNotifyMe(listing.id);
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
+
             {/* Main Listings Grid */}
             <section>
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-8">
