@@ -16,6 +16,8 @@ function PopularCitiesList({ onCitySelect }: { onCitySelect: (city: { name: stri
     queryKey: ['/api/popular-cities'],
     staleTime: 0, // Always fetch fresh data
     gcTime: 0, // Don't cache
+    refetchOnMount: true,
+    refetchOnWindowFocus: true
   });
 
   if (isLoading) {
