@@ -419,7 +419,7 @@ export default function ListBusiness() {
     const businessData = {
       name: 'businessName' in formData ? formData.businessName : '',
       description: formData.description || '',
-      category: listingData.businessType || '',
+      category: 'businessCategory' in formData ? formData.businessCategory : '',
       address: formData.address || '',
       city: listingData.city!,
       state: 'state' in formData ? formData.state : '',
@@ -493,7 +493,7 @@ export default function ListBusiness() {
       const businessData = {
         name: 'businessName' in formData ? formData.businessName : '',
         description: formData.description || '',
-        category: listingData.businessType || '',
+        category: 'businessCategory' in formData ? formData.businessCategory : '',
         address: formData.address || '',
         city: listingData.city!,
         state: 'state' in formData ? formData.state : '',
@@ -565,7 +565,7 @@ export default function ListBusiness() {
       const businessData = {
         name: 'businessName' in formData ? formData.businessName : '',
         description: formData.description || '',
-        category: listingData.businessType || '',
+        category: 'businessCategory' in formData ? formData.businessCategory : '',
         address: formData.address || '',
         city: listingData.city!,
         state: 'state' in formData ? formData.state : '',
