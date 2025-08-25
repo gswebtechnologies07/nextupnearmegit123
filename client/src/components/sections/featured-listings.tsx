@@ -185,7 +185,7 @@ export default function FeaturedListings() {
   }, [businesses, rotationIndex]);
 
   const handleViewAll = () => {
-    setLocation('/city/all?status=featured');
+    setLocation('/featured-listings');
   };
 
   if (isLoading) {

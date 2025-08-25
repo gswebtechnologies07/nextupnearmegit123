@@ -44,6 +44,7 @@ import UpgradePayment from "@/pages/upgrade-payment";
 import UpgradeSuccess from "@/pages/upgrade-success";
 import AnalyticsTest from "@/pages/analytics-test";
 import JustOpenedPage from "@/pages/just-opened";
+import AllFeaturedListings from "@/pages/all-featured-listings";
 
 function Router() {
   const [location] = useLocation();
@@ -96,6 +97,7 @@ function Router() {
       <Route path="/upgrade-success" component={UpgradeSuccess} />
       <Route path="/analytics-test" component={AnalyticsTest} />
       <Route path="/just-opened" component={JustOpenedPage} />
+      <Route path="/featured-listings" component={AllFeaturedListings} />
       <Route component={NotFound} />
     </Switch>
   );
