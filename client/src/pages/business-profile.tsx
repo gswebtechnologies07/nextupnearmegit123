@@ -34,6 +34,7 @@ import { type Business } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
+import { LocalBusinessSchema } from "@/components/seo/StructuredData";
 import ShareModal from "@/components/ui/share-modal";
 import NotificationModal from "@/components/ui/notification-modal";
 import GoogleMap, { MapFallback } from "@/components/GoogleMap";
@@ -279,6 +280,8 @@ export default function BusinessProfile() {
   return (
     <>
       <SEOHead seoData={seoData} />
+      {/* Add LocalBusiness structured data for enhanced SEO */}
+      {business && <LocalBusinessSchema business={business} />}
       <ScrollToTop />
 
       <div className="min-h-screen bg-gray-50">

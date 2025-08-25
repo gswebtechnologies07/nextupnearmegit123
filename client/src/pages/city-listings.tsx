@@ -554,6 +554,22 @@ export default function CityListings() {
     } else if (selectedCategory !== "All Categories") {
       return SEOTemplates.categoryPage(displayCityName, selectedCategory);
     } else {
+      // Special Atlanta content optimization
+      if (displayCityName.toLowerCase().includes('atlanta')) {
+        return {
+          title: `Coming Soon to Atlanta – New Restaurants & Shops Opening Soon | NextUpNearMe`,
+          description: `Discover Atlanta's booming local business scene with restaurants opening soon, new shops, and businesses launching near you. From trendy Midtown eateries to Buckhead boutiques, get exclusive early access to what's coming next to the ATL.`,
+          keywords: `restaurants opening soon Atlanta, new businesses in Atlanta, shops opening soon Atlanta, Atlanta coming soon, Atlanta business directory, ATL new openings, Atlanta local businesses`,
+          canonical: `https://www.nextupnearme.com/city/atlanta`,
+          schema: {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": `Coming Soon in Atlanta`,
+            "description": `Businesses and events opening soon in Atlanta`,
+            "url": `https://www.nextupnearme.com/city/atlanta`
+          }
+        };
+      }
       return SEOTemplates.cityPage(displayCityName);
     }
   };
@@ -942,6 +958,22 @@ export default function CityListings() {
       {/* Main content with proper top spacing for fixed search section */}
       {!showComingSoon && (
         <div className="pt-28 md:pt-52 min-h-screen">
+          {/* Atlanta-specific intro text section */}
+          {cityName === 'atlanta' && (
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+              <div className="text-center mb-12">
+                <div className="bg-gradient-to-r from-teal-50 to-blue-50 rounded-lg p-8 mb-8">
+                  <h2 className="text-3xl font-bold text-gray-900 mb-4">Atlanta's Hottest New Businesses Opening Soon</h2>
+                  <p className="text-lg text-gray-700 max-w-4xl mx-auto leading-relaxed">
+                    The ATL is booming with exciting new restaurants, trendy boutiques, and innovative services launching every week. From Midtown's upscale dining scene to Virginia-Highland's unique shops, from Buckhead's luxury retailers to Inman Park's artisanal cafes – discover what's coming next to Atlanta's most vibrant neighborhoods.
+                  </p>
+                  <p className="text-md text-gray-600 mt-4 max-w-3xl mx-auto">
+                    Get early access to grand opening events, exclusive previews, and be the first to experience Atlanta's newest additions. Your next favorite spot is opening soon.
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
           <div className="grid lg:grid-cols-1 gap-8">
           {/* Main Content */}

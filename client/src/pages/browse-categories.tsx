@@ -47,12 +47,12 @@ interface Category {
 // Static category details for descriptions and subcategories
 const CATEGORY_DETAILS: Record<string, { description: string; subcategories: string[]; gradientColor: string; }> = {
   'food-drink': {
-    description: 'Restaurants, cafes, bars, and food trucks',
+    description: 'New restaurants opening soon, cafes, bars, and food trucks coming to your city',
     subcategories: ['Coffee Store', 'Restaurant', 'Bar & Lounge', 'Food Truck', 'Bakery', 'Fast Casual', 'Fine Dining'],
     gradientColor: 'bg-gradient-to-br from-orange-50 to-red-50'
   },
   'retail': {
-    description: 'Stores, boutiques, and shopping centers',
+    description: 'New stores opening soon - boutiques, shops, and shopping centers coming to your area',
     subcategories: ['Clothing Store', 'Electronics', 'Home & Garden', 'Bookstore', 'Jewelry', 'Specialty Store', 'Department Store'],
     gradientColor: 'bg-gradient-to-br from-pink-50 to-purple-50'
   },
@@ -67,7 +67,7 @@ const CATEGORY_DETAILS: Record<string, { description: string; subcategories: str
     gradientColor: 'bg-gradient-to-br from-blue-50 to-indigo-50'
   },
   'services': {
-    description: 'Salons, repair shops, and professional services',
+    description: 'Service businesses opening soon - salons, repair shops, barber shops, and professional services coming to your area',
     subcategories: ['Hair Salon', 'Barber Shop', 'Nail Salon', 'Repair Shop', 'Cleaning Service', 'Pet Grooming', 'Laundry Service'],
     gradientColor: 'bg-gradient-to-br from-yellow-50 to-orange-50'
   },

@@ -29,9 +29,9 @@ export const SEOTemplates = {
   }),
 
   cityPage: (city: string): SEOData => ({
-    title: `Coming Soon Businesses & Events in ${city} | NextUpNearMe`,
-    description: `Explore businesses opening soon in ${city}. Discover restaurants, stores, and events happening near you. Find what's next with NextUpNearMe.`,
-    keywords: `new businesses in ${city}, events in ${city}, ${city} coming soon, ${city} business directory`,
+    title: `Coming Soon to ${city} – New Restaurants & Shops Opening Soon | NextUpNearMe`,
+    description: `Discover restaurants opening soon in ${city}, new shops, and businesses launching near you. Get exclusive early access to what's coming next to ${city}.`,
+    keywords: `restaurants opening soon ${city}, new businesses in ${city}, shops opening soon ${city}, ${city} coming soon, ${city} business directory`,
     canonical: `https://www.nextupnearme.com/city/${city.toLowerCase().replace(/\s+/g, '-')}`,
     schema: {
       "@context": "https://schema.org",
@@ -282,7 +282,7 @@ export const generateURL = {
 
 // H1 heading templates for consistency
 export const H1Templates = {
-  homepage: "Discover What's Opening Soon Near You",
+  homepage: "Discover What's Opening Next Near You",
   cityPage: (city: string) => `Businesses Opening Soon in ${city}`,
   categoryPage: (category: string, city: string) => `${category} Businesses Opening Soon in ${city}`,
   businessProfile: (businessName: string, openingDate?: string) => 
