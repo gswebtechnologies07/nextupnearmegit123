@@ -19,6 +19,24 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Enhanced keyboard focus styles for better accessibility */
+button:focus-visible,
+div[role="button"]:focus-visible {
+  outline: 3px solid hsl(171 100% 37.5%); /* Primary teal color */
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white, 0 0 0 4px hsl(171 100% 37.5%);
+}
+
+/* High contrast focus for better visibility */
+@media (prefers-contrast: high) {
+  button:focus-visible,
+  div[role="button"]:focus-visible {
+    outline: 4px solid #000;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px white, 0 0 0 6px #000;
+  }
+}
+
 /* Prevent horizontal overflow */
 html, body {
   overflow-x: hidden !important;

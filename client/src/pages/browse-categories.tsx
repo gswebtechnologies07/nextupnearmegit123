@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import Header from "@/components/layout/header";
@@ -159,6 +159,87 @@ export default function BrowseCategories() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [currentListingIndex, setCurrentListingIndex] = useState(0);
   const { toast } = useToast();
+
+  // Focus management for keyboard navigation
+  const categoriesRef = useRef<HTMLDivElement>(null);
+  const featuredListingsRef = useRef<HTMLDivElement>(null);
+  const [focusedCategoryIndex, setFocusedCategoryIndex] = useState(-1);
+  const [focusedFeaturedIndex, setFocusedFeaturedIndex] = useState(-1);
+
+  // Keyboard navigation for categories
+  const handleCategoryKeyDown = (e: React.KeyboardEvent, index: number) => {
+    const categories = apiCategories; // Use apiCategories directly
+    switch (e.key) {
+      case 'ArrowLeft':
+        e.preventDefault();
+        const prevIndex = index > 0 ? index - 1 : categories.length - 1;
+        setFocusedCategoryIndex(prevIndex);
+        const prevButton = categoriesRef.current?.children[prevIndex] as HTMLButtonElement;
+        prevButton?.focus();
+        prevButton?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        break;
+      case 'ArrowRight':
+        e.preventDefault();
+        const nextIndex = index < categories.length - 1 ? index + 1 : 0;
+        setFocusedCategoryIndex(nextIndex);
+        const nextButton = categoriesRef.current?.children[nextIndex] as HTMLButtonElement;
+        nextButton?.focus();
+        nextButton?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        break;
+      case 'Home':
+        e.preventDefault();
+        setFocusedCategoryIndex(0);
+        const firstButton = categoriesRef.current?.children[0] as HTMLButtonElement;
+        firstButton?.focus();
+        firstButton?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        break;
+      case 'End':
+        e.preventDefault();
+        const lastIndex = categories.length - 1;
+        setFocusedCategoryIndex(lastIndex);
+        const lastButton = categoriesRef.current?.children[lastIndex] as HTMLButtonElement;
+        lastButton?.focus();
+        lastButton?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        break;
+    }
+  };
+
+  // Keyboard navigation for featured listings
+  const handleFeaturedKeyDown = (e: React.KeyboardEvent, index: number, featuredListings: any[]) => {
+    switch (e.key) {
+      case 'ArrowLeft':
+        e.preventDefault();
+        const prevIndex = index > 0 ? index - 1 : featuredListings.length - 1;
+        setFocusedFeaturedIndex(prevIndex);
+        const prevCard = featuredListingsRef.current?.children[prevIndex] as HTMLDivElement;
+        prevCard?.focus();
+        prevCard?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        break;
+      case 'ArrowRight':
+        e.preventDefault();
+        const nextIndex = index < featuredListings.length - 1 ? index + 1 : 0;
+        setFocusedFeaturedIndex(nextIndex);
+        const nextCard = featuredListingsRef.current?.children[nextIndex] as HTMLDivElement;
+        nextCard?.focus();
+        nextCard?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        break;
+      case 'Home':
+        e.preventDefault();
+        setFocusedFeaturedIndex(0);
+        const firstCard = featuredListingsRef.current?.children[0] as HTMLDivElement;
+        firstCard?.focus();
+        firstCard?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        break;
+      case 'End':
+        e.preventDefault();
+        const lastIndex = featuredListings.length - 1;
+        setFocusedFeaturedIndex(lastIndex);
+        const lastCard = featuredListingsRef.current?.children[lastIndex] as HTMLDivElement;
+        lastCard?.focus();
+        lastCard?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        break;
+    }
+  };
 
 
   // Fetch categories with live counts from API (anti-caching enabled)
@@ -672,22 +753,36 @@ export default function BrowseCategories() {
                     <Building className="text-white" size={20} />
                   </div>
                   <div className="flex-1">
-                    <h2 className="text-2xl font-bold text-dark-navy">
+                    <h2 id="categories-heading" className="text-2xl font-bold text-dark-navy">
                       All Categories
                     </h2>
-                    <p className="text-gray-600 text-sm">Scroll to explore all categories</p>
+                    <p className="text-gray-600 text-sm">Scroll or use arrow keys to navigate through categories</p>
                   </div>
                 </div>
                 
                 {/* Horizontal Scrolling Categories */}
-                <div className="overflow-x-auto scrollbar-hide pb-4" style={{ overflowX: 'auto', width: '100%' }}>
-                  <div className="flex gap-6" style={{ width: 'max-content', minWidth: '100%' }}>
-                    {categories.map((category) => (
+                <div 
+                  className="overflow-x-auto scrollbar-hide pb-4" 
+                  style={{ overflowX: 'auto', width: '100%' }}
+                  role="region"
+                  aria-labelledby="categories-heading"
+                >
+                  <div 
+                    ref={categoriesRef}
+                    className="flex gap-6" 
+                    style={{ width: 'max-content', minWidth: '100%' }}
+                    role="group"
+                    aria-label="Category selection buttons"
+                  >
+                    {categories.map((category, index) => (
                       <button
                         key={category.id}
                         onClick={() => handleCategoryClick(category.id)}
-                        className={`${category.gradientColor} rounded-2xl p-6 text-center hover:shadow-lg transition-all duration-300 group border border-gray-100 hover:-translate-y-1 flex-shrink-0 w-64`}
+                        onKeyDown={(e) => handleCategoryKeyDown(e, index)}
+                        className={`${category.gradientColor} rounded-2xl p-6 text-center hover:shadow-lg focus:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-300 group border border-gray-100 hover:-translate-y-1 focus:-translate-y-1 flex-shrink-0 w-64`}
                         data-testid={`category-${category.id}`}
+                        aria-label={`Browse ${category.name} category with ${category.count} upcoming listings`}
+                        tabIndex={0}
                       >
                       <div className="text-3xl mb-3 group-hover:scale-110 transition-transform duration-300">{category.icon}</div>
                       <h3 className="text-lg font-bold text-dark-navy mb-2 group-hover:text-primary transition-colors">
@@ -717,21 +812,45 @@ export default function BrowseCategories() {
                   <Star className="text-white" size={20} />
                 </div>
                 <div>
-                  <h2 className="text-2xl font-bold text-dark-navy">
+                  <h2 id="featured-heading" className="text-2xl font-bold text-dark-navy">
                     Featured Listings
                   </h2>
-                  <p className="text-gray-600 text-sm">Scroll through featured businesses and events</p>
+                  <p className="text-gray-600 text-sm">Scroll or use arrow keys to navigate through featured businesses</p>
                 </div>
               </div>
 
               {/* Horizontal Scrolling Featured Listings */}
-              <div className="overflow-x-auto scrollbar-hide pb-4" style={{ overflowX: 'auto', width: '100%' }}>
-                <div className="flex gap-6" style={{ width: 'max-content', minWidth: '100%' }}>
-                  {listings.filter(listing => listing.tier === 'tier3').map((listing) => (
+              <div 
+                className="overflow-x-auto scrollbar-hide pb-4" 
+                style={{ overflowX: 'auto', width: '100%' }}
+                role="region"
+                aria-labelledby="featured-heading"
+              >
+                <div 
+                  ref={featuredListingsRef}
+                  className="flex gap-6" 
+                  style={{ width: 'max-content', minWidth: '100%' }}
+                  role="group"
+                  aria-label="Featured business cards"
+                >
+                  {listings.filter(listing => listing.tier === 'tier3').map((listing, index) => {
+                    const featuredListings = listings.filter(l => l.tier === 'tier3');
+                    return (
                     <div
                       key={listing.id} 
-                      className="flex-shrink-0 w-80 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
+                      className="flex-shrink-0 w-80 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md focus:shadow-md focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-all duration-200 overflow-hidden cursor-pointer"
                       onClick={() => setLocation(`/business/${listing.id}`)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setLocation(`/business/${listing.id}`);
+                        } else {
+                          handleFeaturedKeyDown(e, index, featuredListings);
+                        }
+                      }}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`View details for ${listing.name}, featured ${listing.subcategory} business`}
                     >
                       {/* Gallery Icon Section */}
                       <div className="relative bg-gray-50 h-48 flex items-center justify-center">
@@ -786,7 +905,8 @@ export default function BrowseCategories() {
                         </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </section>
