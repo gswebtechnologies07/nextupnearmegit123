@@ -3686,6 +3686,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!business) {
         return res.status(404).json({ message: 'Business not found' });
       }
+
+      // If upgrading to Featured (tier3), check availability first
+      if (tier === 'tier3') {
+        const MAX_FEATURED_PER_CATEGORY_CITY = 3; // Same as in availability endpoint
+        
+        const currentFeaturedCount = await db
+          .select({ count: sql`count(*)` })
+          .from(businesses)
+          .where(
+            and(
+              eq(businesses.city, business.city),
+              eq(businesses.category, business.category),
+              eq(businesses.tier, 'tier3'), // Featured tier
+              eq(businesses.status, 'live') // Only live listings count
+            )
+          );
+        
+        const count = Number(currentFeaturedCount[0]?.count || 0);
+        if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
+          console.log(`❌ Featured upgrade blocked: ${business.city}/${business.category} already has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+          return res.status(400).json({ 
+            message: "Featured listings are full for this category in your city",
+            details: `This category already has the maximum number of Featured listings (${MAX_FEATURED_PER_CATEGORY_CITY}) in ${business.city}. Please try Enhanced instead.`
+          });
+        }
+        
+        console.log(`✅ Featured upgrade allowed: ${business.city}/${business.category} has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+      }
       
       // Create Stripe Checkout Session instead of Payment Intent
       const session = await stripe.checkout.sessions.create({
@@ -3791,6 +3819,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     res.json({ received: true });
+  });
+
+  // Check Featured listing availability for category + city
+  app.get('/api/featured-availability/:city/:category', async (req, res) => {
+    try {
+      const { city, category } = req.params;
+      
+      // Define max Featured listings per category/city (configurable)
+      const MAX_FEATURED_PER_CATEGORY_CITY = 3; // Adjust this as needed
+      
+      // Count current Featured listings for this category + city combination
+      const currentFeaturedCount = await db
+        .select({ count: sql`count(*)` })
+        .from(businesses)
+        .where(
+          and(
+            eq(businesses.city, city),
+            eq(businesses.category, category),
+            eq(businesses.tier, 'tier3'), // Featured tier
+            eq(businesses.status, 'live') // Only live listings count
+          )
+        );
+      
+      const count = Number(currentFeaturedCount[0]?.count || 0);
+      const isAvailable = count < MAX_FEATURED_PER_CATEGORY_CITY;
+      
+      console.log(`Featured availability check: ${city}/${category} - ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} (Available: ${isAvailable})`);
+      
+      res.json({
+        available: isAvailable,
+        currentCount: count,
+        maxAllowed: MAX_FEATURED_PER_CATEGORY_CITY,
+        remainingSlots: Math.max(0, MAX_FEATURED_PER_CATEGORY_CITY - count)
+      });
+      
+    } catch (error) {
+      console.error('Featured availability check error:', error);
+      res.status(500).json({ error: 'Failed to check Featured availability' });
+    }
   });
 
   // Payment success page route

@@ -128,7 +128,7 @@ export default function ListBusiness() {
   const [showChooserModal, setShowChooserModal] = useState(false);
   const [listingData, setListingData] = useState<Partial<ListingData>>({});
   const [cityLaunched, setCityLaunched] = useState(true); // Mock - would check against API
-  const [featuredSlotAvailable, setFeaturedSlotAvailable] = useState(true); // Mock - would check against API
+  const [featuredSlotAvailable, setFeaturedSlotAvailable] = useState(true); // Check Featured availability for category/city
   const [duplicateFound, setDuplicateFound] = useState(false);
   const [duplicateData, setDuplicateData] = useState<DuplicateCheckResult | null>(null);
   const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
@@ -559,8 +559,27 @@ export default function ListBusiness() {
         throw new Error("No checkout URL received");
       }
       
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to create payment intent:", error);
+      
+      // Handle Featured availability error specifically
+      if (error.status === 400) {
+        const errorData = await error.response?.json().catch(() => ({}));
+        if (errorData.message?.includes("Featured listings are full")) {
+          toast({
+            title: "Featured Listings Full",
+            description: "This category already has the maximum Featured listings in your city. Enhanced is still available!",
+            variant: "destructive",
+          });
+          // Refresh Featured availability to hide the option
+          const formData = listingData.formData as BusinessFormData;
+          if (formData.city && formData.businessCategory) {
+            setFeaturedSlotAvailable(false);
+          }
+          return;
+        }
+      }
+      
       toast({
         title: "Payment Error",
         description: "Failed to process upgrade payment. Please try again.",
@@ -570,6 +589,27 @@ export default function ListBusiness() {
   };
 
   const watchedListingType = chooserForm.watch("listingType");
+
+  // Check Featured availability when on preview page
+  useEffect(() => {
+    if (currentStep === "preview" && listingData.listingType === "business" && listingData.formData) {
+      const formData = listingData.formData as BusinessFormData;
+      if (formData.city && formData.businessCategory) {
+        // Check Featured availability for this category/city combination
+        fetch(`/api/featured-availability/${encodeURIComponent(formData.city)}/${encodeURIComponent(formData.businessCategory)}`)
+          .then(response => response.json())
+          .then(data => {
+            setFeaturedSlotAvailable(data.available);
+            console.log(`Featured availability for ${formData.city}/${formData.businessCategory}:`, data);
+          })
+          .catch(error => {
+            console.error('Failed to check Featured availability:', error);
+            // Default to available on error
+            setFeaturedSlotAvailable(true);
+          });
+      }
+    }
+  }, [currentStep, listingData]);
 
   // Chooser Modal
   if (showChooserModal) {
