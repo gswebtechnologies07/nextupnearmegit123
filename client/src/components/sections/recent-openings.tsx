@@ -109,7 +109,7 @@ export default function RecentOpenings() {
                   <div className="flex items-center justify-between text-sm text-slate-custom">
                     <div className="flex items-center" data-testid={`recent-business-location-${business.id}`}>
                       <MapPin size={16} className="mr-1" />
-                      <span>{business.city}</span>
+                      <span>{business.city}, {business.state}</span>
                     </div>
                     <div className="flex items-center" data-testid={`recent-business-date-${business.id}`}>
                       <Calendar size={16} className="mr-1" />

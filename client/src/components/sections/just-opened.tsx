@@ -204,6 +204,15 @@ export default function JustOpened() {
                       {business.name}
                     </h3>
                     <p className="text-sm text-gray-600 mb-3">{business.subcategory || business.category}</p>
+                    
+                    {/* Location */}
+                    <div className="flex items-center gap-2 text-sm text-gray-500 mb-3">
+                      <MapPin size={14} />
+                      <span className="truncate">
+                        {business.city}, {business.state}
+                      </span>
+                    </div>
+                    
                     <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                       <Calendar size={14} />
                       <span>
@@ -263,19 +272,18 @@ export default function JustOpened() {
         {selectedBusiness && (
           <>
             <ShareModal
-              open={shareModalOpen}
-              onOpenChange={setShareModalOpen}
+              isOpen={shareModalOpen}
+              onClose={() => setShareModalOpen(false)}
               business={selectedBusiness}
             />
             <NotificationModal
-              open={notificationModalOpen}
-              onOpenChange={setNotificationModalOpen}
-              businessName={selectedBusiness.name}
-              businessId={selectedBusiness.id}
+              isOpen={notificationModalOpen}
+              onClose={() => setNotificationModalOpen(false)}
+              business={selectedBusiness}
             />
             <FollowModal
-              open={followModalOpen}
-              onOpenChange={setFollowModalOpen}
+              isOpen={followModalOpen}
+              onClose={() => setFollowModalOpen(false)}
               business={selectedBusiness}
             />
           </>
