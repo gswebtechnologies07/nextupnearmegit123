@@ -69,11 +69,11 @@ export default function CitiesManagement() {
     mutationFn: async (cityId: string) => {
       return apiRequest('POST', `/api/admin/cities/${cityId}/generate-seo`);
     },
-    onSuccess: (data) => {
+    onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/all-cities'] });
       toast({
         title: "SEO Generated Successfully",
-        description: `Custom SEO content has been created for ${data.city.name}, ${data.city.state}`,
+        description: `Custom SEO content has been created for ${data.city?.name || 'the city'}`,
       });
     },
     onError: (error: any) => {
