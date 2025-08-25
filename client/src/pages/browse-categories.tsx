@@ -680,8 +680,8 @@ export default function BrowseCategories() {
                 </div>
                 
                 {/* Horizontal Scrolling Categories */}
-                <div className="overflow-x-auto scrollbar-hide pb-4">
-                  <div className="flex gap-6 w-max">
+                <div className="overflow-x-auto scrollbar-hide pb-4" style={{ overflowX: 'auto', width: '100%' }}>
+                  <div className="flex gap-6" style={{ width: 'max-content', minWidth: '100%' }}>
                     {categories.map((category) => (
                       <button
                         key={category.id}
@@ -725,8 +725,8 @@ export default function BrowseCategories() {
               </div>
 
               {/* Horizontal Scrolling Featured Listings */}
-              <div className="overflow-x-auto scrollbar-hide pb-4">
-                <div className="flex gap-6 w-max">
+              <div className="overflow-x-auto scrollbar-hide pb-4" style={{ overflowX: 'auto', width: '100%' }}>
+                <div className="flex gap-6" style={{ width: 'max-content', minWidth: '100%' }}>
                   {listings.filter(listing => listing.tier === 'tier3').map((listing) => (
                     <div
                       key={listing.id} 

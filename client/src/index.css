@@ -45,6 +45,19 @@ div, section, main, header, footer, article, aside, nav {
   max-width: 100%;
 }
 
+/* Allow horizontal scrolling containers to exceed viewport */
+.overflow-x-auto, .overflow-x-auto > * {
+  max-width: none !important;
+}
+
+.overflow-x-auto .flex {
+  max-width: none !important;
+}
+
+.overflow-x-auto .w-max {
+  max-width: max-content !important;
+}
+
 /* Ensure all positioned elements stay within viewport */
 .fixed, .absolute, .relative {
   max-width: 100vw;
