@@ -712,14 +712,14 @@ export default function BrowseCategories() {
               </div>
 
               {/* Horizontal Scroll Container for Mobile */}
-              <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
-                {/* Mobile: Horizontal scroll */}
-                <div className="md:hidden overflow-x-auto scrollbar-hide" style={{ WebkitOverflowScrolling: 'touch' }}>
-                  <div className="flex gap-4 pb-2" style={{ width: 'max-content' }}>
-                    {listings.slice(0, 6).map((listing) => (
+              <div className="block md:hidden">
+                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4">
+                  <div className="overflow-x-auto scrollbar-hide pb-2" style={{ WebkitOverflowScrolling: 'touch' }}>
+                    <div className="flex gap-4" style={{ width: 'fit-content' }}>
+                      {listings.slice(0, 6).map((listing) => (
                       <div
                         key={listing.id} 
-                        className="flex-none w-72 group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
+                        className="flex-shrink-0 w-64 group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
                         onClick={() => setLocation(`/business/${listing.id}`)}
                       >
                         <div className="p-4">
@@ -774,18 +774,7 @@ export default function BrowseCategories() {
                               <Heart size={12} className="mr-1" />
                               Follow
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // handleLike logic
-                              }}
-                              className="px-2 rounded-xl border-gray-300 hover:border-red-300 hover:text-red-500 transition-all duration-300"
-                              data-testid={`button-like-${listing.id}`}
-                            >
-                              <Heart size={12} className="text-red-500" />
-                            </Button>
+
                             <Button
                               size="sm"
                               variant="outline"
@@ -801,12 +790,15 @@ export default function BrowseCategories() {
                           </div>
                         </div>
                       </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
+              </div>
                 
-                {/* Desktop: Grid layout */}
-                <div className="hidden md:block">
+              {/* Desktop: Grid layout */}
+              <div className="hidden md:block">
+                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
                   {listings.slice(0, 6).map((listing) => (
                     <Card 
@@ -866,18 +858,7 @@ export default function BrowseCategories() {
                               <Heart size={12} className="mr-1" />
                               Follow
                             </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // handleLike logic
-                              }}
-                              className="px-2 rounded-xl border-gray-300 hover:border-red-300 hover:text-red-500 transition-all duration-300"
-                              data-testid={`button-like-${listing.id}`}
-                            >
-                              <Heart size={12} className="text-red-500" />
-                            </Button>
+
                             <Button
                               size="sm"
                               variant="outline"
