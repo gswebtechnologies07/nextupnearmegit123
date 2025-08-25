@@ -191,7 +191,7 @@ export default function JustOpened() {
                       <div className="text-5xl mb-2">{business.listingType === 'event' ? '🎫' : '🏢'}</div>
                       <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                     </div>
-                    {business.tier === "tier3" && (
+                    {(business.tier === "tier3" || business.isFeatured) && (
                       <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
                         Featured
                       </Badge>
