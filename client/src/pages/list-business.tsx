@@ -512,23 +512,12 @@ export default function ListBusiness() {
       
       const data = await response.json();
       
-      // Redirect to Stripe Checkout
-      if (data.clientSecret) {
-        const stripe = (window as any).Stripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
-        const { error } = await stripe.confirmPayment({
-          clientSecret: data.clientSecret,
-          confirmParams: {
-            return_url: `${window.location.origin}/payment-success?tier=tier2&businessId=${listingData.businessId}`,
-          },
-        });
-        
-        if (error) {
-          toast({
-            title: "Payment Error",
-            description: error.message,
-            variant: "destructive",
-          });
-        }
+      // Redirect to Stripe Checkout page
+      if (data.checkoutUrl) {
+        // Redirect directly to Stripe's hosted checkout page
+        window.location.href = data.checkoutUrl;
+      } else {
+        throw new Error("No checkout URL received");
       }
       
     } catch (error) {
@@ -562,23 +551,12 @@ export default function ListBusiness() {
       
       const data = await response.json();
       
-      // Redirect to Stripe Checkout
-      if (data.clientSecret) {
-        const stripe = (window as any).Stripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
-        const { error } = await stripe.confirmPayment({
-          clientSecret: data.clientSecret,
-          confirmParams: {
-            return_url: `${window.location.origin}/payment-success?tier=tier3&businessId=${listingData.businessId}`,
-          },
-        });
-        
-        if (error) {
-          toast({
-            title: "Payment Error", 
-            description: error.message,
-            variant: "destructive",
-          });
-        }
+      // Redirect to Stripe Checkout page
+      if (data.checkoutUrl) {
+        // Redirect directly to Stripe's hosted checkout page
+        window.location.href = data.checkoutUrl;
+      } else {
+        throw new Error("No checkout URL received");
       }
       
     } catch (error) {

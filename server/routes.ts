@@ -3751,7 +3751,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Stripe Payment Processing Routes
   
-  // Create payment intent for business tier upgrades
+  // Create Stripe Checkout Session for business tier upgrades
   app.post('/api/create-payment-intent', async (req, res) => {
     try {
       const { businessId, tier, amount } = req.body;
@@ -3766,22 +3766,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Business not found' });
       }
       
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount: Math.round(amount * 100), // Convert to cents
-        currency: 'usd',
+      // Create Stripe Checkout Session instead of Payment Intent
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price_data: {
+              currency: 'usd',
+              product_data: {
+                name: `NextUpNearMe ${tier === 'tier2' ? 'Enhanced' : 'Featured'} Listing`,
+                description: `Upgrade listing for ${business.name}`,
+              },
+              unit_amount: amount, // Amount is already in cents
+            },
+            quantity: 1,
+          },
+        ],
+        mode: 'payment',
+        success_url: `${req.headers.origin || 'http://localhost:5000'}?payment=success&tier=${tier}&businessId=${businessId}`,
+        cancel_url: `${req.headers.origin || 'http://localhost:5000'}/list-business`,
         metadata: {
           businessId,
           tier,
           businessName: business.name,
           upgradeType: tier === 'tier2' ? 'Enhanced' : 'Featured'
         },
-        description: `${tier === 'tier2' ? 'Enhanced' : 'Featured'} upgrade for ${business.name}`,
       });
       
-      res.json({ clientSecret: paymentIntent.client_secret });
+      res.json({ checkoutUrl: session.url, sessionId: session.id });
     } catch (error: any) {
-      console.error('Stripe payment intent error:', error);
-      res.status(500).json({ message: 'Error creating payment intent: ' + error.message });
+      console.error('Stripe checkout session error:', error);
+      res.status(500).json({ message: 'Error creating checkout session: ' + error.message });
     }
   });
   
