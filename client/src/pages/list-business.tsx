@@ -427,7 +427,7 @@ export default function ListBusiness() {
         linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
       },
       tier: "free" as const, // Free tier
-      openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
+      openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
       ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
       ownerName: 'businessName' in formData ? formData.businessName : '',
     };
@@ -461,7 +461,7 @@ export default function ListBusiness() {
         linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
       },
       tier: "tier2" as const, // Tier 2
-      openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
+      openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
       ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
       ownerName: 'businessName' in formData ? formData.businessName : '',
     };
@@ -493,7 +493,7 @@ export default function ListBusiness() {
       },
       tier: "tier3" as const, // Tier 3 Featured
       isFeatured: true, // This makes it featured
-      openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
+      openingDate: 'openingDate' in formData && formData.openingDate ? formData.openingDate : null,
       ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
       ownerName: 'businessName' in formData ? formData.businessName : '',
     };

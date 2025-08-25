@@ -2017,7 +2017,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     reputationCheck,
     async (req, res) => {
     try {
-      const validatedData = insertBusinessSchema.parse(req.body);
+      // Handle date conversion for openingDate
+    const requestData = { ...req.body };
+    if (requestData.openingDate && typeof requestData.openingDate === 'string') {
+      requestData.openingDate = new Date(requestData.openingDate);
+    }
+    
+    const validatedData = insertBusinessSchema.parse(requestData);
       
       // Check if category needs admin approval
       const { validateAndFlagCategory } = await import("./category-validation");
