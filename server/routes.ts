@@ -225,12 +225,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create a map for easy lookup - handle different category name formats
       const businessCountMap = businessCounts.reduce((acc: any, row: any) => {
         let category = row.category;
-        // Map database category names to static config names
-        if (category === 'Shopping') category = 'Retail & Shopping';
-        if (category === 'Professional Services') category = 'Services';
-        if (category === 'Fitness') category = 'Fitness & Wellness';
+        let mappedCategory = '';
         
-        acc[category] = parseInt(row.business_count);
+        // Map all database category variations to display categories
+        if (category === 'Food & Drink' || category === 'food-drink') {
+          mappedCategory = 'Food & Drink';
+        } else if (category === 'Shopping' || category === 'retail') {
+          mappedCategory = 'Retail & Shopping';
+        } else if (category === 'Fitness') {
+          mappedCategory = 'Fitness & Wellness';
+        } else if (category === 'entertainment' || category === 'Music') {
+          mappedCategory = 'Entertainment';
+        } else if (category === 'Professional Services' || category === 'Pet Services') {
+          mappedCategory = 'Professional Services';
+        } else if (category === 'Health & Beauty') {
+          mappedCategory = 'Health & Beauty';
+        } else if (category === 'Arts' || category === 'Cultural') {
+          mappedCategory = 'Arts & Culture';
+        } else if (category === 'Hotels' || category === 'hospitality') {
+          mappedCategory = 'Travel & Hospitality';
+        }
+        
+        // Accumulate counts for mapped categories
+        if (mappedCategory) {
+          acc[mappedCategory] = (acc[mappedCategory] || 0) + parseInt(row.business_count);
+        }
+        
         return acc;
       }, {});
       
