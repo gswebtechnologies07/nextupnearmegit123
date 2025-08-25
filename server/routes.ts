@@ -30,7 +30,7 @@ import { z } from "zod";
 import { Business, cities, businesses } from "@shared/schema";
 import multer from "multer";
 import { db } from "./db";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, and } from "drizzle-orm";
 import { 
   generalRateLimit,
   businessListingAntiSpam, 
@@ -3826,12 +3826,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { city, category } = req.params;
       
+      console.log(`Checking Featured availability for: ${city}/${category}`);
+      
       // Define max Featured listings per category/city (configurable)
       const MAX_FEATURED_PER_CATEGORY_CITY = 3; // Adjust this as needed
       
       // Count current Featured listings for this category + city combination
       const currentFeaturedCount = await db
-        .select({ count: sql`count(*)` })
+        .select({ count: sql`count(*)::int` })
         .from(businesses)
         .where(
           and(
@@ -3845,7 +3847,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const count = Number(currentFeaturedCount[0]?.count || 0);
       const isAvailable = count < MAX_FEATURED_PER_CATEGORY_CITY;
       
-      console.log(`Featured availability check: ${city}/${category} - ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} (Available: ${isAvailable})`);
+      console.log(`✅ Featured availability check: ${city}/${category} - ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} (Available: ${isAvailable})`);
       
       res.json({
         available: isAvailable,
@@ -3855,7 +3857,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
     } catch (error) {
-      console.error('Featured availability check error:', error);
+      console.error('❌ Featured availability check error:', error);
       res.status(500).json({ error: 'Failed to check Featured availability' });
     }
   });
