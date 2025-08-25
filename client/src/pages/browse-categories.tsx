@@ -157,7 +157,21 @@ export default function BrowseCategories() {
   const [listingType, setListingType] = useState("All");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [currentListingIndex, setCurrentListingIndex] = useState(0);
   const { toast } = useToast();
+
+  // Rotation effect for featured listings every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentListingIndex(prev => {
+        const maxListings = listings.length || 0;
+        if (maxListings <= 3) return 0;
+        return (prev + 3) % Math.max(maxListings - 2, 1);
+      });
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [listings.length]);
 
   // Fetch categories with live counts from API (anti-caching enabled)
   const { data: apiCategories = [], isLoading: categoriesLoading } = useQuery<Category[]>({
@@ -716,7 +730,7 @@ export default function BrowseCategories() {
                 <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4">
                   <div className="overflow-x-auto scrollbar-hide pb-2" style={{ WebkitOverflowScrolling: 'touch' }}>
                     <div className="flex gap-4" style={{ width: 'fit-content' }}>
-                      {listings.slice(0, 6).map((listing) => (
+                      {listings.slice(currentListingIndex, currentListingIndex + 3).map((listing) => (
                       <div
                         key={listing.id} 
                         className="flex-shrink-0 w-64 group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
@@ -759,35 +773,6 @@ export default function BrowseCategories() {
                             </div>
                           </div>
                           
-                          {/* Action Buttons */}
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Handle follow action
-                              }}
-                              className="px-2 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300 flex-1 text-xs"
-                              data-testid={`button-follow-${listing.id}`}
-                            >
-                              <Heart size={12} className="mr-1" />
-                              Follow
-                            </Button>
-
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleShare(listing);
-                              }}
-                              className="px-2 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
-                              data-testid={`button-share-${listing.id}`}
-                            >
-                              <Share2 size={12} />
-                            </Button>
-                          </div>
                         </div>
                       </div>
                       ))}
@@ -800,7 +785,7 @@ export default function BrowseCategories() {
               <div className="hidden md:block">
                 <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4 md:p-6">
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                  {listings.slice(0, 6).map((listing) => (
+                  {listings.slice(currentListingIndex, currentListingIndex + 3).map((listing) => (
                     <Card 
                       key={listing.id} 
                       className="group hover:shadow-lg transition-all duration-300 bg-white rounded-xl border border-gray-100 cursor-pointer"
@@ -843,35 +828,6 @@ export default function BrowseCategories() {
                             </div>
                           </div>
                           
-                          {/* Action Buttons */}
-                          <div className="flex gap-1 md:gap-2">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Handle follow action
-                              }}
-                              className="px-2 rounded-xl border-gray-300 hover:border-gray-600 hover:text-gray-600 transition-all duration-300 flex-1 text-xs"
-                              data-testid={`button-follow-${listing.id}`}
-                            >
-                              <Heart size={12} className="mr-1" />
-                              Follow
-                            </Button>
-
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleShare(listing);
-                              }}
-                              className="px-2 rounded-xl border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
-                              data-testid={`button-share-${listing.id}`}
-                            >
-                              <Share2 size={12} />
-                            </Button>
-                          </div>
                         </CardContent>
                       </Card>
                     ))}
