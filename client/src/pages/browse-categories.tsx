@@ -657,9 +657,9 @@ export default function BrowseCategories() {
       </section>
 
       {/* Main content with proper top spacing for fixed search section */}
-      <div className="pt-44 md:pt-52 min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="grid lg:grid-cols-4 gap-8">
+      <div className="pt-44 md:pt-52 min-h-screen overflow-x-hidden">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="grid lg:grid-cols-4 gap-8 w-full">
           {/* Main Content */}
           <div className="lg:col-span-3 space-y-10">
             
@@ -730,7 +730,7 @@ export default function BrowseCategories() {
               {/* Horizontal Scroll Container for Mobile */}
               <div className="block md:hidden">
                 <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-4">
-                  <div className="overflow-x-auto scrollbar-hide pb-2" style={{ WebkitOverflowScrolling: 'touch' }}>
+                  <div className="pb-2" style={{ WebkitOverflowScrolling: 'touch' }}>
                     <div className="flex gap-4">
                       {listings.slice(currentListingIndex, currentListingIndex + 3).map((listing) => (
                       <div
