@@ -61,9 +61,10 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white text-num-black relative">
       <PageSEO 
-        title="NextUpNearMe - Discover What's Coming Near You"
-        description="Discover new and upcoming businesses in your city. Find restaurants, shops, and local events before they launch. Featured businesses, real-time updates, local discovery platform."
-        keywords="new businesses, upcoming events, local discovery, restaurant comings, shop comings, city events, business listings, local businesses"
+        title={seoData.title}
+        description={seoData.description}
+        keywords={seoData.keywords}
+        canonical={seoData.canonical}
         jsonLd={homepageJsonLd}
       />
       <WebsiteSchema 
@@ -71,7 +72,6 @@ export default function Home() {
         description="Discover new and upcoming businesses and events in your city"
         url="https://www.nextupnearme.com"
       />
-      <SEOHead seoData={seoData} />
       <Header />
       <Hero />
       

@@ -12,9 +12,9 @@ interface PageSEOProps {
 }
 
 export function PageSEO({
-  title = 'NextUpNearMe - Discover What\'s Opening Near You',
-  description = 'Discover new and upcoming businesses and events in your city. Find restaurants, shops, and local happenings before they launch with NextUpNearMe.',
-  keywords = 'new businesses, upcoming events, local discovery, restaurant openings, shop openings, city events, business listings',
+  title = 'New Restaurants, Shops & Events Opening Soon Near You | NextUpNearMe',
+  description = 'Discover businesses opening soon in your city. Find new restaurants, shops, services, and events before they launch. Get exclusive early access to what\'s coming next.',
+  keywords = 'businesses opening soon, new restaurants opening, shops opening soon, upcoming events, local discovery, restaurant comings, store openings, city events, business listings',
   image = 'https://www.nextupnearme.com/og-image.png',
   canonical,
   noindex = false,
