@@ -218,7 +218,7 @@ export default function FeaturedListings() {
               key={business.id}
               className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
               data-testid={`featured-business-${business.id}`}
-              onClick={() => setLocation(`/business/${business.id}`)}
+              onClick={() => setLocation(`/business/${business.id}?source=featured`)}
             >
               {/* Gallery Icon Section */}
               <div className="relative bg-gray-50 h-40 flex items-center justify-center">

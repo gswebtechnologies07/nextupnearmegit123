@@ -46,7 +46,7 @@ export default function BusinessProfile() {
   const { toast } = useToast();
   
   // Check if coming from featured listings page
-  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  const urlParams = new URLSearchParams(window.location.search);
   const source = urlParams.get('source');
   const isFromFeatured = source === 'featured';
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);

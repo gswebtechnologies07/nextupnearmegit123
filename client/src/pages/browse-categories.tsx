@@ -733,7 +733,7 @@ export default function BrowseCategories() {
                     <div
                       key={listing.id} 
                       className="flex-shrink-0 w-80 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
-                      onClick={() => setLocation(`/business/${listing.id}`)}
+                      onClick={() => setLocation(`/business/${listing.id}?source=featured`)}
                     >
                       {/* Gallery Icon Section */}
                       <div className="relative bg-gray-50 h-40 flex items-center justify-center">
