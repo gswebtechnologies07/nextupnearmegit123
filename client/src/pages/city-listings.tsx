@@ -70,7 +70,7 @@ const LISTING_TYPE_OPTIONS = [
 
 // Live cities - cities that have NextUpNearMe available
 const LIVE_CITIES = [
-  'austin', 'brooklyn', 'chicago', 'manhattan', 'new-york', 'san-francisco', 'miami', 'denver', 'atlanta'
+  'austin', 'brooklyn', 'chicago', 'manhattan', 'new-york', 'san-francisco', 'miami', 'denver', 'atlanta', 'nashville'
 ];
 
 interface Listing {
@@ -606,7 +606,8 @@ export default function CityListings() {
         'houston-tx': 'Houston',
         'philadelphia-pa': 'Philadelphia',
         'phoenix-az': 'Phoenix',
-        'los-angeles-ca': 'Los Angeles'
+        'los-angeles-ca': 'Los Angeles',
+        'nashville': 'Nashville'
       };
       const actualCityName = cityNameMap[cityName] || cityName.replace(/-/g, ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
       

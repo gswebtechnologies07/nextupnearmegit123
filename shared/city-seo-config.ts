@@ -99,6 +99,26 @@ export const CITY_SEO_CONFIGS: Record<string, CitySEOConfig> = {
       mainParagraph: 'The Big Apple never sleeps, and neither does its incredible business scene with new restaurants, cutting-edge retail, and innovative services launching every week. From SoHo\'s fashion boutiques and art galleries to Brooklyn\'s artisanal markets and craft spots, from Lower East Side\'s trendy bars to Upper West Side\'s family-friendly restaurants – discover what\'s coming next to New York\'s most iconic neighborhoods.',
       subParagraph: 'Get early access to grand opening events, exclusive previews, and be the first to experience NYC\'s newest additions. Your next favorite Big Apple destination is opening soon.'
     }
+  },
+
+  'nashville': {
+    city: 'Nashville',
+    state: 'TN',
+    nickname: 'Music City',
+    title: 'Coming Soon to Nashville – New Restaurants & Shops Opening Soon | NextUpNearMe',
+    description: 'Discover Nashville\'s booming music scene with restaurants opening soon, new shops, and businesses launching near you. From Music Row\'s iconic studios to The Gulch\'s upscale dining, from Broadway\'s honky-tonks to East Nashville\'s trendy spots – get exclusive early access to what\'s coming next to Music City.',
+    keywords: 'restaurants opening soon Nashville, new businesses in Nashville, shops opening soon Nashville, Nashville coming soon, Nashville business directory, Music City new openings, Nashville local businesses',
+    neighborhoods: [
+      { name: 'Music Row', description: 'iconic recording studios and music venues' },
+      { name: 'The Gulch', description: 'upscale dining and shopping district' },
+      { name: 'Broadway', description: 'famous honky-tonks and nightlife' },
+      { name: 'East Nashville', description: 'trendy cafes and artisanal shops' }
+    ],
+    introText: {
+      heading: 'Nashville\'s Hottest New Businesses Opening Soon',
+      mainParagraph: 'Music City is striking a new chord with exciting restaurants, unique retail spaces, and innovative services launching every week. From Music Row\'s iconic recording studios and music venues to The Gulch\'s upscale dining and shopping, from Broadway\'s famous honky-tonks to East Nashville\'s trendy cafes and artisanal shops – discover what\'s coming next to Nashville\'s most vibrant neighborhoods.',
+      subParagraph: 'Get early access to grand opening events, exclusive previews, and be the first to experience Nashville\'s newest additions. Your next favorite Music City destination is opening soon.'
+    }
   }
 
   // Template for adding new cities:
