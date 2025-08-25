@@ -42,14 +42,25 @@ export default function AllFeaturedListings() {
     setLocation('/');
   };
 
+  // SEO data for the page
+  const seoData = {
+    title: "All Featured Listings - NextUpNearMe",
+    description: "Discover premium businesses and events with enhanced visibility across all cities",
+    keywords: "featured businesses, premium listings, events, NextUpNearMe",
+    canonical: "https://www.nextupnearme.com/featured-listings",
+    schema: {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      "name": "Featured Listings",
+      "description": "Premium businesses and events with enhanced visibility",
+      "url": "https://www.nextupnearme.com/featured-listings"
+    }
+  };
+
   if (isLoading) {
     return (
       <>
-        <SEOHead 
-          title="All Featured Listings - NextUpNearMe"
-          description="Discover premium businesses and events with enhanced visibility across all cities"
-          canonicalPath="/featured-listings"
-        />
+        <SEOHead seoData={seoData} />
         <Header />
         <div className="min-h-screen bg-gradient-to-br from-white via-teal-50/30 to-indigo-50/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -109,11 +120,7 @@ export default function AllFeaturedListings() {
 
   return (
     <>
-      <SEOHead 
-        title="All Featured Listings - NextUpNearMe"
-        description="Discover premium businesses and events with enhanced visibility across all cities"
-        canonicalPath="/featured-listings"
-      />
+      <SEOHead seoData={seoData} />
       <Header />
       <div className="min-h-screen bg-gradient-to-br from-white via-teal-50/30 to-indigo-50/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
