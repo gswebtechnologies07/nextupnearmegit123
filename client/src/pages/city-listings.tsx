@@ -998,20 +998,22 @@ export default function CityListings() {
                     <h2 className="text-2xl font-bold text-dark-navy">
                       Just Opened{cityName === 'all' ? '' : ` in ${displayCityName}`}
                     </h2>
-                    <p className="text-gray-600 text-sm">Fresh arrivals{cityName === 'all' ? ' across all cities' : ' in your area'}</p>
+                    <p className="text-gray-600 text-sm">Scroll through fresh arrivals{cityName === 'all' ? ' across all cities' : ' in your area'}</p>
                   </div>
                 </div>
-                <div className="grid md:grid-cols-2 gap-4">
-                  {recentlyOpened.slice(0, 4).map((listing) => (
+                {/* Horizontal Scrolling Recently Opened */}
+                <div className="overflow-x-auto scrollbar-hide pb-4" style={{ overflowX: 'auto', width: '100%' }}>
+                  <div className="flex gap-6" style={{ width: 'max-content', minWidth: '100%' }}>
+                  {recentlyOpened.map((listing) => (
                     <div 
                       key={listing.id} 
-                      className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
+                      className="flex-shrink-0 w-80 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
                       onClick={() => setLocation(`/business/${listing.id}`)}
                     >
                       {/* Gallery Icon Section */}
                       <div className="relative bg-gray-50 h-40 flex items-center justify-center">
                         <div className="text-center">
-                          <div className="text-5xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
+                          <div className="text-5xl mb-2">{listing.type === 'event' ? '🎫' : '🏢'}</div>
                           <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                         </div>
                         <Badge className="absolute top-3 right-3 bg-accent text-white text-xs font-medium">
@@ -1062,6 +1064,7 @@ export default function CityListings() {
                       </div>
                     </div>
                   ))}
+                  </div>
                 </div>
               </section>
             )}
@@ -1077,23 +1080,23 @@ export default function CityListings() {
                     <h2 className="text-2xl font-bold text-dark-navy">
                       Featured Listings{cityName === 'all' ? '' : ` in ${displayCityName}`}
                     </h2>
-                    <p className="text-gray-600 text-sm">Featured businesses with enhanced visibility</p>
+                    <p className="text-gray-600 text-sm">Scroll through featured businesses with enhanced visibility</p>
                   </div>
                 </div>
                 
-                {/* Vertical Grid Container - Mobile Optimized */}
-                <div className="relative rounded-xl bg-gradient-to-r from-primary/5 to-accent/5 p-3 md:p-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-                    {listings.filter((listing: Listing) => listing.tier === 'tier3').slice(0, 6).map((listing: Listing) => (
+                {/* Horizontal Scrolling Featured Listings */}
+                <div className="overflow-x-auto scrollbar-hide pb-4" style={{ overflowX: 'auto', width: '100%' }}>
+                  <div className="flex gap-6" style={{ width: 'max-content', minWidth: '100%' }}>
+                    {listings.filter((listing: Listing) => listing.tier === 'tier3').map((listing: Listing) => (
                       <div 
                         key={listing.id} 
-                        className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
+                        className="flex-shrink-0 w-80 bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
                         onClick={() => setLocation(`/business/${listing.id}`)}
                       >
                         {/* Gallery Icon Section */}
                         <div className="relative bg-gray-50 h-40 flex items-center justify-center">
                           <div className="text-center">
-                            <div className="text-5xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
+                            <div className="text-5xl mb-2">{listing.type === 'event' ? '🎫' : '🏢'}</div>
                             <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                           </div>
                           <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
