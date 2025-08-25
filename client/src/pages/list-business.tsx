@@ -408,7 +408,7 @@ export default function ListBusiness() {
   const handleListFree = () => {
     const formData = listingData.formData!;
     
-    // Transform the form data to match business schema
+    // Transform the form data to match business schema (exclude fields omitted from insertBusinessSchema)
     const businessData = {
       name: 'businessName' in formData ? formData.businessName : '',
       description: formData.description || '',
@@ -426,10 +426,7 @@ export default function ListBusiness() {
         twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
         linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
       },
-      status: "pending" as const,
       tier: "free" as const, // Free tier
-      isFeatured: false,
-      isJustOpened: false,
       openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
       ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
       ownerName: 'businessName' in formData ? formData.businessName : '',
@@ -445,7 +442,7 @@ export default function ListBusiness() {
   const handleTier2Payment = () => {
     const formData = listingData.formData!;
     
-    // Transform the form data to match business schema for Tier 2
+    // Transform the form data to match business schema for Tier 2 (exclude fields omitted from insertBusinessSchema)
     const businessData = {
       name: 'businessName' in formData ? formData.businessName : '',
       description: formData.description || '',
@@ -463,10 +460,7 @@ export default function ListBusiness() {
         twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
         linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
       },
-      status: "approved" as const, // Tier 2 is auto-approved
       tier: "tier2" as const, // Tier 2
-      isFeatured: false,
-      isJustOpened: false,
       openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
       ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
       ownerName: 'businessName' in formData ? formData.businessName : '',
@@ -479,7 +473,7 @@ export default function ListBusiness() {
   const handleUpgradeToTier3 = () => {
     const formData = listingData.formData!;
     
-    // Transform the form data to match business schema for Tier 3 (Featured)
+    // Transform the form data to match business schema for Tier 3 (Featured) (exclude fields omitted from insertBusinessSchema)
     const businessData = {
       name: 'businessName' in formData ? formData.businessName : '',
       description: formData.description || '',
@@ -497,10 +491,8 @@ export default function ListBusiness() {
         twitter: 'socialMediaTwitter' in formData ? formData.socialMediaTwitter : '',
         linkedin: 'socialMediaLinkedin' in formData ? formData.socialMediaLinkedin : '',
       },
-      status: "approved" as const,
       tier: "tier3" as const, // Tier 3 Featured
       isFeatured: true, // This makes it featured
-      isJustOpened: false,
       openingDate: 'openingDate' in formData && formData.openingDate ? new Date(formData.openingDate) : null,
       ownerEmail: 'contactEmail' in formData ? formData.contactEmail : '',
       ownerName: 'businessName' in formData ? formData.businessName : '',
