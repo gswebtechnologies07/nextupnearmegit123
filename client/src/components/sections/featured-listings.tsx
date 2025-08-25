@@ -185,7 +185,7 @@ export default function FeaturedListings() {
   }, [businesses, rotationIndex]);
 
   const handleViewAll = () => {
-    setLocation('/browse-categories');
+    setLocation('/city/all?status=featured');
   };
 
   if (isLoading) {
@@ -286,7 +286,7 @@ export default function FeaturedListings() {
             className="px-8 py-3 text-lg font-semibold border-2"
             data-testid="button-view-all-featured"
           >
-            View All Listings
+            View All Featured Listings
           </Button>
         </div>
 
