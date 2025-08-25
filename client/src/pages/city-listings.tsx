@@ -653,6 +653,7 @@ export default function CityListings() {
           category: business.category,
           subcategory: business.category,
           city: business.city,
+          state: business.state,
           neighborhood: business.city,
           openingDate: business.openingDate,
           image: "🏢", // All remaining items are businesses
