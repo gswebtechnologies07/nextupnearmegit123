@@ -185,6 +185,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Homepage categories endpoint - returns category data with live counts for homepage display
+  app.get('/api/categories', async (req, res) => {
+    try {
+      // Import the static configuration
+      const { HOME_PAGE_CATEGORIES } = await import('@shared/home-config');
+      
+      // Get business counts per category
+      const { Pool } = await import('@neondatabase/serverless');
+      const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+      
+      const { rows: businessCounts } = await pool.query(`
+        SELECT 
+          category,
+          COUNT(*) as business_count
+        FROM businesses 
+        WHERE status IN ('live', 'approved')
+        GROUP BY category
+      `);
+      
+      await pool.end();
+      
+      // Create a map for easy lookup - handle different category name formats
+      const businessCountMap = businessCounts.reduce((acc: any, row: any) => {
+        let category = row.category;
+        // Map database category names to static config names
+        if (category === 'Shopping') category = 'Retail & Shopping';
+        if (category === 'Professional Services') category = 'Services';
+        if (category === 'Fitness') category = 'Fitness & Wellness';
+        
+        acc[category] = parseInt(row.business_count);
+        return acc;
+      }, {});
+      
+      // Transform homepage categories with live counts
+      const categoriesWithLiveCounts = HOME_PAGE_CATEGORIES.map((category: any, index: number) => ({
+        id: category.id,
+        name: category.name,
+        icon: category.icon,
+        count: businessCountMap[category.name] || 0,
+        color: category.color
+      }));
+      
+      res.json(categoriesWithLiveCounts);
+    } catch (error) {
+      console.error('Error fetching homepage categories:', error);
+      res.status(500).json({ error: 'Failed to fetch categories' });
+    }
+  });
+  
   // Register Admin routes
   app.use("/api/admin", adminRoutes);
 
