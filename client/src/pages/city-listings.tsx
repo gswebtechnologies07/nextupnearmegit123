@@ -941,7 +941,6 @@ export default function CityListings() {
 
       {/* Main content with proper top spacing for fixed search section */}
       {!showComingSoon && (
-        <>
         <div className="pt-28 md:pt-52 min-h-screen">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
           <div className="grid lg:grid-cols-1 gap-8">
@@ -1022,7 +1021,6 @@ export default function CityListings() {
                       </div>
                     </div>
                   ))}
-                  </div>
                 </div>
               </section>
             )}
@@ -1203,7 +1201,7 @@ export default function CityListings() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto px-4">
-                  {(statusFilter === 'featured' ? listings.filter(listing => listing.tier === 'tier3') : listings.filter(listing => listing.tier !== 'tier3')).map((listing: any) => (
+                  {(statusFilter === 'featured' ? listings.filter((listing: Listing) => listing.tier === 'tier3') : listings.filter((listing: Listing) => listing.tier !== 'tier3')).map((listing: Listing) => (
                     <div 
                       key={listing.id} 
                       className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
@@ -1212,10 +1210,10 @@ export default function CityListings() {
                       {/* Gallery Icon Section */}
                       <div className="relative bg-gray-50 h-40 flex items-center justify-center">
                         <div className="text-center">
-                          <div className="text-5xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
+                          <div className="text-5xl mb-2">{listing.type === 'event' ? '🎫' : '🏢'}</div>
                           <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                         </div>
-                        {(listing.tier === "tier3" || listing.isFeatured) && (
+                        {(listing.tier === "tier3") && (
                           <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
                             Featured
                           </Badge>
@@ -1267,11 +1265,10 @@ export default function CityListings() {
                         </div>
                       </div>
                     </div>
-                    ))}
+                  ))}
                 </div>
-              </section>
-            )}
-          </div>
+              )}
+            </section>
 
           {/* Sidebar */}
           <div className="lg:col-span-1">
@@ -1351,11 +1348,114 @@ export default function CityListings() {
         </div>
       </div>
 
-      <Footer />
-      <ScrollToTop />
-      </>
-      )}
+      {/* Notification Dialog */}
+      <Dialog open={showNotificationDialog} onOpenChange={(open) => {
+        setShowNotificationDialog(open);
+        if (!open) setSelectedBusinessForNotification(null);
+      }}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-dark-navy">
+              {selectedBusinessForNotification ? 'Get Notified' : 'Get Notified'}
+            </DialogTitle>
+            <DialogDescription className="text-gray-600">
+              {selectedBusinessForNotification ? (
+                <>
+                  We'll send you an email when <span className="font-medium">{selectedBusinessForNotification.name}</span> opens.
+                </>
+              ) : (
+                'Enter your details to receive notifications about new businesses and events in your area.'
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...notificationForm}>
+            <form onSubmit={notificationForm.handleSubmit(onSubmitNotification)} className="space-y-4">
+              <FormField
+                control={notificationForm.control}
+                name="name"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Name</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Your name" {...field} data-testid="input-notification-name" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={notificationForm.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input placeholder="your@email.com" type="email" {...field} data-testid="input-notification-email" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={notificationForm.control}
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>City</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Enter your city" {...field} data-testid="input-notification-city" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <div className="flex gap-3 pt-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setShowNotificationDialog(false);
+                    setSelectedBusinessForNotification(null);
+                  }}
+                  className="flex-1"
+                  data-testid="button-cancel-notification"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="flex-1 bg-[#00BFA6] hover:bg-[#008577] text-white"
+                  data-testid="button-submit-notification"
+                >
+                  <Bell className="mr-2" size={16} />
+                  {selectedBusinessForNotification ? 'Notify Me' : 'Get Notified'}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
 
+      {/* Share Modal */}
+      {selectedBusinessForShare && (
+        <ShareModal
+          isOpen={shareModalOpen}
+          onClose={() => {
+            setShareModalOpen(false);
+            setSelectedBusinessForShare(null);
+          }}
+          business={{
+            id: selectedBusinessForShare.id,
+            name: selectedBusinessForShare.name,
+            description: selectedBusinessForShare.description,
+            city: selectedBusinessForShare.city,
+            location: selectedBusinessForShare.neighborhood || selectedBusinessForShare.city
+          }}
+        />
+      )}
+        </div>
+      )}
+      
       {/* Notification Dialog */}
       <Dialog open={showNotificationDialog} onOpenChange={(open) => {
         setShowNotificationDialog(open);

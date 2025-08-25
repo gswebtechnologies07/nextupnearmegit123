@@ -21,7 +21,11 @@ export default function Home() {
   const seoData = SEOTemplates.homepage();
   
   // Fetch live admin stats - same endpoint as admin dashboard
-  const { data: adminStats } = useQuery({
+  const { data: adminStats } = useQuery<{
+    totalListings: number;
+    featuredListings: number;
+    totalCities: number;
+  }>({
     queryKey: ['/api/admin/stats'],
     staleTime: 30000, // Cache for 30 seconds
     retry: 3
