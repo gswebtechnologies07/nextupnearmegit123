@@ -160,18 +160,6 @@ export default function BrowseCategories() {
   const [currentListingIndex, setCurrentListingIndex] = useState(0);
   const { toast } = useToast();
 
-  // Rotation effect for featured listings every 5 seconds
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentListingIndex(prev => {
-        const maxListings = listings.length || 0;
-        if (maxListings <= 3) return 0;
-        return (prev + 3) % Math.max(maxListings - 2, 1);
-      });
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [listings.length]);
 
   // Fetch categories with live counts from API (anti-caching enabled)
   const { data: apiCategories = [], isLoading: categoriesLoading } = useQuery<Category[]>({
@@ -365,7 +353,8 @@ export default function BrowseCategories() {
       description: business.description || "New business opening soon",
       openingDate: business.openingDate,
       estimatedTimeframe: business.estimatedTimeframe,
-      image: business.listingType === 'event' ? "🎉" : "🏢", // Use event icon for events
+      image: business.listingType === 'event' ? "🎉" : "🏢",
+      listingType: business.listingType || 'business',
       tier: business.tier || "free",
       status: business.status === 'approved' ? 'upcoming' : business.status || 'upcoming',
       type: business.listingType === 'event' ? 'event' : 'business'
@@ -441,6 +430,19 @@ export default function BrowseCategories() {
     
     return converted;
   }, [businessesData, selectedCategory, selectedSubcategory, listingType, sortBy]);
+
+  // Rotation effect for featured listings every 5 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentListingIndex(prev => {
+        const maxListings = listings.length || 0;
+        if (maxListings <= 3) return 0;
+        return (prev + 3) % Math.max(maxListings - 2, 1);
+      });
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [listings.length]);
 
   // Remove duplicate category fetch - using the one above
 
