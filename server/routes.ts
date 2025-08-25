@@ -2152,8 +2152,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(business);
     } catch (error) {
       if (error instanceof z.ZodError) {
+        console.error('Business validation errors:', JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ message: "Invalid business data", errors: error.errors });
       }
+      console.error('Business creation error:', error);
       res.status(500).json({ message: "Failed to create business" });
     }
   });
