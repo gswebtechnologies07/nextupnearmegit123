@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, MapPin, Calendar, Filter, Heart } from "lucide-react";
+import { ArrowLeft, MapPin, Calendar, Filter, Heart, Share2, Bell } from "lucide-react";
 import { trackBusinessFollow, trackSearch } from "@/lib/analytics";
 import CitySearch from "@/components/ui/city-search";
 import ScrollToTop from "@/components/ui/scroll-to-top";
@@ -163,23 +163,26 @@ export default function SearchPage() {
                 ))}
               </div>
 
-              {/* Actions */}
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="flex-1"
+              {/* Action Icons */}
+              <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                <Heart 
+                  size={16} 
+                  className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
                   onClick={() => trackBusinessFollow(business.id, business.name)}
-                >
-                  <Heart size={14} className="mr-1 text-red-500 fill-red-500" />
-                  Follow
-                </Button>
-                <Button
-                  size="sm"
-                  className="flex-1 bg-primary hover:bg-primary/90"
-                >
-                  Learn More
-                </Button>
+                />
+                <Share2 
+                  size={16} 
+                  className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                  onClick={() => {
+                    navigator.clipboard.writeText(window.location.href);
+                    console.log('Share clicked for', business.name);
+                  }}
+                />
+                <Bell 
+                  size={16} 
+                  className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                  onClick={() => console.log('Notify clicked for', business.name)}
+                />
               </div>
             </div>
           ))}
