@@ -273,6 +273,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register Admin routes
   app.use("/api/admin", adminRoutes);
 
+  // Register AMP routes
+  const ampRoutes = await import("./routes/amp");
+  app.use("/amp", ampRoutes.default);
+
   // ===== STRIPE PAYMENT ROUTES =====
 
   // Get business details for payment page
