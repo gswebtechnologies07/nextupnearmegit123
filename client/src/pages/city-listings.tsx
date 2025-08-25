@@ -751,7 +751,7 @@ export default function CityListings() {
                     onCitySelect={(city: { name: string; state: string; country: string }) => {
                       console.log("🚀 City selected from autocomplete:", city);
                       // Check if city is launched 
-                      const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'chicago', 'san francisco', 'miami', 'denver'];
+                      const launchedCities = ['austin', 'new york', 'brooklyn', 'manhattan', 'chicago', 'san francisco', 'miami', 'denver', 'atlanta'];
                       const isLaunched = launchedCities.includes(city.name.toLowerCase());
                       
                       if (isLaunched) {
