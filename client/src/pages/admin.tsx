@@ -73,6 +73,27 @@ export default function AdminDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Prevent indexing of admin dashboard
+  useEffect(() => {
+    document.title = "Admin Dashboard - NextUpNearMe";
+    
+    // Set noindex meta tag
+    const metaRobots = document.querySelector('meta[name="robots"]') || document.createElement('meta');
+    metaRobots.setAttribute('name', 'robots');
+    metaRobots.setAttribute('content', 'noindex, nofollow, noarchive, nosnippet');
+    if (!document.querySelector('meta[name="robots"]')) {
+      document.head.appendChild(metaRobots);
+    }
+
+    // Also set via meta property for extra safety
+    const metaProperty = document.querySelector('meta[property="robots"]') || document.createElement('meta');
+    metaProperty.setAttribute('property', 'robots');
+    metaProperty.setAttribute('content', 'noindex, nofollow, noarchive, nosnippet');
+    if (!document.querySelector('meta[property="robots"]')) {
+      document.head.appendChild(metaProperty);
+    }
+  }, []);
+
   // Fetch admin statistics from API
   const { data: adminStats, isLoading } = useQuery<AdminStats>({
     queryKey: ['/api/admin/stats'],

@@ -97,6 +97,22 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // SEO Protection Middleware - Block admin routes from indexing
+  app.use('/admin*', (req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+    next();
+  });
+
+  app.use('/business-login*', (req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+    next();
+  });
+
+  app.use('/business-dashboard*', (req, res, next) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive, nosnippet');
+    next();
+  });
+
   // GLOBAL ANTI-CACHING MIDDLEWARE FOR ALL API ROUTES
   // This prevents cached data from being served to users
   app.use('/api/*', (req, res, next) => {
@@ -4220,13 +4236,19 @@ Allow: /list-business
 Allow: /how-it-works
 Allow: /pricing
 Allow: /testimonials
+Allow: /contact
+Allow: /categories*
 
+Disallow: /admin*
 Disallow: /admin/*
-Disallow: /business-login
-Disallow: /business-dashboard
-Disallow: /admin-login
-Disallow: /admin-console
+Disallow: /admin-*
+Disallow: /business-login*
+Disallow: /business-dashboard*
+Disallow: /admin-login*
+Disallow: /admin-console*
 Disallow: /api/*
+Disallow: /*?*admin*
+Disallow: /*admin*
 
 Sitemap: https://www.nextupnearme.com/sitemap.xml
 

@@ -3,9 +3,10 @@ import type { SEOData } from "@/lib/seo";
 
 interface SEOHeadProps {
   seoData: SEOData;
+  noindex?: boolean;
 }
 
-export default function SEOHead({ seoData }: SEOHeadProps) {
+export default function SEOHead({ seoData, noindex = false }: SEOHeadProps) {
   useEffect(() => {
     // Update document title
     document.title = seoData.title;
@@ -57,6 +58,13 @@ export default function SEOHead({ seoData }: SEOHeadProps) {
     updateMetaTag('description', seoData.description);
     if (seoData.keywords) {
       updateMetaTag('keywords', seoData.keywords);
+    }
+
+    // Robots directive for noindex
+    if (noindex) {
+      updateMetaTag('robots', 'noindex, nofollow, noarchive, nosnippet');
+    } else {
+      updateMetaTag('robots', 'index, follow');
     }
 
     // Open Graph tags
