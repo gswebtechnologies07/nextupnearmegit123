@@ -26,6 +26,7 @@ interface Listing {
   category: string;
   subcategory: string;
   city: string;
+  state: string;
   neighborhood?: string;
   description: string;
   openingDate?: string;
@@ -109,6 +110,7 @@ export default function JustOpenedPage() {
       category: business.category,
       subcategory: business.subcategory || business.category,
       city: business.city,
+      state: business.state,
       neighborhood: business.neighborhood || business.city,
       description: business.description || "New business recently opened",
       openingDate: business.openingDate,
@@ -457,7 +459,7 @@ export default function JustOpenedPage() {
                           <div className="space-y-2 mb-4">
                             <div className="flex items-center gap-2 text-sm text-gray-600">
                               <MapPin size={14} className="text-gray-400" />
-                              <span className="font-medium">{listing.city}, {listing.neighborhood ? listing.neighborhood + ' • ' : ''}</span>
+                              <span className="font-medium">{listing.city}, {listing.state}</span>
                             </div>
                             
                             <div className="flex items-center gap-2 text-sm text-gray-600">
