@@ -974,63 +974,37 @@ export default function BrowseCategories() {
               ) : (
                 <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
                   {listings.filter(listing => listing.tier !== 'tier3').map((listing) => (
-                    <Card key={listing.id} className="group hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white rounded-2xl border border-gray-100 overflow-hidden">
-                      <CardContent className="p-0">
-                        {/* Card Header */}
-                        <div className="p-6 pb-4">
-                          <div className="flex items-start gap-4 mb-4">
-                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-r from-gray-100 to-gray-50 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
-                              {listing.image}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-start justify-between gap-2 mb-2">
-                                <h3 className="font-bold text-lg text-dark-navy leading-tight group-hover:text-primary transition-colors duration-300">
-                                  {listing.name}
-                                </h3>
-                                {listing.tier === "tier3" && (
-                                  <Badge className="bg-gradient-to-r from-accent to-accent/80 text-white text-xs font-medium shrink-0 shadow-sm">
-                                    Featured
-                                  </Badge>
-                                )}
-                              </div>
-                              
-                              {listing.subcategory && (
-                                <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium">
-                                  {listing.subcategory}
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-
-                          {/* Location and Date */}
-                          <div className="space-y-2 mb-4">
-                            <div className="flex items-center gap-2 text-sm text-gray-600">
-                              <MapPin size={14} className="text-gray-400" />
-                              <span className="font-medium">{listing.city}, {listing.neighborhood ? listing.neighborhood + ' • ' : ''}</span>
-                            </div>
-                            
-                            <div className="flex items-center gap-2 text-sm text-gray-600">
-                              <Clock size={14} className="text-gray-400" />
-                              <span>
-                                {listing.openingDate 
-                                  ? new Date(listing.openingDate).toLocaleDateString('en-US', { 
-                                      month: 'short', 
-                                      day: 'numeric',
-                                      year: 'numeric'
-                                    })
-                                  : listing.estimatedTimeframe
-                                }
-                              </span>
-                            </div>
-                          </div>
-
-                          {listing.description && (
-                            <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
-                              {listing.description}
-                            </p>
-                          )}
+                    <div 
+                      key={listing.id} 
+                      className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
+                      onClick={() => setLocation(`/business/${listing.id}`)}
+                    >
+                      {/* Gallery Icon Section */}
+                      <div className="relative bg-gray-50 h-40 flex items-center justify-center">
+                        <div className="text-center">
+                          <div className="text-5xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
+                          <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                         </div>
-
+                        {listing.tier === 'tier3' && (
+                          <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
+                            Featured
+                          </Badge>
+                        )}
+                      </div>
+                      
+                      {/* Content */}
+                      <div className="p-4">
+                        <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
+                          {listing.name}
+                        </h3>
+                        <p className="text-sm text-gray-600 mb-3">{listing.subcategory}</p>
+                        <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
+                          <Calendar size={14} />
+                          <span>
+                            {listing.openingDate ? new Date(listing.openingDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }) : listing.estimatedTimeframe}
+                          </span>
+                        </div>
+                        
                         {/* Action Icons */}
                         <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
                           <Heart 
@@ -1058,8 +1032,8 @@ export default function BrowseCategories() {
                             }}
                           />
                         </div>
-                      </CardContent>
-                    </Card>
+                      </div>
+                    </div>
                   ))}
                 </div>
               )}
