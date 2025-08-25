@@ -119,6 +119,66 @@ export const CITY_SEO_CONFIGS: Record<string, CitySEOConfig> = {
       mainParagraph: 'Music City is striking a new chord with exciting restaurants, unique retail spaces, and innovative services launching every week. From Music Row\'s iconic recording studios and music venues to The Gulch\'s upscale dining and shopping, from Broadway\'s famous honky-tonks to East Nashville\'s trendy cafes and artisanal shops – discover what\'s coming next to Nashville\'s most vibrant neighborhoods.',
       subParagraph: 'Get early access to grand opening events, exclusive previews, and be the first to experience Nashville\'s newest additions. Your next favorite Music City destination is opening soon.'
     }
+  },
+
+  'portland': {
+    city: 'Portland',
+    state: 'OR',
+    nickname: 'City of Roses',
+    title: 'Coming Soon to Portland – New Restaurants & Shops Opening Soon | NextUpNearMe',
+    description: 'Discover Portland\'s unique culture with restaurants opening soon, new shops, and businesses launching near you. From Pearl District\'s upscale dining to Hawthorne\'s eclectic boutiques, from Alberta Arts District\'s creative spaces to Downtown\'s urban energy – get exclusive early access to what\'s coming next to the City of Roses.',
+    keywords: 'restaurants opening soon Portland, new businesses in Portland, shops opening soon Portland, Portland coming soon, Portland business directory, City of Roses new openings, Portland local businesses',
+    neighborhoods: [
+      { name: 'Pearl District', description: 'upscale dining and contemporary galleries' },
+      { name: 'Hawthorne', description: 'eclectic boutiques and vintage shops' },
+      { name: 'Alberta Arts District', description: 'creative spaces and artisanal cafes' },
+      { name: 'Downtown Portland', description: 'urban energy and food truck pods' }
+    ],
+    introText: {
+      heading: 'Portland\'s Coolest New Businesses Opening Soon',
+      mainParagraph: 'The City of Roses is blooming with exciting new restaurants, unique retail concepts, and innovative services launching every week. From Pearl District\'s upscale dining and contemporary galleries to Hawthorne\'s eclectic boutiques and vintage shops, from Alberta Arts District\'s creative spaces to Downtown\'s urban energy and food truck pods – discover what\'s coming next to Portland\'s most distinctive neighborhoods.',
+      subParagraph: 'Get early access to grand opening events, exclusive previews, and be the first to experience Portland\'s newest additions. Your next favorite City of Roses destination is opening soon.'
+    }
+  },
+
+  'cincinnati': {
+    city: 'Cincinnati',
+    state: 'OH',
+    nickname: 'Queen City',
+    title: 'Coming Soon to Cincinnati – New Restaurants & Shops Opening Soon | NextUpNearMe',
+    description: 'Discover Cincinnati\'s renaissance with restaurants opening soon, new shops, and businesses launching near you. From Over-the-Rhine\'s historic architecture to Downtown\'s riverfront dining, from Northside\'s artisan shops to Mount Adams\'s scenic views – get exclusive early access to what\'s coming next to the Queen City.',
+    keywords: 'restaurants opening soon Cincinnati, new businesses in Cincinnati, shops opening soon Cincinnati, Cincinnati coming soon, Cincinnati business directory, Queen City new openings, Cincinnati local businesses',
+    neighborhoods: [
+      { name: 'Over-the-Rhine', description: 'historic architecture and craft breweries' },
+      { name: 'Downtown Cincinnati', description: 'riverfront dining and entertainment' },
+      { name: 'Northside', description: 'artisan shops and vintage finds' },
+      { name: 'Mount Adams', description: 'scenic views and upscale dining' }
+    ],
+    introText: {
+      heading: 'Cincinnati\'s Most Exciting New Businesses Opening Soon',
+      mainParagraph: 'The Queen City is experiencing a renaissance with new restaurants, unique retail concepts, and innovative services launching every week. From Over-the-Rhine\'s historic architecture and craft breweries to Downtown\'s riverfront dining and entertainment, from Northside\'s artisan shops to Mount Adams\'s scenic views and upscale dining – discover what\'s coming next to Cincinnati\'s most charming neighborhoods.',
+      subParagraph: 'Get early access to grand opening events, exclusive previews, and be the first to experience Cincinnati\'s newest additions. Your next favorite Queen City destination is opening soon.'
+    }
+  },
+
+  'denver': {
+    city: 'Denver',
+    state: 'CO',
+    nickname: 'Mile High City',
+    title: 'Coming Soon to Denver – New Restaurants & Shops Opening Soon | NextUpNearMe',
+    description: 'Rise to new heights with Denver\'s restaurants opening soon, new shops, and businesses launching near you. From LoDo\'s urban lofts to RiNo\'s art galleries, from Capitol Hill\'s eclectic scene to Cherry Creek\'s upscale shopping – get exclusive early access to what\'s coming next to the Mile High City.',
+    keywords: 'restaurants opening soon Denver, new businesses in Denver, shops opening soon Denver, Denver coming soon, Denver business directory, Mile High City new openings, Denver local businesses',
+    neighborhoods: [
+      { name: 'LoDo', description: 'urban lofts and historic warehouse districts' },
+      { name: 'RiNo', description: 'art galleries and creative workspaces' },
+      { name: 'Capitol Hill', description: 'eclectic nightlife and vintage shops' },
+      { name: 'Cherry Creek', description: 'upscale shopping and fine dining' }
+    ],
+    introText: {
+      heading: 'Denver\'s Highest New Businesses Opening Soon',
+      mainParagraph: 'The Mile High City is reaching new heights with exciting restaurants, innovative retail spaces, and creative services launching every week. From LoDo\'s urban lofts and historic warehouse districts to RiNo\'s art galleries and creative workspaces, from Capitol Hill\'s eclectic nightlife to Cherry Creek\'s upscale shopping and fine dining – discover what\'s coming next to Denver\'s most dynamic neighborhoods.',
+      subParagraph: 'Get early access to grand opening events, exclusive previews, and be the first to experience Denver\'s newest additions. Your next favorite Mile High City destination is opening soon.'
+    }
   }
 
   // Template for adding new cities:
