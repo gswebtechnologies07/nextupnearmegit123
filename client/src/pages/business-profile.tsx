@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useParams, Link } from "wouter";
+import { useParams, Link, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import Header from "@/components/layout/header";
 import SEOHead from "@/components/layout/seo-head";
@@ -42,7 +42,13 @@ import NewsletterPopup from "@/components/shared/newsletter-popup";
 
 export default function BusinessProfile() {
   const { id } = useParams<{ id: string }>();
+  const [location] = useLocation();
   const { toast } = useToast();
+  
+  // Check if coming from featured listings page
+  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  const source = urlParams.get('source');
+  const isFromFeatured = source === 'featured';
   const [alertDialogOpen, setAlertDialogOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [notificationModalOpen, setNotificationModalOpen] = useState(false);
@@ -88,11 +94,12 @@ export default function BusinessProfile() {
     },
   });
 
-  // Fetch all businesses for navigation
+  // Fetch businesses for navigation (all or featured based on source)
   const { data: allBusinesses = [] } = useQuery({
-    queryKey: ['/api/businesses'],
+    queryKey: ['/api/businesses', isFromFeatured ? 'featured' : 'all'],
     queryFn: async () => {
-      const response = await fetch('/api/businesses');
+      const url = isFromFeatured ? '/api/businesses?isFeatured=true&limit=100' : '/api/businesses';
+      const response = await fetch(url);
       return response.json();
     }
   });
@@ -293,11 +300,11 @@ export default function BusinessProfile() {
               {/* Top Row - Back link and Report */}
               <div className="flex items-center justify-between h-14 border-b border-gray-100">
                 <Link 
-                  href={`/city/${business.city.toLowerCase()}`}
+                  href={isFromFeatured ? '/featured-listings' : `/city/${business.city.toLowerCase()}`}
                   className="flex items-center text-num-black hover:text-gray-700 transition-colors text-sm"
                 >
                   <ArrowLeft className="mr-1 h-4 w-4" />
-                  Back to {business.city}
+                  {isFromFeatured ? 'Back to Featured Listings' : `Back to ${business.city}`}
                 </Link>
                 
                 <Button
@@ -321,7 +328,7 @@ export default function BusinessProfile() {
                     className="flex items-center px-3"
                   >
                     {previousBusiness ? (
-                      <Link href={`/business/${previousBusiness.id}`}>
+                      <Link href={`/business/${previousBusiness.id}${isFromFeatured ? '?source=featured' : ''}`}>
                         <ChevronLeft className="h-4 w-4" />
                         Previous
                       </Link>
@@ -345,7 +352,7 @@ export default function BusinessProfile() {
                     className="flex items-center px-3"
                   >
                     {nextBusiness ? (
-                      <Link href={`/business/${nextBusiness.id}`}>
+                      <Link href={`/business/${nextBusiness.id}${isFromFeatured ? '?source=featured' : ''}`}>
                         Next
                         <ChevronRight className="h-4 w-4" />
                       </Link>
@@ -363,11 +370,11 @@ export default function BusinessProfile() {
             {/* Desktop Layout */}
             <div className="hidden md:flex items-center justify-between h-16">
               <Link 
-                href={`/city/${business.city.toLowerCase()}`}
+                href={isFromFeatured ? '/featured-listings' : `/city/${business.city.toLowerCase()}`}
                 className="flex items-center text-num-black hover:text-gray-700 transition-colors"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to {business.city} Listings
+                {isFromFeatured ? 'Back to Featured Listings' : `Back to ${business.city} Listings`}
               </Link>
               
               {/* Navigation arrows for browsing between businesses */}
@@ -380,7 +387,7 @@ export default function BusinessProfile() {
                   className="flex items-center"
                 >
                   {previousBusiness ? (
-                    <Link href={`/business/${previousBusiness.id}`}>
+                    <Link href={`/business/${previousBusiness.id}${isFromFeatured ? '?source=featured' : ''}`}>
                       <ChevronLeft className="h-4 w-4" />
                       Previous
                     </Link>
@@ -404,7 +411,7 @@ export default function BusinessProfile() {
                   className="flex items-center"
                 >
                   {nextBusiness ? (
-                    <Link href={`/business/${nextBusiness.id}`}>
+                    <Link href={`/business/${nextBusiness.id}${isFromFeatured ? '?source=featured' : ''}`}>
                       Next
                       <ChevronRight className="h-4 w-4" />
                     </Link>

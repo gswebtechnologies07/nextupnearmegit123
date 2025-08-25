@@ -61,8 +61,8 @@ export default function AllFeaturedListings() {
   };
 
   const handleCardClick = (listing: FeaturedBusiness) => {
-    // Navigate to business profile page
-    setLocation(`/business/${listing.id}`);
+    // Navigate to business profile page with source parameter
+    setLocation(`/business/${listing.id}?source=featured`);
   };
 
   const handleLike = (listing: FeaturedBusiness) => {
