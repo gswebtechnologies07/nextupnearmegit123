@@ -477,36 +477,34 @@ export default function JustOpenedPage() {
                             </div>
                           </div>
 
-                          {listing.description && (
-                            <p className="text-sm text-gray-700 line-clamp-2 leading-relaxed mb-4">
-                              {listing.description}
-                            </p>
-                          )}
                         </div>
 
-                        {/* Card Actions */}
-                        <div className="px-6 pb-6 pt-2 border-t border-gray-50 bg-gray-50/30">
-                          <div className="flex gap-2">
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              className="flex-1 text-xs"
-                              data-testid="button-follow"
-                              onClick={() => handleNotifyMe(listing.id)}
-                            >
-                              <Heart size={14} className="mr-1" />
-                              Follow
-                            </Button>
-                            <Button 
-                              size="sm" 
-                              variant="outline"
-                              className="px-3 text-xs border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
-                              data-testid="button-share"
-                              onClick={() => handleShare(listing)}
-                            >
-                              <Share2 size={14} />
-                            </Button>
-                          </div>
+                        {/* Action Icons */}
+                        <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                          <Heart 
+                            size={16} 
+                            className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleNotifyMe(listing.id);
+                            }}
+                          />
+                          <Share2 
+                            size={16} 
+                            className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleShare(listing);
+                            }}
+                          />
+                          <Bell 
+                            size={16} 
+                            className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleNotifyMe(listing.id);
+                            }}
+                          />
                         </div>
                       </CardContent>
                     </Card>
