@@ -943,7 +943,7 @@ export default function CityListings() {
       {!showComingSoon && (
         <>
         <div className="pt-28 md:pt-52 min-h-screen">
-        <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-4 sm:py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
           <div className="grid lg:grid-cols-1 gap-8">
           {/* Main Content */}
           <div className="lg:col-span-1 space-y-10">
