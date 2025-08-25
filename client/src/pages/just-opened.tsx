@@ -273,7 +273,7 @@ export default function JustOpenedPage() {
                     </div>
                     <div>
                       <h2 className="text-2xl font-bold text-dark-navy">
-                        Featured Listings
+                        Featured Listings ({listings.filter(listing => listing.tier === 'tier3').length})
                       </h2>
                       <p className="text-gray-600 text-sm">Scroll through featured businesses and events across all cities</p>
                     </div>
@@ -290,10 +290,10 @@ export default function JustOpenedPage() {
                         >
                             <CardContent className="p-4 md:p-5">
                               {/* Business Image - Show real images for tier 2/3 */}
-                              <div className="w-full h-28 md:h-32 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-3 md:mb-4 overflow-hidden relative">
+                              <div className="w-full h-24 md:h-28 bg-gradient-to-r from-gray-100 to-gray-50 rounded-xl mb-3 md:mb-4 overflow-hidden relative">
                                 {listing.tier === 'tier2' || listing.tier === 'tier3' ? (
                                   <div className="w-full h-full bg-gradient-to-r from-primary/20 to-accent/20 flex items-center justify-center">
-                                    <div className="text-3xl md:text-4xl">{listing.image}</div>
+                                    <div className="text-2xl md:text-3xl">{listing.image}</div>
                                     <div className="absolute bottom-2 right-2 bg-white/90 px-2 py-1 rounded text-xs font-medium">
                                       📷 Gallery Available
                                     </div>

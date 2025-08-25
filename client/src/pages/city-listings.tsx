@@ -998,7 +998,7 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Just Opened{cityName === 'all' ? '' : ` in ${displayCityName}`}
+                      Just Opened{cityName === 'all' ? '' : ` in ${displayCityName}`} ({recentlyOpened.length})
                     </h2>
                     <p className="text-gray-600 text-sm">Scroll through fresh arrivals{cityName === 'all' ? ' across all cities' : ' in your area'}</p>
                   </div>
@@ -1083,7 +1083,7 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Featured Listings{cityName === 'all' ? '' : ` in ${displayCityName}`}
+                      Featured Listings{cityName === 'all' ? '' : ` in ${displayCityName}`} ({listings.filter((listing: Listing) => listing.tier === 'tier3').length})
                     </h2>
                     <p className="text-gray-600 text-sm">Scroll through featured businesses with enhanced visibility</p>
                   </div>
@@ -1169,7 +1169,7 @@ export default function CityListings() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-dark-navy">
-                      Featured Just Opened{cityName === 'all' ? '' : ` in ${displayCityName}`}
+                      Featured Just Opened{cityName === 'all' ? '' : ` in ${displayCityName}`} ({listings.filter((listing: Listing) => listing.tier === 'tier3').length})
                     </h2>
                     <p className="text-gray-600 text-sm">Scroll through featured businesses that just opened</p>
                   </div>
@@ -1248,7 +1248,7 @@ export default function CityListings() {
                       {statusFilter === "recently-opened" || sortBy === "just-opened" ? 
                         (cityName === 'all' ? "Just Opened" : "Just Opened in ") : 
                        statusFilter === "featured" ? 
-                        (cityName === 'all' ? "Featured Listings" : "Featured Listings in ") :
+                        (cityName === 'all' ? `Featured Listings (${listings.filter((listing: Listing) => listing.tier === 'tier3').length})` : `Featured Listings in ${displayCityName} (${listings.filter((listing: Listing) => listing.tier === 'tier3').length})`) :
                        selectedCategory === "All Categories" ? 
                         (cityName === 'all' ? "All Businesses & Events" : "All Businesses & Events in ") : 
                         (cityName === 'all' ? selectedCategory : selectedCategory + " in ")}{cityName === 'all' ? '' : displayCityName}

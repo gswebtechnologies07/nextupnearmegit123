@@ -720,7 +720,7 @@ export default function BrowseCategories() {
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-dark-navy">
-                    Featured Listings
+                    Featured Listings ({listings.filter(listing => listing.tier === 'tier3').length})
                   </h2>
                   <p className="text-gray-600 text-sm">Scroll through featured businesses and events</p>
                 </div>
@@ -736,10 +736,10 @@ export default function BrowseCategories() {
                       onClick={() => setLocation(`/business/${listing.id}`)}
                     >
                       {/* Gallery Icon Section */}
-                      <div className="relative bg-gray-50 h-48 flex items-center justify-center">
+                      <div className="relative bg-gray-50 h-40 flex items-center justify-center">
                         <div className="text-center">
-                          <div className="text-6xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
-                          <div className="text-sm text-gray-600 font-medium">📷 Gallery Available</div>
+                          <div className="text-5xl mb-2">{listing.listingType === 'event' ? '🎫' : '🏢'}</div>
+                          <div className="text-xs text-gray-600 font-medium">📷 Gallery Available</div>
                         </div>
                         <Badge className="absolute top-3 right-3 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs font-medium">
                           Featured
