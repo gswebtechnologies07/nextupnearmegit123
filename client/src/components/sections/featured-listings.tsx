@@ -237,7 +237,7 @@ export default function FeaturedListings() {
                 <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2" data-testid="business-name">
                   {business.name}
                 </h3>
-                <p className="text-sm text-gray-600 mb-3">{business.city}, {business.state}</p>
+                <p className="text-sm text-gray-600 mb-3">{business.category}</p>
                 <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                   <Calendar size={14} />
                   <span>{business.openingDate ? new Date(business.openingDate).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }) : 'Coming Soon'}</span>
