@@ -1022,10 +1022,10 @@ export default function CityListings() {
                       </div>
                     </div>
                   ))}
+                  </div>
                 </div>
               </section>
             )}
-
 
             {/* Featured Listings Section - Show if has featured listings */}
             {statusFilter === "all" && selectedCategory === "All Categories" && listings.filter(l => l.tier === 'tier3').length > 0 && (
@@ -1269,8 +1269,8 @@ export default function CityListings() {
                     </div>
                     ))}
                 </div>
-              )}
-            </section>
+              </section>
+            )}
           </div>
 
           {/* Sidebar */}
