@@ -214,26 +214,32 @@ export default function JustOpened() {
                       </p>
                     )}
                     
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleFollow(business)}
-                        className="flex-1"
-                        data-testid={`button-follow-${business.id}`}
-                      >
-                        <Heart size={14} className="mr-2" />
-                        Follow
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleShare(business)}
-                        className="px-3"
-                        data-testid={`button-share-${business.id}`}
-                      >
-                        <Share2 size={14} />
-                      </Button>
+                    {/* Action Icons */}
+                    <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                      <Heart 
+                        size={16} 
+                        className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleFollow(business);
+                        }}
+                      />
+                      <Share2 
+                        size={16} 
+                        className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleShare(business);
+                        }}
+                      />
+                      <Bell 
+                        size={16} 
+                        className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleNotify(business);
+                        }}
+                      />
                     </div>
                   </div>
                 </div>

@@ -261,27 +261,32 @@ export default function FeaturedListings() {
                   </div>
                 </Link>
 
-                {/* Actions */}
-                <div className="flex gap-2 mt-4">
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    className="flex-1 text-xs"
-                    data-testid="button-follow"
-                    onClick={() => handleFollow(business)}
-                  >
-                    <Heart size={14} className="mr-1" />
-                    Follow
-                  </Button>
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    className="px-3 text-xs border-gray-300 hover:border-primary hover:text-primary transition-all duration-300"
-                    data-testid="button-share"
-                    onClick={() => handleShare(business)}
-                  >
-                    <Share2 size={14} />
-                  </Button>
+                {/* Action Icons */}
+                <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                  <Heart 
+                    size={16} 
+                    className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleFollow(business);
+                    }}
+                  />
+                  <Share2 
+                    size={16} 
+                    className="text-gray-400 hover:text-blue-500 cursor-pointer transition-colors" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleShare(business);
+                    }}
+                  />
+                  <Bell 
+                    size={16} 
+                    className="text-gray-400 hover:text-green-500 cursor-pointer transition-colors" 
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleNotify(business);
+                    }}
+                  />
                 </div>
               </div>
             </div>
