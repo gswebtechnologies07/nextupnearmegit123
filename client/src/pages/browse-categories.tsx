@@ -751,7 +751,9 @@ export default function BrowseCategories() {
                         <h3 className="font-bold text-xl text-dark-navy mb-2 line-clamp-2">
                           {listing.name}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-1">{listing.subcategory}</p>
+                        <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium mb-2">
+                          {listing.subcategory}
+                        </Badge>
                         <p className="text-sm text-gray-500 mb-3">{listing.city}{listing.state ? `, ${listing.state}` : ''}</p>
                         <div className="flex items-center gap-2 text-sm text-gray-500 mb-6">
                           <Calendar size={14} />
@@ -761,7 +763,7 @@ export default function BrowseCategories() {
                         </div>
                         
                         {/* Action Icons */}
-                        <div className="flex items-center justify-center gap-6 pt-4 border-t border-gray-100">
+                        <div className="flex items-center justify-center gap-8 pt-4 pb-2 border-t border-gray-100">
                           <Heart 
                             size={18} 
                             className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
@@ -910,7 +912,9 @@ export default function BrowseCategories() {
                         <h3 className="font-bold text-lg text-dark-navy mb-2 line-clamp-2">
                           {listing.name}
                         </h3>
-                        <p className="text-sm text-gray-600 mb-1">{listing.subcategory}</p>
+                        <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700 font-medium mb-2">
+                          {listing.subcategory}
+                        </Badge>
                         <p className="text-sm text-gray-500 mb-3">{listing.city}{listing.state ? `, ${listing.state}` : ''}</p>
                         <div className="flex items-center gap-2 text-sm text-gray-500 mb-4">
                           <Calendar size={14} />
@@ -920,7 +924,7 @@ export default function BrowseCategories() {
                         </div>
                         
                         {/* Action Icons */}
-                        <div className="flex items-center justify-center gap-4 pt-3 border-t border-gray-100">
+                        <div className="flex items-center justify-center gap-8 pt-4 pb-2 border-t border-gray-100">
                           <Heart 
                             size={16} 
                             className="text-gray-400 hover:text-red-500 cursor-pointer transition-colors" 
