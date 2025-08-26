@@ -55,7 +55,7 @@ class MonthlyDigestAutomation {
 
       // Get new businesses opening soon
       const newBusinesses = cityBusinesses
-        .filter(b => b.status === 'opening_soon' || b.status === 'approved')
+        .filter(b => b.status === 'coming_soon' || b.status === 'approved')
         .slice(0, 10);
 
       // Get featured businesses (tier 3)
@@ -82,9 +82,9 @@ class MonthlyDigestAutomation {
           
           // Check if opening date is this month (for events, this is the event date)
           let isThisMonth = false;
-          if (b.openingDate && b.openingDate !== 'Coming Soon') {
+          if (b.openingDate && typeof b.openingDate !== 'string') {
             try {
-              const eventDate = new Date(b.openingDate);
+              const eventDate = b.openingDate instanceof Date ? b.openingDate : new Date(b.openingDate);
               isThisMonth = eventDate.getMonth() === currentMonth && 
                            eventDate.getFullYear() === currentYear;
             } catch (e) {

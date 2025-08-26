@@ -135,12 +135,15 @@ export interface IStorage {
   // Payment Methods
   updateBusinessTier(businessId: string, tier: 'tier2' | 'tier3'): Promise<Business | undefined>;
   updatePaymentIntentStatus(paymentIntentId: string, status: string, businessName?: string): Promise<void>;
+  createPaymentIntent(businessId: string, amount: number, tier: string): Promise<{ id: string; client_secret: string }>;
+  upgradeBusiness(businessId: string, tier: 'tier2' | 'tier3'): Promise<Business | undefined>;
   
   // Monthly Digests
   createMonthlyDigest(digest: InsertMonthlyDigest): Promise<MonthlyDigest>;
   getMonthlyDigestsByCity(city: string): Promise<MonthlyDigest[]>;
   getMonthlyDigestByEmail(email: string, city: string): Promise<MonthlyDigest | undefined>;
   getMonthlyDigestByEmailAndCity(email: string, city: string): Promise<MonthlyDigest | undefined>;
+  getMonthlyDigests(): Promise<MonthlyDigest[]>;
   
   // Featured Alerts
   createFeaturedAlert(alert: InsertFeaturedAlert): Promise<FeaturedAlert>;
@@ -2991,6 +2994,47 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Error updating payment intent status:', error);
     }
+  }
+
+  async getBusinessByToken(token: string): Promise<Business | undefined> {
+    // Simple implementation - in production this should use proper JWT validation
+    try {
+      const business = await db.select()
+        .from(businesses)
+        .where(eq(businesses.businessPassword, token))
+        .limit(1);
+      return business[0];
+    } catch (error) {
+      console.error('Error getting business by token:', error);
+      return undefined;
+    }
+  }
+
+  async getAllBusinesses(): Promise<Business[]> {
+    return await this.getBusinesses();
+  }
+
+  async storePasswordResetToken(businessId: string, token: string, expiry: Date): Promise<void> {
+    // Simple implementation - store in business record for now
+    try {
+      await db.update(businesses)
+        .set({ businessPassword: token })
+        .where(eq(businesses.id, businessId));
+    } catch (error) {
+      console.error('Error storing password reset token:', error);
+    }
+  }
+
+  async createPaymentIntent(businessId: string, amount: number, tier: string): Promise<{ id: string; client_secret: string }> {
+    // Placeholder implementation
+    return {
+      id: `pi_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+      client_secret: `pi_${Date.now()}_secret_${Math.random().toString(36).substr(2, 9)}`
+    };
+  }
+
+  async upgradeBusiness(businessId: string, tier: 'tier2' | 'tier3'): Promise<Business | undefined> {
+    return await this.updateBusinessTier(businessId, tier);
   }
 }
 
