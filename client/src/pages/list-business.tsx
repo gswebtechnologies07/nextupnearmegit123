@@ -309,12 +309,13 @@ export default function ListBusiness() {
       const response = await apiRequest("POST", "/api/businesses/check-duplicates", duplicateCheckRequest);
       const result: DuplicateCheckResult = await response.json();
 
-      if (result.isDuplicate && result.matches.length > 0) {
+      if (result.isDuplicate && result.matches.length > 0 && result.confidence === 'high') {
+        // Only flag HIGH confidence duplicates (≥ 90% similarity)
         setDuplicateData(result);
         setShowDuplicateDialog(true);
         setDuplicateFound(true);
       } else {
-        // No duplicates found, create FREE listing first
+        // No duplicates found OR low/medium confidence matches - proceed with submission
         await createFreeListingFirst(data);
       }
     } catch (error) {
