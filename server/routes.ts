@@ -3762,6 +3762,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         console.log(`✅ Featured upgrade allowed: ${business.city}/${business.category} has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+        
+        // TEMPORARILY SET BUSINESS STATUS TO "PENDING" TO RESERVE THE SLOT
+        // This prevents race conditions where multiple people try to buy Featured at the same time
+        await storage.updateBusinessStatus(
+          businessId, 
+          'pending', 
+          'Payment in progress - Featured slot temporarily reserved',
+          'system'
+        );
+        console.log(`🔒 Featured slot temporarily reserved for ${business.name} during payment processing`);
       }
       
       // Create Stripe Checkout Session instead of Payment Intent
@@ -3826,17 +3836,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Processing successful checkout session for business ${businessId}, upgrading to ${tier}`);
       
       try {
-        // Upgrade business tier and status
-        const business = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
+        // Get business details for re-checking availability
+        const business = await storage.getBusiness(businessId);
+        if (!business) {
+          console.error(`❌ Business ${businessId} not found during webhook processing`);
+          return;
+        }
+
+        // RE-CHECK FEATURED AVAILABILITY FOR TIER3 UPGRADES (Race condition protection)
+        if (tier === 'tier3') {
+          const MAX_FEATURED_PER_CATEGORY_CITY = 1;
+          
+          const currentFeaturedCount = await db
+            .select({ count: sql`count(*)::int` })
+            .from(businesses)
+            .where(
+              and(
+                sql`TRIM(LOWER(${businesses.city})) = TRIM(LOWER(${business.city}))`,
+                eq(businesses.category, business.category),
+                eq(businesses.tier, 'tier3'), // Featured tier
+                or(
+                  eq(businesses.status, 'live'),
+                  eq(businesses.status, 'pending'),
+                  eq(businesses.status, 'featured')
+                )
+              )
+            );
+          
+          const count = Number(currentFeaturedCount[0]?.count || 0);
+          if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
+            console.log(`❌ WEBHOOK: Featured slot taken during payment - initiating automatic refund`);
+            console.log(`❌ Category: ${business.category}, City: ${business.city} - ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} slots used`);
+            
+            // Auto-refund the payment since Featured slot is no longer available
+            try {
+              if (session.payment_intent) {
+                await stripe.refunds.create({
+                  payment_intent: session.payment_intent as string,
+                  reason: 'duplicate'
+                });
+                console.log(`✅ Automatic refund issued for ${businessName} - Featured slot no longer available`);
+              }
+              
+              // Update payment status to refunded
+              await storage.createPaymentIntent({
+                id: session.payment_intent as string || `refund_${Date.now()}`,
+                businessId,
+                amount: session.amount_total || (tier === 'tier2' ? 999 : 2999),
+                status: 'refunded',
+                tier: tier as 'tier2' | 'tier3',
+                created: Math.floor(Date.now() / 1000),
+                description: `Auto-refunded: Featured slot taken by another business`,
+                metadata: JSON.stringify({ 
+                  reason: 'featured_slot_unavailable',
+                  businessName: business.name,
+                  originalPayment: session.payment_intent 
+                })
+              });
+              
+              // Send refund notification email
+              if (business.ownerEmail) {
+                console.log(`📧 Sending refund notification to ${business.ownerEmail}`);
+                // TODO: Add refund notification email
+              }
+              
+              return; // Exit without upgrading
+            } catch (refundError) {
+              console.error('❌ Failed to process automatic refund:', refundError);
+            }
+          }
+        }
+
+        // Proceed with upgrade if slot is available
+        const upgradedBusiness = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
         
-        if (business) {
+        if (upgradedBusiness) {
           console.log(`✅ Successfully upgraded business ${businessId} to ${tier}`);
           
-          // Update business status to 'live' since it's paid
-          await storage.updateBusinessStatus(businessId, 'live', 'Payment completed - auto-approved', 'system');
+          // Update business status to 'featured' for tier3, 'live' for tier2
+          const statusToSet = tier === 'tier3' ? 'featured' : 'live';
+          await storage.updateBusinessStatus(businessId, statusToSet, 'Payment completed - auto-approved', 'system');
           
           // Send confirmation email
-          if (business.ownerEmail) {
+          if (upgradedBusiness.ownerEmail) {
             const tierName = tier === 'tier2' ? 'Enhanced' : 'Featured';
             const emailData = {
               to: business.ownerEmail,
@@ -3848,19 +3930,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             try {
               // Send payment confirmation email
-              console.log(`Sending payment confirmation email to ${business.ownerEmail}`);
+              console.log(`Sending payment confirmation email to ${upgradedBusiness.ownerEmail}`);
               await sendBusinessAccountCreatedEmail(
-                business.ownerEmail, 
-                business.name, 
+                upgradedBusiness.ownerEmail, 
+                upgradedBusiness.name, 
                 tierName
               );
-              console.log(`✅ Confirmation email sent to ${business.ownerEmail}`);
+              console.log(`✅ Confirmation email sent to ${upgradedBusiness.ownerEmail}`);
             } catch (emailError) {
               console.error('❌ Failed to send confirmation email:', emailError);
             }
           }
         } else {
-          console.error(`❌ Failed to upgrade business ${businessId} - business not found`);
+          console.error(`❌ Failed to upgrade business ${businessId} - business tier upgrade failed`);
         }
       } catch (error) {
         console.error('Error processing successful checkout session:', error);
@@ -3868,6 +3950,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     res.json({ received: true });
+  });
+
+  // Cleanup abandoned Featured payments (unreserve slots after timeout)
+  app.post('/api/cleanup-abandoned-payments', async (req, res) => {
+    try {
+      const PAYMENT_TIMEOUT_MINUTES = 30; // 30 minutes to complete payment
+      const timeoutDate = new Date(Date.now() - PAYMENT_TIMEOUT_MINUTES * 60 * 1000);
+      
+      // Find businesses with "pending" status that have been pending too long
+      const abandonedPayments = await db
+        .select()
+        .from(businesses)
+        .where(
+          and(
+            eq(businesses.status, 'pending'),
+            sql`${businesses.lastStatusChange} < ${timeoutDate.toISOString()}`
+          )
+        );
+      
+      console.log(`🧹 Found ${abandonedPayments.length} abandoned payment reservations to clean up`);
+      
+      for (const business of abandonedPayments) {
+        // Reset business back to original status
+        await storage.updateBusinessStatus(
+          business.id,
+          'submitted',
+          'Payment timeout - Featured slot reservation expired',
+          'system'
+        );
+        console.log(`🔓 Released Featured slot reservation for ${business.name} due to payment timeout`);
+      }
+      
+      res.json({ 
+        cleaned: abandonedPayments.length,
+        message: `Cleaned up ${abandonedPayments.length} abandoned payment reservations`
+      });
+      
+    } catch (error) {
+      console.error('Error cleaning up abandoned payments:', error);
+      res.status(500).json({ error: 'Failed to cleanup abandoned payments' });
+    }
   });
 
   // Check Featured listing availability for category + city
