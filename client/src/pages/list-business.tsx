@@ -438,10 +438,7 @@ export default function ListBusiness() {
       // Now show preview with upgrade options
       setCurrentStep("preview");
       
-      toast({
-        title: "Draft Created!",
-        description: "Your listing is ready for preview. Choose to upgrade or post as free.",
-      });
+      // Draft created notification removed per user request
       
     } catch (error) {
       console.error("Failed to create draft listing:", error);
