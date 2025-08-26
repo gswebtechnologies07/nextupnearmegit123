@@ -3699,7 +3699,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
               eq(businesses.city, business.city),
               eq(businesses.category, business.category),
               eq(businesses.tier, 'tier3'), // Featured tier
-              eq(businesses.status, 'live') // Only live listings count
+              or(
+                eq(businesses.status, 'live'),
+                eq(businesses.status, 'pending') // Include pending to prevent overselling
+              )
             )
           );
         
@@ -3832,6 +3835,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const MAX_FEATURED_PER_CATEGORY_CITY = 3; // Adjust this as needed
       
       // Count current Featured listings for this category + city combination
+      // Include both 'pending' and 'live' to prevent overselling during payment processing
       const currentFeaturedCount = await db
         .select({ count: sql`count(*)::int` })
         .from(businesses)
@@ -3840,7 +3844,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             eq(businesses.city, city),
             eq(businesses.category, category),
             eq(businesses.tier, 'tier3'), // Featured tier
-            eq(businesses.status, 'live') // Only live listings count
+            or(
+              eq(businesses.status, 'live'),
+              eq(businesses.status, 'pending') // Include pending to prevent overselling
+            )
           )
         );
       

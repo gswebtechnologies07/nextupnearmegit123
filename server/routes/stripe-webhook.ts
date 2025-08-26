@@ -9,7 +9,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
 }
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2023-10-16',
+  apiVersion: '2025-07-30.basil',
 });
 
 // Stripe webhook endpoint to handle successful payments
@@ -57,8 +57,7 @@ router.post('/stripe-webhook', async (req, res) => {
             await storage.updateBusinessStatus(
               businessId,
               'live',
-              `Upgraded to ${tier === 'tier2' ? 'Enhanced' : 'Featured'} tier via payment`,
-              'system'
+              `Upgraded to ${tier === 'tier2' ? 'Enhanced' : 'Featured'} tier via payment`
             );
             
             // Update payment intent status

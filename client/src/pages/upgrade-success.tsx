@@ -38,15 +38,27 @@ export default function UpgradeSuccess() {
       return;
     }
 
-    // Fetch updated business details
-    const fetchBusiness = async () => {
+    // Fetch updated business details with retry for webhook processing
+    const fetchBusinessWithRetry = async (attempt = 1, maxAttempts = 10) => {
       try {
         const response = await fetch(`/api/businesses/${businessId}`);
         if (!response.ok) {
           throw new Error('Business not found');
         }
         const businessData = await response.json();
+        
+        // If tier hasn't been updated yet and we haven't exceeded max attempts, retry
+        if (businessData.tier !== tier && attempt < maxAttempts) {
+          console.log(`Tier not updated yet (attempt ${attempt}/${maxAttempts}). Retrying in 2 seconds...`);
+          setTimeout(() => fetchBusinessWithRetry(attempt + 1, maxAttempts), 2000);
+          return;
+        }
+        
         setBusiness(businessData);
+        
+        if (businessData.tier !== tier && attempt >= maxAttempts) {
+          console.warn('Webhook processing may still be in progress. Displaying with expected tier.');
+        }
       } catch (error) {
         toast({
           title: "Error",
@@ -59,7 +71,7 @@ export default function UpgradeSuccess() {
       }
     };
 
-    fetchBusiness();
+    fetchBusinessWithRetry();
   }, [businessId, tier, setLocation, toast]);
 
   const getTierInfo = (tierLevel: string) => {
@@ -165,8 +177,8 @@ export default function UpgradeSuccess() {
                 
                 <div className="flex items-center justify-between">
                   <span className="text-gray-600">New Tier:</span>
-                  <Badge className={currentTierInfo?.color === 'text-blue-600' ? 'bg-blue-600 text-white' : 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-white'}>
-                    {currentTierInfo?.name} - {tierInfo?.price}
+                  <Badge className={tier === 'tier2' ? 'bg-blue-600 text-white' : 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-white'}>
+                    {tierInfo?.name} - {tierInfo?.price}
                   </Badge>
                 </div>
 
