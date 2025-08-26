@@ -194,7 +194,7 @@ export default function UpgradePayment() {
         console.error('Payment initialization error:', error);
         toast({
           title: "Payment Error",
-          description: `Failed to initialize payment: ${error.message}`,
+          description: `Failed to initialize payment: ${(error as Error).message}`,
           variant: "destructive",
         });
         // Don't redirect immediately, let user try again
