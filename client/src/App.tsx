@@ -1,5 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAnalytics } from "@/hooks/useAnalytics";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -45,9 +45,16 @@ import UpgradeSuccess from "@/pages/upgrade-success";
 import AnalyticsTest from "@/pages/analytics-test";
 import JustOpenedPage from "@/pages/just-opened";
 import AllFeaturedListings from "@/pages/all-featured-listings";
+import PaymentSuccessModal from "@/components/PaymentSuccessModal";
 
 function Router() {
   const [location] = useLocation();
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [paymentModalData, setPaymentModalData] = useState<{
+    tierName: string;
+    amount: string;
+    businessId: string;
+  } | null>(null);
   
   // Track page views for analytics
   useAnalytics();
@@ -72,24 +79,26 @@ function Router() {
       // Clear URL parameters
       window.history.replaceState({}, document.title, window.location.pathname);
       
-      // Show success message
+      // Set modal data and show after a short delay
       setTimeout(() => {
-        alert(`🎉 Payment Successful!\n\nYour ${tierName} listing (${amount}) is now live!\n\nYou should receive a confirmation email shortly.`);
-      }, 1000);
+        setPaymentModalData({ tierName, amount, businessId });
+        setShowPaymentModal(true);
+      }, 800);
     }
   }, []);
 
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/categories" component={BrowseCategories} />
-      <Route path="/categories/:categorySlug" component={BrowseCategories} />
-      <Route path="/browse-categories" component={BrowseCategories} />
-      <Route path="/about" component={About} />
-      <Route path="/contact" component={Contact} />
-      <Route path="/privacy" component={Privacy} />
-      <Route path="/terms" component={Terms} />
-      <Route path="/list-business" component={ListBusiness} />
+    <>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/categories" component={BrowseCategories} />
+        <Route path="/categories/:categorySlug" component={BrowseCategories} />
+        <Route path="/browse-categories" component={BrowseCategories} />
+        <Route path="/about" component={About} />
+        <Route path="/contact" component={Contact} />
+        <Route path="/privacy" component={Privacy} />
+        <Route path="/terms" component={Terms} />
+        <Route path="/list-business" component={ListBusiness} />
 
       <Route path="/search" component={SearchPage} />
       <Route path="/city/:cityName" component={CityListings} />
@@ -122,6 +131,18 @@ function Router() {
       <Route path="/featured-listings" component={AllFeaturedListings} />
       <Route component={NotFound} />
     </Switch>
+
+    {/* Payment Success Modal */}
+    {paymentModalData && (
+      <PaymentSuccessModal
+        isOpen={showPaymentModal}
+        onClose={() => setShowPaymentModal(false)}
+        tierName={paymentModalData.tierName}
+        amount={paymentModalData.amount}
+        businessId={paymentModalData.businessId}
+      />
+    )}
+  </>
   );
 }
 
