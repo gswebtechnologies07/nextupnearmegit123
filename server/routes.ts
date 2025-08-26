@@ -2376,78 +2376,129 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Search cities/locations (mock autocomplete)
+  // Search cities/locations (includes approved and launched cities from database)
   app.get("/api/search/locations", async (req, res) => {
-    const { q } = req.query;
-    
-    if (!q || typeof q !== "string") {
-      return res.json([]);
+    try {
+      const { q } = req.query;
+      
+      if (!q || typeof q !== "string") {
+        return res.json([]);
+      }
+
+      // Get approved and launched cities from database
+      console.log(`[SEARCH LOCATIONS] Searching for cities matching: "${q}"`);
+      
+      const approvedCities = await db
+        .select({
+          name: cities.name,
+          state: cities.state
+        })
+        .from(cities)
+        .where(
+          and(
+            eq(cities.isApproved, true),
+            eq(cities.isLaunched, true)
+          )
+        );
+
+      console.log(`[SEARCH LOCATIONS] Found ${approvedCities.length} approved cities:`, approvedCities);
+
+      // Format database cities for search results
+      const databaseCities = approvedCities.map(city => 
+        `${city.name}, ${city.state}`
+      );
+
+      console.log(`[SEARCH LOCATIONS] Formatted database cities:`, databaseCities);
+
+      // Comprehensive US cities for autocomplete fallback
+      const fallbackCities = [
+        "Albany, NY", "Albuquerque, NM", "Alexandria, VA", "Allentown, PA", "Amarillo, TX",
+        "Anaheim, CA", "Anchorage, AK", "Ann Arbor, MI", "Antioch, CA", "Arlington, TX",
+        "Arlington, VA", "Arvada, CO", "Athens, GA", "Atlanta, GA", "Augusta, GA",
+        "Aurora, CO", "Aurora, IL", "Austin, TX", "Bakersfield, CA", "Baltimore, MD",
+        "Baton Rouge, LA", "Beaumont, TX", "Berkeley, CA", "Billings, MT", "Birmingham, AL",
+        "Boise, ID", "Boston, MA", "Boulder, CO", "Bridgeport, CT", "Brownsville, TX",
+        "Buffalo, NY", "Burbank, CA", "Cambridge, MA", "Cape Coral, FL", "Carrollton, TX",
+        "Cary, NC", "Cedar Rapids, IA", "Chandler, AZ", "Charleston, SC", "Charlotte, NC",
+        "Chattanooga, TN", "Chesapeake, VA", "Chicago, IL", "Chula Vista, CA", "Cincinnati, OH",
+        "Clearwater, FL", "Cleveland, OH", "Colorado Springs, CO", "Columbia, MO", "Columbia, SC",
+        "Columbus, GA", "Columbus, OH", "Concord, CA", "Coral Springs, FL", "Corona, CA",
+        "Corpus Christi, TX", "Costa Mesa, CA", "Dallas, TX", "Daly City, CA", "Dayton, OH",
+        "Denver, CO", "Des Moines, IA", "Detroit, MI", "Downey, CA", "Durham, NC",
+        "El Monte, CA", "El Paso, TX", "Elizabeth, NJ", "Elk Grove, CA", "Erie, PA",
+        "Escondido, CA", "Eugene, OR", "Evansville, IN", "Fairfield, CA", "Fargo, ND",
+        "Fayetteville, NC", "Fontana, CA", "Fort Collins, CO", "Fort Lauderdale, FL", "Fort Wayne, IN",
+        "Fort Worth, TX", "Fremont, CA", "Fresno, CA", "Fullerton, CA", "Gainesville, FL",
+        "Garden Grove, CA", "Garland, TX", "Gilbert, AZ", "Glendale, AZ", "Glendale, CA",
+        "Grand Prairie, TX", "Grand Rapids, MI", "Green Bay, WI", "Greensboro, NC", "Gresham, OR",
+        "Hampton, VA", "Hartford, CT", "Hayward, CA", "Henderson, NV", "Hialeah, FL",
+        "Hollywood, FL", "Honolulu, HI", "Houston, TX", "Huntington Beach, CA", "Huntsville, AL",
+        "Independence, MO", "Indianapolis, IN", "Inglewood, CA", "Irvine, CA", "Irving, TX",
+        "Jackson, MS", "Jacksonville, FL", "Jersey City, NJ", "Joliet, IL", "Kansas City, KS",
+        "Kansas City, MO", "Kent, WA", "Killeen, TX", "Knoxville, TN", "Lafayette, LA",
+        "Lakeland, FL", "Lakewood, CO", "Lancaster, CA", "Lansing, MI", "Laredo, TX",
+        "Las Vegas, NV", "Lexington, KY", "Lincoln, NE", "Little Rock, AR", "Long Beach, CA",
+        "Los Angeles, CA", "Louisville, KY", "Lowell, MA", "Lubbock, TX", "Macon, GA",
+        "Madison, WI", "Manchester, NH", "McAllen, TX", "McKinney, TX", "Memphis, TN",
+        "Mesa, AZ", "Mesquite, TX", "Miami, FL", "Miami Gardens, FL", "Midland, TX",
+        "Milwaukee, WI", "Minneapolis, MN", "Mobile, AL", "Modesto, CA", "Montgomery, AL",
+        "Moreno Valley, CA", "Murfreesboro, TN", "Naperville, IL", "Nashville, TN", "New Haven, CT",
+        "New Orleans, LA", "New York, NY", "Newark, NJ", "Newport News, VA", "Norfolk, VA",
+        "Norman, OK", "North Las Vegas, NV", "Norwalk, CA", "Oakland, CA", "Oceanside, CA",
+        "Odessa, TX", "Oklahoma City, OK", "Olathe, KS", "Omaha, NE", "Ontario, CA",
+        "Orange, CA", "Orlando, FL", "Overland Park, KS", "Oxnard, CA", "Palm Bay, FL",
+        "Palmdale, CA", "Pasadena, CA", "Pasadena, TX", "Paterson, NJ", "Pembroke Pines, FL",
+        "Peoria, AZ", "Peoria, IL", "Philadelphia, PA", "Phoenix, AZ", "Pittsburgh, PA",
+        "Plano, TX", "Pomona, CA", "Pompano Beach, FL", "Port St. Lucie, FL", "Portland, OR",
+        "Providence, RI", "Provo, UT", "Pueblo, CO", "Raleigh, NC", "Rancho Cucamonga, CA",
+        "Reno, NV", "Rialto, CA", "Richardson, TX", "Richmond, CA", "Richmond, VA",
+        "Riverside, CA", "Rochester, NY", "Rockford, IL", "Roseville, CA", "Round Rock, TX",
+        "Sacramento, CA", "Saint Paul, MN", "Salem, OR", "Salinas, CA", "Salt Lake City, UT",
+        "San Antonio, TX", "San Bernardino, CA", "San Diego, CA", "San Francisco, CA", "San Jose, CA",
+        "Santa Ana, CA", "Santa Clara, CA", "Santa Clarita, CA", "Santa Maria, CA", "Santa Rosa, CA",
+        "Savannah, GA", "Scottsdale, AZ", "Seattle, WA", "Shreveport, LA", "Simi Valley, CA",
+        "Sioux Falls, SD", "South Bend, In", "Spokane, WA", "Springfield, IL", "Springfield, MA",
+        "Springfield, MO", "St. Louis, MO", "St. Petersburg, FL", "Stamford, CT", "Sterling Heights, MI",
+        "Stockton, CA", "Sunnyvale, CA", "Syracuse, NY", "Tacoma, WA", "Tallahassee, FL",
+        "Tampa, FL", "Tempe, AZ", "Thornton, CO", "Thousand Oaks, CA", "Toledo, OH",
+        "Topeka, KS", "Torrance, CA", "Tucson, AZ", "Tulsa, OK", "Tyler, TX",
+        "Vallejo, CA", "Vancouver, WA", "Ventura, CA", "Virginia Beach, VA", "Visalia, CA",
+        "Waco, TX", "Warren, MI", "Washington, DC", "Waterbury, CT", "West Covina, CA",
+        "West Jordan, UT", "West Palm Beach, FL", "West Valley City, UT", "Westminster, CO", "Wichita, KS",
+        "Wilmington, NC", "Winston-Salem, NC", "Worcester, MA", "Yonkers, NY",
+        "Brooklyn, NY", "Bronx, NY", "Queens, NY", "Staten Island, NY", "Manhattan, NY"
+      ];
+
+      // Combine database cities and fallback cities, prioritizing database cities
+      const allCities = [...databaseCities, ...fallbackCities];
+      
+      // Remove duplicates (database cities take priority)
+      const uniqueCities = Array.from(new Set(allCities));
+
+      // Filter based on search query
+      const matches = uniqueCities.filter(city => 
+        city.toLowerCase().includes(q.toLowerCase())
+      ).slice(0, 8);
+
+      res.json(matches);
+      
+    } catch (error) {
+      console.error('[SEARCH LOCATIONS ERROR]', error);
+      console.error('[SEARCH LOCATIONS ERROR STACK]', error.stack);
+      
+      // Fallback to just return fallback cities on database error
+      const fallbackCities = [
+        "Albany, NY", "Albuquerque, NM", "Alexandria, VA", "Allentown, PA", "Amarillo, TX",
+        "Anaheim, CA", "Anchorage, AK", "Ann Arbor, MI", "Antioch, CA", "Arlington, TX",
+        "Jamaica, NY" // Add Jamaica manually as fallback
+      ];
+      
+      const matches = fallbackCities.filter(city => 
+        city.toLowerCase().includes(q.toLowerCase())
+      ).slice(0, 8);
+      
+      res.json(matches);
     }
-
-    // Comprehensive US cities for autocomplete
-    const cities = [
-      "Albany, NY", "Albuquerque, NM", "Alexandria, VA", "Allentown, PA", "Amarillo, TX",
-      "Anaheim, CA", "Anchorage, AK", "Ann Arbor, MI", "Antioch, CA", "Arlington, TX",
-      "Arlington, VA", "Arvada, CO", "Athens, GA", "Atlanta, GA", "Augusta, GA",
-      "Aurora, CO", "Aurora, IL", "Austin, TX", "Bakersfield, CA", "Baltimore, MD",
-      "Baton Rouge, LA", "Beaumont, TX", "Berkeley, CA", "Billings, MT", "Birmingham, AL",
-      "Boise, ID", "Boston, MA", "Boulder, CO", "Bridgeport, CT", "Brownsville, TX",
-      "Buffalo, NY", "Burbank, CA", "Cambridge, MA", "Cape Coral, FL", "Carrollton, TX",
-      "Cary, NC", "Cedar Rapids, IA", "Chandler, AZ", "Charleston, SC", "Charlotte, NC",
-      "Chattanooga, TN", "Chesapeake, VA", "Chicago, IL", "Chula Vista, CA", "Cincinnati, OH",
-      "Clearwater, FL", "Cleveland, OH", "Colorado Springs, CO", "Columbia, MO", "Columbia, SC",
-      "Columbus, GA", "Columbus, OH", "Concord, CA", "Coral Springs, FL", "Corona, CA",
-      "Corpus Christi, TX", "Costa Mesa, CA", "Dallas, TX", "Daly City, CA", "Dayton, OH",
-      "Denver, CO", "Des Moines, IA", "Detroit, MI", "Downey, CA", "Durham, NC",
-      "El Monte, CA", "El Paso, TX", "Elizabeth, NJ", "Elk Grove, CA", "Erie, PA",
-      "Escondido, CA", "Eugene, OR", "Evansville, IN", "Fairfield, CA", "Fargo, ND",
-      "Fayetteville, NC", "Fontana, CA", "Fort Collins, CO", "Fort Lauderdale, FL", "Fort Wayne, IN",
-      "Fort Worth, TX", "Fremont, CA", "Fresno, CA", "Fullerton, CA", "Gainesville, FL",
-      "Garden Grove, CA", "Garland, TX", "Gilbert, AZ", "Glendale, AZ", "Glendale, CA",
-      "Grand Prairie, TX", "Grand Rapids, MI", "Green Bay, WI", "Greensboro, NC", "Gresham, OR",
-      "Hampton, VA", "Hartford, CT", "Hayward, CA", "Henderson, NV", "Hialeah, FL",
-      "Hollywood, FL", "Honolulu, HI", "Houston, TX", "Huntington Beach, CA", "Huntsville, AL",
-      "Independence, MO", "Indianapolis, IN", "Inglewood, CA", "Irvine, CA", "Irving, TX",
-      "Jackson, MS", "Jacksonville, FL", "Jersey City, NJ", "Joliet, IL", "Kansas City, KS",
-      "Kansas City, MO", "Kent, WA", "Killeen, TX", "Knoxville, TN", "Lafayette, LA",
-      "Lakeland, FL", "Lakewood, CO", "Lancaster, CA", "Lansing, MI", "Laredo, TX",
-      "Las Vegas, NV", "Lexington, KY", "Lincoln, NE", "Little Rock, AR", "Long Beach, CA",
-      "Los Angeles, CA", "Louisville, KY", "Lowell, MA", "Lubbock, TX", "Macon, GA",
-      "Madison, WI", "Manchester, NH", "McAllen, TX", "McKinney, TX", "Memphis, TN",
-      "Mesa, AZ", "Mesquite, TX", "Miami, FL", "Miami Gardens, FL", "Midland, TX",
-      "Milwaukee, WI", "Minneapolis, MN", "Mobile, AL", "Modesto, CA", "Montgomery, AL",
-      "Moreno Valley, CA", "Murfreesboro, TN", "Naperville, IL", "Nashville, TN", "New Haven, CT",
-      "New Orleans, LA", "New York, NY", "Newark, NJ", "Newport News, VA", "Norfolk, VA",
-      "Norman, OK", "North Las Vegas, NV", "Norwalk, CA", "Oakland, CA", "Oceanside, CA",
-      "Odessa, TX", "Oklahoma City, OK", "Olathe, KS", "Omaha, NE", "Ontario, CA",
-      "Orange, CA", "Orlando, FL", "Overland Park, KS", "Oxnard, CA", "Palm Bay, FL",
-      "Palmdale, CA", "Pasadena, CA", "Pasadena, TX", "Paterson, NJ", "Pembroke Pines, FL",
-      "Peoria, AZ", "Peoria, IL", "Philadelphia, PA", "Phoenix, AZ", "Pittsburgh, PA",
-      "Plano, TX", "Pomona, CA", "Pompano Beach, FL", "Port St. Lucie, FL", "Portland, OR",
-      "Providence, RI", "Provo, UT", "Pueblo, CO", "Raleigh, NC", "Rancho Cucamonga, CA",
-      "Reno, NV", "Rialto, CA", "Richardson, TX", "Richmond, CA", "Richmond, VA",
-      "Riverside, CA", "Rochester, NY", "Rockford, IL", "Roseville, CA", "Round Rock, TX",
-      "Sacramento, CA", "Saint Paul, MN", "Salem, OR", "Salinas, CA", "Salt Lake City, UT",
-      "San Antonio, TX", "San Bernardino, CA", "San Diego, CA", "San Francisco, CA", "San Jose, CA",
-      "Santa Ana, CA", "Santa Clara, CA", "Santa Clarita, CA", "Santa Maria, CA", "Santa Rosa, CA",
-      "Savannah, GA", "Scottsdale, AZ", "Seattle, WA", "Shreveport, LA", "Simi Valley, CA",
-      "Sioux Falls, SD", "South Bend, IN", "Spokane, WA", "Springfield, IL", "Springfield, MA",
-      "Springfield, MO", "St. Louis, MO", "St. Petersburg, FL", "Stamford, CT", "Sterling Heights, MI",
-      "Stockton, CA", "Sunnyvale, CA", "Syracuse, NY", "Tacoma, WA", "Tallahassee, FL",
-      "Tampa, FL", "Tempe, AZ", "Thornton, CO", "Thousand Oaks, CA", "Toledo, OH",
-      "Topeka, KS", "Torrance, CA", "Tucson, AZ", "Tulsa, OK", "Tyler, TX",
-      "Vallejo, CA", "Vancouver, WA", "Ventura, CA", "Virginia Beach, VA", "Visalia, CA",
-      "Waco, TX", "Warren, MI", "Washington, DC", "Waterbury, CT", "West Covina, CA",
-      "West Jordan, UT", "West Palm Beach, FL", "West Valley City, UT", "Westminster, CO", "Wichita, KS",
-      "Wilmington, NC", "Winston-Salem, NC", "Worcester, MA", "Yonkers, NY",
-      "Brooklyn, NY", "Bronx, NY", "Queens, NY", "Staten Island, NY", "Manhattan, NY"
-    ];
-
-    const matches = cities.filter(city => 
-      city.toLowerCase().includes(q.toLowerCase())
-    ).slice(0, 8);
-
-    res.json(matches);
   });
 
   // Admin Routes
