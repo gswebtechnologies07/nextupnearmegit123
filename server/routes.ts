@@ -3978,6 +3978,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to process payment upgrade' });
     }
   });
+
+  // Test endpoint to create proper payment record (development only)
+  app.post('/api/create-test-payment-record', async (req, res) => {
+    if (process.env.NODE_ENV !== 'development') {
+      return res.status(403).json({ message: 'This endpoint is only available in development' });
+    }
+    
+    const { businessId, businessName, amount, tier, status } = req.body;
+    
+    if (!businessId || !businessName || !amount || !tier || !status) {
+      return res.status(400).json({ message: 'All fields are required' });
+    }
+    
+    try {
+      // Import paymentIntents schema
+      const { paymentIntents } = await import('@shared/schema');
+      
+      // Create a proper payment intent record in database
+      const paymentId = `pi_test_${Date.now()}_${businessId}`;
+      
+      await db.insert(paymentIntents).values({
+        id: paymentId,
+        businessId,
+        amount,
+        status,
+        tier,
+        created: Math.floor(Date.now() / 1000),
+        description: `${tier === 'tier2' ? 'Enhanced' : 'Featured'} listing upgrade for ${businessName}`,
+        metadata: JSON.stringify({ businessId, tier, businessName, source: 'manual_test' })
+      });
+
+      console.log(`✅ Created payment record: ${paymentId} for ${businessName} ($${amount/100})`);
+      
+      res.json({ 
+        success: true, 
+        paymentId,
+        message: `Payment record created for ${businessName}`,
+        amount: amount / 100
+      });
+    } catch (error) {
+      console.error('Error creating payment record:', error);
+      res.status(500).json({ message: 'Failed to create payment record' });
+    }
+  });
   
   // Check payment status
   app.get('/api/payment-status/:paymentIntentId', async (req, res) => {
