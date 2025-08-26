@@ -164,8 +164,8 @@ export default function UpgradePayment() {
         const pricingResponse = await fetch('/api/admin/pricing-config');
         const pricingConfigs = await pricingResponse.json();
         const tierConfig = pricingConfigs.find((config: any) => config.tier === tier);
-        const amount = tierConfig ? tierConfig.price / 100 : (tier === 'tier2' ? 9.99 : 29.99); // Convert from cents
-        console.log('Creating payment intent for amount:', amount);
+        const amount = tierConfig ? tierConfig.price : (tier === 'tier2' ? 999 : 2999); // Amount in cents
+        console.log('Creating payment intent for amount (cents):', amount);
         
         const paymentRes = await fetch('/api/create-payment-intent', {
           method: 'POST',

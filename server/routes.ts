@@ -3734,14 +3734,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // If upgrading to Featured (tier3), check availability first
       if (tier === 'tier3') {
-        const MAX_FEATURED_PER_CATEGORY_CITY = 3; // Same as in availability endpoint
+        const MAX_FEATURED_PER_CATEGORY_CITY = 1; // Match availability endpoint
         
         const currentFeaturedCount = await db
-          .select({ count: sql`count(*)` })
+          .select({ count: sql`count(*)::int` })
           .from(businesses)
           .where(
             and(
-              eq(businesses.city, business.city),
+              sql`TRIM(LOWER(${businesses.city})) = TRIM(LOWER(${business.city}))`,
               eq(businesses.category, business.category),
               eq(businesses.tier, 'tier3'), // Featured tier
               or(
