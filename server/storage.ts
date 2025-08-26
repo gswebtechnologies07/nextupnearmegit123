@@ -2457,7 +2457,43 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCity(city: any): Promise<any> {
-    return { id: Math.random().toString(36).slice(-8), ...city, createdAt: new Date() };
+    console.log(`🔧 DatabaseStorage.createCity called with:`, JSON.stringify(city, null, 2));
+    
+    try {
+      const { cities } = await import('@shared/schema');
+      
+      const insertData = {
+        name: city.name,
+        state: city.state || null,
+        isActive: city.isActive || false,
+        isLaunched: city.isLaunched || false,
+        isPopular: city.isPopular || false,
+        popularOrder: city.popularOrder || 0,
+        launchDate: city.launchDate || null,
+        waitlistCount: city.waitlistCount || 0,
+        businessCount: city.businessCount || 0,
+        addedBy: city.addedBy || 'auto',
+        isApproved: city.isApproved || false,
+        approvedBy: city.approvedBy || null,
+        approvedAt: city.approvedAt || null,
+        submissionSource: city.submissionSource || 'business_listing',
+        adminNotes: city.adminNotes || null,
+        hasCustomSEO: city.hasCustomSEO || false,
+        seoGeneratedAt: city.seoGeneratedAt || null
+      };
+      
+      console.log(`📝 Inserting city data:`, JSON.stringify(insertData, null, 2));
+      
+      const [newCity] = await db.insert(cities).values(insertData).returning();
+      
+      console.log(`✅ City saved to database: ${newCity.name}, ${newCity.state} (ID: ${newCity.id})`);
+      return newCity;
+    } catch (error) {
+      console.error('❌ Error saving city to database:', error);
+      console.error('❌ Error details:', error.message);
+      console.error('❌ Stack trace:', error.stack);
+      throw error;
+    }
   }
 
   async updateCity(id: string, updates: any): Promise<any> {
