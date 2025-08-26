@@ -225,8 +225,9 @@ export default function CitySearch({
   // Use both local filtering and API search for better results
   const { data: apiSuggestions } = useQuery({
     queryKey: ['/api/search/locations', query],
-    enabled: query.length > 1,
-    staleTime: 30000, // Cache for 30 seconds
+    enabled: query.length > 0 && query.trim().length > 0, // Enable for any non-empty query
+    staleTime: 5000, // Reduce cache to 5 seconds for faster updates
+    gcTime: 10000, // Reduce garbage collection time too
     retry: false, // Don't retry on errors to avoid loops
   });
 
@@ -259,7 +260,7 @@ export default function CitySearch({
   useEffect(() => {
     setSuggestions(computedSuggestions);
     // Show suggestions when user is actively typing (not for default values) - include custom city option
-    setShowSuggestions((computedSuggestions.length > 0 || query.length > 2) && query.length > 0 && !selectedCity);
+    setShowSuggestions((computedSuggestions.length > 0 || query.length > 1) && query.length > 0 && !selectedCity);
   }, [computedSuggestions, query, selectedCity]);
 
   const handleCitySelect = (city: typeof FALLBACK_POPULAR_CITIES[0]) => {

@@ -2386,8 +2386,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Get approved and launched cities from database
-      console.log(`[SEARCH LOCATIONS] Searching for cities matching: "${q}"`);
-      
       const approvedCities = await db
         .select({
           name: cities.name,
@@ -2401,14 +2399,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           )
         );
 
-      console.log(`[SEARCH LOCATIONS] Found ${approvedCities.length} approved cities:`, approvedCities);
-
       // Format database cities for search results
       const databaseCities = approvedCities.map(city => 
         `${city.name}, ${city.state}`
       );
-
-      console.log(`[SEARCH LOCATIONS] Formatted database cities:`, databaseCities);
 
       // Comprehensive US cities for autocomplete fallback
       const fallbackCities = [
