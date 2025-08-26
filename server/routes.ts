@@ -4326,5 +4326,9 @@ Crawl-delay: 1`;
   });
 
   const httpServer = createServer(app);
+  // Import and register Stripe webhook routes
+  const stripeWebhookRoutes = await import('./routes/stripe-webhook');
+  app.use('/api', stripeWebhookRoutes.default);
+
   return httpServer;
 }

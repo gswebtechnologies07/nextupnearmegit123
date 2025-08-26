@@ -132,6 +132,10 @@ export interface IStorage {
   getNotificationsByEmail(email: string): Promise<Notification[]>;
   deleteNotification(id: string): Promise<boolean>;
   
+  // Payment Methods
+  updateBusinessTier(businessId: string, tier: 'tier2' | 'tier3'): Promise<Business | undefined>;
+  updatePaymentIntentStatus(paymentIntentId: string, status: string, businessName?: string): Promise<void>;
+  
   // Monthly Digests
   createMonthlyDigest(digest: InsertMonthlyDigest): Promise<MonthlyDigest>;
   getMonthlyDigestsByCity(city: string): Promise<MonthlyDigest[]>;
@@ -1267,6 +1271,22 @@ export class MemStorage implements IStorage {
 
   async deleteNotification(id: string): Promise<boolean> {
     return this.notifications.delete(id);
+  }
+
+  async updateBusinessTier(businessId: string, tier: 'tier2' | 'tier3'): Promise<Business | undefined> {
+    const business = this.businesses.get(businessId);
+    if (!business) return undefined;
+    
+    business.tier = tier;
+    business.isFeatured = tier === 'tier3';
+    this.businesses.set(businessId, business);
+    
+    return business;
+  }
+
+  async updatePaymentIntentStatus(paymentIntentId: string, status: string, businessName?: string): Promise<void> {
+    // Mock implementation for in-memory storage
+    console.log(`Updated payment intent ${paymentIntentId} to status: ${status}${businessName ? ` for business: ${businessName}` : ''}`);
   }
 
   // Featured Alerts
@@ -2898,6 +2918,42 @@ export class DatabaseStorage implements IStorage {
         weeklySubscribers: 0,
         eventsThisMonth: 0
       };
+    }
+  }
+
+  async updateBusinessTier(businessId: string, tier: 'tier2' | 'tier3'): Promise<Business | undefined> {
+    try {
+      const { businesses } = await import('@shared/schema');
+      
+      const [updatedBusiness] = await db.update(businesses)
+        .set({ 
+          tier,
+          isFeatured: tier === 'tier3'
+        })
+        .where(eq(businesses.id, businessId))
+        .returning();
+      
+      return updatedBusiness;
+    } catch (error) {
+      console.error('Error updating business tier:', error);
+      return undefined;
+    }
+  }
+
+  async updatePaymentIntentStatus(paymentIntentId: string, status: string, businessName?: string): Promise<void> {
+    try {
+      const { paymentIntents } = await import('@shared/schema');
+      
+      await db.update(paymentIntents)
+        .set({ 
+          status,
+          ...(businessName && { businessName })
+        })
+        .where(eq(paymentIntents.paymentIntentId, paymentIntentId));
+      
+      console.log(`Updated payment intent ${paymentIntentId} to status: ${status}${businessName ? ` for business: ${businessName}` : ''}`);
+    } catch (error) {
+      console.error('Error updating payment intent status:', error);
     }
   }
 }
