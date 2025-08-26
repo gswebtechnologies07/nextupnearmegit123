@@ -1921,9 +1921,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.createCity({
             name: validatedData.city,
             state: validatedData.state || '',
-            isActive: false, // Start inactive, needs admin approval
-            isLaunched: false,
-            isApproved: false, // Requires admin approval
+            isActive: true, // Auto-approve new cities from business listings
+            isLaunched: false, // Keep unlaunched until admin approval
+            isApproved: true, // Auto-approve to show in admin list
             submissionSource: 'business_listing',
             addedBy: 'auto',
             adminNotes: `Auto-created from business listing: ${validatedData.name}`
