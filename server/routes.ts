@@ -2381,7 +2381,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { q } = req.query;
       
+      console.log(`[SEARCH] Query received: "${q}" (type: ${typeof q})`);
+      
       if (!q || typeof q !== "string") {
+        console.log(`[SEARCH] Invalid query, returning empty array`);
         return res.json([]);
       }
 
