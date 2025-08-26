@@ -51,7 +51,7 @@ const businessFormSchema = z.object({
 
   // Required customer information fields
   description: z.string().min(1, "Business description is required").max(500, "Description must be 500 characters or less"),
-  contactEmail: z.string().email().optional().or(z.literal("")),
+  contactEmail: z.string().email("Valid email address is required").min(1, "Email address is required"),
   contactPhone: z.string().min(1, "Phone number is required"),
   website: z.string().optional(),
   socialMediaFacebook: z.string().optional(),
@@ -1115,7 +1115,7 @@ export default function ListBusiness() {
                           name="contactEmail"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Contact Email</FormLabel>
+                              <FormLabel>Contact Email *</FormLabel>
                               <FormControl>
                                 <Input 
                                   type="email"
