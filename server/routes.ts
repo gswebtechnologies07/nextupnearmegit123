@@ -3939,6 +3939,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (upgradedBusiness) {
           console.log(`✅ Successfully upgraded business ${businessId} to ${tier}`);
           
+          // Create payment record for transaction history
+          try {
+            await storage.createPaymentIntent({
+              id: session.payment_intent as string || `pi_${Date.now()}_${businessId}`,
+              businessId,
+              amount: session.amount_total || (tier === 'tier2' ? 999 : 2999),
+              status: 'succeeded',
+              tier: tier as 'tier2' | 'tier3',
+              created: Math.floor(Date.now() / 1000),
+              description: `${tier === 'tier2' ? 'Enhanced' : 'Featured'} listing upgrade for ${business.name}`,
+              metadata: JSON.stringify({ 
+                businessId, 
+                tier, 
+                source: 'stripe_webhook',
+                sessionId: session.id 
+              })
+            });
+            console.log(`💰 Payment record created for ${business.name} - $${(session.amount_total || (tier === 'tier2' ? 999 : 2999))/100}`);
+          } catch (paymentError) {
+            console.error('❌ Failed to create payment record:', paymentError);
+          }
+          
           // Update business status to 'featured' for tier3, 'live' for tier2
           const statusToSet = tier === 'tier3' ? 'featured' : 'live';
           await storage.updateBusinessStatus(businessId, statusToSet, 'Payment completed - auto-approved', 'system');
