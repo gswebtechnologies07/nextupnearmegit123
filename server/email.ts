@@ -708,8 +708,11 @@ export async function sendBusinessAccountCreatedEmail(
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
         .header { background: #059669; color: white; padding: 20px; text-align: center; }
         .credentials { background: #f0fdf4; border: 2px solid #059669; padding: 20px; margin: 20px 0; border-radius: 8px; }
-        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; }
+        .security-box { background: #fef3c7; border: 2px solid #f59e0b; padding: 20px; margin: 20px 0; border-radius: 8px; }
+        .button { display: inline-block; background: #059669; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; margin: 10px 0; font-weight: bold; }
+        .button-secondary { display: inline-block; background: #6b7280; color: white; padding: 10px 20px; text-decoration: none; border-radius: 6px; margin: 5px 0; font-size: 14px; }
         .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
+        .important-note { background: #eff6ff; border-left: 4px solid #3b82f6; padding: 15px; margin: 15px 0; }
       </style>
     </head>
     <body>
@@ -719,30 +722,57 @@ export async function sendBusinessAccountCreatedEmail(
           <p>${businessName} is now featured on NextUpNearMe</p>
         </div>
         
-        <p>Congratulations! Your business has been upgraded to Featured status and you now have exclusive access to your business dashboard.</p>
+        <p>Congratulations! Your business has been upgraded to <strong>Featured status</strong> and you now have exclusive access to your personalized business dashboard.</p>
         
         <div class="credentials">
-          <h3>Your Dashboard Login Credentials:</h3>
-          <p><strong>Email:</strong> ${businessEmail}</p>
-          <p><strong>Password:</strong> ${loginPassword}</p>
-          <p><strong>Login URL:</strong> https://www.nextupnearme.com/business/login</p>
+          <h3>🔐 Your Dashboard Login Credentials</h3>
+          <p><strong>Login Email:</strong> ${businessEmail}</p>
+          <p><em>This is your personal email address (owner/contact email)</em></p>
+          <p><strong>Temporary Password:</strong> <span style="font-family: monospace; background: #e5e7eb; padding: 2px 4px;">${loginPassword}</span></p>
+          <p><strong>Dashboard URL:</strong> <a href="https://www.nextupnearme.com/business/login">https://www.nextupnearme.com/business/login</a></p>
         </div>
         
-        <p>With your dashboard, you can:</p>
+        <div class="security-box">
+          <h3>🛡️ Important Security Steps</h3>
+          <p><strong>Please complete these actions immediately after your first login:</strong></p>
+          <ol>
+            <li><strong>Change your password:</strong> The system will prompt you to create a secure password</li>
+            <li><strong>Choose a strong password:</strong> At least 8 characters with uppercase, lowercase, and numbers</li>
+            <li><strong>Keep your login secure:</strong> Never share your credentials with anyone</li>
+          </ol>
+        </div>
+        
+        <div class="important-note">
+          <p><strong>📧 Email Address Usage:</strong> We use your personal/owner email for business account access. This ensures secure communication and account management directly with the business owner.</p>
+        </div>
+        
+        <p>With your Featured dashboard, you can:</p>
         <ul>
-          <li>View real-time analytics and engagement metrics</li>
-          <li>Manage your listing information and photos</li>
-          <li>Track your featured placement performance</li>
-          <li>Receive notifications about customer interactions</li>
+          <li>📊 View real-time analytics and engagement metrics</li>
+          <li>📝 Manage your listing information and upload photos</li>
+          <li>🎯 Track your exclusive featured placement performance</li>
+          <li>🔔 Receive notifications about customer interactions</li>
+          <li>⚙️ Update account settings and change your password</li>
         </ul>
         
-        <a href="https://www.nextupnearme.com/business/login" class="button">Access Your Dashboard</a>
+        <div style="text-align: center; margin: 25px 0;">
+          <a href="https://www.nextupnearme.com/business/login" class="button">Access Your Dashboard Now</a>
+        </div>
         
-        <p><strong>Remember:</strong> You are the ONLY featured business in your category in your city. Make the most of this exclusive placement!</p>
+        <div class="important-note">
+          <p><strong>🆘 Forgot Your Password?</strong></p>
+          <p>If you ever need to reset your password, simply go to the login page and click "Forgot Password?" or visit:</p>
+          <p><a href="https://www.nextupnearme.com/business/login" class="button-secondary">Password Reset Page</a></p>
+        </div>
+        
+        <p><strong>🏆 Exclusive Status:</strong> You are the ONLY featured business in your category in your city. Make the most of this exclusive placement that puts you at the top of all search results!</p>
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
-          <p>For support, contact us at hello@nextupnearme.com</p>
+          <p>Questions? Reply to this email or contact us at hello@nextupnearme.com</p>
+          <p style="font-size: 0.8em; color: #999; margin-top: 10px;">
+            This email was sent to ${businessEmail} because your business was upgraded to Featured status.
+          </p>
         </div>
       </div>
     </body>

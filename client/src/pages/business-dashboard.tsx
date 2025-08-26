@@ -3,6 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { 
   Building, 
   Crown, 
@@ -23,7 +26,10 @@ import {
   CheckCircle,
   Camera,
   Upload,
-  Trash2
+  Trash2,
+  Lock,
+  Key,
+  Shield
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -54,14 +60,28 @@ export default function BusinessDashboard() {
   const [, setLocation] = useLocation();
   const [activeTab, setActiveTab] = useState("overview");
   const [uploadedImages, setUploadedImages] = useState<File[]>([]);
+  const [showPasswordChange, setShowPasswordChange] = useState(false);
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
+  const [showFirstLoginPrompt, setShowFirstLoginPrompt] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Check if user is authenticated
+  // Check if user is authenticated and detect first login
   useEffect(() => {
     const token = localStorage.getItem("business_token");
     if (!token) {
       setLocation("/business/login");
+      return;
+    }
+    
+    // Check if this is their first login
+    const hasChangedPassword = localStorage.getItem("business_password_changed");
+    if (!hasChangedPassword) {
+      setShowFirstLoginPrompt(true);
     }
   }, [setLocation]);
 
@@ -147,6 +167,79 @@ export default function BusinessDashboard() {
       return;
     }
     uploadPhotosMutation.mutate(uploadedImages);
+  };
+
+  // Password change mutation
+  const changePasswordMutation = useMutation({
+    mutationFn: async (data: { currentPassword: string; newPassword: string }) => {
+      const token = localStorage.getItem("business_token");
+      if (!token) {
+        throw new Error("No auth token found");
+      }
+
+      const response = await apiRequest("POST", "/api/business/change-password", {
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword
+      });
+
+      return response;
+    },
+    onSuccess: () => {
+      toast({
+        title: "Password Changed",
+        description: "Your password has been updated successfully!",
+      });
+      setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      setShowPasswordChange(false);
+      setShowFirstLoginPrompt(false);
+      localStorage.setItem("business_password_changed", "true");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Password Change Failed",
+        description: error.message || "Failed to change password",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePasswordChange = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword) {
+      toast({
+        title: "Missing Information",
+        description: "Please fill in all password fields",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      toast({
+        title: "Passwords Don't Match",
+        description: "New password and confirmation password must match",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (passwordData.newPassword.length < 8 || 
+        !/[A-Z]/.test(passwordData.newPassword) || 
+        !/[a-z]/.test(passwordData.newPassword) || 
+        !/\d/.test(passwordData.newPassword)) {
+      toast({
+        title: "Password Too Weak",
+        description: "Password must be at least 8 characters with uppercase, lowercase, and number",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    changePasswordMutation.mutate({
+      currentPassword: passwordData.currentPassword,
+      newPassword: passwordData.newPassword
+    });
   };
 
   if (isLoading) {
@@ -516,19 +609,174 @@ export default function BusinessDashboard() {
             </TabsContent>
 
             <TabsContent value="settings" className="space-y-6">
+              {/* First Login Security Prompt */}
+              {showFirstLoginPrompt && (
+                <Alert className="border-yellow-200 bg-yellow-50">
+                  <Shield className="h-4 w-4 text-yellow-600" />
+                  <AlertDescription className="text-yellow-800">
+                    <strong>Security Recommendation:</strong> For your account security, please change your temporary password to something only you know.
+                    <Button 
+                      onClick={() => setShowPasswordChange(true)}
+                      className="ml-3 bg-yellow-600 hover:bg-yellow-700 text-white px-4 py-1 text-sm"
+                      data-testid="button-change-password-prompt"
+                    >
+                      Change Password Now
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              )}
+
+              {/* Account Security */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Account Settings</CardTitle>
-                  <CardDescription>Manage your account preferences and notifications</CardDescription>
+                  <CardTitle className="flex items-center">
+                    <Lock className="w-5 h-5 mr-2" />
+                    Account Security
+                  </CardTitle>
+                  <CardDescription>Manage your login credentials and account security</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <Key className="w-5 h-5 text-gray-600" />
+                      <div>
+                        <p className="font-medium text-gray-900">Password</p>
+                        <p className="text-sm text-gray-600">Keep your account secure with a strong password</p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowPasswordChange(!showPasswordChange)}
+                      data-testid="button-toggle-password-change"
+                    >
+                      {showPasswordChange ? "Cancel" : "Change Password"}
+                    </Button>
+                  </div>
+
+                  {showPasswordChange && (
+                    <Card>
+                      <CardHeader>
+                        <CardTitle className="text-lg">Change Password</CardTitle>
+                        <CardDescription>Enter your current password and choose a new secure password</CardDescription>
+                      </CardHeader>
+                      <CardContent>
+                        <form onSubmit={handlePasswordChange} className="space-y-4">
+                          <div>
+                            <Label htmlFor="current-password">Current Password</Label>
+                            <Input
+                              id="current-password"
+                              type="password"
+                              value={passwordData.currentPassword}
+                              onChange={(e) => setPasswordData(prev => ({ ...prev, currentPassword: e.target.value }))}
+                              placeholder="Enter your current password"
+                              data-testid="input-current-password"
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="new-password">New Password</Label>
+                            <Input
+                              id="new-password"
+                              type="password"
+                              value={passwordData.newPassword}
+                              onChange={(e) => setPasswordData(prev => ({ ...prev, newPassword: e.target.value }))}
+                              placeholder="Enter your new password"
+                              data-testid="input-new-password"
+                            />
+                            <p className="text-xs text-gray-500 mt-1">
+                              Must be at least 8 characters with uppercase, lowercase, and number
+                            </p>
+                          </div>
+                          
+                          <div>
+                            <Label htmlFor="confirm-password">Confirm New Password</Label>
+                            <Input
+                              id="confirm-password"
+                              type="password"
+                              value={passwordData.confirmPassword}
+                              onChange={(e) => setPasswordData(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                              placeholder="Confirm your new password"
+                              data-testid="input-confirm-password"
+                            />
+                          </div>
+                          
+                          <div className="flex gap-3 pt-4">
+                            <Button
+                              type="submit"
+                              disabled={changePasswordMutation.isPending}
+                              className="bg-primary hover:bg-primary/90"
+                              data-testid="button-submit-password-change"
+                            >
+                              {changePasswordMutation.isPending ? (
+                                <>
+                                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                                  Updating...
+                                </>
+                              ) : (
+                                <>
+                                  <Lock className="w-4 h-4 mr-2" />
+                                  Update Password
+                                </>
+                              )}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => {
+                                setShowPasswordChange(false);
+                                setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+                              }}
+                              disabled={changePasswordMutation.isPending}
+                              data-testid="button-cancel-password-change"
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </form>
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  <div className="border-t pt-6">
+                    <h3 className="font-semibold text-gray-900 mb-3">Account Information</h3>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600">Login Email:</span>
+                        <span className="text-gray-900">{dashboardData?.business.email || dashboardData?.business.ownerEmail}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600">Business Tier:</span>
+                        <Badge className="bg-yellow-100 text-yellow-800">
+                          <Crown className="w-3 h-3 mr-1" />
+                          Featured
+                        </Badge>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-600">Account Status:</span>
+                        <Badge variant="outline" className="text-green-600 border-green-600">
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                          Active
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Additional Settings */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Additional Settings</CardTitle>
+                  <CardDescription>More account management features coming soon</CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-center py-12">
-                    <Settings className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-dark-navy mb-2">Settings Panel Coming Soon</h3>
-                    <p className="text-slate-custom mb-4">Advanced account management features are being developed.</p>
-                    <Link href="/admin">
+                  <div className="text-center py-8">
+                    <Settings className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-dark-navy mb-2">More Features Coming Soon</h3>
+                    <p className="text-slate-custom mb-4">Additional account management and notification preferences will be available soon.</p>
+                    <Link href="/contact">
                       <Button variant="outline" data-testid="button-contact-support-settings">
-                        Contact Support for Changes
+                        Contact Support for Help
                       </Button>
                     </Link>
                   </div>

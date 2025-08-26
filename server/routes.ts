@@ -1254,6 +1254,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Business Change Password Route (for logged-in users)
+  app.post("/api/business/change-password", async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const authHeader = req.headers.authorization;
+      
+      if (!authHeader || !authHeader.startsWith("Bearer ")) {
+        return res.status(401).json({ message: "Authorization token required" });
+      }
+      
+      const token = authHeader.split(" ")[1];
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Current password and new password are required" });
+      }
+      
+      // Validate new password strength
+      if (newPassword.length < 8 || 
+          !/[A-Z]/.test(newPassword) || 
+          !/[a-z]/.test(newPassword) || 
+          !/\d/.test(newPassword)) {
+        return res.status(400).json({ 
+          message: "Password must be at least 8 characters with uppercase, lowercase, and number" 
+        });
+      }
+      
+      // Get business by token
+      const business = await storage.getBusinessByToken(token);
+      if (!business) {
+        return res.status(401).json({ message: "Invalid or expired token" });
+      }
+      
+      // Verify current password
+      const authResult = await storage.authenticateBusiness(
+        business.ownerEmail || business.email || "", 
+        currentPassword
+      );
+      
+      if (!authResult) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+      
+      // Update password
+      await storage.resetBusinessPassword(business.id, newPassword);
+      
+      res.json({ message: "Password changed successfully" });
+    } catch (error) {
+      console.error('Password change error:', error);
+      res.status(500).json({ message: "Password change failed" });
+    }
+  });
+
   // Get business dashboard data
   app.get("/api/business/dashboard", authenticateBusiness, async (req: any, res) => {
     try {
