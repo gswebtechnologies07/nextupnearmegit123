@@ -189,12 +189,17 @@ export default function UpgradePayment() {
 
         const data = await paymentRes.json();
         console.log('Payment intent response data:', data);
-        console.log('Payment intent created successfully, client secret length:', data.clientSecret?.length);
+        
+        if (!data || typeof data !== 'object') {
+          throw new Error('Invalid response from payment intent API');
+        }
         
         if (!data.clientSecret) {
+          console.error('Response missing clientSecret:', data);
           throw new Error('No client secret received from payment intent');
         }
         
+        console.log('Payment intent created successfully, client secret length:', data.clientSecret.length);
         setClientSecret(data.clientSecret);
       } catch (error) {
         console.error('Failed to create payment intent:', error);
