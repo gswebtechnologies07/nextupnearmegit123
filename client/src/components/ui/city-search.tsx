@@ -224,8 +224,18 @@ export default function CitySearch({
 
   // Use both local filtering and API search for better results
   const { data: apiSuggestions } = useQuery({
-    queryKey: ['/api/search/locations', query],
-    enabled: query.length > 0 && query.trim().length > 0, // Enable for any non-empty query
+    queryKey: ['/api/search/locations', query || ''],
+    queryFn: async () => {
+      if (!query || query.trim().length === 0) {
+        return [];
+      }
+      const response = await fetch(`/api/search/locations?q=${encodeURIComponent(query.trim())}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch suggestions');
+      }
+      return response.json();
+    },
+    enabled: !!(query && query.trim().length > 0), // Enable for any non-empty query
     staleTime: 5000, // Reduce cache to 5 seconds for faster updates
     gcTime: 10000, // Reduce garbage collection time too
     retry: false, // Don't retry on errors to avoid loops
