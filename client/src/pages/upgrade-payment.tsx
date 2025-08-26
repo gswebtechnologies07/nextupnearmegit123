@@ -80,7 +80,7 @@ const CheckoutForm = ({ business, selectedTier }: { business: Business, selected
             color: selectedTier === 'tier2' ? 'bg-blue-600' : 'bg-gradient-to-r from-yellow-400 to-yellow-600'
           });
         }
-      } catch (error) {
+      } catch (error: any) {
         console.error('Failed to fetch pricing:', error);
       }
     };
