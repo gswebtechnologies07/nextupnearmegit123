@@ -1961,35 +1961,88 @@ router.get('/transactions', async (req, res) => {
   try {
     const search = req.query.search as string;
     
-    const paymentIntents = await stripe.paymentIntents.list({
-      limit: 100,
-    });
+    // Get both Stripe payments and database payment records
+    const { paymentIntents } = await import('@shared/schema');
+    const { desc } = await import('drizzle-orm');
+    const [stripePayments, dbPayments] = await Promise.all([
+      stripe.paymentIntents.list({ limit: 100 }),
+      db.select().from(paymentIntents).orderBy(desc(paymentIntents.created))
+    ]);
 
-    const transactions = await Promise.all(
-      paymentIntents.data
+    // Process Stripe payments
+    const stripeTransactions = await Promise.all(
+      stripePayments.data
         .filter(pi => pi.metadata?.businessId)
         .map(async (pi) => {
-          const business = await storage.getBusiness(pi.metadata!.businessId);
+          let business;
+          let businessName = 'Unknown Business';
+          
+          try {
+            business = await storage.getBusiness(pi.metadata!.businessId);
+            if (business) {
+              businessName = business.name;
+            } else {
+              // Try to get business name from metadata if business lookup fails
+              businessName = pi.metadata?.businessName || 'Unknown Business';
+            }
+          } catch (error) {
+            console.error(`Failed to lookup business ${pi.metadata!.businessId}:`, error);
+            businessName = pi.metadata?.businessName || 'Unknown Business';
+          }
+          
+          // Fix amount conversion: some amounts are already in dollars, some in cents
+          let amount = pi.amount;
+          if (amount > 100) {
+            amount = amount / 100; // Convert cents to dollars
+          }
           
           return {
             id: pi.id,
             businessId: pi.metadata!.businessId,
-            businessName: business?.name || 'Unknown Business',
-            amount: pi.amount / 100,
+            businessName,
+            amount,
             tier: pi.metadata!.tier || 'unknown',
             status: pi.status,
             paymentIntentId: pi.id,
             createdAt: new Date(pi.created * 1000).toISOString(),
-            customerEmail: business?.ownerEmail || business?.email
+            customerEmail: business?.ownerEmail || business?.email,
+            source: 'stripe'
           };
         })
     );
 
+    // Process database payment records (these have proper business info)
+    const dbTransactions = await Promise.all(
+      dbPayments.map(async (payment) => {
+        const business = await storage.getBusiness(payment.businessId!);
+        const metadata = payment.metadata ? JSON.parse(payment.metadata) : {};
+        
+        return {
+          id: payment.id,
+          businessId: payment.businessId || 'unknown',
+          businessName: metadata.businessName || business?.name || 'Unknown Business',
+          amount: payment.amount / 100, // Convert cents to dollars
+          tier: payment.tier || 'unknown',
+          status: payment.status,
+          paymentIntentId: payment.id,
+          createdAt: new Date(payment.created * 1000).toISOString(),
+          customerEmail: business?.ownerEmail || business?.email,
+          source: 'database'
+        };
+      })
+    );
+
+    // Combine transactions, prioritizing database records over Stripe for the same payment
+    const allTransactions = [...dbTransactions, ...stripeTransactions];
+    const uniqueTransactions = allTransactions.filter((transaction, index, self) => 
+      index === self.findIndex(t => t.paymentIntentId === transaction.paymentIntentId)
+    );
+
     // Filter transactions based on search term
-    let filteredTransactions = transactions;
+    let filteredTransactions = uniqueTransactions;
     if (search) {
       const searchLower = search.toLowerCase();
-      filteredTransactions = transactions.filter(t => 
+      filteredTransactions = uniqueTransactions.filter(t => 
         t.businessName.toLowerCase().includes(searchLower) ||
         t.customerEmail?.toLowerCase().includes(searchLower) ||
         t.paymentIntentId.includes(searchLower)
