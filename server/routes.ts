@@ -3891,7 +3891,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     console.log(`Received Stripe webhook: ${event.type}`);
     
-    // Handle checkout session completed events (for Checkout Sessions)
+    // Handle payment intent succeeded events (for Payment Intents)
+    if (event.type === 'payment_intent.succeeded') {
+      const paymentIntent = event.data.object as Stripe.PaymentIntent;
+      const { businessId, tier, businessName } = paymentIntent.metadata || {};
+      
+      console.log(`Processing successful payment intent for business ${businessId}, upgrading to ${tier}`);
+      
+      try {
+        // Get business details for re-checking availability
+        const business = await storage.getBusiness(businessId);
+        if (!business) {
+          console.error(`❌ Business ${businessId} not found during webhook processing`);
+          return res.status(200).json({ received: true });
+        }
+
+        // RE-CHECK FEATURED AVAILABILITY FOR TIER3 UPGRADES (Race condition protection)
+        if (tier === 'tier3') {
+          const MAX_FEATURED_PER_CATEGORY_CITY = 1;
+          
+          const currentFeaturedCount = await db
+            .select({ count: sql`count(*)::int` })
+            .from(businesses)
+            .where(
+              and(
+                sql`TRIM(LOWER(${businesses.city})) = TRIM(LOWER(${business.city}))`,
+                eq(businesses.category, business.category),
+                eq(businesses.tier, 'tier3'), // Featured tier
+                or(
+                  eq(businesses.status, 'live'),
+                  eq(businesses.status, 'pending'),
+                  eq(businesses.status, 'featured')
+                )
+              )
+            );
+          
+          const count = Number(currentFeaturedCount[0]?.count || 0);
+          if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
+            console.log(`❌ WEBHOOK: Featured slot taken during payment - initiating automatic refund`);
+            console.log(`❌ Category: ${business.category}, City: ${business.city} - ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} slots used`);
+            
+            // Auto-refund the payment since Featured slot is no longer available
+            await stripe.refunds.create({
+              payment_intent: paymentIntent.id,
+              reason: 'requested_by_customer',
+              metadata: {
+                reason: 'Featured slot unavailable during processing',
+                businessId,
+                businessName: business.name,
+                category: business.category,
+                city: business.city
+              }
+            });
+            
+            // Reset business status back to original tier
+            await storage.updateBusinessStatus(
+              businessId, 
+              business.tier === 'free' ? 'live' : 'live',
+              `Payment refunded - Featured slot unavailable`, 
+              'system'
+            );
+            
+            console.log(`💰 Automatic refund issued for business ${business.name} - Featured slot unavailable`);
+            return res.status(200).json({ received: true });
+          }
+        }
+
+        // Process the upgrade
+        const upgradedBusiness = await storage.upgradeBusiness(businessId, tier as 'tier2' | 'tier3');
+        if (!upgradedBusiness) {
+          console.error(`❌ Failed to upgrade business ${businessId} to ${tier}`);
+          return res.status(200).json({ received: true });
+        }
+
+        console.log(`✅ Business ${businessName} upgraded to ${tier} successfully`);
+
+        // Send confirmation email
+        if (tier === 'tier3') {
+          // Featured tier gets business account
+          await sendBusinessAccountCreatedEmail(
+            upgradedBusiness.ownerEmail || upgradedBusiness.email || '', 
+            upgradedBusiness.name,
+            generateSecurePassword() // Generate a secure password
+          );
+        } else {
+          // Enhanced tier gets upgrade confirmation email
+          await sendBusinessUpgradeConfirmationEmail(
+            upgradedBusiness.ownerEmail || upgradedBusiness.email || '',
+            upgradedBusiness.name,
+            tier
+          );
+        }
+
+      } catch (error: any) {
+        console.error('❌ Webhook processing error:', error);
+      }
+      
+      return res.status(200).json({ received: true });
+    }
+    
+    // Handle checkout session completed events (for legacy Checkout Sessions)
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
       const { businessId, tier, businessName } = session.metadata || {};
