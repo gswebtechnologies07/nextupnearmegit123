@@ -1851,7 +1851,7 @@ export default function ListBusiness() {
                           className="w-full border-gray-300 text-gray-600 hover:bg-gray-50"
                           data-testid="button-decline-tier3"
                         >
-                          No thanks, see other options
+                          No Thanks, continue to free listing
                         </Button>
                       </div>
                     </CardContent>
