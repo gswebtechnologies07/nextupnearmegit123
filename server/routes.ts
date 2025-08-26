@@ -3836,7 +3836,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Checking Featured availability for: ${decodedCity}/${decodedCategory}`);
       
       // Define max Featured listings per category/city (configurable)
-      const MAX_FEATURED_PER_CATEGORY_CITY = 3; // Adjust this as needed
+      const MAX_FEATURED_PER_CATEGORY_CITY = 1; // Only ONE Featured listing per city/category
       
       // Count current Featured listings for this category + city combination
       // Include both 'pending' and 'live' to prevent overselling during payment processing
