@@ -2006,6 +2006,9 @@ router.get('/transactions', async (req, res) => {
             paymentIntentId: pi.id,
             createdAt: new Date(pi.created * 1000).toISOString(),
             customerEmail: business?.ownerEmail || business?.email,
+            businessCity: business?.city,
+            businessState: business?.state,
+            businessCategory: business?.category,
             source: 'stripe'
           };
         })
@@ -2027,6 +2030,9 @@ router.get('/transactions', async (req, res) => {
           paymentIntentId: payment.id,
           createdAt: new Date(payment.created * 1000).toISOString(),
           customerEmail: business?.ownerEmail || business?.email,
+          businessCity: business?.city,
+          businessState: business?.state,
+          businessCategory: business?.category,
           source: 'database'
         };
       })
@@ -2045,7 +2051,10 @@ router.get('/transactions', async (req, res) => {
       filteredTransactions = uniqueTransactions.filter(t => 
         t.businessName.toLowerCase().includes(searchLower) ||
         t.customerEmail?.toLowerCase().includes(searchLower) ||
-        t.paymentIntentId.includes(searchLower)
+        t.paymentIntentId.includes(searchLower) ||
+        t.businessCity?.toLowerCase().includes(searchLower) ||
+        t.businessState?.toLowerCase().includes(searchLower) ||
+        t.businessCategory?.toLowerCase().includes(searchLower)
       );
     }
 

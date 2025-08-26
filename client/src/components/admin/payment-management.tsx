@@ -33,6 +33,10 @@ interface Transaction {
   paymentIntentId: string;
   createdAt: string;
   customerEmail?: string;
+  businessCity?: string;
+  businessState?: string;
+  businessCategory?: string;
+  source?: string;
 }
 
 export default function PaymentManagement() {
@@ -248,7 +252,7 @@ export default function PaymentManagement() {
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <Input
                       id="search-transactions"
-                      placeholder="Search by business name, email, or payment ID..."
+                      placeholder="Search by business name, location, category, email, or payment ID..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       className="pl-10"
@@ -279,17 +283,19 @@ export default function PaymentManagement() {
                   <TableHeader>
                     <TableRow>
                       <TableHead>Business</TableHead>
+                      <TableHead>Location</TableHead>
                       <TableHead>Tier</TableHead>
                       <TableHead>Amount</TableHead>
                       <TableHead>Status</TableHead>
-                      <TableHead>Date</TableHead>
+                      <TableHead>Payment ID</TableHead>
+                      <TableHead>Date & Time</TableHead>
                       <TableHead>Actions</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {transactionsLoading ? (
                       <TableRow>
-                        <TableCell colSpan={6} className="text-center py-8">
+                        <TableCell colSpan={8} className="text-center py-8">
                           <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-600 mx-auto"></div>
                         </TableCell>
                       </TableRow>
@@ -302,12 +308,41 @@ export default function PaymentManagement() {
                               {transaction.customerEmail && (
                                 <div className="text-sm text-gray-500">{transaction.customerEmail}</div>
                               )}
+                              {transaction.businessCategory && (
+                                <div className="text-xs text-gray-400">{transaction.businessCategory}</div>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">
+                              {transaction.businessCity && transaction.businessState ? (
+                                <span>{transaction.businessCity}, {transaction.businessState}</span>
+                              ) : (
+                                <span className="text-gray-400">Not specified</span>
+                              )}
                             </div>
                           </TableCell>
                           <TableCell>{getTierBadge(transaction.tier)}</TableCell>
                           <TableCell className="font-medium">${transaction.amount.toFixed(2)}</TableCell>
-                          <TableCell>{getStatusBadge(transaction.status)}</TableCell>
-                          <TableCell>{format(new Date(transaction.createdAt), 'MMM dd, yyyy')}</TableCell>
+                          <TableCell>
+                            <div className="flex flex-col gap-1">
+                              {getStatusBadge(transaction.status)}
+                              {transaction.source && (
+                                <div className="text-xs text-gray-400 capitalize">{transaction.source}</div>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm font-mono text-gray-600">
+                              {transaction.paymentIntentId?.substring(0, 12)}...
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="text-sm">
+                              <div>{format(new Date(transaction.createdAt), 'MMM dd, yyyy')}</div>
+                              <div className="text-xs text-gray-500">{format(new Date(transaction.createdAt), 'HH:mm:ss')}</div>
+                            </div>
+                          </TableCell>
                           <TableCell>
                             <div className="flex gap-2">
                               {transaction.status === 'succeeded' && (
@@ -338,7 +373,7 @@ export default function PaymentManagement() {
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                        <TableCell colSpan={8} className="text-center py-8 text-gray-500">
                           No transactions found
                         </TableCell>
                       </TableRow>
