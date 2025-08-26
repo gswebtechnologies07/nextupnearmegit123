@@ -3746,7 +3746,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               eq(businesses.tier, 'tier3'), // Featured tier
               or(
                 eq(businesses.status, 'live'),
-                eq(businesses.status, 'pending') // Include pending to prevent overselling
+                eq(businesses.status, 'pending'), // Include pending to prevent overselling
+                eq(businesses.status, 'featured') // Include featured status
               )
             )
           );
@@ -3896,7 +3897,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             eq(businesses.tier, 'tier3'), // Featured tier
             or(
               eq(businesses.status, 'live'),
-              eq(businesses.status, 'pending') // Include pending to prevent overselling
+              eq(businesses.status, 'pending'), // Include pending to prevent overselling
+              eq(businesses.status, 'featured') // Include featured status
             )
           )
         );
@@ -4427,9 +4429,6 @@ Crawl-delay: 1`;
   });
 
   const httpServer = createServer(app);
-  // Import and register Stripe webhook routes
-  const stripeWebhookRoutes = await import('./routes/stripe-webhook');
-  app.use('/api', stripeWebhookRoutes.default);
 
   return httpServer;
 }
