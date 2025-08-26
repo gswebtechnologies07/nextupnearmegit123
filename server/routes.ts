@@ -3840,12 +3840,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Count current Featured listings for this category + city combination
       // Include both 'pending' and 'live' to prevent overselling during payment processing
+      // Use case-insensitive matching and trim whitespace for cities
       const currentFeaturedCount = await db
         .select({ count: sql`count(*)::int` })
         .from(businesses)
         .where(
           and(
-            eq(businesses.city, decodedCity),
+            sql`TRIM(LOWER(${businesses.city})) = TRIM(LOWER(${decodedCity}))`,
             eq(businesses.category, decodedCategory),
             eq(businesses.tier, 'tier3'), // Featured tier
             or(
