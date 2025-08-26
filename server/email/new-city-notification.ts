@@ -61,11 +61,11 @@ export async function sendNewCityNotificationEmail(
       </div>
 
       <div style="text-align: center; margin: 30px 0;">
-        <a href="https://nextupnearme.com/admin/cities" 
+        <a href="https://nextupnearme.com/admin?tab=cities" 
            style="display: inline-block; background-color: #00BFA6; color: white; text-decoration: none; padding: 15px 30px; border-radius: 6px; font-weight: bold; font-size: 16px; margin-right: 15px;">
           Review Cities
         </a>
-        <a href="https://nextupnearme.com/admin/businesses" 
+        <a href="https://nextupnearme.com/admin?tab=submissions" 
            style="display: inline-block; background-color: #333333; color: white; text-decoration: none; padding: 15px 30px; border-radius: 6px; font-weight: bold; font-size: 16px;">
           View Business
         </a>
@@ -109,7 +109,7 @@ ADMIN ACTIONS REQUIRED:
 4. Notify waitlist subscribers about the city launch
 
 Visit the admin console to manage this new city:
-https://nextupnearme.com/admin/cities
+https://nextupnearme.com/admin?tab=cities
 
 ---
 NextUpNearMe Admin Notifications

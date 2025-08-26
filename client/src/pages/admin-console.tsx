@@ -83,8 +83,12 @@ interface AdminStats {
 }
 
 export default function AdminConsole() {
-  const [, setLocation] = useLocation();
-  const [activeTab, setActiveTab] = useState("submissions");
+  const [location, setLocation] = useLocation();
+  
+  // Initialize activeTab from URL parameter or default to "submissions"
+  const urlParams = new URLSearchParams(window.location.search);
+  const tabFromUrl = urlParams.get('tab');
+  const [activeTab, setActiveTab] = useState(tabFromUrl || "submissions");
   const [statusFilter, setStatusFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedBusiness, setSelectedBusiness] = useState<BusinessListing | null>(null);
