@@ -592,6 +592,11 @@ export default function ListBusiness() {
 
   const watchedListingType = chooserForm.watch("listingType");
 
+  // Scroll to top when step changes (for mobile navigation)
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [currentStep]);
+
   // Check Featured availability and set initial upgrade step when on preview page
   useEffect(() => {
     if (currentStep === "preview" && listingData.listingType === "business" && listingData.formData) {
