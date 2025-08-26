@@ -259,12 +259,13 @@ export default function CitySearch({
   // Update suggestions state only when computedSuggestions changes
   useEffect(() => {
     setSuggestions(computedSuggestions);
-    // Show suggestions when user is actively typing (not for default values) - include custom city option
-    setShowSuggestions((computedSuggestions.length > 0 || query.length > 1) && query.length > 0 && !selectedCity);
+    // Show suggestions when user is actively typing
+    // Always show if there's a query and user hasn't selected a city yet
+    const shouldShow = query.length > 0 && !selectedCity && (computedSuggestions.length > 0 || query.length > 1);
+    setShowSuggestions(shouldShow);
   }, [computedSuggestions, query, selectedCity]);
 
   const handleCitySelect = (city: typeof FALLBACK_POPULAR_CITIES[0]) => {
-    console.log("Selected city:", city);
     setSelectedCity(city);
     setQuery(`${city.name}, ${city.state}`);
     setShowSuggestions(false);
@@ -273,19 +274,13 @@ export default function CitySearch({
   };
 
   const handleSearch = () => {
-    console.log("handleSearch called - selectedCity:", selectedCity, "query:", query);
     if (selectedCity) {
-      console.log("Searching for selected city:", selectedCity);
       onCitySelect(selectedCity);
     } else if (query) {
-      console.log("Searching for manual query:", query);
       // Handle manual entry or ZIP code - try to extract city name
       const cityName = query.includes(',') ? query.split(',')[0].trim() : query.trim();
       const city = { name: cityName, state: "", country: "USA" };
-      console.log("Created city object:", city);
       onCitySelect(city);
-    } else {
-      console.log("No city or query to search for");
     }
   };
 
@@ -305,9 +300,8 @@ export default function CitySearch({
                 setSelectedCity(null);
               }}
               onFocus={() => {
-                if (query.length > 0) {
-                  setShowSuggestions(true);
-                }
+                // Always show suggestions on focus if there's text or potential for typing
+                setShowSuggestions(query.length > 0 || !selectedCity);
               }}
               onBlur={() => {
                 // Delay hiding suggestions to allow for clicks
@@ -338,7 +332,6 @@ export default function CitySearch({
           <Button 
             onClick={(e) => {
               e.preventDefault();
-              console.log("Search button clicked");
               handleSearch();
             }}
             className="px-4 sm:px-8 py-2.5 sm:py-3 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-xl text-sm sm:text-base"
@@ -360,9 +353,8 @@ export default function CitySearch({
               setSelectedCity(null);
             }}
             onFocus={() => {
-              if (query.length > 0) {
-                setShowSuggestions(true);
-              }
+              // Always show suggestions on focus if there's text or potential for typing  
+              setShowSuggestions(query.length > 0 || !selectedCity);
             }}
             onBlur={() => {
               // Delay hiding suggestions to allow for clicks
