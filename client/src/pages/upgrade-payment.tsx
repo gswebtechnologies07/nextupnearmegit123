@@ -166,18 +166,24 @@ export default function UpgradePayment() {
         const tierConfig = pricingConfigs.find((config: any) => config.tier === tier);
         const amount = tierConfig ? tierConfig.price : (tier === 'tier2' ? 999 : 2999); // Amount in cents
         console.log('Creating payment intent for amount (cents):', amount);
+        console.log('Making fetch request to /api/create-payment-intent...');
+        
+        const requestBody = {
+          businessId,
+          tier,
+          amount
+        };
+        console.log('Request body:', requestBody);
         
         const paymentRes = await fetch('/api/create-payment-intent', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            businessId,
-            tier,
-            amount
-          }),
+          body: JSON.stringify(requestBody),
         });
+        
+        console.log('Fetch completed, got response object');
 
         console.log('Payment intent response status:', paymentRes.status);
         console.log('Payment intent response ok:', paymentRes.ok);
