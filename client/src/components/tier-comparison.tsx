@@ -8,13 +8,37 @@ interface TierComparisonProps {
   onSelectTier?: (tier: 'free' | 'tier2' | 'tier3') => void;
   showPricing?: boolean;
   currentTier?: 'free' | 'tier2' | 'tier3';
+  city?: string;
+  category?: string;
 }
 
-export default function TierComparison({ onSelectTier, showPricing = true, currentTier }: TierComparisonProps) {
+export default function TierComparison({ onSelectTier, showPricing = true, currentTier, city, category }: TierComparisonProps) {
   const [pricingData, setPricingData] = useState({
     tier2: { name: 'Enhanced', price: '$9.99' },
     tier3: { name: 'Featured', price: '$29.99' }
   });
+  
+  const [featuredAvailable, setFeaturedAvailable] = useState(true); // Default to available
+
+  // Check Featured availability when city and category are provided
+  useEffect(() => {
+    if (city && category) {
+      const checkFeaturedAvailability = async () => {
+        try {
+          const response = await fetch(`/api/featured-availability/${encodeURIComponent(city)}/${encodeURIComponent(category)}`);
+          const data = await response.json();
+          setFeaturedAvailable(data.available);
+          console.log(`Featured availability check for ${city}/${category}:`, data);
+        } catch (error) {
+          console.error('Failed to check Featured availability:', error);
+          // Default to available on error to prevent hiding unnecessarily
+          setFeaturedAvailable(true);
+        }
+      };
+      
+      checkFeaturedAvailability();
+    }
+  }, [city, category]);
 
   useEffect(() => {
     const fetchPricing = async () => {
@@ -153,7 +177,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
         <p className="text-lg text-gray-600">Compare features and select the tier that best fits your business needs</p>
       </div>
 
-      <div className="grid md:grid-cols-3 gap-6 mb-8">
+      <div className={`grid gap-6 mb-8 ${featuredAvailable ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
         {/* Tier 1 - Free */}
         <Card className={`relative ${currentTier === 'free' ? 'ring-2 ring-primary' : ''}`}>
           <CardHeader className="text-center pb-4">
@@ -258,7 +282,8 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
           </CardContent>
         </Card>
 
-        {/* Tier 3 - Featured */}
+        {/* Tier 3 - Featured - Only show if available */}
+        {featuredAvailable && (
         <Card className={`relative border-2 border-accent ${currentTier === 'tier3' ? 'ring-2 ring-primary' : ''}`}>
           <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
             <Badge className="bg-accent text-white px-3 py-1">Most Popular</Badge>
@@ -312,6 +337,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
             )}
           </CardContent>
         </Card>
+        )}
       </div>
 
       {/* Detailed Feature Comparison Table */}
@@ -328,7 +354,9 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
                   <th className="text-left py-3 px-4 font-medium">Feature / Benefit</th>
                   <th className="text-center py-3 px-4 font-medium">Tier 1 — Free</th>
                   <th className="text-center py-3 px-4 font-medium">Tier 2 — Basic Paid</th>
-                  <th className="text-center py-3 px-4 font-medium">Tier 3 — Featured</th>
+                  {featuredAvailable && (
+                    <th className="text-center py-3 px-4 font-medium">Tier 3 — Featured</th>
+                  )}
                 </tr>
               </thead>
               <tbody>
@@ -337,7 +365,9 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
                     <td className="py-3 px-4 font-medium">{feature.feature}</td>
                     <td className="py-3 px-4 text-center">{renderFeatureValue(feature.free)}</td>
                     <td className="py-3 px-4 text-center">{renderFeatureValue(feature.tier2)}</td>
-                    <td className="py-3 px-4 text-center">{renderFeatureValue(feature.tier3)}</td>
+                    {featuredAvailable && (
+                      <td className="py-3 px-4 text-center">{renderFeatureValue(feature.tier3)}</td>
+                    )}
                   </tr>
                 ))}
               </tbody>
