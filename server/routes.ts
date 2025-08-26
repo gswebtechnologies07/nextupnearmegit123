@@ -3814,10 +3814,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     let event;
     try {
-      // In development, skip signature verification for testing
-      if (process.env.NODE_ENV === 'development' && !process.env.STRIPE_WEBHOOK_SECRET) {
-        console.log('Development mode: Skipping webhook signature verification');
-        event = JSON.parse(req.body.toString());
+      // In development, try signature verification but fallback to parsing if it fails
+      if (process.env.NODE_ENV === 'development') {
+        try {
+          if (process.env.STRIPE_WEBHOOK_SECRET) {
+            event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
+          } else {
+            throw new Error('No webhook secret in development');
+          }
+        } catch (sigError) {
+          console.log('Development mode: Signature verification failed, parsing body directly');
+          try {
+            // Handle different body types
+            if (typeof req.body === 'object' && req.body !== null && !Buffer.isBuffer(req.body)) {
+              // Body is already parsed as an object
+              event = req.body;
+              console.log('✅ Using already parsed webhook body in development mode');
+            } else {
+              // Handle raw body from express.raw() middleware
+              const bodyString = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : req.body;
+              console.log('Webhook body string:', bodyString);
+              event = JSON.parse(bodyString);
+              console.log('✅ Successfully parsed webhook body in development mode');
+            }
+          } catch (parseError) {
+            console.error('❌ Failed to parse webhook body:', parseError);
+            console.error('❌ Body type:', typeof req.body);
+            console.error('❌ Body content:', req.body);
+            throw parseError;
+          }
+        }
       } else {
         event = stripe.webhooks.constructEvent(req.body, sig!, process.env.STRIPE_WEBHOOK_SECRET!);
       }
