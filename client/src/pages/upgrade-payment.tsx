@@ -180,6 +180,7 @@ export default function UpgradePayment() {
         });
 
         console.log('Payment intent response status:', paymentRes.status);
+        console.log('Payment intent response ok:', paymentRes.ok);
         
         if (!paymentRes.ok) {
           const errorText = await paymentRes.text();
@@ -187,6 +188,7 @@ export default function UpgradePayment() {
           throw new Error(`Failed to create payment intent: ${errorText}`);
         }
 
+        console.log('About to parse JSON response...');
         const data = await paymentRes.json();
         console.log('Payment intent response data:', data);
         console.log('Payment intent created successfully, client secret length:', data.clientSecret?.length);
