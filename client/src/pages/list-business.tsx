@@ -128,7 +128,9 @@ export default function ListBusiness() {
   const [showChooserModal, setShowChooserModal] = useState(false);
   const [listingData, setListingData] = useState<Partial<ListingData>>({});
   const [cityLaunched, setCityLaunched] = useState(true); // Mock - would check against API
-  const [featuredSlotAvailable, setFeaturedSlotAvailable] = useState(true); // Check Featured availability for category/city
+  const [featuredSlotAvailable, setFeaturedSlotAvailable] = useState(true);
+  // New state for upgrade flow
+  const [upgradeStep, setUpgradeStep] = useState<'tier3' | 'tier2' | 'free'>('tier3'); // Check Featured availability for category/city
   const [duplicateFound, setDuplicateFound] = useState(false);
   const [duplicateData, setDuplicateData] = useState<DuplicateCheckResult | null>(null);
   const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
@@ -590,7 +592,7 @@ export default function ListBusiness() {
 
   const watchedListingType = chooserForm.watch("listingType");
 
-  // Check Featured availability when on preview page
+  // Check Featured availability and set initial upgrade step when on preview page
   useEffect(() => {
     if (currentStep === "preview" && listingData.listingType === "business" && listingData.formData) {
       const formData = listingData.formData as BusinessFormData;
@@ -600,16 +602,40 @@ export default function ListBusiness() {
           .then(response => response.json())
           .then(data => {
             setFeaturedSlotAvailable(data.available);
+            // Set initial upgrade step based on availability
+            setUpgradeStep(data.available ? 'tier3' : 'tier2');
             console.log(`Featured availability for ${formData.city}/${formData.businessCategory}:`, data);
           })
           .catch(error => {
             console.error('Failed to check Featured availability:', error);
             // Default to available on error
             setFeaturedSlotAvailable(true);
+            setUpgradeStep('tier3');
           });
       }
     }
   }, [currentStep, listingData]);
+
+  // Handle declining tier 3 upgrade
+  const handleDeclineTier3 = () => {
+    setUpgradeStep('tier2');
+    toast({
+      title: "No Problem!",
+      description: "Let's see what Enhanced can offer you instead.",
+    });
+  };
+
+  // Handle declining tier 2 upgrade
+  const handleDeclineTier2 = () => {
+    setUpgradeStep('free');
+  };
+
+  // Handle going back from tier 2 to tier 3 (if available)
+  const handleGoBackToTier3 = () => {
+    if (featuredSlotAvailable) {
+      setUpgradeStep('tier3');
+    }
+  };
 
   // Chooser Modal
   if (showChooserModal) {
@@ -1738,128 +1764,269 @@ export default function ListBusiness() {
                 </Card>
               </div>
 
-              {/* Upgrade Options */}
+              {/* Step-by-Step Upgrade Options */}
               <div className="space-y-6">
                 <div>
                   <h2 className="text-3xl font-bold text-dark-navy mb-4">
-                    Unlock your full listing?
+                    {upgradeStep === 'tier3' ? 'Featured Spot Available!' : 
+                     upgradeStep === 'tier2' ? 'Unlock Your Full Listing?' : 
+                     'Continue with Free Listing?'}
                   </h2>
                   <p className="text-lg text-slate-custom mb-6">
-                    Add description, contact info, website & socials, photos, and map. 
-                    More complete listings get more views.
+                    {upgradeStep === 'tier3' ? 'Be the ONLY featured business in your category. Limited availability!' : 
+                     upgradeStep === 'tier2' ? 'Add description, contact info, website & socials, photos, and map. More complete listings get more views.' : 
+                     'Your free listing is ready to post. You can always upgrade later!'}
                   </p>
                 </div>
 
-                {/* Tier 2 Benefits */}
-                <Card className="border-2 border-primary bg-primary/5">
-                  <CardHeader>
-                    <CardTitle className="text-xl text-dark-navy">{pricingData.tier2.name} Listing - {pricingData.tier2.price}</CardTitle>
-                    <CardDescription>Unlock your full profile</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="bg-accent-lime/10 p-4 rounded-lg mb-6">
-                      <h4 className="font-semibold text-dark-navy mb-2">🚀 Get More Interest from Your Community!</h4>
-                      <p className="text-sm text-slate-custom mb-3">
-                        Enhanced listings get <strong>5x more views</strong> and <strong>3x more engagement</strong> than free listings. 
-                        Stand out to potential customers who are actively looking for new places to visit!
-                      </p>
-                    </div>
+                {/* Featured (Tier 3) Option - Show first if available */}
+                {upgradeStep === 'tier3' && featuredSlotAvailable && (
+                  <Card className="border-2 border-accent bg-gradient-to-br from-yellow-50 to-amber-50">
+                    <CardHeader>
+                      <div className="flex items-center justify-center mb-4">
+                        <Crown className="w-8 h-8 text-accent mr-2" />
+                        <CardTitle className="text-2xl text-dark-navy">{pricingData.tier3.name} Listing - {pricingData.tier3.price}</CardTitle>
+                      </div>
+                      <CardDescription className="text-lg text-center">
+                        Exclusive placement - Only one featured business per category in your city!
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg mb-6">
+                        <div className="flex items-center mb-2">
+                          <Lock className="w-5 h-5 text-blue-600 mr-2" />
+                          <h4 className="font-semibold text-blue-800">🎯 Exclusive Business Dashboard Access</h4>
+                        </div>
+                        <p className="text-sm text-blue-700">
+                          Only Featured businesses receive login credentials and access to a professional dashboard for managing listings and viewing analytics.
+                        </p>
+                      </div>
+                      
+                      <div className="text-left mb-6">
+                        <h4 className="font-semibold text-dark-navy mb-3">Featured Benefits:</h4>
+                        <ul className="text-sm text-slate-custom space-y-2">
+                          <li className="flex items-start">
+                            <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                            <div><strong>Business dashboard login account</strong> - Manage your listing & view analytics</div>
+                          </li>
+                          <li className="flex items-start">
+                            <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                            <div><strong>Exclusive placement</strong> - Only one featured business per category</div>
+                          </li>
+                          <li className="flex items-start">
+                            <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                            <div><strong>Top placement</strong> in your business category</div>
+                          </li>
+                          <li className="flex items-start">
+                            <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                            <div><strong>Homepage spotlight</strong> on opening day</div>
+                          </li>
+                          <li className="flex items-start">
+                            <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                            <div><strong>Newsletter feature inclusion</strong></div>
+                          </li>
+                          <li className="flex items-start">
+                            <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                            <div><strong>Social media promotion</strong></div>
+                          </li>
+                        </ul>
+                      </div>
 
-                    <ul className="space-y-3 text-sm text-slate-custom mb-6">
-                      <li className="flex items-start">
-                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <strong>Full story & description</strong> - Share your unique vision and connect with your audience
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <strong>Direct contact access</strong> - Phone, email, and social links for immediate customer connection
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <strong>Professional photo gallery</strong> - Showcase your space, products, and brand with custom visuals
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <strong>Priority search placement</strong> - Appear higher in search results and category pages
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <strong>Interactive location map</strong> - Help customers find you easily with embedded directions
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <strong>Featured badge</strong> - Stand out with an "Enhanced Listing" badge that builds trust
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <strong>Weekly performance email</strong> - Get insights on views, clicks, and engagement stats
-                        </div>
-                      </li>
-                    </ul>
-                    
-                    <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg mb-6">
-                      <p className="text-sm text-blue-800">
-                        <strong>💡 Success Story:</strong> Local businesses with enhanced listings report 40% more foot traffic and 
-                        higher customer engagement in their first month on NextUpNearMe.
-                      </p>
-                    </div>
+                      <div className="space-y-3">
+                        <Button
+                          onClick={handleUpgradeToTier3}
+                          size="lg"
+                          className="w-full bg-gradient-to-r from-yellow-400 to-yellow-600 hover:from-yellow-500 hover:to-yellow-700 text-black font-bold"
+                          data-testid="button-upgrade-tier3"
+                        >
+                          🌟 Claim Featured Spot - {pricingData.tier3.price}
+                        </Button>
+                        <Button
+                          onClick={handleDeclineTier3}
+                          variant="outline"
+                          size="lg"
+                          className="w-full border-gray-300 text-gray-600 hover:bg-gray-50"
+                          data-testid="button-decline-tier3"
+                        >
+                          No thanks, see other options
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
 
-                    <Button
-                      onClick={handleUpgradeToTier2}
-                      size="lg"
-                      className="w-full bg-primary hover:bg-primary/90 mb-3"
-                      data-testid="button-upgrade-tier2"
-                    >
-                      Unlock & List - {pricingData.tier2.price}
-                    </Button>
-                    <p className="text-xs text-gray-500 text-center">
-                      <strong>Note:</strong> Business dashboard access is only available with {pricingData.tier3.name} listings ({pricingData.tier3.price})
-                    </p>
-                  </CardContent>
-                </Card>
+                {/* Enhanced (Tier 2) Option - Show after declining Tier 3 or if Tier 3 unavailable */}
+                {upgradeStep === 'tier2' && (
+                  <Card className="border-2 border-primary bg-primary/5">
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-xl text-dark-navy">{pricingData.tier2.name} Listing - {pricingData.tier2.price}</CardTitle>
+                        {featuredSlotAvailable && (
+                          <Button
+                            onClick={handleGoBackToTier3}
+                            variant="ghost"
+                            size="sm"
+                            className="text-accent hover:text-accent/80"
+                            data-testid="button-back-to-tier3"
+                          >
+                            ← Back to Featured
+                          </Button>
+                        )}
+                      </div>
+                      <CardDescription>Unlock your full profile</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="bg-accent-lime/10 p-4 rounded-lg mb-6">
+                        <h4 className="font-semibold text-dark-navy mb-2">🚀 Get More Interest from Your Community!</h4>
+                        <p className="text-sm text-slate-custom mb-3">
+                          Enhanced listings get <strong>5x more views</strong> and <strong>3x more engagement</strong> than free listings. 
+                          Stand out to potential customers who are actively looking for new places to visit!
+                        </p>
+                      </div>
 
-                {/* Draft Created - Choice Options */}
-                <div className="text-center bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                  <div className="flex items-center justify-center mb-2">
-                    <div className="w-8 h-8 bg-blue-500 text-white rounded-full flex items-center justify-center mr-2">
-                      📝
-                    </div>
-                    <h3 className="text-lg font-semibold text-blue-800">Draft Ready for Review!</h3>
-                  </div>
-                  <p className="text-sm text-blue-700 mb-4">
-                    Your listing draft has been created. Choose your option:
-                  </p>
-                  
-                  <div className="space-y-3">
-                    <div className="text-sm text-blue-800 font-medium">Option A: Upgrade for premium features (above)</div>
-                    <div className="text-sm text-blue-800 font-medium">Option B: Continue with free listing</div>
-                    <Button
-                      onClick={handlePostFreeListing}
-                      variant="outline"
-                      size="lg"
-                      className="w-full border-green-500 text-green-700 hover:bg-green-50"
-                      data-testid="button-post-free-listing"
-                    >
-                      📢 Post my Free Listing
-                    </Button>
-                    <p className="text-xs text-blue-600">
-                      Free listings are reviewed by our team before going live
-                    </p>
-                  </div>
-                </div>
+                      <ul className="space-y-3 text-sm text-slate-custom mb-6">
+                        <li className="flex items-start">
+                          <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <strong>Full story & description</strong> - Share your unique vision and connect with your audience
+                          </div>
+                        </li>
+                        <li className="flex items-start">
+                          <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <strong>Direct contact access</strong> - Phone, email, and social links for immediate customer connection
+                          </div>
+                        </li>
+                        <li className="flex items-start">
+                          <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <strong>Professional photo gallery</strong> - Showcase your space, products, and brand with custom visuals
+                          </div>
+                        </li>
+                        <li className="flex items-start">
+                          <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <strong>Priority search placement</strong> - Appear higher in search results and category pages
+                          </div>
+                        </li>
+                        <li className="flex items-start">
+                          <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <strong>Interactive location map</strong> - Help customers find you easily with embedded directions
+                          </div>
+                        </li>
+                        <li className="flex items-start">
+                          <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <strong>Enhanced badge</strong> - Stand out with an "Enhanced Listing" badge that builds trust
+                          </div>
+                        </li>
+                        <li className="flex items-start">
+                          <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <strong>Weekly performance email</strong> - Get insights on views, clicks, and engagement stats
+                          </div>
+                        </li>
+                      </ul>
+                      
+                      <div className="bg-blue-50 border border-blue-200 p-3 rounded-lg mb-6">
+                        <p className="text-sm text-blue-800">
+                          <strong>💡 Success Story:</strong> Local businesses with enhanced listings report 40% more foot traffic and 
+                          higher customer engagement in their first month on NextUpNearMe.
+                        </p>
+                      </div>
+
+                      <div className="space-y-3">
+                        <Button
+                          onClick={handleUpgradeToTier2}
+                          size="lg"
+                          className="w-full bg-primary hover:bg-primary/90"
+                          data-testid="button-upgrade-tier2"
+                        >
+                          Unlock & List - {pricingData.tier2.price}
+                        </Button>
+                        <Button
+                          onClick={handleDeclineTier2}
+                          variant="outline"
+                          size="lg"
+                          className="w-full border-gray-300 text-gray-600 hover:bg-gray-50"
+                          data-testid="button-decline-tier2"
+                        >
+                          No thanks, continue with free
+                        </Button>
+                      </div>
+                      
+                      {featuredSlotAvailable && (
+                        <p className="text-xs text-gray-500 text-center mt-3">
+                          <strong>Note:</strong> Business dashboard access is only available with {pricingData.tier3.name} listings ({pricingData.tier3.price})
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Free Listing Option - Show after declining both upgrades */}
+                {upgradeStep === 'free' && (
+                  <Card className="border-2 border-green-500 bg-green-50">
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-xl text-dark-navy">Continue with Free Listing</CardTitle>
+                        <Button
+                          onClick={() => setUpgradeStep('tier2')}
+                          variant="ghost"
+                          size="sm"
+                          className="text-primary hover:text-primary/80"
+                          data-testid="button-back-to-tier2"
+                        >
+                          ← Back to Enhanced
+                        </Button>
+                      </div>
+                      <CardDescription>Basic listing with essential information</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="bg-white border border-green-200 p-4 rounded-lg mb-6">
+                        <h4 className="font-semibold text-green-800 mb-2">✅ What's Included in Free:</h4>
+                        <ul className="text-sm text-green-700 space-y-1">
+                          <li>• Business name and category</li>
+                          <li>• Opening date and city location</li>
+                          <li>• Basic visibility in search results</li>
+                          <li>• Review and approval process</li>
+                        </ul>
+                      </div>
+
+                      <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg mb-6">
+                        <h4 className="font-semibold text-yellow-800 mb-2">⚠️ Free Listing Limitations:</h4>
+                        <ul className="text-sm text-yellow-700 space-y-1">
+                          <li>• No contact information displayed</li>
+                          <li>• No business description</li>
+                          <li>• No photos or social media links</li>
+                          <li>• Lower placement in search results</li>
+                          <li>• No analytics or performance tracking</li>
+                        </ul>
+                      </div>
+
+                      <div className="text-center mb-6">
+                        <p className="text-sm text-slate-custom mb-4">
+                          You can always upgrade later to unlock more features and better visibility.
+                        </p>
+                      </div>
+
+                      <div className="space-y-3">
+                        <Button
+                          onClick={handlePostFreeListing}
+                          size="lg"
+                          className="w-full bg-green-600 hover:bg-green-700 text-white"
+                          data-testid="button-post-free-listing"
+                        >
+                          📢 Post my Free Listing
+                        </Button>
+                        <p className="text-xs text-green-600 text-center">
+                          Free listings are reviewed by our team before going live (usually within 24 hours)
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
               </div>
             </div>
           </div>
