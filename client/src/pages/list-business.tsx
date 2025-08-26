@@ -1864,22 +1864,27 @@ export default function ListBusiness() {
                 {/* Enhanced (Tier 2) Option - Show after declining Tier 3 or if Tier 3 unavailable */}
                 {upgradeStep === 'tier2' && (
                   <Card className="border-2 border-primary bg-primary/5">
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <CardTitle className="text-xl text-dark-navy">{pricingData.tier2.name} Listing - {pricingData.tier2.price}</CardTitle>
-                        {featuredSlotAvailable && (
+                    <CardHeader className="space-y-3">
+                      {/* Back to Featured link - Better mobile positioning */}
+                      {featuredSlotAvailable && (
+                        <div className="flex justify-end -mb-2">
                           <Button
                             onClick={handleGoBackToTier3}
                             variant="ghost"
                             size="sm"
-                            className="text-accent hover:text-accent/80"
+                            className="text-accent hover:text-accent/80 min-h-[44px] px-4 py-2"
                             data-testid="button-back-to-tier3"
                           >
                             ← Back to Featured
                           </Button>
-                        )}
+                        </div>
+                      )}
+                      
+                      {/* Title and description */}
+                      <div className={featuredSlotAvailable ? "mt-0" : ""}>
+                        <CardTitle className="text-xl text-dark-navy">{pricingData.tier2.name} Listing - {pricingData.tier2.price}</CardTitle>
+                        <CardDescription className="mt-2">Unlock your full profile</CardDescription>
                       </div>
-                      <CardDescription>Unlock your full profile</CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="bg-accent-lime/10 p-4 rounded-lg mb-6">
