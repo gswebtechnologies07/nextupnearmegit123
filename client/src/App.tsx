@@ -40,7 +40,6 @@ import TestimonialsPage from "@/pages/testimonials";
 import Advertising from "@/pages/advertising";
 import Privacy from "@/pages/privacy";
 import Terms from "@/pages/terms";
-import UpgradePayment from "@/pages/upgrade-payment";
 import UpgradeSuccess from "@/pages/upgrade-success";
 import AnalyticsTest from "@/pages/analytics-test";
 import JustOpenedPage from "@/pages/just-opened";
@@ -124,7 +123,6 @@ function Router() {
       <Route path="/share-story" component={TestimonialsPage} />
       <Route path="/testimonials" component={TestimonialsPage} />
       <Route path="/advertising" component={Advertising} />
-      <Route path="/upgrade-payment/:businessId/:tier" component={UpgradePayment} />
       <Route path="/upgrade-success" component={UpgradeSuccess} />
       <Route path="/analytics-test" component={AnalyticsTest} />
       <Route path="/just-opened" component={JustOpenedPage} />

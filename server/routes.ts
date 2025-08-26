@@ -3825,11 +3825,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log(`🔒 Featured slot temporarily reserved for ${business.name} during payment processing`);
       }
       
-      // Create Stripe Payment Intent for embedded payment form
-      const paymentIntent = await stripe.paymentIntents.create({
-        amount: amount, // Amount is already in cents
-        currency: 'usd',
-        description: `NextUpNearMe ${tier === 'tier2' ? 'Enhanced' : 'Featured'} upgrade for ${business.name}`,
+      // Create Stripe Checkout Session (much simpler than Payment Intent)
+      const session = await stripe.checkout.sessions.create({
+        payment_method_types: ['card'],
+        line_items: [
+          {
+            price_data: {
+              currency: 'usd',
+              product_data: {
+                name: `NextUpNearMe ${tier === 'tier2' ? 'Enhanced' : 'Featured'} Listing`,
+                description: `Upgrade ${business.name} to ${tier === 'tier2' ? 'Enhanced' : 'Featured'} tier`,
+              },
+              unit_amount: amount,
+            },
+            quantity: 1,
+          },
+        ],
+        mode: 'payment',
+        success_url: `${req.headers.origin || 'http://localhost:5000'}/upgrade-success?businessId=${businessId}&tier=${tier}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${req.headers.origin || 'http://localhost:5000'}/list-business`,
         metadata: {
           businessId,
           tier,
@@ -3838,7 +3852,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
       });
       
-      res.json({ clientSecret: paymentIntent.client_secret });
+      console.log(`✅ Stripe checkout session created for ${business.name}: ${session.url}`);
+      res.json({ checkoutUrl: session.url });
     } catch (error: any) {
       console.error('Stripe checkout session error:', error);
       res.status(500).json({ message: 'Error creating checkout session: ' + error.message });
@@ -3891,10 +3906,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     console.log(`Received Stripe webhook: ${event.type}`);
     
-    // Handle payment intent succeeded events (for Payment Intents)
-    if (event.type === 'payment_intent.succeeded') {
-      const paymentIntent = event.data.object as Stripe.PaymentIntent;
-      const { businessId, tier, businessName } = paymentIntent.metadata || {};
+    // Handle checkout session completed events (for Checkout Sessions)
+    if (event.type === 'checkout.session.completed') {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const { businessId, tier, businessName } = session.metadata || {};
       
       console.log(`Processing successful payment intent for business ${businessId}, upgrading to ${tier}`);
       
@@ -3933,7 +3948,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Auto-refund the payment since Featured slot is no longer available
             await stripe.refunds.create({
-              payment_intent: paymentIntent.id,
+              payment_intent: session.payment_intent,
               reason: 'requested_by_customer',
               metadata: {
                 reason: 'Featured slot unavailable during processing',
