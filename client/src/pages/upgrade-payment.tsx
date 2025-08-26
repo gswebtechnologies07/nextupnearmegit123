@@ -188,24 +188,13 @@ export default function UpgradePayment() {
         }
 
         const data = await paymentRes.json();
-        console.log('Payment intent response data:', data);
-        
-        if (!data || typeof data !== 'object') {
-          throw new Error('Invalid response from payment intent API');
-        }
-        
-        if (!data.clientSecret) {
-          console.error('Response missing clientSecret:', data);
-          throw new Error('No client secret received from payment intent');
-        }
-        
-        console.log('Payment intent created successfully, client secret length:', data.clientSecret.length);
+        console.log('Payment intent created successfully, client secret length:', data.clientSecret?.length);
         setClientSecret(data.clientSecret);
       } catch (error) {
-        console.error('Failed to create payment intent:', error);
+        console.error('Payment initialization error:', error);
         toast({
-          title: "Payment Error", 
-          description: `Failed to process upgrade payment. Please try again.`,
+          title: "Payment Error",
+          description: `Failed to initialize payment: ${(error as Error).message}`,
           variant: "destructive",
         });
         // Don't redirect immediately, let user try again
