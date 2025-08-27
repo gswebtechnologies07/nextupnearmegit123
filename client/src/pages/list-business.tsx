@@ -502,12 +502,15 @@ export default function ListBusiness() {
       return;
     }
 
+    // Get dynamic pricing from admin config
+    const tier2Price = parseFloat(pricingData.tier2.price.replace('$', '')) * 100; // Convert to cents
+
     // This is an upgrade - use payment intent flow
     try {
       const response = await apiRequest("POST", "/api/create-payment-intent", {
         businessId: listingData.businessId,
         tier: "tier2",
-        amount: 999 // $9.99 in cents
+        amount: tier2Price // Dynamic pricing from admin panel
       });
       
       const data = await response.json();
@@ -541,12 +544,15 @@ export default function ListBusiness() {
       return;
     }
 
+    // Get dynamic pricing from admin config
+    const tier3Price = parseFloat(pricingData.tier3.price.replace('$', '')) * 100; // Convert to cents
+
     // This is an upgrade - use payment intent flow
     try {
       const response = await apiRequest("POST", "/api/create-payment-intent", {
         businessId: listingData.businessId,
         tier: "tier3",
-        amount: 2999 // $29.99 in cents
+        amount: tier3Price // Dynamic pricing from admin panel
       });
       
       const data = await response.json();
@@ -571,11 +577,9 @@ export default function ListBusiness() {
             description: "This category already has the maximum Featured listings in your city. Enhanced is still available!",
             variant: "destructive",
           });
-          // Refresh Featured availability to hide the option
-          const formData = listingData.formData as BusinessFormData;
-          if (formData.city && formData.businessCategory) {
-            setFeaturedSlotAvailable(false);
-          }
+          // Automatically move to Enhanced tier when Featured is full
+          setFeaturedSlotAvailable(false);
+          setUpgradeStep('tier2');
           return;
         }
       }
@@ -605,13 +609,13 @@ export default function ListBusiness() {
           .then(response => response.json())
           .then(data => {
             setFeaturedSlotAvailable(data.available);
-            // Set initial upgrade step based on availability
-            setUpgradeStep(data.available ? 'tier3' : 'tier2');
+            // Always start with Featured first (tier3), regardless of availability
+            setUpgradeStep('tier3');
             console.log(`Featured availability for ${formData.city}/${formData.businessCategory}:`, data);
           })
           .catch(error => {
             console.error('Failed to check Featured availability:', error);
-            // Default to available on error
+            // Always start with Featured first
             setFeaturedSlotAvailable(true);
             setUpgradeStep('tier3');
           });
