@@ -320,7 +320,7 @@ export default function CitySearch({
                   setSuggestions([]);
                 }, 200);
               }}
-              className="pl-10 sm:pl-12 pr-10 sm:pr-12 py-2.5 sm:py-3 text-sm sm:text-base border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent text-gray-900 placeholder-gray-500"
+              className="pl-10 sm:pl-12 pr-10 sm:pr-12 py-2.5 sm:py-3 text-sm sm:text-base border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent text-gray-900 placeholder-gray-500 w-full"
               data-testid="input-city-search"
             />
             {query && (

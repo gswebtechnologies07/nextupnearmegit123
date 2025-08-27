@@ -85,7 +85,7 @@ export default function SearchPage() {
           <CitySearch
             onCitySelect={handleCitySelect}
             placeholder="Search for businesses in your city..."
-            className="max-w-2xl mx-auto"
+            className="max-w-lg mx-auto"
           />
           {selectedCity && (
             <p className="text-center text-gray-600 mt-2">

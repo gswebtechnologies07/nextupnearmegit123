@@ -529,9 +529,9 @@ export default function BrowseCategories() {
             {/* Everything below Show More button is collapsible */}
             {filtersExpanded && (
               <div className="animate-in slide-in-from-top-2 duration-200">
-                <div className="w-full max-w-2xl mx-auto relative mb-6" style={{ maxWidth: 'min(100vw - 2rem, 42rem)' }}>
+                <div className="w-full max-w-lg mx-auto relative mb-6">
                   {/* Unified search bar with same design as CitySearch component */}
-                  <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm w-full">
+                  <div className="flex border-2 border-gray-300 rounded-2xl focus-within:border-num-teal focus-within:ring-1 focus-within:ring-num-teal transition-colors overflow-hidden bg-white shadow-sm">
                     <div className="relative flex-1">
                       <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
                       <Input
@@ -551,13 +551,13 @@ export default function BrowseCategories() {
                         }}
                         onFocus={() => searchTerm.length > 0 && setShowSuggestions(true)}
                         onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-                        className="pl-12 pr-4 py-4 text-base sm:text-lg border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent min-w-0" style={{ maxWidth: '100%' }}
+                        className="pl-12 pr-4 py-3 text-sm sm:text-base border-0 rounded-none focus:ring-0 focus:outline-none bg-transparent min-w-0"
                         data-testid="input-category-search"
                       />
                     </div>
                     <Button
                       onClick={handleSearchSubmit}
-                      className="px-4 sm:px-6 py-4 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-2xl whitespace-nowrap flex-shrink-0"
+                      className="px-3 sm:px-4 py-3 bg-num-teal hover:bg-num-dark-teal text-white rounded-none border-0 rounded-r-2xl whitespace-nowrap flex-shrink-0 text-sm sm:text-base"
                       data-testid="button-search"
                     >
                       <span className="hidden sm:inline">Search</span>

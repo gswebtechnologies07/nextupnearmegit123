@@ -770,7 +770,7 @@ export default function CityListings() {
             {/* Everything below Show More button is collapsible */}
             {filtersExpanded && (
               <div className="animate-in slide-in-from-top-2 duration-200">
-                <div className="max-w-2xl mx-auto relative mb-6">
+                <div className="max-w-lg mx-auto relative mb-6">
                   {/* Simple city search */}
                   <CitySearch
                     onCitySelect={(city: { name: string; state: string; country: string }) => {

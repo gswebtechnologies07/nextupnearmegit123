@@ -385,7 +385,7 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   {/* Filters */}
-                  <div className="flex gap-4 mb-6">
+                  <div className="flex gap-4 mb-6 max-w-2xl">
                     <div className="flex-1">
                       <Input
                         placeholder="Search businesses..."
