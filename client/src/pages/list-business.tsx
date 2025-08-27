@@ -442,9 +442,23 @@ export default function ListBusiness() {
       
     } catch (error) {
       console.error("Failed to create draft listing:", error);
+      
+      // Try to get specific error message from server
+      let errorMessage = "Failed to create listing. Please try again.";
+      if (error && typeof error === 'object' && 'response' in error) {
+        try {
+          const errorData = await (error as any).response.json();
+          if (errorData.error) {
+            errorMessage = errorData.error;
+          }
+        } catch (parseError) {
+          console.error("Could not parse error response:", parseError);
+        }
+      }
+      
       toast({
         title: "Error",
-        description: "Failed to create listing. Please try again.",
+        description: errorMessage,
         variant: "destructive",
       });
     }
