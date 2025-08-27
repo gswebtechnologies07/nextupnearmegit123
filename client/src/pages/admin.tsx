@@ -103,7 +103,7 @@ export default function AdminDashboard() {
   // Fetch businesses for management
   const { data: businesses = [], isLoading: businessesLoading } = useQuery<BusinessListing[]>({
     queryKey: ['/api/admin/businesses', statusFilter, searchTerm],
-    queryFn: () => apiRequest('GET', `/api/admin/businesses?status=${statusFilter}&search=${searchTerm}`),
+    queryFn: () => apiRequest('GET', `/api/admin/businesses?status=${statusFilter}&search=${searchTerm}`).then(r => r.json()),
     staleTime: 10000,
   });
 
