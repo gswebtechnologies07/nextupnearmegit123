@@ -2919,9 +2919,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get individual business
+  // Get individual business (with optional payment confirmation)
   app.get('/api/businesses/:id', async (req, res) => {
     try {
+      const { confirmPayment, sessionId, tier } = req.query;
+      
+      // If payment confirmation is requested, verify and upgrade
+      if (confirmPayment === 'true' && sessionId && tier) {
+        try {
+          console.log(`🔍 Payment confirmation requested for business ${req.params.id}`);
+          
+          // Verify the session with Stripe
+          const session = await stripe.checkout.sessions.retrieve(sessionId as string);
+          
+          if (session.payment_status === 'paid') {
+            console.log(`✅ Payment verified, upgrading business to ${tier}`);
+            await storage.upgradeBusiness(req.params.id, tier as 'tier2' | 'tier3');
+            console.log(`🎉 Business successfully upgraded to ${tier}`);
+          } else {
+            console.log(`❌ Payment not completed: ${session.payment_status}`);
+          }
+        } catch (error) {
+          console.error('Payment confirmation failed:', error);
+        }
+      }
+      
       const business = await storage.getBusiness(req.params.id);
       if (!business) {
         return res.status(404).json({ error: 'Business not found' });
@@ -3857,6 +3879,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error('Stripe checkout session error:', error);
       res.status(500).json({ message: 'Error creating checkout session: ' + error.message });
+    }
+  });
+  
+  // Manual payment confirmation endpoint (for when webhooks don't work in dev)
+  app.post('/api/payment-confirm', async (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      const { businessId, tier, sessionId } = req.body;
+      
+      if (!businessId || !tier || !sessionId) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+      
+      console.log(`Processing payment confirmation for business: ${businessId}, tier: ${tier}, session: ${sessionId}`);
+      
+      // Verify the session with Stripe
+      const session = await stripe.checkout.sessions.retrieve(sessionId);
+      
+      if (session.payment_status !== 'paid') {
+        return res.status(400).json({ message: 'Payment not completed' });
+      }
+      
+      // Get business details
+      const business = await storage.getBusiness(businessId);
+      if (!business) {
+        return res.status(404).json({ message: 'Business not found' });
+      }
+      
+      console.log(`✅ Payment verified for ${business.name}: upgrading to ${tier}`);
+      
+      // Upgrade the business tier
+      await storage.upgradeBusiness(businessId, tier as 'tier2' | 'tier3');
+      console.log(`✅ Business ${business.name} upgraded to ${tier}`);
+      
+      res.json({ success: true, message: 'Business upgraded successfully' });
+    } catch (error: any) {
+      console.error('Manual payment confirmation error:', error);
+      res.status(500).json({ message: 'Error confirming payment: ' + error.message });
     }
   });
   

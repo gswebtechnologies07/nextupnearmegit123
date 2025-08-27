@@ -26,9 +26,10 @@ export default function UpgradeSuccess() {
   const urlParams = new URLSearchParams(window.location.search);
   const businessId = urlParams.get('businessId');
   const tier = urlParams.get('tier') as 'tier2' | 'tier3';
+  const sessionId = urlParams.get('session_id');
 
   useEffect(() => {
-    if (!businessId || !tier) {
+    if (!businessId || !tier || !sessionId) {
       toast({
         title: "Invalid Request",
         description: "Missing payment information. Redirecting to home.",
@@ -38,41 +39,50 @@ export default function UpgradeSuccess() {
       return;
     }
 
-    // Fetch updated business details with retry for webhook processing
-    const fetchBusinessWithRetry = async (attempt = 1, maxAttempts = 10) => {
+    // First, fetch business data with payment confirmation
+    const confirmPaymentAndFetchBusiness = async () => {
       try {
-        const response = await fetch(`/api/businesses/${businessId}`);
-        if (!response.ok) {
+        console.log('Confirming payment and fetching business...');
+        
+        // Fetch business with payment confirmation parameters
+        const businessResponse = await fetch(`/api/businesses/${businessId}?confirmPayment=true&sessionId=${sessionId}&tier=${tier}`);
+        
+        if (!businessResponse.ok) {
           throw new Error('Business not found');
         }
-        const businessData = await response.json();
         
-        // If tier hasn't been updated yet and we haven't exceeded max attempts, retry
-        if (businessData.tier !== tier && attempt < maxAttempts) {
-          console.log(`Tier not updated yet (attempt ${attempt}/${maxAttempts}). Retrying in 2 seconds...`);
-          setTimeout(() => fetchBusinessWithRetry(attempt + 1, maxAttempts), 2000);
-          return;
-        }
-        
+        const businessData = await businessResponse.json();
         setBusiness(businessData);
         
-        if (businessData.tier !== tier && attempt >= maxAttempts) {
-          console.warn('Webhook processing may still be in progress. Displaying with expected tier.');
+        // Check if upgrade was successful
+        if (businessData.tier === tier) {
+          toast({
+            title: "Payment Confirmed!",
+            description: `Your business has been upgraded to ${tier === 'tier2' ? 'Enhanced' : 'Featured'} tier.`,
+          });
+        } else {
+          // If tier hasn't updated, show warning but don't fail
+          console.warn('Tier update may still be processing');
+          toast({
+            title: "Payment Processed",
+            description: "Your payment was successful. Upgrade may take a few moments to reflect.",
+          });
         }
-      } catch (error) {
+
+      } catch (error: any) {
+        console.error('Payment confirmation failed:', error);
         toast({
-          title: "Error",
-          description: "Failed to load business details.",
+          title: "Failed to confirm upgrade",
+          description: error.message || "Please contact support if payment was processed.",
           variant: "destructive",
         });
-        setLocation('/');
       } finally {
         setIsLoading(false);
       }
     };
 
-    fetchBusinessWithRetry();
-  }, [businessId, tier, setLocation, toast]);
+    confirmPaymentAndFetchBusiness();
+  }, [businessId, tier, sessionId, setLocation, toast]);
 
   const getTierInfo = (tierLevel: string) => {
     switch (tierLevel) {
