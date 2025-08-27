@@ -422,6 +422,12 @@ export default function ListBusiness() {
     
     try {
       const response = await apiRequest("POST", "/api/businesses", businessData);
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || errorData.error || "Failed to create listing");
+      }
+      
       const result = await response.json();
       
       // Store the business ID and form data for upgrades
@@ -443,17 +449,10 @@ export default function ListBusiness() {
     } catch (error) {
       console.error("Failed to create draft listing:", error);
       
-      // Try to get specific error message from server
+      // Get specific error message
       let errorMessage = "Failed to create listing. Please try again.";
-      if (error && typeof error === 'object' && 'response' in error) {
-        try {
-          const errorData = await (error as any).response.json();
-          if (errorData.error) {
-            errorMessage = errorData.error;
-          }
-        } catch (parseError) {
-          console.error("Could not parse error response:", parseError);
-        }
+      if (error instanceof Error) {
+        errorMessage = error.message;
       }
       
       toast({
