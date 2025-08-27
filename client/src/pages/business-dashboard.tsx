@@ -46,7 +46,8 @@ interface BusinessDashboardData {
     views: number;
     clicks: number;
     follows: number;
-    weeklyGrowth: number;
+    forwards: number;
+    notified: number;
   };
   notifications: Array<{
     id: string;
@@ -336,8 +337,8 @@ export default function BusinessDashboard() {
                     <div className="flex items-center">
                       <TrendingUp className="h-8 w-8 text-purple-600" />
                       <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600">Weekly Growth</p>
-                        <p className="text-2xl font-bold text-gray-900">+{dashboardData?.analytics.weeklyGrowth || "0"}%</p>
+                        <p className="text-sm font-medium text-gray-600">Forwards</p>
+                        <p className="text-2xl font-bold text-gray-900">{dashboardData?.analytics.forwards || "0"}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -346,15 +347,10 @@ export default function BusinessDashboard() {
                 <Card>
                   <CardContent className="p-6">
                     <div className="flex items-center">
-                      <Calendar className="h-8 w-8 text-orange-600" />
+                      <Bell className="h-8 w-8 text-orange-600" />
                       <div className="ml-4">
-                        <p className="text-sm font-medium text-gray-600">Days Until Opening</p>
-                        <p className="text-2xl font-bold text-gray-900">
-                          {dashboardData?.business.openingDate 
-                            ? Math.ceil((new Date(dashboardData.business.openingDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24))
-                            : "TBD"
-                          }
-                        </p>
+                        <p className="text-sm font-medium text-gray-600">Notified</p>
+                        <p className="text-2xl font-bold text-gray-900">{dashboardData?.analytics.notified || "0"}</p>
                       </div>
                     </div>
                   </CardContent>

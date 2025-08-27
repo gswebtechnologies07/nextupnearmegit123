@@ -95,8 +95,9 @@ export const businesses = pgTable("businesses", {
     views: number;
     clicks: number;
     follows: number;
-    weeklyGrowth: number;
-  }>().default(sql`'{"views": 0, "clicks": 0, "follows": 0, "weeklyGrowth": 0}'`)
+    forwards: number;
+    notified: number;
+  }>().default(sql`'{"views": 0, "clicks": 0, "follows": 0, "forwards": 0, "notified": 0}'`)
 });
 
 export const notifications = pgTable("notifications", {

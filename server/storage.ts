@@ -358,7 +358,8 @@ export class MemStorage implements IStorage {
         views: 1247,
         clicks: 89,
         follows: 23,
-        weeklyGrowth: 12.5
+        forwards: 45,
+        notified: 12
       },
       extendedVisibilityDays: 30
     });
@@ -402,7 +403,8 @@ export class MemStorage implements IStorage {
         views: 892,
         clicks: 67,
         follows: 18,
-        weeklyGrowth: 8.3
+        forwards: 28,
+        notified: 8
       },
       extendedVisibilityDays: 30
     });
@@ -1703,7 +1705,7 @@ export class MemStorage implements IStorage {
 
   async getBusinessDashboard(businessId: string): Promise<{
     business: Business;
-    analytics: { views: number; clicks: number; follows: number; weeklyGrowth: number };
+    analytics: { views: number; clicks: number; follows: number; forwards: number; notified: number };
     notifications: Array<{ id: string; type: string; message: string; date: string }>;
   } | undefined> {
     const business = this.businesses.get(businessId);
@@ -1715,7 +1717,8 @@ export class MemStorage implements IStorage {
       views: 0,
       clicks: 0, 
       follows: 0,
-      weeklyGrowth: 0
+      forwards: 0,
+      notified: 0
     };
     
     const notifications = [
@@ -1742,7 +1745,7 @@ export class MemStorage implements IStorage {
     return { business, analytics, notifications };
   }
 
-  async updateBusinessAnalytics(businessId: string, analytics: { views?: number; clicks?: number; follows?: number }): Promise<Business | undefined> {
+  async updateBusinessAnalytics(businessId: string, analytics: { views?: number; clicks?: number; follows?: number; forwards?: number; notified?: number }): Promise<Business | undefined> {
     const business = this.businesses.get(businessId);
     if (!business) {
       return undefined;
@@ -1752,13 +1755,15 @@ export class MemStorage implements IStorage {
       views: 0,
       clicks: 0,
       follows: 0,
-      weeklyGrowth: 0
+      forwards: 0,
+      notified: 0
     };
     
     business.analytics = {
       ...currentAnalytics,
       ...analytics,
-      weeklyGrowth: Math.random() * 20 - 10 // Random growth between -10% and +10%
+      forwards: (currentAnalytics.forwards || 0) + Math.floor(Math.random() * 5), // Random forwards 0-4
+      notified: (currentAnalytics.notified || 0) + Math.floor(Math.random() * 3) // Random notified 0-2
     };
     
     this.businesses.set(businessId, business);
@@ -2406,7 +2411,8 @@ export class DatabaseStorage implements IStorage {
         views: 0,
         clicks: 0,
         follows: 0,
-        weeklyGrowth: 0
+        forwards: 0,
+        notified: 0
       }
     };
   }
