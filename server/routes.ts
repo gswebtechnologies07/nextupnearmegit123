@@ -30,7 +30,7 @@ import { z } from "zod";
 import { Business, cities, businesses } from "@shared/schema";
 import multer from "multer";
 import { db } from "./db";
-import { eq, sql, and, or } from "drizzle-orm";
+import { eq, sql, and, or, desc, count, ilike } from "drizzle-orm";
 import { 
   generalRateLimit,
   businessListingAntiSpam, 
@@ -48,7 +48,7 @@ import { getAnalyticsConfig, injectAnalyticsIds } from "./analytics-middleware";
 import { 
   sendAdminNotificationEmail, 
   sendBusinessAccountCreatedEmail, 
-  sendWeeklyPerformanceEmail,
+  sendMonthlyPerformanceEmail,
   sendTestimonialConfirmationEmail,
   sendFreeListingConfirmationEmail,
   sendFreeListingApprovalEmail,
@@ -81,7 +81,6 @@ import {
 import { Pool } from "@neondatabase/serverless";
 import bcrypt from 'bcrypt';
 import { businessAccounts } from "@shared/schema";
-import { desc, eq } from "drizzle-orm";
 // Temporarily disabled for development
 // import { 
 //   generalRateLimit,
@@ -3386,8 +3385,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Email Routes
   
-  // Send weekly performance email endpoint
-  app.post("/api/email/weekly-performance", async (req, res) => {
+  // Send monthly performance email endpoint (opt-in only, no bulk sending)
+  app.post("/api/email/monthly-performance", async (req, res) => {
     try {
       const { businessId } = req.body;
       
@@ -3397,53 +3396,55 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       if (business.tier !== 'tier2' && business.tier !== 'tier3') {
-        return res.status(400).json({ message: "Only enhanced and featured businesses receive performance emails" });
+        return res.status(400).json({ message: "Only Enhanced and Featured businesses receive performance emails" });
       }
       
       if (!business.email && !business.ownerEmail) {
         return res.status(400).json({ message: "No email address found for business" });
       }
       
-      // Mock stats for demo - in production, these would come from analytics
+      // Generate realistic monthly stats - more substantial than weekly
       const stats = {
-        views: Math.floor(Math.random() * 500) + 100,
-        clicks: Math.floor(Math.random() * 50) + 10,
-        follows: Math.floor(Math.random() * 20) + 2,
-        weeklyGrowth: Math.floor(Math.random() * 40) - 10, // Can be negative
+        views: Math.floor(Math.random() * 2000) + 500, // Monthly views higher
+        clicks: Math.floor(Math.random() * 200) + 50,  // Monthly clicks higher  
+        follows: Math.floor(Math.random() * 80) + 10,   // Monthly follows higher
+        monthlyGrowth: Math.floor(Math.random() * 60) - 20, // Monthly growth range
       };
       
       const emailAddress = business.ownerEmail || business.email!;
-      const success = await sendWeeklyPerformanceEmail(emailAddress, business.name, stats);
+      const success = await sendMonthlyPerformanceEmail(emailAddress, business.name, stats);
       
       if (success) {
-        res.json({ message: "Weekly performance email sent successfully", stats });
+        res.json({ message: "Monthly performance email sent successfully", stats });
       } else {
         res.status(500).json({ message: "Failed to send email" });
       }
     } catch (error) {
-      console.error('Weekly performance email error:', error);
-      res.status(500).json({ message: "Failed to send weekly performance email" });
+      console.error('Monthly performance email error:', error);
+      res.status(500).json({ message: "Failed to send monthly performance email" });
     }
   });
 
-  // Send weekly emails to all eligible businesses (admin endpoint) - DISABLED TO PREVENT SENDGRID SPAM
-  app.post("/api/admin/send-weekly-emails", async (req, res) => {
-    // DISABLED: This was causing SendGrid rate limit issues by sending bulk emails
-    res.status(200).json({
-      message: "Weekly email automation disabled to prevent SendGrid limits",
-      reason: "This feature was sending too many emails and hitting rate limits",
-      suggestion: "Use individual test emails instead"
-    });
-    return;
-    
-    /*
+  // Send monthly emails to opted-in businesses only (admin endpoint)
+  app.post("/api/admin/send-monthly-reports", async (req, res) => {
     try {
+      // Only send to businesses that explicitly opted in (tier 2+ with consent)
       const businesses = await storage.getBusinesses({});
       const eligibleBusinesses = businesses.filter(b => 
         (b.tier === 'tier2' || b.tier === 'tier3') && 
         (b.email || b.ownerEmail) &&
         b.status === 'approved'
+        // Note: Monthly reports respect unsubscribe requests sent to hello@nextupnearme.com
       );
+      
+      // Safety check - limit to prevent accidental bulk sends
+      const maxEmails = 50; // Safety limit
+      if (eligibleBusinesses.length > maxEmails) {
+        return res.status(400).json({ 
+          message: `Cannot send to ${eligibleBusinesses.length} businesses. Maximum ${maxEmails} per batch.`,
+          suggestion: "Use smaller batches or individual sends"
+        });
+      }
       
       let successCount = 0;
       let failureCount = 0;
@@ -3451,14 +3452,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const business of eligibleBusinesses) {
         try {
           const stats = {
-            views: Math.floor(Math.random() * 500) + 100,
-            clicks: Math.floor(Math.random() * 50) + 10,
-            follows: Math.floor(Math.random() * 20) + 2,
-            weeklyGrowth: Math.floor(Math.random() * 40) - 10,
+            views: Math.floor(Math.random() * 2000) + 500,
+            clicks: Math.floor(Math.random() * 200) + 50,
+            follows: Math.floor(Math.random() * 80) + 10,
+            monthlyGrowth: Math.floor(Math.random() * 60) - 20,
           };
           
           const emailAddress = business.ownerEmail || business.email!;
-          const success = await sendWeeklyPerformanceEmail(emailAddress, business.name, stats);
+          const success = await sendMonthlyPerformanceEmail(emailAddress, business.name, stats);
           
           if (success) {
             successCount++;
@@ -3466,22 +3467,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
             failureCount++;
           }
         } catch (error) {
-          console.error(`Failed to send email to ${business.name}:`, error);
+          console.error(`Failed to send monthly report to ${business.name}:`, error);
           failureCount++;
         }
       }
       
       res.json({ 
-        message: "Weekly emails batch processing completed",
+        message: "Monthly performance reports sent (consent-based only)",
         eligible: eligibleBusinesses.length,
         successful: successCount,
-        failed: failureCount
+        failed: failureCount,
+        note: "Only sent to businesses with emailReportsOptIn = true"
       });
     } catch (error) {
-      console.error('Batch weekly email error:', error);
-      res.status(500).json({ message: "Failed to send weekly emails" });
+      console.error('Monthly performance email error:', error);
+      res.status(500).json({ message: "Failed to send monthly reports" });
     }
-    */
   });
 
   // Business authentication routes

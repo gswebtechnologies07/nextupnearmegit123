@@ -635,15 +635,15 @@ export async function sendFeaturedListingConfirmationEmail(
   });
 }
 
-// Weekly performance email for Enhanced tier businesses
-export async function sendWeeklyPerformanceEmail(
+// Monthly performance email for Enhanced/Featured tier businesses (opt-in only)
+export async function sendMonthlyPerformanceEmail(
   businessEmail: string,
   businessName: string,
   stats: {
     views: number;
     clicks: number;
     follows: number;
-    weeklyGrowth: number;
+    monthlyGrowth: number;
   }
 ): Promise<boolean> {
   const html = `
@@ -651,7 +651,7 @@ export async function sendWeeklyPerformanceEmail(
     <html>
     <head>
       <meta charset="utf-8">
-      <title>Weekly Performance Report - ${businessName}</title>
+      <title>Monthly Performance Report - ${businessName}</title>
       <style>
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .container { max-width: 600px; margin: 0 auto; padding: 20px; }
@@ -659,18 +659,19 @@ export async function sendWeeklyPerformanceEmail(
         .stats { background: #f8fafc; padding: 20px; margin: 20px 0; border-radius: 8px; }
         .stat-item { display: inline-block; width: 45%; margin: 10px 2%; text-align: center; }
         .stat-number { font-size: 2em; font-weight: bold; color: #1e40af; }
+        .opt-out { background: #fef3c7; border: 1px solid #f59e0b; padding: 15px; margin: 20px 0; border-radius: 6px; font-size: 0.9em; }
         .footer { text-align: center; color: #666; font-size: 0.9em; margin-top: 30px; }
       </style>
     </head>
     <body>
       <div class="container">
         <div class="header">
-          <h1>Weekly Performance Report</h1>
-          <p>Your ${businessName} listing on NextUpNearMe</p>
+          <h1>📊 Monthly Performance Report</h1>
+          <p>Your ${businessName} listing insights</p>
         </div>
         
         <div class="stats">
-          <h2>This Week's Performance</h2>
+          <h2>This Month's Performance</h2>
           <div class="stat-item">
             <div class="stat-number">${stats.views}</div>
             <div>Total Views</div>
@@ -684,18 +685,22 @@ export async function sendWeeklyPerformanceEmail(
             <div>New Followers</div>
           </div>
           <div class="stat-item">
-            <div class="stat-number">${stats.weeklyGrowth > 0 ? '+' : ''}${stats.weeklyGrowth}%</div>
-            <div>Weekly Growth</div>
+            <div class="stat-number">${stats.monthlyGrowth > 0 ? '+' : ''}${stats.monthlyGrowth}%</div>
+            <div>Monthly Growth</div>
           </div>
         </div>
         
-        <p>Keep up the great work! Your enhanced listing is helping customers discover your business.</p>
+        <p>Your Enhanced/Featured listing is performing well! These insights help you understand how customers are discovering your business.</p>
         
         <p><strong>Want even more visibility?</strong> Consider upgrading to our Featured tier for exclusive placement in your business category.</p>
         
+        <div class="opt-out">
+          <p><strong>📧 Email Preferences:</strong> You're receiving this monthly report as part of your Enhanced/Featured tier benefits. You can opt out anytime by contacting us.</p>
+        </div>
+        
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
-          <p>To unsubscribe from these reports, contact support at hello@nextupnearme.com</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Monthly%20Reports">Unsubscribe from monthly reports</a> | <a href="https://nextupnearme.com/business/login">Business Dashboard</a></p>
         </div>
       </div>
     </body>
@@ -705,7 +710,7 @@ export async function sendWeeklyPerformanceEmail(
   return sendEmail({
     to: businessEmail,
     from: 'hello@nextupnearme.com',
-    subject: `Weekly Performance Report - ${businessName}`,
+    subject: `📊 ${businessName} - Monthly Performance Report`,
     html,
   });
 }
