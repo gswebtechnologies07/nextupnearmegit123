@@ -1,4 +1,6 @@
 import sgMail from '@sendgrid/mail';
+import { db } from './db';
+import { emailLogs } from '../shared/schema';
 
 // SendGrid email configuration
 const sendgridApiKey = process.env.SENDGRID_API_KEY;
@@ -61,6 +63,23 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
     const response = await sgMail.send(mailOptions);
     console.log(`[SUCCESS] Email sent to ${params.to}: ${params.subject}`);
     console.log(`[DEBUG] SendGrid response:`, JSON.stringify(response[0]?.statusCode || 'No status'));
+    
+    // Log successful email send to database
+    try {
+      await db.insert(emailLogs).values({
+        emailType: 'system',
+        recipientEmail: params.to,
+        subject: params.subject,
+        status: 'sent',
+        sentAt: new Date(),
+        templateUsed: 'system_generated'
+      });
+      console.log(`📝 Email logged to database: ${params.to}`);
+    } catch (logError) {
+      console.error('[WARNING] Failed to log email to database:', logError);
+      // Don't fail email send if logging fails
+    }
+    
     return true;
   } catch (error) {
     console.error('[ERROR] SendGrid email failed:', error);
