@@ -4135,6 +4135,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error(`❌ Business ${businessId} not found during webhook processing`);
           return res.status(200).json({ received: true });
         }
+        
+        console.log(`✅ Processing webhook for business: ${business.name} (${businessId}) -> ${tier}`);
 
         // RE-CHECK FEATURED AVAILABILITY FOR TIER3 UPGRADES (Race condition protection)
         if (tier === 'tier3') {
@@ -4218,41 +4220,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error('❌ Failed to create payment record:', paymentError);
         }
 
-        // Create business account for Featured tier
-        if (tier === 'tier3' && upgradedBusiness.ownerEmail) {
-          try {
-            const tempPassword = Math.random().toString(36).slice(-12) + 'A1!';
-            const hashedPassword = await bcrypt.hash(tempPassword, 10);
-            
-            await db.insert(businessAccounts).values({
-              id: sql`gen_random_uuid()`,
-              businessId,
-              email: upgradedBusiness.ownerEmail,
-              passwordHash: hashedPassword,
-              isFirstLogin: true,
-              createdAt: new Date(),
-              lastLoginAt: null
-            });
-            
-            console.log(`🔐 Business account created for ${upgradedBusiness.name}`);
-          } catch (credError) {
-            console.error('❌ Failed to create business account:', credError);
-          }
-        }
-
         // Update business status 
         const statusToSet = tier === 'tier3' ? 'featured' : 'live';
         await storage.updateBusinessStatus(businessId, statusToSet as any, `Payment confirmed - upgraded to ${tier}`, 'system');
 
-        // Send confirmation email
+        // Create business account and send email for Featured tier
         if (tier === 'tier3') {
-          const tempPassword = Math.random().toString(36).slice(-12) + 'A1!';
-          await sendBusinessAccountCreatedEmail(
-            upgradedBusiness.ownerEmail || upgradedBusiness.email || '', 
-            upgradedBusiness.name,
-            tempPassword
-          );
-          console.log(`✅ Featured tier confirmation email sent to ${upgradedBusiness.ownerEmail}`);
+          const businessEmail = upgradedBusiness.ownerEmail || upgradedBusiness.email;
+          
+          if (businessEmail) {
+            try {
+              // Generate ONE password for both database and email
+              const tempPassword = Math.random().toString(36).slice(-12) + 'A1!';
+              const hashedPassword = await bcrypt.hash(tempPassword, 10);
+              
+              // Create business account
+              await db.insert(businessAccounts).values({
+                id: sql`gen_random_uuid()`,
+                businessId,
+                email: businessEmail,
+                passwordHash: hashedPassword,
+                isFirstLogin: true,
+                createdAt: new Date(),
+                lastLoginAt: null
+              });
+              
+              console.log(`🔐 Business account created for ${upgradedBusiness.name}`);
+              
+              // Send account creation email with SAME password
+              const emailSent = await sendBusinessAccountCreatedEmail(
+                businessEmail,
+                upgradedBusiness.name,
+                tempPassword
+              );
+              
+              if (emailSent) {
+                console.log(`✅ Featured tier confirmation email sent to ${businessEmail}`);
+              } else {
+                console.error(`❌ Failed to send Featured tier email to ${businessEmail}`);
+              }
+              
+            } catch (credError) {
+              console.error('❌ Failed to create business account or send email:', credError);
+            }
+          } else {
+            console.error(`❌ No email address found for Featured tier business ${upgradedBusiness.name}`);
+          }
         } else {
           console.log(`✅ Enhanced tier upgrade completed for ${upgradedBusiness.name}`);
         }
@@ -4398,6 +4411,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       if (business) {
         console.log(`✅ TEST: Successfully upgraded business ${businessId} to ${tier}`);
+        
+        // Apply same email logic as webhook for Featured tier
+        if (tier === 'tier3') {
+          const businessEmail = business.ownerEmail || business.email;
+          
+          if (businessEmail) {
+            try {
+              // Import needed modules
+              const { businessAccounts } = await import('@shared/schema');
+              const bcrypt = await import('bcrypt');
+              const { sql } = await import('drizzle-orm');
+              
+              // Generate ONE password for both database and email
+              const tempPassword = Math.random().toString(36).slice(-12) + 'A1!';
+              const hashedPassword = await bcrypt.hash(tempPassword, 10);
+              
+              // Create business account
+              await db.insert(businessAccounts).values({
+                id: sql`gen_random_uuid()`,
+                businessId,
+                email: businessEmail,
+                passwordHash: hashedPassword,
+                isFirstLogin: true,
+                createdAt: new Date(),
+                lastLoginAt: null
+              });
+              
+              console.log(`🔐 TEST: Business account created for ${business.name}`);
+              
+              // Send account creation email with SAME password
+              const emailSent = await sendBusinessAccountCreatedEmail(
+                businessEmail,
+                business.name,
+                tempPassword
+              );
+              
+              if (emailSent) {
+                console.log(`✅ TEST: Featured tier confirmation email sent to ${businessEmail}`);
+              } else {
+                console.error(`❌ TEST: Failed to send Featured tier email to ${businessEmail}`);
+              }
+              
+            } catch (credError) {
+              console.error('❌ TEST: Failed to create business account or send email:', credError);
+            }
+          } else {
+            console.error(`❌ TEST: No email address found for Featured tier business ${business.name}`);
+          }
+        }
+        
         res.json({ 
           success: true, 
           message: `Business upgraded to ${tier}`,
