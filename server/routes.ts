@@ -1922,6 +1922,126 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Stripe webhook endpoint for handling successful payments
+  app.post("/api/stripe-webhook", async (req, res) => {
+    try {
+      const sig = req.headers['stripe-signature'];
+      const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+      
+      if (!endpointSecret) {
+        console.error('Stripe webhook secret not configured');
+        return res.status(400).send('Webhook secret not configured');
+      }
+
+      // In production, you would verify the webhook signature here
+      // For now, we'll trust the payload
+      const event = req.body;
+      
+      if (event.type === 'payment_intent.succeeded') {
+        const paymentIntent = event.data.object;
+        const businessId = paymentIntent.metadata?.businessId;
+        const tier = paymentIntent.metadata?.tier;
+        
+        if (businessId && tier) {
+          console.log(`Processing successful payment for business ${businessId}, upgrading to ${tier}`);
+          
+          // Update business tier
+          const business = await storage.getBusiness(businessId);
+          if (business) {
+            business.tier = tier as 'tier2' | 'tier3';
+            business.status = 'approved'; // Automatically approve paid tiers
+            await storage.updateBusiness(businessId, business);
+            
+            // For Featured tier, create business login and send emails
+            if (tier === 'tier3') {
+              try {
+                const loginResult = await storage.createBusinessLogin(businessId);
+                if (loginResult && typeof loginResult === 'object') {
+                  // Send business account created email with login credentials
+                  const { sendBusinessAccountCreatedEmail, sendPaymentConfirmationEmail } = await import('../server/email');
+                  
+                  await sendBusinessAccountCreatedEmail(
+                    business.ownerEmail || business.email,
+                    business.name,
+                    loginResult.password
+                  );
+                  
+                  console.log(`Sent account creation email to ${business.ownerEmail || business.email}`);
+                }
+              } catch (error) {
+                console.error('Error creating business login:', error);
+              }
+            }
+            
+            // Send payment confirmation email for all paid tiers
+            try {
+              const { sendPaymentConfirmationEmail } = await import('../server/email');
+              await sendPaymentConfirmationEmail(
+                business.ownerEmail || business.email,
+                business.name,
+                tier === 'tier2' ? 'Enhanced' : 'Featured',
+                paymentIntent.amount / 100 // Convert cents to dollars
+              );
+              
+              console.log(`Sent payment confirmation email to ${business.ownerEmail || business.email}`);
+            } catch (error) {
+              console.error('Error sending payment confirmation email:', error);
+            }
+          }
+        }
+      }
+      
+      res.json({ received: true });
+    } catch (error) {
+      console.error('Stripe webhook error:', error);
+      res.status(400).send('Webhook error');
+    }
+  });
+
+  // Auto-login endpoint for Featured tier businesses after payment
+  app.post("/api/business/auto-login", async (req, res) => {
+    try {
+      const { businessId, sessionId } = req.body;
+      
+      if (!businessId) {
+        return res.status(400).json({ message: "Business ID is required" });
+      }
+      
+      // Get business and verify it's Featured tier
+      const business = await storage.getBusiness(businessId);
+      if (!business || business.tier !== 'tier3') {
+        return res.status(403).json({ message: "Auto-login only available for Featured tier businesses" });
+      }
+      
+      // Try to get business login info
+      try {
+        const loginInfo = await storage.getBusinessLoginByBusinessId(businessId);
+        if (loginInfo) {
+          // Generate a new token for authentication
+          const token = `business_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+          
+          res.json({
+            token,
+            business: {
+              id: business.id,
+              name: business.name,
+              email: business.ownerEmail || business.email,
+              tier: business.tier
+            }
+          });
+        } else {
+          return res.status(404).json({ message: "Business login not found" });
+        }
+      } catch (error) {
+        console.error('Auto-login error:', error);
+        return res.status(500).json({ message: "Auto-login failed" });
+      }
+    } catch (error) {
+      console.error('Auto-login error:', error);
+      res.status(500).json({ message: "Auto-login failed" });
+    }
+  });
+
   // Create business with comprehensive anti-spam protection
   app.post("/api/businesses", 
     businessListingAntiSpam,

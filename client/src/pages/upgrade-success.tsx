@@ -282,7 +282,30 @@ export default function UpgradeSuccess() {
           
           {tier === 'tier3' && (
             <Button 
-              onClick={() => setLocation('/business/dashboard')}
+              onClick={async () => {
+                // Try to auto-login for Featured tier businesses
+                try {
+                  const loginResponse = await fetch('/api/business/auto-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ businessId: business?.id, sessionId })
+                  });
+                  
+                  if (loginResponse.ok) {
+                    const loginData = await loginResponse.json();
+                    // Store token for authentication
+                    localStorage.setItem("business_token", loginData.token);
+                    localStorage.setItem("business_info", JSON.stringify(loginData.business));
+                    setLocation('/business/dashboard');
+                  } else {
+                    // Fallback to regular login
+                    setLocation('/business/login');
+                  }
+                } catch (error) {
+                  console.error('Auto-login failed:', error);
+                  setLocation('/business/login');
+                }
+              }}
               variant="outline"
               data-testid="access-dashboard"
             >
