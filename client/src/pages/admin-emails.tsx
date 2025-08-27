@@ -39,16 +39,14 @@ export default function AdminEmails() {
     tier3: businesses.filter(b => b.tier === 'tier3' && (b.email || b.ownerEmail)).length,
   };
 
-  // Send weekly emails to all eligible businesses
-  const sendWeeklyEmailsMutation = useMutation({
+  // Send monthly emails to all eligible businesses
+  const sendMonthlyEmailsMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest('/api/admin/send-weekly-emails', {
-        method: 'POST',
-      });
+      return await apiRequest('POST', '/api/admin/send-monthly-reports');
     },
     onSuccess: (data: any) => {
       toast({
-        title: "Weekly emails sent!",
+        title: "Monthly emails sent!",
         description: `Successfully sent ${data.successful} emails to eligible businesses.`,
       });
     },
@@ -64,15 +62,12 @@ export default function AdminEmails() {
   // Send individual test email
   const sendTestEmailMutation = useMutation({
     mutationFn: async (businessId: string) => {
-      return await apiRequest('/api/email/weekly-performance', {
-        method: 'POST',
-        body: { businessId },
-      });
+      return await apiRequest('POST', '/api/email/monthly-performance', { businessId });
     },
     onSuccess: (data: any) => {
       toast({
         title: "Test email sent!",
-        description: "Weekly performance email sent successfully.",
+        description: "Monthly performance email sent successfully.",
       });
     },
     onError: (error: any) => {
@@ -125,7 +120,7 @@ export default function AdminEmails() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">{emailStats.eligible}</div>
-            <p className="text-xs text-muted-foreground">Enhanced + Featured tiers</p>
+            <p className="text-xs text-muted-foreground">Enhanced tier only</p>
           </CardContent>
         </Card>
 
@@ -136,7 +131,7 @@ export default function AdminEmails() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-600">{emailStats.tier2}</div>
-            <p className="text-xs text-muted-foreground">Weekly performance emails</p>
+            <p className="text-xs text-muted-foreground">Monthly performance emails</p>
           </CardContent>
         </Card>
 
@@ -157,10 +152,10 @@ export default function AdminEmails() {
         <CardHeader>
           <CardTitle className="flex items-center">
             <Send className="mr-2" size={20} />
-            Send Weekly Performance Emails
+            Send Monthly Performance Emails
           </CardTitle>
           <CardDescription>
-            Send performance emails to all Enhanced and Featured tier businesses
+            Send performance emails to all Enhanced tier businesses only
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -170,23 +165,23 @@ export default function AdminEmails() {
               <div>
                 <h4 className="font-semibold text-blue-800 mb-1">Email Recipients</h4>
                 <p className="text-sm text-blue-700">
-                  {emailStats.eligible} businesses will receive weekly performance emails including view counts, 
-                  clicks, follows, and weekly growth percentages.
+                  {emailStats.eligible} businesses will receive monthly performance emails including view counts, 
+                  clicks, follows, and monthly growth percentages.
                 </p>
               </div>
             </div>
           </div>
 
           <Button
-            onClick={() => sendWeeklyEmailsMutation.mutate()}
-            disabled={sendWeeklyEmailsMutation.isPending || emailStats.eligible === 0}
+            onClick={() => sendMonthlyEmailsMutation.mutate()}
+            disabled={sendMonthlyEmailsMutation.isPending || emailStats.eligible === 0}
             className="w-full"
-            data-testid="button-send-weekly-emails"
+            data-testid="button-send-monthly-emails"
           >
-            {sendWeeklyEmailsMutation.isPending ? (
+            {sendMonthlyEmailsMutation.isPending ? (
               "Sending Emails..."
             ) : (
-              `Send Weekly Emails to ${emailStats.eligible} Businesses`
+              `Send Monthly Emails to ${emailStats.eligible} Businesses`
             )}
           </Button>
         </CardContent>

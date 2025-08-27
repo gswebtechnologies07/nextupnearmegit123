@@ -815,7 +815,7 @@ export default function AdminDashboard() {
                         <p>• Custom descriptions</p>
                         <p>• Contact info display</p>
                         <p>• Social media links</p>
-                        <p>• Weekly stats email</p>
+                        <p>• Monthly stats email</p>
                         <p>• Photos displayed publicly</p>
                       </div>
                     </div>

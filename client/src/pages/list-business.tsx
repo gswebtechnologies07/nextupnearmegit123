@@ -1950,7 +1950,7 @@ export default function ListBusiness() {
                         <li className="flex items-start">
                           <Check size={16} className="text-green-600 mr-2 mt-0.5 flex-shrink-0" />
                           <div>
-                            <strong>Weekly performance email</strong> - Get insights on views, clicks, and engagement stats
+                            <strong>Monthly performance email</strong> - Get insights on views, clicks, and engagement stats
                           </div>
                         </li>
                       </ul>
@@ -2092,7 +2092,7 @@ export default function ListBusiness() {
                   <li>✓ Custom photos & logo upload</li>
                   <li>✓ Interactive map integration</li>
                   <li>✓ Higher search ranking</li>
-                  <li>✓ Weekly performance email with stats</li>
+                  <li>✓ Monthly performance email with stats</li>
                 </ul>
                 
                 <div className="bg-yellow-50 border border-yellow-200 p-3 rounded-lg">

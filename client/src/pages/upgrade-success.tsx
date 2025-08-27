@@ -113,7 +113,7 @@ export default function UpgradeSuccess() {
             'Homepage spotlight placement',
             'Business dashboard access',
             'Up to 5 photos',
-            'Weekly performance emails',
+            'Monthly performance emails',
             'Priority placement in all searches'
           ]
         };
@@ -245,7 +245,7 @@ export default function UpgradeSuccess() {
                 <ul className="text-sm text-gray-600 space-y-2">
                   <li>• Your listing now appears higher in search results</li>
                   <li>• Contact information is now visible to customers</li>
-                  <li>• You'll be included in weekly email digests</li>
+                  <li>• You'll be included in monthly email digests</li>
                   {tier === 'tier3' && (
                     <>
                       <li>• Access to your business dashboard</li>

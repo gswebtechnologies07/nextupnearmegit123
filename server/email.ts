@@ -1265,7 +1265,7 @@ export async function sendUpgradePromptEmail(
               <li>Contact details and hours</li>
               <li>Social media links</li>
               <li>Photos and gallery</li>
-              <li>Weekly performance emails</li>
+              <li>Monthly performance emails</li>
             </ul>
           </div>
           

@@ -37,7 +37,7 @@ export default function PricingConfiguration() {
     name: 'Enhanced',
     price: 9.99,
     description: 'Enhanced listing with premium features',
-    features: ['Custom description', 'Contact info display', 'Social media links', 'Weekly stats email']
+    features: ['Custom description', 'Contact info display', 'Social media links', 'Monthly stats email']
   });
 
   const [tier3Config, setTier3Config] = useState({
