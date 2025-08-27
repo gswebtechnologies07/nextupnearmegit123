@@ -23,6 +23,70 @@ import path from 'path';
 
 const router = Router();
 
+// Featured tier cleanup endpoint
+router.post('/fix-featured-duplicates', async (req, res) => {
+  try {
+    console.log('🔧 Starting Featured tier duplicate cleanup via admin endpoint...');
+    
+    // Get all Featured businesses
+    const featuredBusinesses = await db
+      .select()
+      .from(businesses)
+      .where(eq(businesses.tier, 'tier3'))
+      .orderBy(businesses.submittedAt); // Keep oldest first
+    
+    console.log(`Found ${featuredBusinesses.length} Featured businesses total`);
+    
+    // Group by city + category
+    const grouped = new Map<string, typeof featuredBusinesses>();
+    
+    for (const business of featuredBusinesses) {
+      const key = `${business.city.toLowerCase().trim()}-${business.category}`;
+      if (!grouped.has(key)) {
+        grouped.set(key, []);
+      }
+      grouped.get(key)!.push(business);
+    }
+    
+    let downgraded = 0;
+    const downgradedList: string[] = [];
+    
+    // For each group with multiple Featured businesses, downgrade extras
+    for (const [key, group] of grouped) {
+      if (group.length > 1) {
+        console.log(`📍 Found ${group.length} Featured in ${key}, keeping oldest: ${group[0].name}`);
+        
+        // Keep first (oldest), downgrade the rest
+        for (let i = 1; i < group.length; i++) {
+          const business = group[i];
+          await db
+            .update(businesses)
+            .set({ 
+              tier: 'tier2',
+              isFeatured: false,
+              status: 'live'
+            })
+            .where(eq(businesses.id, business.id));
+          
+          console.log(`⬇️ Downgraded ${business.name} from Featured to Enhanced`);
+          downgradedList.push(business.name);
+          downgraded++;
+        }
+      }
+    }
+    
+    console.log(`✅ Featured cleanup complete: ${downgraded} businesses downgraded`);
+    res.json({ 
+      success: true, 
+      message: `Featured duplicates cleaned up: ${downgraded} businesses downgraded`,
+      downgraded: downgradedList
+    });
+  } catch (error: any) {
+    console.error('❌ Error fixing Featured duplicates:', error);
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // Helper function to generate city-specific SEO content
 function generateCitySEO(cityName: string, state: string) {
   const nickname = getCityNickname(cityName, state);

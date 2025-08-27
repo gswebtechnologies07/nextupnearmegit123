@@ -2971,18 +2971,118 @@ export class DatabaseStorage implements IStorage {
     try {
       const { businesses } = await import('@shared/schema');
       
+      // Get current business for Featured tier checks
+      const currentBusiness = await db
+        .select()
+        .from(businesses)
+        .where(eq(businesses.id, businessId))
+        .limit(1);
+
+      if (!currentBusiness.length) {
+        console.error(`Business ${businessId} not found for tier update`);
+        return undefined;
+      }
+
+      const business = currentBusiness[0];
+
+      // ENFORCE FEATURED LIMITS FOR ALL TIER3 UPGRADES
+      if (tier === 'tier3') {
+        const MAX_FEATURED_PER_CATEGORY_CITY = 1;
+        
+        const currentFeaturedCount = await db
+          .select({ count: sql`count(*)::int` })
+          .from(businesses)
+          .where(
+            and(
+              sql`TRIM(LOWER(${businesses.city})) = TRIM(LOWER(${business.city}))`,
+              eq(businesses.category, business.category),
+              eq(businesses.tier, 'tier3'),
+              ne(businesses.id, businessId), // Exclude current business
+              or(
+                eq(businesses.status, 'live'),
+                eq(businesses.status, 'pending'),
+                eq(businesses.status, 'featured')
+              )
+            )
+          );
+        
+        const count = Number(currentFeaturedCount[0]?.count || 0);
+        if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
+          console.log(`❌ ADMIN BLOCKED: ${business.city}/${business.category} already has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+          throw new Error(`Featured slot unavailable. Only ${MAX_FEATURED_PER_CATEGORY_CITY} Featured listing allowed per city/category in ${business.city}.`);
+        }
+        
+        console.log(`✅ Admin Featured upgrade allowed: ${business.city}/${business.category} has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+      }
+      
       const [updatedBusiness] = await db.update(businesses)
         .set({ 
           tier,
-          isFeatured: tier === 'tier3'
+          isFeatured: tier === 'tier3',
+          status: tier === 'tier3' ? 'featured' : 'live'
         })
         .where(eq(businesses.id, businessId))
         .returning();
       
+      console.log(`✅ ADMIN: Business ${business.name} upgraded to ${tier}`);
       return updatedBusiness;
     } catch (error) {
       console.error('Error updating business tier:', error);
-      return undefined;
+      throw error;
+    }
+  }
+
+  // Fix Featured tier duplicates by downgrading excess businesses
+  async fixFeaturedDuplicates(): Promise<void> {
+    try {
+      console.log('🔧 Starting Featured tier duplicate cleanup...');
+      
+      // Get all Featured businesses
+      const featuredBusinesses = await db
+        .select()
+        .from(businesses)
+        .where(eq(businesses.tier, 'tier3'))
+        .orderBy(businesses.submittedAt); // Keep oldest first
+      
+      // Group by city + category
+      const grouped = new Map<string, typeof featuredBusinesses>();
+      
+      for (const business of featuredBusinesses) {
+        const key = `${business.city.toLowerCase().trim()}-${business.category}`;
+        if (!grouped.has(key)) {
+          grouped.set(key, []);
+        }
+        grouped.get(key)!.push(business);
+      }
+      
+      let downgraded = 0;
+      
+      // For each group with multiple Featured businesses, downgrade extras
+      for (const [key, group] of grouped) {
+        if (group.length > 1) {
+          console.log(`📍 Found ${group.length} Featured in ${key}, keeping oldest`);
+          
+          // Keep first (oldest), downgrade the rest
+          for (let i = 1; i < group.length; i++) {
+            const business = group[i];
+            await db
+              .update(businesses)
+              .set({ 
+                tier: 'tier2',
+                isFeatured: false,
+                status: 'live'
+              })
+              .where(eq(businesses.id, business.id));
+            
+            console.log(`⬇️ Downgraded ${business.name} from Featured to Enhanced`);
+            downgraded++;
+          }
+        }
+      }
+      
+      console.log(`✅ Featured cleanup complete: ${downgraded} businesses downgraded`);
+    } catch (error) {
+      console.error('❌ Error fixing Featured duplicates:', error);
     }
   }
 

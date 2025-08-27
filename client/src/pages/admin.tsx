@@ -629,7 +629,26 @@ export default function AdminDashboard() {
                           <div className="flex gap-2">
                             <Button
                               size="sm"
-                              onClick={() => handleStatusUpdate(business.id, 'featured', 'Promoted to featured manually')}
+                              onClick={async () => {
+                                try {
+                                  await apiRequest(`/api/businesses/${business.id}/upgrade`, {
+                                    method: 'POST',
+                                    body: JSON.stringify({ tier: 'tier3' })
+                                  });
+                                  toast({
+                                    title: "Success",
+                                    description: `${business.name} upgraded to Featured tier`,
+                                  });
+                                  refetchBusinesses();
+                                  refetchStats();
+                                } catch (error: any) {
+                                  toast({
+                                    variant: "destructive",
+                                    title: "Upgrade Failed", 
+                                    description: error.message || 'Featured slot may be full for this city/category'
+                                  });
+                                }
+                              }}
                               data-testid={`promote-featured-${business.id}`}
                             >
                               Make Featured
