@@ -2069,14 +2069,19 @@ export class DatabaseStorage implements IStorage {
       query = query.where(andDb(...conditions));
     }
     
-    // Apply sorting
-    if (filters.sortBy === "featured") {
-      query = query.orderBy(descDb(businessTable.isFeatured), descDb(businessTable.submittedAt));
-    } else if (filters.sortBy === "opening-date") {
-      query = query.orderBy(asc(businessTable.openingDate));
+    // Apply sorting - ALWAYS prioritize Featured businesses first
+    if (filters.sortBy === "opening-date") {
+      query = query.orderBy(
+        descDb(businessTable.isFeatured), // Featured first
+        asc(businessTable.openingDate), // Then by opening date
+        descDb(businessTable.submittedAt) // Finally by submission date
+      );
     } else {
-      // Default: most recent
-      query = query.orderBy(descDb(businessTable.submittedAt));
+      // All other sorts: Featured first, then secondary sort
+      query = query.orderBy(
+        descDb(businessTable.isFeatured), // PRIORITY 1: Featured businesses always first
+        descDb(businessTable.submittedAt) // PRIORITY 2: Most recent
+      );
     }
     
     if (filters.limit) {
@@ -2096,6 +2101,8 @@ export class DatabaseStorage implements IStorage {
       .insert(businessTable)
       .values({
         ...business,
+        // Automatically set isFeatured for tier3 businesses
+        isFeatured: business.tier === 'tier3' ? true : (business.isFeatured || false),
         submittedAt: new Date(),
         lastStatusChange: new Date()
       })
