@@ -230,7 +230,7 @@ export default function ListBusiness() {
 
   // Dynamic pricing data
   const [pricingData, setPricingData] = useState({
-    tier2: { name: 'Enhanced', price: '$12.99' },
+    tier2: { name: 'Enhanced', price: '$9.99' },
     tier3: { name: 'Featured', price: '$29.99' }
   });
 
@@ -246,7 +246,7 @@ export default function ListBusiness() {
         setPricingData({
           tier2: {
             name: tier2Config?.name || 'Enhanced',
-            price: tier2Config ? `$${(tier2Config.price / 100).toFixed(2)}` : '$12.99'
+            price: tier2Config ? `$${(tier2Config.price / 100).toFixed(2)}` : '$9.99'
           },
           tier3: {
             name: tier3Config?.name || 'Featured', 
