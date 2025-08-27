@@ -609,13 +609,13 @@ export default function ListBusiness() {
           .then(response => response.json())
           .then(data => {
             setFeaturedSlotAvailable(data.available);
-            // Always start with Featured first (tier3), regardless of availability
-            setUpgradeStep('tier3');
+            // If Featured is available, offer it first. If not, start with Enhanced
+            setUpgradeStep(data.available ? 'tier3' : 'tier2');
             console.log(`Featured availability for ${formData.city}/${formData.businessCategory}:`, data);
           })
           .catch(error => {
             console.error('Failed to check Featured availability:', error);
-            // Always start with Featured first
+            // Default to available on error
             setFeaturedSlotAvailable(true);
             setUpgradeStep('tier3');
           });
