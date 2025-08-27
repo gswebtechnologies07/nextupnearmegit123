@@ -657,3 +657,22 @@ export const insertPricingConfigSchema = createInsertSchema(pricingConfig).omit(
 
 export type PricingConfig = typeof pricingConfig.$inferSelect;
 export type InsertPricingConfig = z.infer<typeof insertPricingConfigSchema>;
+
+// Business Accounts table for Featured tier dashboard access
+export const businessAccounts = pgTable("business_accounts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  businessId: varchar("business_id").notNull().references(() => businesses.id),
+  email: varchar("email").notNull(),
+  passwordHash: varchar("password_hash").notNull(),
+  isFirstLogin: boolean("is_first_login").notNull().default(true),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+  lastLoginAt: timestamp("last_login_at"),
+});
+
+export const insertBusinessAccountSchema = createInsertSchema(businessAccounts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type BusinessAccount = typeof businessAccounts.$inferSelect;
+export type InsertBusinessAccount = z.infer<typeof insertBusinessAccountSchema>;

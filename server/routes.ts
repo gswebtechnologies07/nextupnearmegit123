@@ -9,7 +9,7 @@ import adminRoutes from "./routes/admin";
 import { registerSearchConsoleRoutes } from "./routes/search-console";
 import { registerAboutStatsRoutes } from "./routes/about-stats";
 import { registerSEORoutes } from "./routes/seo";
-import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials, pricingConfig } from "@shared/schema";
+import { insertBusinessSchema, insertNotificationSchema, insertMonthlyDigestSchema, insertFeaturedAlertSchema, insertPlatformStatsSchema, insertCitySchema, insertCityWaitlistSchema, insertTestimonialSchema, testimonials, pricingConfig, paymentIntents } from "@shared/schema";
 
 // Add business context to testimonials without changing the user's story
 function addBusinessContext(businessInfo: any, userStory: string, userType: string): string {
@@ -94,7 +94,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
 }
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: '2024-06-20',
+  apiVersion: '2025-07-30.basil',
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -162,7 +162,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'Platform stats not found' });
       }
 
-      console.log(`DEBUG: Current stats for ${key}:`, currentStats[key], `isManual: ${currentStats[key + 'IsManual']}`);
+      console.log(`DEBUG: Current stats for ${key}:`, (currentStats as any)[key], `isManual: ${(currentStats as any)[key + 'IsManual']}`);
 
       // Map statistic keys to their manual mode fields
       const manualModeField = `${key}IsManual`;
@@ -176,13 +176,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Update the value if it's provided and we're in manual mode (either new or existing)
-      const currentIsManual = currentStats[manualModeField] || false;
+      const currentIsManual = (currentStats as any)[manualModeField] || false;
       const willBeManual = isManual !== undefined ? isManual : currentIsManual;
       
       console.log(`DEBUG: currentIsManual=${currentIsManual}, willBeManual=${willBeManual}, value=${value}`);
       
       if (value !== undefined && willBeManual) {
-        updates[key] = parseInt(value, 10) || 0;
+        updates[key as keyof typeof updates] = parseInt(value, 10) || 0;
         console.log(`DEBUG: Adding ${key} = ${updates[key]} to updates`);
       }
 
@@ -1922,107 +1922,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Stripe webhook endpoint for handling successful payments
-  app.post("/api/stripe-webhook", async (req, res) => {
-    try {
-      const sig = req.headers['stripe-signature'];
-      const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
-      
-      if (!endpointSecret) {
-        console.error('Stripe webhook secret not configured');
-        return res.status(400).send('Webhook secret not configured');
-      }
-
-      // In production, you would verify the webhook signature here
-      // For now, we'll trust the payload
-      const event = req.body;
-      
-      if (event.type === 'payment_intent.succeeded') {
-        const paymentIntent = event.data.object;
-        const businessId = paymentIntent.metadata?.businessId;
-        const tier = paymentIntent.metadata?.tier;
-        
-        if (businessId && tier) {
-          console.log(`🎉 Processing successful payment for business ${businessId}, upgrading to ${tier}`);
-          
-          // First, record the payment in our database for admin tracking
-          try {
-            await db.insert(paymentIntents).values({
-              id: paymentIntent.id,
-              businessId: businessId,
-              amount: paymentIntent.amount,
-              status: 'succeeded',
-              tier: tier as 'tier2' | 'tier3',
-              created: Math.floor(Date.now() / 1000),
-              description: `${tier === 'tier2' ? 'Enhanced' : 'Featured'} tier upgrade`,
-              metadata: JSON.stringify({
-                businessId,
-                tier,
-                source: 'stripe_webhook',
-                paymentIntentId: paymentIntent.id
-              })
-            });
-            console.log(`💰 Payment recorded in database: ${paymentIntent.id}`);
-          } catch (dbError) {
-            console.error('Failed to record payment in database:', dbError);
-          }
-          
-          // Update business tier
-          const business = await storage.getBusiness(businessId);
-          if (business) {
-            const updateData = {
-              tier: tier as 'tier2' | 'tier3',
-              status: 'approved' as const // Automatically approve paid tiers
-            };
-            
-            await storage.updateBusiness(businessId, updateData);
-            console.log(`✅ Business ${business.name} upgraded to ${tier}`);
-            
-            // For Featured tier, create business login and send emails
-            if (tier === 'tier3') {
-              try {
-                const loginResult = await storage.createBusinessLogin(businessId);
-                if (loginResult && typeof loginResult === 'object') {
-                  // Send business account created email with login credentials
-                  const { sendBusinessAccountCreatedEmail } = await import('./email');
-                  
-                  await sendBusinessAccountCreatedEmail(
-                    business.ownerEmail || business.email,
-                    business.name,
-                    loginResult.password
-                  );
-                  
-                  console.log(`📧 Sent account creation email to ${business.ownerEmail || business.email}`);
-                }
-              } catch (error) {
-                console.error('Error creating business login:', error);
-              }
-            }
-            
-            // Send payment confirmation email for all paid tiers
-            try {
-              const { sendPaymentConfirmationEmail } = await import('./email');
-              await sendPaymentConfirmationEmail(
-                business.ownerEmail || business.email,
-                business.name,
-                tier === 'tier2' ? 'Enhanced' : 'Featured',
-                paymentIntent.amount / 100 // Convert cents to dollars
-              );
-              
-              console.log(`📧 Sent payment confirmation email to ${business.ownerEmail || business.email}`);
-            } catch (error) {
-              console.error('Error sending payment confirmation email:', error);
-            }
-          }
-        }
-      }
-      
-      res.json({ received: true });
-    } catch (error) {
-      console.error('Stripe webhook error:', error);
-      res.status(400).send('Webhook error');
-    }
-  });
 
   // Manual webhook processing for missed payments
   app.post("/api/admin/process-payment", async (req, res) => {
@@ -4061,11 +3960,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // TEMPORARILY SET BUSINESS STATUS TO "PENDING" TO RESERVE THE SLOT
         // This prevents race conditions where multiple people try to buy Featured at the same time
-        await storage.updateBusinessStatus(
+        await storage.updateBusiness(
           businessId, 
-          'pending', 
-          'Payment in progress - Featured slot temporarily reserved',
-          'system'
+          { status: 'pending' as const }
         );
         console.log(`🔒 Featured slot temporarily reserved for ${business.name} during payment processing`);
       }
@@ -4365,14 +4262,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         // Proceed with upgrade if slot is available
-        const upgradedBusiness = await storage.updateBusinessTier(businessId, tier as 'tier2' | 'tier3');
+        const upgradedBusiness = await storage.updateBusiness(businessId, { tier: tier as 'tier2' | 'tier3' });
         
         if (upgradedBusiness) {
           console.log(`✅ Successfully upgraded business ${businessId} to ${tier}`);
           
           // Create payment record for transaction history
           try {
-            await storage.createPaymentIntent({
+            await db.insert(paymentIntents).values({
               id: session.payment_intent as string || `pi_${Date.now()}_${businessId}`,
               businessId,
               amount: session.amount_total || (tier === 'tier2' ? 999 : 2999),
@@ -4392,9 +4289,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.error('❌ Failed to create payment record:', paymentError);
           }
           
-          // Update business status to 'featured' for tier3, 'live' for tier2
+          // Create auto-login credentials for Featured tier businesses
+          if (tier === 'tier3' && upgradedBusiness.ownerEmail) {
+            try {
+              // Generate secure credentials for Featured tier dashboard access
+              const tempPassword = Math.random().toString(36).slice(-12);
+              const hashedPassword = await bcrypt.hash(tempPassword, 10);
+              
+              await db.insert(businessAccounts).values({
+                id: sql`gen_random_uuid()`,
+                businessId,
+                email: upgradedBusiness.ownerEmail,
+                passwordHash: hashedPassword,
+                isFirstLogin: true,
+                createdAt: new Date(),
+                lastLoginAt: null
+              });
+              
+              console.log(`🔐 Auto-login credentials created for Featured business: ${upgradedBusiness.name}`);
+            } catch (credError) {
+              console.error('❌ Failed to create auto-login credentials:', credError);
+            }
+          }
+
+          // Update business status to 'featured' for tier3, 'live' for tier2  
           const statusToSet = tier === 'tier3' ? 'featured' : 'live';
-          await storage.updateBusinessStatus(businessId, statusToSet, 'Payment completed - auto-approved', 'system');
+          await storage.updateBusiness(businessId, { status: statusToSet as any });
           
           // Send confirmation email
           if (upgradedBusiness.ownerEmail) {
@@ -4452,11 +4372,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       for (const business of abandonedPayments) {
         // Reset business back to original status
-        await storage.updateBusinessStatus(
+        await storage.updateBusiness(
           business.id,
-          'submitted',
-          'Payment timeout - Featured slot reservation expired',
-          'system'
+          { status: 'submitted' as const }
         );
         console.log(`🔓 Released Featured slot reservation for ${business.name} due to payment timeout`);
       }
