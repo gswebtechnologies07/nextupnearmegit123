@@ -2097,6 +2097,29 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createBusiness(business: Omit<Business, 'id' | 'submittedAt' | 'lastStatusChange'>): Promise<Business> {
+    // ENFORCE FEATURED TIER LIMITS FOR ALL BUSINESS CREATION  
+    if (business.tier === 'tier3') {
+      const MAX_FEATURED_PER_CATEGORY_CITY = 1;
+      
+      // Use raw SQL with correct column names from database
+      const currentFeaturedCount = await db.execute(sql`
+        SELECT COUNT(*)::int as count 
+        FROM businesses 
+        WHERE TRIM(LOWER(city)) = TRIM(LOWER(${business.city}))
+          AND category = ${business.category}
+          AND tier = 'tier3'
+          AND status IN ('live', 'pending', 'featured', 'approved', 'flagged')
+      `);
+      
+      const count = Number(currentFeaturedCount.rows[0]?.count || 0);
+      if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
+        console.log(`❌ CREATION BLOCKED: ${business.city}/${business.category} already has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+        throw new Error(`Featured slot unavailable. Only ${MAX_FEATURED_PER_CATEGORY_CITY} Featured listing allowed per city/category in ${business.city}. Please choose Enhanced tier instead.`);
+      }
+      
+      console.log(`✅ Featured creation allowed: ${business.city}/${business.category} has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+    }
+
     const [newBusiness] = await db
       .insert(businessTable)
       .values({
@@ -2989,24 +3012,18 @@ export class DatabaseStorage implements IStorage {
       if (tier === 'tier3') {
         const MAX_FEATURED_PER_CATEGORY_CITY = 1;
         
-        const currentFeaturedCount = await db
-          .select({ count: sql`count(*)::int` })
-          .from(businesses)
-          .where(
-            and(
-              sql`TRIM(LOWER(${businesses.city})) = TRIM(LOWER(${business.city}))`,
-              eq(businesses.category, business.category),
-              eq(businesses.tier, 'tier3'),
-              ne(businesses.id, businessId), // Exclude current business
-              or(
-                eq(businesses.status, 'live'),
-                eq(businesses.status, 'pending'),
-                eq(businesses.status, 'featured')
-              )
-            )
-          );
+        // Use same SQL query as createBusiness for consistency
+        const currentFeaturedCount = await db.execute(sql`
+          SELECT COUNT(*)::int as count 
+          FROM businesses 
+          WHERE TRIM(LOWER(city)) = TRIM(LOWER(${business.city}))
+            AND category = ${business.category}
+            AND tier = 'tier3'
+            AND id != ${businessId}
+            AND status IN ('live', 'pending', 'featured', 'approved', 'flagged')
+        `);
         
-        const count = Number(currentFeaturedCount[0]?.count || 0);
+        const count = Number(currentFeaturedCount.rows[0]?.count || 0);
         if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
           console.log(`❌ ADMIN BLOCKED: ${business.city}/${business.category} already has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
           throw new Error(`Featured slot unavailable. Only ${MAX_FEATURED_PER_CATEGORY_CITY} Featured listing allowed per city/category in ${business.city}.`);
