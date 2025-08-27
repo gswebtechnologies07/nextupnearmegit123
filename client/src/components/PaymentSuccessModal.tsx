@@ -38,9 +38,9 @@ export default function PaymentSuccessModal({
         
         const data = await response.json();
         
-        if (response.ok && data.autoLoginUrl) {
-          // Redirect to dashboard with auto-login token
-          window.location.href = data.autoLoginUrl;
+        if (response.ok && data.token) {
+          // Redirect to dashboard with auto-login token using dedicated endpoint
+          window.location.href = `/business/dashboard?auto_login=${data.token}`;
         } else {
           // Fallback to normal business login
           window.location.href = '/business/login';
