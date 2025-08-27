@@ -1079,6 +1079,26 @@ export class MemStorage implements IStorage {
     const business = this.businesses.get(id);
     if (!business) return undefined;
 
+    // ENFORCE FEATURED TIER LIMITS FOR MEMSTORAGE UPDATES
+    if (tier === 'tier3' && business.tier !== 'tier3') {
+      const MAX_FEATURED_PER_CATEGORY_CITY = 1;
+      
+      const currentFeaturedCount = Array.from(this.businesses.values()).filter(b =>
+        b.tier === 'tier3' &&
+        b.city.toLowerCase().trim() === business.city.toLowerCase().trim() &&
+        b.category === business.category &&
+        b.id !== id &&
+        ['live', 'pending', 'featured', 'approved', 'flagged'].includes(b.status)
+      ).length;
+      
+      if (currentFeaturedCount >= MAX_FEATURED_PER_CATEGORY_CITY) {
+        console.log(`❌ MEMSTORAGE BLOCKED: ${business.city}/${business.category} already has ${currentFeaturedCount}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+        throw new Error(`Featured slot unavailable. Only ${MAX_FEATURED_PER_CATEGORY_CITY} Featured listing allowed per city/category in ${business.city}.`);
+      }
+      
+      console.log(`✅ MemStorage Featured upgrade allowed: ${business.city}/${business.category} has ${currentFeaturedCount}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+    }
+
     const updatedBusiness: Business = {
       ...business,
       tier,
@@ -1279,6 +1299,26 @@ export class MemStorage implements IStorage {
   async updateBusinessTier(businessId: string, tier: 'tier2' | 'tier3'): Promise<Business | undefined> {
     const business = this.businesses.get(businessId);
     if (!business) return undefined;
+    
+    // ENFORCE FEATURED TIER LIMITS FOR MEMSTORAGE PAYMENT UPDATES
+    if (tier === 'tier3' && business.tier !== 'tier3') {
+      const MAX_FEATURED_PER_CATEGORY_CITY = 1;
+      
+      const currentFeaturedCount = Array.from(this.businesses.values()).filter(b =>
+        b.tier === 'tier3' &&
+        b.city.toLowerCase().trim() === business.city.toLowerCase().trim() &&
+        b.category === business.category &&
+        b.id !== businessId &&
+        ['live', 'pending', 'featured', 'approved', 'flagged'].includes(b.status)
+      ).length;
+      
+      if (currentFeaturedCount >= MAX_FEATURED_PER_CATEGORY_CITY) {
+        console.log(`❌ PAYMENT MEMSTORAGE BLOCKED: ${business.city}/${business.category} already has ${currentFeaturedCount}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+        throw new Error(`Featured slot unavailable. Only ${MAX_FEATURED_PER_CATEGORY_CITY} Featured listing allowed per city/category in ${business.city}.`);
+      }
+      
+      console.log(`✅ Payment MemStorage Featured upgrade allowed: ${business.city}/${business.category} has ${currentFeaturedCount}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+    }
     
     business.tier = tier;
     business.isFeatured = tier === 'tier3';

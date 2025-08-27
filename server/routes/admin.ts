@@ -925,6 +925,30 @@ router.post('/create-manual-business', async (req, res) => {
       return res.status(400).json({ error: 'Name, category, and address are required' });
     }
     
+    // ENFORCE FEATURED TIER LIMITS FOR ADMIN MANUAL CREATION
+    if (tier === 'tier3') {
+      const MAX_FEATURED_PER_CATEGORY_CITY = 1;
+      
+      const currentFeaturedCount = await db.execute(sql`
+        SELECT COUNT(*)::int as count 
+        FROM businesses 
+        WHERE TRIM(LOWER(city)) = TRIM(LOWER(${city || 'Atlanta'}))
+          AND category = ${category}
+          AND tier = 'tier3'
+          AND status IN ('live', 'pending', 'featured', 'approved', 'flagged')
+      `);
+      
+      const count = Number(currentFeaturedCount.rows[0]?.count || 0);
+      if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
+        console.log(`❌ ADMIN MANUAL BLOCKED: ${city}/${category} already has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+        return res.status(400).json({ 
+          error: `Featured slot unavailable. Only ${MAX_FEATURED_PER_CATEGORY_CITY} Featured listing allowed per city/category in ${city || 'Atlanta'}.`
+        });
+      }
+      
+      console.log(`✅ Admin manual Featured creation allowed: ${city}/${category} has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+    }
+
     // Create business entry
     const [newBusiness] = await db.insert(businesses).values({
       name,
@@ -946,7 +970,8 @@ router.post('/create-manual-business', async (req, res) => {
       lastStatusChange: new Date(),
       adminNotes: 'Created manually via admin console',
       categoryFlagged: false,
-      isVerified: true
+      isVerified: true,
+      isFeatured: tier === 'tier3' ? true : false
     }).returning();
     
     res.json({ 
@@ -1293,10 +1318,52 @@ router.put('/businesses/:id', async (req, res) => {
     // Remove fields that shouldn't be updated directly
     const { id: _, createdAt, updatedAt, ...cleanData } = updateData;
     
+    // ENFORCE FEATURED TIER LIMITS FOR ADMIN PANEL UPDATES
+    if (cleanData.tier === 'tier3') {
+      const MAX_FEATURED_PER_CATEGORY_CITY = 1;
+      
+      // Get current business first
+      const currentBusiness = await db
+        .select()
+        .from(businesses)
+        .where(eq(businesses.id, id))
+        .limit(1);
+
+      if (!currentBusiness.length) {
+        return res.status(404).json({ error: 'Business not found' });
+      }
+
+      const business = currentBusiness[0];
+      
+      // Only check if upgrading to Featured (not already Featured)
+      if (business.tier !== 'tier3') {
+        const currentFeaturedCount = await db.execute(sql`
+          SELECT COUNT(*)::int as count 
+          FROM businesses 
+          WHERE TRIM(LOWER(city)) = TRIM(LOWER(${cleanData.city || business.city}))
+            AND category = ${cleanData.category || business.category}
+            AND tier = 'tier3'
+            AND id != ${id}
+            AND status IN ('live', 'pending', 'featured', 'approved', 'flagged')
+        `);
+        
+        const count = Number(currentFeaturedCount.rows[0]?.count || 0);
+        if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
+          console.log(`❌ ADMIN UPDATE BLOCKED: ${business.city}/${business.category} already has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+          return res.status(400).json({ 
+            error: `Featured slot unavailable. Only ${MAX_FEATURED_PER_CATEGORY_CITY} Featured listing allowed per city/category in ${business.city}.`
+          });
+        }
+        
+        console.log(`✅ Admin update Featured upgrade allowed: ${business.city}/${business.category} has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings`);
+      }
+    }
+    
     const [updatedBusiness] = await db
       .update(businesses)
       .set({
         ...cleanData,
+        isFeatured: cleanData.tier === 'tier3' ? true : (cleanData.isFeatured || false),
         updatedAt: new Date(),
       })
       .where(eq(businesses.id, id))

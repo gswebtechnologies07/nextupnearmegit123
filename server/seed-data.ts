@@ -1964,6 +1964,28 @@ export async function seedTestBusinesses() {
     console.log("Seeding test businesses...");
     
     for (const business of testBusinesses) {
+      // ENFORCE FEATURED TIER LIMITS FOR SEED DATA
+      if (business.tier === 'tier3') {
+        const MAX_FEATURED_PER_CATEGORY_CITY = 1;
+        
+        const currentFeaturedCount = await db.execute(sql`
+          SELECT COUNT(*)::int as count 
+          FROM businesses 
+          WHERE TRIM(LOWER(city)) = TRIM(LOWER(${business.city}))
+            AND category = ${business.category}
+            AND tier = 'tier3'
+            AND status IN ('live', 'pending', 'featured', 'approved', 'flagged')
+        `);
+        
+        const count = Number(currentFeaturedCount.rows[0]?.count || 0);
+        if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
+          console.log(`⚠️ SEED DATA SKIP: ${business.city}/${business.category} already has ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} Featured listings - skipping ${business.name}`);
+          continue; // Skip this Featured business
+        }
+        
+        console.log(`✅ Seed data Featured business allowed: ${business.name} in ${business.city}/${business.category}`);
+      }
+      
       await db.insert(businesses).values(business).onConflictDoNothing();
     }
     
