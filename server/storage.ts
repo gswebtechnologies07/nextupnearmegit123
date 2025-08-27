@@ -3032,12 +3032,34 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async createPaymentIntent(businessId: string, amount: number, tier: string): Promise<{ id: string; client_secret: string }> {
-    // Placeholder implementation
-    return {
-      id: `pi_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-      client_secret: `pi_${Date.now()}_secret_${Math.random().toString(36).substr(2, 9)}`
-    };
+  async createPaymentIntent(paymentData: any): Promise<{ id: string; client_secret: string }> {
+    try {
+      // Save payment intent to database for admin tracking
+      await db.insert(paymentIntents).values({
+        id: paymentData.id,
+        businessId: paymentData.businessId,
+        amount: paymentData.amount,
+        status: paymentData.status || 'pending',
+        tier: paymentData.tier,
+        created: paymentData.created || Math.floor(Date.now() / 1000),
+        description: paymentData.description || '',
+        metadata: paymentData.metadata || '{}'
+      });
+      
+      console.log(`💰 Payment intent saved: ${paymentData.id} - $${paymentData.amount/100} for business ${paymentData.businessId}`);
+      
+      return {
+        id: paymentData.id,
+        client_secret: `pi_${Date.now()}_secret_${Math.random().toString(36).substr(2, 9)}`
+      };
+    } catch (error) {
+      console.error('Error creating payment intent:', error);
+      // Return mock values if database fails to prevent webhook crashes
+      return {
+        id: paymentData.id || `pi_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        client_secret: `pi_${Date.now()}_secret_${Math.random().toString(36).substr(2, 9)}`
+      };
+    }
   }
 
   async upgradeBusiness(businessId: string, tier: 'tier2' | 'tier3'): Promise<Business | undefined> {

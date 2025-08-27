@@ -4196,18 +4196,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         console.log(`✅ Business ${businessName} upgraded to ${tier} successfully`);
 
+        // Create payment record for admin tracking
+        try {
+          await storage.createPaymentIntent({
+            id: session.payment_intent as string || `pi_${Date.now()}_${businessId}`,
+            businessId,
+            amount: session.amount_total || (tier === 'tier2' ? 999 : 2999),
+            status: 'succeeded',
+            tier: tier as 'tier2' | 'tier3',
+            created: Math.floor(Date.now() / 1000),
+            description: `${tier === 'tier2' ? 'Enhanced' : 'Featured'} listing upgrade for ${business.name}`,
+            metadata: JSON.stringify({ 
+              businessId, 
+              tier, 
+              source: 'stripe_webhook',
+              sessionId: session.id 
+            })
+          });
+          console.log(`💰 Payment record created for ${business.name} - $${(session.amount_total || (tier === 'tier2' ? 999 : 2999))/100}`);
+        } catch (paymentError) {
+          console.error('❌ Failed to create payment record:', paymentError);
+        }
+
+        // Create business account for Featured tier
+        if (tier === 'tier3' && upgradedBusiness.ownerEmail) {
+          try {
+            const tempPassword = Math.random().toString(36).slice(-12) + 'A1!';
+            const hashedPassword = await bcrypt.hash(tempPassword, 10);
+            
+            await db.insert(businessAccounts).values({
+              id: sql`gen_random_uuid()`,
+              businessId,
+              email: upgradedBusiness.ownerEmail,
+              passwordHash: hashedPassword,
+              isFirstLogin: true,
+              createdAt: new Date(),
+              lastLoginAt: null
+            });
+            
+            console.log(`🔐 Business account created for ${upgradedBusiness.name}`);
+          } catch (credError) {
+            console.error('❌ Failed to create business account:', credError);
+          }
+        }
+
+        // Update business status 
+        const statusToSet = tier === 'tier3' ? 'featured' : 'live';
+        await storage.updateBusinessStatus(businessId, statusToSet as any, `Payment confirmed - upgraded to ${tier}`, 'system');
+
         // Send confirmation email
         if (tier === 'tier3') {
-          // Featured tier gets business account
-          const tempPassword = Math.random().toString(36).slice(-12) + 'A1!'; // Simple secure password
+          const tempPassword = Math.random().toString(36).slice(-12) + 'A1!';
           await sendBusinessAccountCreatedEmail(
             upgradedBusiness.ownerEmail || upgradedBusiness.email || '', 
             upgradedBusiness.name,
             tempPassword
           );
+          console.log(`✅ Featured tier confirmation email sent to ${upgradedBusiness.ownerEmail}`);
         } else {
-          // Enhanced tier - just log for now, email function to be implemented
-          console.log(`Enhanced tier upgrade completed for ${upgradedBusiness.name}`);
+          console.log(`✅ Enhanced tier upgrade completed for ${upgradedBusiness.name}`);
         }
 
       } catch (error: any) {
@@ -4215,172 +4262,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       return res.status(200).json({ received: true });
-    }
-    
-    // Handle checkout session completed events (for legacy Checkout Sessions)
-    if (event.type === 'checkout.session.completed') {
-      const session = event.data.object as Stripe.Checkout.Session;
-      const { businessId, tier, businessName } = session.metadata || {};
-      
-      console.log(`Processing successful checkout session for business ${businessId}, upgrading to ${tier}`);
-      
-      try {
-        // Get business details for re-checking availability
-        const business = await storage.getBusiness(businessId);
-        if (!business) {
-          console.error(`❌ Business ${businessId} not found during webhook processing`);
-          return;
-        }
-
-        // RE-CHECK FEATURED AVAILABILITY FOR TIER3 UPGRADES (Race condition protection)
-        if (tier === 'tier3') {
-          const MAX_FEATURED_PER_CATEGORY_CITY = 1;
-          
-          const currentFeaturedCount = await db
-            .select({ count: sql`count(*)::int` })
-            .from(businesses)
-            .where(
-              and(
-                sql`TRIM(LOWER(${businesses.city})) = TRIM(LOWER(${business.city}))`,
-                eq(businesses.category, business.category),
-                eq(businesses.tier, 'tier3'), // Featured tier
-                or(
-                  eq(businesses.status, 'live'),
-                  eq(businesses.status, 'pending'),
-                  eq(businesses.status, 'featured')
-                )
-              )
-            );
-          
-          const count = Number(currentFeaturedCount[0]?.count || 0);
-          if (count >= MAX_FEATURED_PER_CATEGORY_CITY) {
-            console.log(`❌ WEBHOOK: Featured slot taken during payment - initiating automatic refund`);
-            console.log(`❌ Category: ${business.category}, City: ${business.city} - ${count}/${MAX_FEATURED_PER_CATEGORY_CITY} slots used`);
-            
-            // Auto-refund the payment since Featured slot is no longer available
-            try {
-              if (session.payment_intent) {
-                await stripe.refunds.create({
-                  payment_intent: session.payment_intent as string,
-                  reason: 'duplicate'
-                });
-                console.log(`✅ Automatic refund issued for ${businessName} - Featured slot no longer available`);
-              }
-              
-              // Update payment status to refunded
-              await storage.createPaymentIntent({
-                id: session.payment_intent as string || `refund_${Date.now()}`,
-                businessId,
-                amount: session.amount_total || (tier === 'tier2' ? 999 : 2999),
-                status: 'refunded',
-                tier: tier as 'tier2' | 'tier3',
-                created: Math.floor(Date.now() / 1000),
-                description: `Auto-refunded: Featured slot taken by another business`,
-                metadata: JSON.stringify({ 
-                  reason: 'featured_slot_unavailable',
-                  businessName: business.name,
-                  originalPayment: session.payment_intent 
-                })
-              });
-              
-              // Send refund notification email
-              if (business.ownerEmail) {
-                console.log(`📧 Sending refund notification to ${business.ownerEmail}`);
-                // TODO: Add refund notification email
-              }
-              
-              return; // Exit without upgrading
-            } catch (refundError) {
-              console.error('❌ Failed to process automatic refund:', refundError);
-            }
-          }
-        }
-
-        // Proceed with upgrade if slot is available
-        const upgradedBusiness = await storage.updateBusiness(businessId, { tier: tier as 'tier2' | 'tier3' });
-        
-        if (upgradedBusiness) {
-          console.log(`✅ Successfully upgraded business ${businessId} to ${tier}`);
-          
-          // Create payment record for transaction history
-          try {
-            await db.insert(paymentIntents).values({
-              id: session.payment_intent as string || `pi_${Date.now()}_${businessId}`,
-              businessId,
-              amount: session.amount_total || (tier === 'tier2' ? 999 : 2999),
-              status: 'succeeded',
-              tier: tier as 'tier2' | 'tier3',
-              created: Math.floor(Date.now() / 1000),
-              description: `${tier === 'tier2' ? 'Enhanced' : 'Featured'} listing upgrade for ${business.name}`,
-              metadata: JSON.stringify({ 
-                businessId, 
-                tier, 
-                source: 'stripe_webhook',
-                sessionId: session.id 
-              })
-            });
-            console.log(`💰 Payment record created for ${business.name} - $${(session.amount_total || (tier === 'tier2' ? 999 : 2999))/100}`);
-          } catch (paymentError) {
-            console.error('❌ Failed to create payment record:', paymentError);
-          }
-          
-          // Create auto-login credentials for Featured tier businesses
-          if (tier === 'tier3' && upgradedBusiness.ownerEmail) {
-            try {
-              // Generate secure credentials for Featured tier dashboard access
-              const tempPassword = Math.random().toString(36).slice(-12);
-              const hashedPassword = await bcrypt.hash(tempPassword, 10);
-              
-              await db.insert(businessAccounts).values({
-                id: sql`gen_random_uuid()`,
-                businessId,
-                email: upgradedBusiness.ownerEmail,
-                passwordHash: hashedPassword,
-                isFirstLogin: true,
-                createdAt: new Date(),
-                lastLoginAt: null
-              });
-              
-              console.log(`🔐 Auto-login credentials created for Featured business: ${upgradedBusiness.name}`);
-            } catch (credError) {
-              console.error('❌ Failed to create auto-login credentials:', credError);
-            }
-          }
-
-          // Update business status to 'featured' for tier3, 'live' for tier2  
-          const statusToSet = tier === 'tier3' ? 'featured' : 'live';
-          await storage.updateBusiness(businessId, { status: statusToSet as any });
-          
-          // Send confirmation email
-          if (upgradedBusiness.ownerEmail) {
-            const tierName = tier === 'tier2' ? 'Enhanced' : 'Featured';
-            const emailData = {
-              to: business.ownerEmail,
-              subject: `Payment Confirmed - Your ${tierName} Listing is Live!`,
-              businessName: business.name,
-              tier: tierName,
-              amount: session.amount_total ? (session.amount_total / 100) : (tier === 'tier2' ? 9.99 : 29.99)
-            };
-            
-            try {
-              // Send payment confirmation email
-              console.log(`Sending payment confirmation email to ${upgradedBusiness.ownerEmail}`);
-              await sendBusinessAccountCreatedEmail(
-                upgradedBusiness.ownerEmail, 
-                upgradedBusiness.name, 
-                tierName
-              );
-              console.log(`✅ Confirmation email sent to ${upgradedBusiness.ownerEmail}`);
-            } catch (emailError) {
-              console.error('❌ Failed to send confirmation email:', emailError);
-            }
-          }
-        } else {
-          console.error(`❌ Failed to upgrade business ${businessId} - business tier upgrade failed`);
-        }
-      } catch (error) {
-        console.error('Error processing successful checkout session:', error);
-      }
     }
     
     res.json({ received: true });
