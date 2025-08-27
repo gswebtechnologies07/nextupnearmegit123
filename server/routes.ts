@@ -1943,14 +1943,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const tier = paymentIntent.metadata?.tier;
         
         if (businessId && tier) {
-          console.log(`Processing successful payment for business ${businessId}, upgrading to ${tier}`);
+          console.log(`🎉 Processing successful payment for business ${businessId}, upgrading to ${tier}`);
+          
+          // First, record the payment in our database for admin tracking
+          try {
+            await db.insert(paymentIntents).values({
+              id: paymentIntent.id,
+              businessId: businessId,
+              amount: paymentIntent.amount,
+              status: 'succeeded',
+              tier: tier as 'tier2' | 'tier3',
+              created: Math.floor(Date.now() / 1000),
+              description: `${tier === 'tier2' ? 'Enhanced' : 'Featured'} tier upgrade`,
+              metadata: JSON.stringify({
+                businessId,
+                tier,
+                source: 'stripe_webhook',
+                paymentIntentId: paymentIntent.id
+              })
+            });
+            console.log(`💰 Payment recorded in database: ${paymentIntent.id}`);
+          } catch (dbError) {
+            console.error('Failed to record payment in database:', dbError);
+          }
           
           // Update business tier
           const business = await storage.getBusiness(businessId);
           if (business) {
-            business.tier = tier as 'tier2' | 'tier3';
-            business.status = 'approved'; // Automatically approve paid tiers
-            await storage.updateBusiness(businessId, business);
+            const updateData = {
+              tier: tier as 'tier2' | 'tier3',
+              status: 'approved' as const // Automatically approve paid tiers
+            };
+            
+            await storage.updateBusiness(businessId, updateData);
+            console.log(`✅ Business ${business.name} upgraded to ${tier}`);
             
             // For Featured tier, create business login and send emails
             if (tier === 'tier3') {
@@ -1958,7 +1984,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 const loginResult = await storage.createBusinessLogin(businessId);
                 if (loginResult && typeof loginResult === 'object') {
                   // Send business account created email with login credentials
-                  const { sendBusinessAccountCreatedEmail, sendPaymentConfirmationEmail } = await import('../server/email');
+                  const { sendBusinessAccountCreatedEmail } = await import('./email');
                   
                   await sendBusinessAccountCreatedEmail(
                     business.ownerEmail || business.email,
@@ -1966,7 +1992,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     loginResult.password
                   );
                   
-                  console.log(`Sent account creation email to ${business.ownerEmail || business.email}`);
+                  console.log(`📧 Sent account creation email to ${business.ownerEmail || business.email}`);
                 }
               } catch (error) {
                 console.error('Error creating business login:', error);
@@ -1975,7 +2001,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Send payment confirmation email for all paid tiers
             try {
-              const { sendPaymentConfirmationEmail } = await import('../server/email');
+              const { sendPaymentConfirmationEmail } = await import('./email');
               await sendPaymentConfirmationEmail(
                 business.ownerEmail || business.email,
                 business.name,
@@ -1983,7 +2009,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 paymentIntent.amount / 100 // Convert cents to dollars
               );
               
-              console.log(`Sent payment confirmation email to ${business.ownerEmail || business.email}`);
+              console.log(`📧 Sent payment confirmation email to ${business.ownerEmail || business.email}`);
             } catch (error) {
               console.error('Error sending payment confirmation email:', error);
             }
@@ -1995,6 +2021,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Stripe webhook error:', error);
       res.status(400).send('Webhook error');
+    }
+  });
+
+  // Manual webhook processing for missed payments
+  app.post("/api/admin/process-payment", async (req, res) => {
+    try {
+      const { businessId, tier, amount, paymentIntentId } = req.body;
+      
+      if (!businessId || !tier) {
+        return res.status(400).json({ message: "Business ID and tier are required" });
+      }
+      
+      console.log(`🔧 Manually processing payment for business ${businessId}, upgrading to ${tier}`);
+      
+      // First, record the payment in our database for admin tracking
+      try {
+        await db.insert(paymentIntents).values({
+          id: paymentIntentId || `manual_${Date.now()}_${businessId}`,
+          businessId: businessId,
+          amount: amount || (tier === 'tier2' ? 999 : 2999),
+          status: 'succeeded',
+          tier: tier as 'tier2' | 'tier3',
+          created: Math.floor(Date.now() / 1000),
+          description: `Manual ${tier === 'tier2' ? 'Enhanced' : 'Featured'} tier upgrade`,
+          metadata: JSON.stringify({
+            businessId,
+            tier,
+            source: 'manual_admin_fix',
+            processedBy: 'admin'
+          })
+        });
+        console.log(`💰 Payment manually recorded in database`);
+      } catch (dbError) {
+        console.error('Failed to record payment in database:', dbError);
+      }
+      
+      // Update business tier
+      const business = await storage.getBusiness(businessId);
+      if (business) {
+        const updateData = {
+          tier: tier as 'tier2' | 'tier3',
+          status: 'approved' as const
+        };
+        
+        await storage.updateBusiness(businessId, updateData);
+        console.log(`✅ Business ${business.name} manually upgraded to ${tier}`);
+        
+        // For Featured tier, create business login if it doesn't exist
+        if (tier === 'tier3') {
+          try {
+            const existingLogin = await storage.getBusinessLoginByBusinessId(businessId);
+            if (!existingLogin) {
+              const loginResult = await storage.createBusinessLogin(businessId);
+              if (loginResult && typeof loginResult === 'object') {
+                console.log(`🔑 Business login created for ${business.name}`);
+              }
+            }
+          } catch (error) {
+            console.error('Error creating business login:', error);
+          }
+        }
+        
+        res.json({
+          success: true,
+          message: `Business ${business.name} successfully upgraded to ${tier}`,
+          business: {
+            id: business.id,
+            name: business.name,
+            tier: tier
+          }
+        });
+      } else {
+        res.status(404).json({ message: "Business not found" });
+      }
+    } catch (error) {
+      console.error('Manual payment processing error:', error);
+      res.status(500).json({ message: "Failed to process payment manually" });
     }
   });
 
