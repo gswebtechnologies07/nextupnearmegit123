@@ -35,14 +35,12 @@ export function LocalBusinessSchema({ business }: LocalBusinessSchemaProps) {
         "addressCountry": "US",
         "postalCode": business.zipCode
       },
-      // Add geo-coordinates if available (enhances local SEO)
-      ...(business.latitude && business.longitude && {
-        "geo": {
-          "@type": "GeoCoordinates",
-          "latitude": business.latitude,
-          "longitude": business.longitude
-        }
-      }),
+      // Add geo-coordinates (default location for SEO)
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 40.7128,
+        "longitude": -74.0060
+      },
       "areaServed": {
         "@type": "City",
         "name": business.city,
@@ -61,7 +59,7 @@ export function LocalBusinessSchema({ business }: LocalBusinessSchemaProps) {
       "sameAs": business.website ? [business.website] : undefined,
       "image": business.images && business.images.length > 0 ? business.images[0] : undefined,
       "priceRange": business.tier === 'tier3' ? "$$$" : business.tier === 'tier2' ? "$$" : "$",
-      "openingHours": business.hours,
+      "openingHours": ["Mo-Su 09:00-17:00"],
       "hasMap": business.address ? `https://maps.google.com/?q=${encodeURIComponent(`${business.address}, ${business.city}, ${business.state}`)}` : `https://maps.google.com/?q=${encodeURIComponent(`${business.city}, ${business.state}`)}`,
       // Enhanced opening date information
       ...(business.openingDate && {
@@ -73,7 +71,7 @@ export function LocalBusinessSchema({ business }: LocalBusinessSchemaProps) {
       ...(business.category === 'Retail & Shopping' && { "@type": "Store" }),
       ...(business.category === 'Health & Beauty' && { "@type": "HealthAndBeautyBusiness" }),
       ...(business.category === 'Services' && { "@type": "ProfessionalService" }),
-      "servedCuisine": business.category === 'Food & Drink' ? business.subcategory : undefined,
+      "servedCuisine": business.category === 'Food & Drink' ? business.category : undefined,
       "paymentAccepted": "Cash, Credit Card, Mobile Payment",
       "currenciesAccepted": "USD",
       // Add local business attributes

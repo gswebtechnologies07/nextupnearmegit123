@@ -44,6 +44,7 @@ import UpgradeSuccess from "@/pages/upgrade-success";
 import AnalyticsTest from "@/pages/analytics-test";
 import JustOpenedPage from "@/pages/just-opened";
 import AllFeaturedListings from "@/pages/all-featured-listings";
+import BusinessDetail from "@/pages/business-detail";
 import PaymentSuccessModal from "@/components/PaymentSuccessModal";
 
 function Router() {
@@ -117,7 +118,7 @@ function Router() {
       <Route path="/business/login" component={BusinessLogin} />
       <Route path="/business/reset-password" component={BusinessResetPassword} />
       <Route path="/business/dashboard" component={BusinessDashboard} />
-      <Route path="/business/:id" component={BusinessProfile} />
+      <Route path="/business/:id" component={BusinessDetail} />
       <Route path="/faq" component={FAQ} />
       <Route path="/pricing" component={Pricing} />
       <Route path="/share-story" component={TestimonialsPage} />
