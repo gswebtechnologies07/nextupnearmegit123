@@ -24,6 +24,35 @@ export default function PaymentSuccessModal({
     window.open(`/business/${businessId}`, '_blank');
   };
 
+  const handleAccessDashboard = async () => {
+    if (isFeatured) {
+      try {
+        // Request auto-login token for Featured tier
+        const response = await fetch('/api/business/generate-auto-login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ businessId }),
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok && data.autoLoginUrl) {
+          // Redirect to dashboard with auto-login token
+          window.location.href = data.autoLoginUrl;
+        } else {
+          // Fallback to normal business login
+          window.location.href = '/business/login';
+        }
+      } catch (error) {
+        console.error('Auto-login failed:', error);
+        // Fallback to normal business login
+        window.location.href = '/business/login';
+      }
+    }
+  };
+
   const handleGoHome = () => {
     onClose();
     window.location.href = '/';
@@ -107,28 +136,43 @@ export default function PaymentSuccessModal({
           </div>
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button 
-              onClick={handleViewBusiness}
-              className="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white shadow-lg transition-all duration-200 transform hover:scale-105"
-            >
-              <Eye className="w-4 h-4 mr-2" />
-              View Your Listing
-              <ExternalLink className="w-3 h-3 ml-2" />
-            </Button>
+          <div className="flex flex-col gap-3">
+            {isFeatured && (
+              <Button 
+                onClick={handleAccessDashboard}
+                className="w-full bg-gradient-to-r from-yellow-500 to-amber-600 hover:from-yellow-600 hover:to-amber-700 text-white shadow-lg transition-all duration-200 transform hover:scale-105 font-semibold"
+                data-testid="button-access-dashboard"
+              >
+                <ExternalLink className="w-4 h-4 mr-2" />
+                Access Your Dashboard Now
+              </Button>
+            )}
             
-            <Button 
-              onClick={handleGoHome}
-              variant="outline"
-              className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50 transition-all duration-200"
-            >
-              Back to Home
-            </Button>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button 
+                onClick={handleViewBusiness}
+                className="flex-1 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white shadow-lg transition-all duration-200 transform hover:scale-105"
+                data-testid="button-view-business"
+              >
+                <Eye className="w-4 h-4 mr-2" />
+                View Your Listing
+                <ExternalLink className="w-3 h-3 ml-2" />
+              </Button>
+              
+              <Button 
+                onClick={handleGoHome}
+                variant="outline"
+                className="flex-1 border-gray-300 text-gray-700 hover:bg-gray-50 transition-all duration-200"
+                data-testid="button-go-home"
+              >
+                Back to Home
+              </Button>
+            </div>
           </div>
 
           {/* Footer Note */}
           <p className="text-xs text-gray-500 mt-6 leading-relaxed">
-            {isFeatured && "Your business dashboard login details will be emailed shortly. "}
+            {isFeatured && "Your business dashboard login details will be emailed shortly. Click above for instant access! "}
             Need help? Contact us at hello@nextupnearme.com
           </p>
         </div>

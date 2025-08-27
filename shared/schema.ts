@@ -676,3 +676,22 @@ export const insertBusinessAccountSchema = createInsertSchema(businessAccounts).
 
 export type BusinessAccount = typeof businessAccounts.$inferSelect;
 export type InsertBusinessAccount = z.infer<typeof insertBusinessAccountSchema>;
+
+// Authentication tokens table for secure business login sessions
+export const authTokens = pgTable("auth_tokens", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  businessId: varchar("business_id").notNull().references(() => businesses.id),
+  token: varchar("token").notNull().unique(),
+  type: text("type", { enum: ["login", "auto_login", "password_reset"] }).notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  usedAt: timestamp("used_at"),
+  createdAt: timestamp("created_at").notNull().default(sql`now()`),
+});
+
+export const insertAuthTokenSchema = createInsertSchema(authTokens).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type AuthToken = typeof authTokens.$inferSelect;
+export type InsertAuthToken = z.infer<typeof insertAuthTokenSchema>;
