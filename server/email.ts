@@ -225,6 +225,7 @@ export async function sendTestimonialConfirmationEmail(
         <div class="footer">
           <p>NextUpNearMe Team<br>
           <small>Discover what's next in your city</small></p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -486,6 +487,7 @@ export async function sendFreeListingConfirmationEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -553,6 +555,7 @@ export async function sendFreeListingApprovalEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -621,6 +624,7 @@ export async function sendFeaturedListingConfirmationEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -794,6 +798,7 @@ export async function sendBusinessAccountCreatedEmail(
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
           <p>Questions? Reply to this email or contact us at hello@nextupnearme.com</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
           <p style="font-size: 0.8em; color: #999; margin-top: 10px;">
             This email was sent to ${businessEmail} because your business was upgraded to Featured status.
           </p>
@@ -919,7 +924,7 @@ export async function sendMonthlyDigestConfirmationEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
-          <p><a href="#">Unsubscribe</a> | <a href="#">Update Preferences</a></p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Monthly%20Digest">Unsubscribe from monthly digest</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
           <p>Questions? Reply to this email or contact hello@nextupnearme.com</p>
         </div>
       </div>
@@ -1026,7 +1031,7 @@ export async function sendMonthlyDigestEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
-          <p><a href="#">Unsubscribe</a> | <a href="#">Update Preferences</a></p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Monthly%20Digest">Unsubscribe from monthly digest</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
           <p>This newsletter is sent on the 1st of every month</p>
         </div>
       </div>
@@ -1101,6 +1106,7 @@ export async function sendFinalPerformanceEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -1198,7 +1204,7 @@ export async function sendTier1UpgradePromptEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
-          <p>Don't want these emails? <a href="#unsubscribe">Unsubscribe here</a></p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -1270,6 +1276,7 @@ export async function sendUpgradePromptEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -1443,6 +1450,7 @@ export async function sendPendingApprovalEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -1504,6 +1512,7 @@ export async function sendFlaggedListingEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -1582,6 +1591,7 @@ export async function sendBusinessPasswordResetEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Business Dashboard Support</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
           <p style="font-size: 0.8em; color: #999;">
             This email was sent because a password reset was requested for ${businessEmail}
           </p>
@@ -1711,6 +1721,7 @@ export async function sendBusinessArchivedEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -1775,6 +1786,7 @@ export async function sendWaitlistEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -1834,6 +1846,7 @@ export async function sendCityLaunchEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -1894,6 +1907,7 @@ export async function sendVisitorNotificationEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2015,6 +2029,7 @@ export async function sendContactFormConfirmationEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2087,6 +2102,7 @@ export async function sendListingDeniedEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2158,6 +2174,7 @@ export async function sendListingExpiringSoonEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2224,6 +2241,7 @@ export async function sendListingExpiredEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2354,6 +2372,7 @@ export async function sendFeaturedSlotWaitlistEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2426,6 +2445,7 @@ export async function sendFeaturedSlotAvailableEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2495,6 +2515,7 @@ export async function sendPaymentConfirmationEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2561,6 +2582,7 @@ export async function sendPaymentFailedEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2698,6 +2720,7 @@ export async function sendFeaturedListingExpiringSoonEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2765,6 +2788,7 @@ export async function sendFeaturedListingExpiredEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2832,6 +2856,7 @@ export async function sendRecentlyOpenedTagEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2902,6 +2927,7 @@ export async function sendCustomerReportedInfoEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -2991,6 +3017,7 @@ export async function sendFeaturedPerformanceReportEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -3058,6 +3085,7 @@ export async function sendBusinessNewsletterSubscriptionEmail(
         
         <div class="footer">
           <p>NextUpNearMe Team</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -3929,6 +3957,7 @@ export async function sendCityWaitlistConfirmationEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -3991,6 +4020,7 @@ export async function sendCustomerWelcomeEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4055,6 +4085,7 @@ export async function sendCustomerMonthlyNewsletterEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4113,6 +4144,7 @@ export async function sendCustomerNotifyMeConfirmationEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4172,6 +4204,7 @@ export async function sendCustomerLaunchDayAlertEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4235,6 +4268,7 @@ export async function sendCustomerJustOpenedDigestEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4293,6 +4327,7 @@ export async function sendCustomerFeedbackRequestEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4352,6 +4387,7 @@ export async function sendCustomerEventReminderEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4410,6 +4446,7 @@ export async function sendCustomerEventFollowUpEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4467,6 +4504,7 @@ export async function sendCustomerCityLaunchAlertEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4532,6 +4570,7 @@ export async function sendCustomerGiftCardCampaignEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4595,6 +4634,7 @@ export async function sendBusinessUnderReviewEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4654,6 +4694,7 @@ export async function sendBusinessDatePendingEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4716,6 +4757,7 @@ export async function sendBusinessReactivatedEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4778,6 +4820,7 @@ export async function sendPaymentFailedRetryEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4848,6 +4891,7 @@ export async function sendTierDowngradeWarningEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>
@@ -4981,6 +5025,7 @@ export async function sendCustomerOpeningDateChangedEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Discover what's next in your city</p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Request">Unsubscribe from all emails</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
         </div>
       </div>
     </body>

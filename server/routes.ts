@@ -3395,8 +3395,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Business not found" });
       }
       
-      if (business.tier !== 'tier2' && business.tier !== 'tier3') {
-        return res.status(400).json({ message: "Only Enhanced and Featured businesses receive performance emails" });
+      if (business.tier !== 'tier2') {
+        return res.status(400).json({ message: "Only Enhanced tier businesses receive monthly performance emails" });
       }
       
       if (!business.email && !business.ownerEmail) {
@@ -3431,7 +3431,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Only send to businesses that explicitly opted in (tier 2+ with consent)
       const businesses = await storage.getBusinesses({});
       const eligibleBusinesses = businesses.filter(b => 
-        (b.tier === 'tier2' || b.tier === 'tier3') && 
+        b.tier === 'tier2' && // Only Enhanced tier businesses get monthly reports
         (b.email || b.ownerEmail) &&
         b.status === 'approved'
         // Note: Monthly reports respect unsubscribe requests sent to hello@nextupnearme.com
