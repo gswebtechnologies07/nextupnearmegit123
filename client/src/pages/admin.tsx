@@ -471,7 +471,7 @@ export default function AdminDashboard() {
                                         Edit
                                       </Button>
                                     </DialogTrigger>
-                                    <DialogContent className="max-w-2xl">
+                                    <DialogContent className="max-w-[90vw] sm:max-w-lg">
                                       <DialogHeader>
                                         <DialogTitle>Edit Business: {business.name}</DialogTitle>
                                         <DialogDescription>

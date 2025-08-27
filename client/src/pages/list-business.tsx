@@ -674,7 +674,7 @@ export default function ListBusiness() {
   if (showChooserModal) {
     return (
       <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-        <Card className="w-full max-w-2xl mx-4">
+        <Card className="w-full max-w-[90vw] sm:max-w-lg mx-4">
           <CardHeader className="text-center">
             <div className="flex justify-between items-start">
               <div className="flex-1">
