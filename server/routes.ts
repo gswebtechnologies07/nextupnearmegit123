@@ -79,6 +79,9 @@ import {
   sendNewCityNotificationEmail
 } from "./email";
 import { Pool } from "@neondatabase/serverless";
+import bcrypt from 'bcrypt';
+import { businessAccounts } from "@shared/schema";
+import { desc, eq } from "drizzle-orm";
 // Temporarily disabled for development
 // import { 
 //   generalRateLimit,
@@ -3423,8 +3426,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Send weekly emails to all eligible businesses (admin endpoint)
+  // Send weekly emails to all eligible businesses (admin endpoint) - DISABLED TO PREVENT SENDGRID SPAM
   app.post("/api/admin/send-weekly-emails", async (req, res) => {
+    // DISABLED: This was causing SendGrid rate limit issues by sending bulk emails
+    res.status(200).json({
+      message: "Weekly email automation disabled to prevent SendGrid limits",
+      reason: "This feature was sending too many emails and hitting rate limits",
+      suggestion: "Use individual test emails instead"
+    });
+    return;
+    
+    /*
     try {
       const businesses = await storage.getBusinesses({});
       const eligibleBusinesses = businesses.filter(b => 
@@ -3469,6 +3481,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Batch weekly email error:', error);
       res.status(500).json({ message: "Failed to send weekly emails" });
     }
+    */
   });
 
   // Business authentication routes
@@ -3488,11 +3501,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
-      // In a real app, you'd verify the password hash here
-      // For now, we'll use a simple check (this should be replaced with proper authentication)
-      if (password !== "business123") {
+      // Find the business account with proper password verification
+      const { db } = await import('./db');
+      const account = await db.select()
+        .from(businessAccounts)
+        .where(eq(businessAccounts.businessId, business.id))
+        .limit(1);
+
+      if (account.length === 0) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
+
+      // Verify password hash
+      const isValidPassword = await bcrypt.compare(password, account[0].passwordHash);
+      if (!isValidPassword) {
+        return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Update last login time
+      await db.update(businessAccounts)
+        .set({ 
+          lastLoginAt: new Date(),
+          isFirstLogin: false 
+        })
+        .where(eq(businessAccounts.id, account[0].id));
 
       // Generate a simple token (in production, use JWT)
       const token = `business_${business.id}_${Date.now()}`;
@@ -3503,9 +3535,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           id: business.id,
           name: business.name,
           email: business.email
-        }
+        },
+        isFirstLogin: account[0].isFirstLogin
       });
     } catch (error) {
+      console.error('Business login error:', error);
       res.status(500).json({ message: "Login failed" });
     }
   });
