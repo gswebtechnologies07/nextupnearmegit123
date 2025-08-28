@@ -12,6 +12,7 @@ import {
   Users, 
   Calendar,
   ArrowRight,
+  ArrowLeft,
   CheckCircle,
   Play,
   Target,
@@ -310,39 +311,61 @@ export default function HowItWorks() {
     setLocation('/list-business');
   };
 
+  const handleGoBack = () => {
+    window.history.back();
+  };
+
   return (
     <div className="min-h-screen bg-white">
       <Header />
       
+      {/* Back Navigation */}
+      <div className="border-b border-gray-100 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <button
+            onClick={handleGoBack}
+            className="flex items-center text-gray-600 hover:text-gray-900 transition-colors group"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+            <span className="text-sm font-medium">Back</span>
+          </button>
+        </div>
+      </div>
+      
       {/* Hero Section */}
-      <section className="bg-gradient-to-b from-num-teal/5 to-white pt-20 pb-16">
+      <section className="bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 pt-20 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-4xl md:text-6xl font-bold text-dark-navy mb-6">
+            <div className="flex items-center justify-center mb-8">
+              <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                <Play className="w-10 h-10 text-white" />
+              </div>
+            </div>
+            <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
               How NextUpNearMe Works
             </h1>
-            <p className="text-xl md:text-2xl text-slate-custom mb-8 leading-relaxed">
-              Discover upcoming businesses and events in your city before anyone else. 
-              Connect with future favorites and be part of your community's growth story.
+            <p className="text-xl md:text-2xl text-blue-100 mb-8 leading-relaxed">
+              Connecting communities with upcoming businesses and events. Whether you're discovering new places or launching your own business, 
+              we make it simple and effective.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button 
                 size="lg" 
-                onClick={handleGetStarted}
-                className="bg-num-teal hover:bg-num-dark-teal text-white px-8 py-4 text-lg"
-                data-testid="button-get-started-hero"
+                onClick={handleListBusiness}
+                className="bg-white text-blue-600 hover:bg-blue-50 px-8 py-4 text-lg font-semibold shadow-lg"
+                data-testid="button-list-business-hero"
               >
-                Get Started Free
+                List Your Business
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
               <Button 
                 size="lg" 
-                variant="outline"
-                onClick={handleListBusiness}
-                className="border-2 border-num-black text-num-black hover:bg-num-black hover:text-white px-8 py-4 text-lg"
-                data-testid="button-list-business-hero"
+                onClick={handleGetStarted}
+                className="bg-teal-500 text-white hover:bg-teal-400 border-2 border-white px-8 py-4 text-lg font-semibold shadow-lg"
+                data-testid="button-get-started-hero"
               >
-                List Your Business
+                Get Started Free
               </Button>
             </div>
           </div>
