@@ -54,6 +54,7 @@ import SimpleEmailSettings from "@/components/admin/simple-email-settings";
 import InboxManagement from "@/components/admin/inbox-management";
 import PricingConfiguration from "@/components/admin/pricing-configuration";
 import NewsletterStatsManagement from "@/components/admin/newsletter-stats-management";
+import { AboutPageStats } from "@/components/admin/about-page-stats";
 
 interface BusinessListing {
   id: string;
@@ -340,7 +341,9 @@ export default function AdminConsole() {
 
       <div className="container mx-auto py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-12 mb-8">
+          <div className="space-y-2">
+            {/* First row of tabs */}
+            <TabsList className="grid w-full grid-cols-8 mb-4">
             <TabsTrigger value="submissions" data-testid="tab-submissions">
               <Clock className="w-4 h-4 mr-2" />
               Submissions
@@ -377,6 +380,10 @@ export default function AdminConsole() {
               <Mail className="w-4 h-4 mr-2" />
               Email & Alerts
             </TabsTrigger>
+            </TabsList>
+            
+            {/* Second row of tabs */}
+            <TabsList className="grid w-full grid-cols-4 mb-4">
             <TabsTrigger value="newsletter-stats" data-testid="tab-newsletter-stats">
               <BarChart3 className="w-4 h-4 mr-2" />
               Newsletter Stats
@@ -385,7 +392,16 @@ export default function AdminConsole() {
               <BarChart3 className="w-4 h-4 mr-2" />
               Analytics & Stats
             </TabsTrigger>
-          </TabsList>
+            <TabsTrigger value="settings" data-testid="tab-settings">
+              <Settings className="w-4 h-4 mr-2" />
+              Settings
+            </TabsTrigger>
+            <TabsTrigger value="about-stats" data-testid="tab-about-stats">
+              <Database className="w-4 h-4 mr-2" />
+              About Stats
+            </TabsTrigger>
+            </TabsList>
+          </div>
 
           {/* A) LISTINGS & MODERATION - Submission Queues */}
           <TabsContent value="submissions">
@@ -801,6 +817,28 @@ export default function AdminConsole() {
 
           <TabsContent value="analytics">
             <StatisticsManagement />
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <div className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Platform Settings</CardTitle>
+                  <CardDescription>Configure platform-wide settings and preferences</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-8 text-gray-500">
+                    <Settings size={48} className="mx-auto mb-4 text-gray-400" />
+                    <p>Settings panel coming soon</p>
+                    <p className="text-sm mt-2">Platform configuration options will be available here</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="about-stats">
+            <AboutPageStats />
           </TabsContent>
 
         </Tabs>
