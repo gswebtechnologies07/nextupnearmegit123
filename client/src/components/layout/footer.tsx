@@ -43,7 +43,7 @@ export default function Footer() {
             <ul className="space-y-2">
               <li><Link href="/list-business" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-list-business">List Your Business or Event</Link></li>
               <li><Link href="/business/login" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-business-login">Business Dashboard Login</Link></li>
-              <li><Link href="/how-it-works" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-why-list">Why List With Us</Link></li>
+              <li><Link href="/benefits" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-why-list">Why List With Us</Link></li>
               <li><Link href="/pricing" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-featured-listings-info">Featured Listings Info</Link></li>
               <li><Link href="/contact" className="text-num-medium-gray hover:text-num-teal transition-colors text-sm" data-testid="link-contact-us">Contact Us</Link></li>
             </ul>
