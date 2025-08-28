@@ -133,10 +133,10 @@ export default function NewsletterPopup({ children, defaultCity = "", variant = 
         <DialogHeader className="pb-2 sm:pb-4">
           <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
             <Bell className="w-4 h-4 sm:w-5 sm:h-5 text-teal-600" />
-            Monthly Business Digest
+            Free Monthly Business Digest
           </DialogTitle>
           <DialogDescription className="text-sm sm:text-base">
-            Stay ahead of the curve! Get monthly updates about new businesses, restaurants, and events opening in your city.
+            Stay ahead of the curve! Get free monthly updates about new businesses, restaurants, and events opening in your city.
           </DialogDescription>
         </DialogHeader>
 

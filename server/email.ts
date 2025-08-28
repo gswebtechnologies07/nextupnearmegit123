@@ -896,13 +896,13 @@ export async function sendMonthlyDigestConfirmationEmail(
       <div class="container">
         <div class="header">
           <h1>🎉 Welcome to NextUpNearMe!</h1>
-          <p>You're now subscribed to our monthly newsletter</p>
+          <p>You're now subscribed to our free monthly newsletter</p>
         </div>
         
         <div class="content">
           <p>Hi ${subscriberName},</p>
           
-          <p>Thank you for subscribing to the NextUpNearMe monthly newsletter for <strong>${cityName}</strong>!</p>
+          <p>Thank you for subscribing to the NextUpNearMe free monthly newsletter for <strong>${cityName}</strong>!</p>
           
           <div class="highlight">
             <h3>What to expect each month:</h3>
@@ -915,7 +915,7 @@ export async function sendMonthlyDigestConfirmationEmail(
             </ul>
           </div>
           
-          <p>Your monthly newsletter will be delivered on the 1st of every month, keeping you informed about all the new and exciting things happening in your community.</p>
+          <p>Your free monthly newsletter will be delivered on the 1st of every month, keeping you informed about all the new and exciting things happening in your community.</p>
           
           <p>In the meantime, feel free to explore what's already opening near you:</p>
           
@@ -924,7 +924,7 @@ export async function sendMonthlyDigestConfirmationEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
-          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Monthly%20Digest">Unsubscribe from monthly digest</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Monthly%20Digest">Unsubscribe from free monthly digest</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
           <p>Questions? Reply to this email or contact hello@nextupnearme.com</p>
         </div>
       </div>
@@ -935,7 +935,7 @@ export async function sendMonthlyDigestConfirmationEmail(
   return sendEmail({
     to: subscriberEmail,
     from: 'hello@nextupnearme.com',
-    subject: `Welcome to NextUpNearMe - ${cityName} Monthly Newsletter`,
+    subject: `Welcome to NextUpNearMe - ${cityName} Free Monthly Newsletter`,
     html,
   });
 }
@@ -1031,7 +1031,7 @@ export async function sendMonthlyDigestEmail(
         
         <div class="footer">
           <p>NextUpNearMe - Connecting communities with new businesses</p>
-          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Monthly%20Digest">Unsubscribe from monthly digest</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
+          <p><a href="mailto:hello@nextupnearme.com?subject=Unsubscribe%20Monthly%20Digest">Unsubscribe from free monthly digest</a> | <a href="https://nextupnearme.com/contact">Contact Support</a></p>
           <p>This newsletter is sent on the 1st of every month</p>
         </div>
       </div>
