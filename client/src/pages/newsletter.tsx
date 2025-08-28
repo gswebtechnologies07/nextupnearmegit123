@@ -30,7 +30,8 @@ import {
   Shield,
   Sparkles,
   X,
-  ArrowLeft
+  ArrowLeft,
+  Calendar
 } from "lucide-react";
 import NewsletterStatsDisplay from "@/components/newsletter/newsletter-stats-display";
 import { useQuery } from "@tanstack/react-query";
@@ -216,11 +217,6 @@ export default function NewsletterLandingPage() {
       <section className="bg-gradient-to-br from-teal-50 to-blue-50 py-16 lg:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <Badge className="mb-6 bg-teal-100 text-teal-800 px-4 py-2 text-sm font-semibold">
-              <Gift className="w-4 h-4 mr-2" />
-              100% FREE • NO SPAM • UNSUBSCRIBE ANYTIME
-            </Badge>
-            
             <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 mb-6">
               Be the First to Know What's<br />
               <span className="bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">Opening Near You</span>
@@ -233,9 +229,122 @@ export default function NewsletterLandingPage() {
             <p className="text-lg text-gray-600 mb-8 max-w-3xl mx-auto">
               Every month, NextUpNearMe delivers the inside scoop straight to your inbox. From hot new openings to can't-miss events, you'll never miss the next big thing in town.
             </p>
+
+            {/* Primary CTA Button */}
+            <div className="mb-8">
+              <a href="#signup">
+                <Button 
+                  size="lg" 
+                  className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200"
+                  data-testid="button-primary-cta"
+                >
+                  <Mail className="w-5 h-5 mr-2" />
+                  Get My Free Monthly Digest
+                </Button>
+              </a>
+              <p className="text-sm text-gray-500 mt-2">
+                No spam, just the best new openings near you.
+              </p>
+            </div>
             
-            <NewsletterStatsDisplay />
+            {/* Social Proof & Stats Row */}
+            <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-600 mb-8">
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-5 h-5 text-green-600" />
+                <span>{newsletterStats?.subscriber_count?.toLocaleString() || '800'}+ Subscribers</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Calendar className="w-5 h-5 text-teal-600" />
+                <span>Delivered Monthly (on the 1st)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Shield className="w-5 h-5 text-blue-600" />
+                <span>No Spam Promise</span>
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* 3-Benefit Highlights */}
+      <section className="py-12 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Bell className="w-8 h-8 text-teal-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Exclusive Early Access</h3>
+              <p className="text-gray-600">Get notified about openings before launch.</p>
+            </div>
+            <div className="text-center">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <MapPin className="w-8 h-8 text-blue-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">All in One Place</h3>
+              <p className="text-gray-600">Restaurants, shops, and events curated for you.</p>
+            </div>
+            <div className="text-center">
+              <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <TrendingUp className="w-8 h-8 text-green-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Stay Ahead of the Crowd</h3>
+              <p className="text-gray-600">Skip the FOMO and always know what's next.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Authority/Trust Section */}
+      <section className="py-12 bg-gradient-to-r from-teal-50 to-blue-50">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-white rounded-xl p-8 shadow-lg border-l-4 border-teal-500">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0">
+                <TrendingUp className="w-8 h-8 text-teal-600" />
+              </div>
+              <div>
+                <p className="text-lg text-gray-700 leading-relaxed">
+                  <strong>Did you know?</strong> In 2023, over 5.4 million new businesses launched in the U.S. 
+                  Thousands open every month in cities just like yours. NextUpNearMe is your insider's guide to staying ahead of that wave.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Second CTA Section */}
+      <section className="py-16 bg-white">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-8 shadow-lg">
+            <h2 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-4">
+              Join thousands of locals discovering what's next in their city.
+            </h2>
+            <p className="text-lg text-gray-600 mb-6">
+              Get exclusive access to new openings, events, and local business insights delivered monthly.
+            </p>
+            <a href="#signup">
+              <Button 
+                size="lg" 
+                className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200"
+                data-testid="button-secondary-cta"
+              >
+                <Mail className="w-5 h-5 mr-2" />
+                Get My Free Monthly Digest
+              </Button>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Closing/Reassurance Line */}
+      <section className="py-8 bg-gradient-to-r from-teal-600 to-blue-600">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <p className="text-lg text-white font-medium flex items-center justify-center gap-2">
+            <Sparkles className="w-5 h-5" />
+            Discover what's opening next. Stay connected. Be first. That's the power of NextUpNearMe.
+          </p>
         </div>
       </section>
 
