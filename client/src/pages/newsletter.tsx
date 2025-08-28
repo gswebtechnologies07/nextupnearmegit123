@@ -246,7 +246,7 @@ export default function NewsletterLandingPage() {
 
       {/* Newsletter Signup Form */}
       <section className="py-16 bg-white" id="signup">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-md mx-auto px-4 sm:px-6">
           <Card className="shadow-2xl border-0">
             <CardHeader className="text-center pb-6">
               <CardTitle className="text-2xl font-bold text-gray-900 flex items-center justify-center gap-2">
@@ -258,9 +258,9 @@ export default function NewsletterLandingPage() {
               </CardDescription>
             </CardHeader>
             
-            <CardContent>
+            <CardContent className="p-4 sm:p-6">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                   <FormField
                     control={form.control}
                     name="name"
@@ -271,7 +271,7 @@ export default function NewsletterLandingPage() {
                           <Input
                             type="text"
                             placeholder="John Doe"
-                            className="text-lg py-3"
+                            className="h-11"
                             data-testid="input-newsletter-name"
                             {...field}
                           />
@@ -291,7 +291,7 @@ export default function NewsletterLandingPage() {
                           <Input
                             type="email"
                             placeholder="john@example.com"
-                            className="text-lg py-3"
+                            className="h-11"
                             data-testid="input-newsletter-email"
                             {...field}
                           />
@@ -341,7 +341,7 @@ export default function NewsletterLandingPage() {
 
                   <Button 
                     type="submit"
-                    className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-lg font-semibold shadow-lg"
+                    className="w-full bg-teal-600 hover:bg-teal-700 text-white h-12 font-semibold shadow-lg"
                     style={{ 
                       backgroundColor: '#00BFA6',
                       color: '#FFFFFF',
