@@ -187,9 +187,11 @@ export default function NewsletterPreview() {
                           </span>
                         </div>
                         <p className="text-gray-700 leading-relaxed">{business.description}</p>
-                        <Button variant="link" className="p-0 h-auto text-teal-600 hover:text-teal-700 mt-2">
-                          View Details →
-                        </Button>
+                        <Link href="/">
+                          <Button variant="link" className="p-0 h-auto text-teal-600 hover:text-teal-700 mt-2">
+                            View Details →
+                          </Button>
+                        </Link>
                       </div>
                     ))}
                   </div>
@@ -247,9 +249,11 @@ export default function NewsletterPreview() {
                   </div>
                   
                   <div className="mt-6 text-center">
-                    <Button className="bg-green-600 hover:bg-green-700 text-white">
-                      View All Just Opened in Portland →
-                    </Button>
+                    <Link href="/">
+                      <Button className="bg-green-600 hover:bg-green-700 text-white">
+                        View All Just Opened in Portland →
+                      </Button>
+                    </Link>
                   </div>
                 </div>
 
@@ -296,14 +300,18 @@ export default function NewsletterPreview() {
                     Visit our website to see all upcoming businesses and events in your area.
                   </p>
                   <div className="space-y-4">
-                    <Button className="bg-teal-600 hover:bg-teal-700 text-white mr-4">
-                      <ExternalLink className="w-4 h-4 mr-2" />
-                      Explore Portland
-                    </Button>
-                    <Button className="bg-green-600 hover:bg-green-700 text-white">
-                      <Clock className="w-4 h-4 mr-2" />
-                      Last Month's Openings
-                    </Button>
+                    <Link href="/">
+                      <Button className="bg-teal-600 hover:bg-teal-700 text-white mr-4">
+                        <ExternalLink className="w-4 h-4 mr-2" />
+                        Explore Portland
+                      </Button>
+                    </Link>
+                    <Link href="/">
+                      <Button className="bg-green-600 hover:bg-green-700 text-white">
+                        <Clock className="w-4 h-4 mr-2" />
+                        Last Month's Openings
+                      </Button>
+                    </Link>
                   </div>
                 </div>
 

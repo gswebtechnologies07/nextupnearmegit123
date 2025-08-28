@@ -116,6 +116,8 @@ export default function NewsletterLandingPage() {
   });
 
   const onSubmit = (data: FormData) => {
+    console.log('Form submit attempted:', { data, captchaVerified, formErrors: form.formState.errors });
+    
     if (!captchaVerified) {
       toast({
         title: "Security Check Required",
