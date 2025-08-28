@@ -83,8 +83,11 @@ export default function NewsletterLandingPage() {
 
   const subscribeMutation = useMutation({
     mutationFn: async (data: FormData) => {
+      console.log('Submitting to API:', data);
       const { captchaVerified: _, ...submitData } = data;
-      return await apiRequest("POST", "/api/monthly-digest", submitData);
+      const response = await apiRequest("POST", "/api/monthly-digest", submitData);
+      console.log('API Response:', response);
+      return response;
     },
     onSuccess: () => {
       toast({
@@ -118,6 +121,9 @@ export default function NewsletterLandingPage() {
   const onSubmit = (data: FormData) => {
     console.log('Form submit attempted:', { data, captchaVerified, formErrors: form.formState.errors });
     
+    // Update the form data with current captcha state
+    const submitData = { ...data, captchaVerified };
+    
     if (!captchaVerified) {
       toast({
         title: "Security Check Required",
@@ -126,7 +132,7 @@ export default function NewsletterLandingPage() {
       });
       return;
     }
-    subscribeMutation.mutate(data);
+    subscribeMutation.mutate(submitData);
   };
 
   const benefits = [
@@ -338,6 +344,7 @@ export default function NewsletterLandingPage() {
                     }}
                     disabled={subscribeMutation.isPending}
                     data-testid="button-newsletter-subscribe"
+                    onClick={() => console.log('Button clicked!', { captchaVerified, formValid: form.formState.isValid, errors: form.formState.errors })}
                   >
                     {subscribeMutation.isPending ? (
                       <>
