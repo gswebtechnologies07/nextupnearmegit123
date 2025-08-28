@@ -17,8 +17,15 @@ import {
   Users,
   Gift
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 export default function NewsletterPreview() {
+  // Get newsletter stats for dynamic subscriber count
+  const { data: newsletterStats } = useQuery<{subscriber_count: number}>({
+    queryKey: ['/api/newsletter-stats'],
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+  });
+  
   const sampleBusinesses = [
     {
       name: "Luna Artisan Coffee",
@@ -127,7 +134,7 @@ export default function NewsletterPreview() {
             </div>
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-teal-600" />
-              <span>4,200+ Subscribers</span>
+              <span>{newsletterStats?.subscriber_count?.toLocaleString() || '800'}+ Subscribers</span>
             </div>
             <div className="flex items-center gap-2">
               <Gift className="w-5 h-5 text-teal-600" />

@@ -33,6 +33,7 @@ import {
   ArrowLeft
 } from "lucide-react";
 import NewsletterStatsDisplay from "@/components/newsletter/newsletter-stats-display";
+import { useQuery } from "@tanstack/react-query";
 
 const formSchema = insertMonthlyDigestSchema.extend({
   captchaVerified: z.boolean().refine(val => val === true, {
@@ -70,6 +71,12 @@ function CitySearchWrapper({
 export default function NewsletterLandingPage() {
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const { toast } = useToast();
+  
+  // Get newsletter stats for dynamic subscriber count
+  const { data: newsletterStats } = useQuery<{subscriber_count: number}>({
+    queryKey: ['/api/newsletter-stats'],
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+  });
   
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -465,7 +472,7 @@ export default function NewsletterLandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-4">
-              Join 4,200+ Happy Subscribers
+              Join {newsletterStats?.subscriber_count?.toLocaleString() || '800'}+ Happy Subscribers
             </h2>
             <p className="text-xl text-gray-600">
               See what our community is saying about our free newsletter
