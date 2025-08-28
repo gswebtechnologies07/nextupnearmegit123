@@ -244,7 +244,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
           <CardHeader className="text-center pb-4 pt-6">
             <div className="flex items-center justify-center mb-2">
               <Star className="w-6 h-6 text-blue-600 mr-2" />
-              <CardTitle className="text-xl">Tier 2 — Basic Paid</CardTitle>
+              <CardTitle className="text-xl">Tier 2 — Enhanced</CardTitle>
             </div>
             {showPricing && (
               <div className="text-3xl font-bold text-gray-900">{pricingData.tier2.price}</div>
@@ -285,7 +285,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
                 onClick={() => onSelectTier('tier2')}
                 data-testid="button-select-tier2"
               >
-                {currentTier === 'tier2' ? 'Current Plan' : 'Choose Basic Paid'}
+                {currentTier === 'tier2' ? 'Current Plan' : 'Choose Enhanced'}
               </Button>
             )}
           </CardContent>
@@ -363,7 +363,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
                 <tr className="border-b">
                   <th className="text-left py-3 px-4 font-medium">Feature / Benefit</th>
                   <th className="text-center py-3 px-4 font-medium">Tier 1 — Free</th>
-                  <th className="text-center py-3 px-4 font-medium">Tier 2 — Basic Paid</th>
+                  <th className="text-center py-3 px-4 font-medium">Tier 2 — Enhanced</th>
                   {featuredAvailable && (
                     <th className="text-center py-3 px-4 font-medium">Tier 3 — Featured</th>
                   )}
