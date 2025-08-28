@@ -33,12 +33,10 @@ import {
   ArrowLeft
 } from "lucide-react";
 
-const formSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please enter a valid email address"),
-  city: z.string().min(2, "Please enter your city"),
-  isActive: z.boolean().default(true),
-  captchaVerified: z.boolean().optional()
+const formSchema = insertMonthlyDigestSchema.extend({
+  captchaVerified: z.boolean().refine(val => val === true, {
+    message: "Please complete the security check"
+  })
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -85,11 +83,8 @@ export default function NewsletterLandingPage() {
 
   const subscribeMutation = useMutation({
     mutationFn: async (data: FormData) => {
-      console.log('Submitting to API:', data);
-      const { captchaVerified: _, ...submitData } = data;
-      const response = await apiRequest("POST", "/api/monthly-digest", submitData);
-      console.log('API Response:', response);
-      return response;
+      const { captchaVerified: _, ...subscriptionData } = data;
+      return apiRequest('POST', '/api/monthly-digest', subscriptionData);
     },
     onSuccess: () => {
       toast({
@@ -104,12 +99,10 @@ export default function NewsletterLandingPage() {
       }, 2000);
     },
     onError: (error: any) => {
-      let errorMessage = "Failed to subscribe. Please try again.";
+      let errorMessage = error.message || "There was an error subscribing to the newsletter. Please try again.";
       
       if (error.message && error.message.includes("409:")) {
-        errorMessage = "You're already subscribed! Check your email for our latest newsletter.";
-      } else if (error.message) {
-        errorMessage = error.message;
+        errorMessage = "Good news! You're already subscribed to our monthly newsletter for this city. Check your email for the latest updates.";
       }
       
       toast({
@@ -121,11 +114,6 @@ export default function NewsletterLandingPage() {
   });
 
   const onSubmit = (data: FormData) => {
-    console.log('Form submit attempted:', { data, captchaVerified, formErrors: form.formState.errors });
-    
-    // Update the form data with current captcha state
-    const submitData = { ...data, captchaVerified };
-    
     if (!captchaVerified) {
       toast({
         title: "Security Check Required",
@@ -134,7 +122,7 @@ export default function NewsletterLandingPage() {
       });
       return;
     }
-    subscribeMutation.mutate(submitData);
+    subscribeMutation.mutate(data);
   };
 
   const benefits = [
@@ -331,13 +319,28 @@ export default function NewsletterLandingPage() {
                     )}
                   />
 
-                  <CaptchaField 
-                    onVerify={setCaptchaVerified}
-                    className="flex justify-center"
+                  <FormField
+                    control={form.control}
+                    name="captchaVerified"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <div className="bg-gray-50 p-3 rounded-lg">
+                            <CaptchaField
+                              onVerify={(verified) => {
+                                setCaptchaVerified(verified);
+                                field.onChange(verified);
+                              }}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
 
                   <Button 
-                    type="button"
+                    type="submit"
                     className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-lg font-semibold shadow-lg"
                     style={{ 
                       backgroundColor: '#00BFA6',
@@ -346,11 +349,6 @@ export default function NewsletterLandingPage() {
                     }}
                     disabled={subscribeMutation.isPending}
                     data-testid="button-newsletter-subscribe"
-                    onClick={() => {
-                      console.log('Button clicked!', { captchaVerified, formValid: form.formState.isValid, errors: form.formState.errors });
-                      const formData = form.getValues();
-                      onSubmit(formData);
-                    }}
                   >
                     {subscribeMutation.isPending ? (
                       <>
