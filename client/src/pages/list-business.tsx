@@ -1026,6 +1026,7 @@ export default function ListBusiness() {
                             value={field.value}
                             onChange={field.onChange}
                             placeholder="Select state"
+                            className="text-black data-[placeholder]:text-black"
                             data-testid="select-state"
                           />
                         </FormControl>
@@ -1061,7 +1062,7 @@ export default function ListBusiness() {
                           <FormLabel>Or Estimated Timeframe *</FormLabel>
                           <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
-                              <SelectTrigger data-testid="select-timeframe">
+                              <SelectTrigger className="text-black data-[placeholder]:text-black" data-testid="select-timeframe">
                                 <SelectValue placeholder="Select timeframe" />
                               </SelectTrigger>
                             </FormControl>
