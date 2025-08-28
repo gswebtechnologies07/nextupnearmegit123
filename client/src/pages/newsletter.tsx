@@ -228,17 +228,6 @@ export default function NewsletterLandingPage() {
         </Link>
       </div>
       
-      {/* Desktop Back Link */}
-      <div className="hidden lg:block">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-          <Link href="/">
-            <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Home
-            </Button>
-          </Link>
-        </div>
-      </div>
       
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-teal-50 to-blue-50 py-16 lg:py-24">
