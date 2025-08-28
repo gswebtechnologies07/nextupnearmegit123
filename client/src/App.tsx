@@ -49,6 +49,7 @@ import PaymentSuccessModal from "@/components/PaymentSuccessModal";
 import NewsletterLandingPage from "@/pages/newsletter";
 import NewsletterThankYou from "@/pages/newsletter-thank-you";
 import NewsletterPreview from "@/pages/newsletter-preview";
+import BusinessLanding from "@/pages/business-landing";
 
 function Router() {
   const [location] = useLocation();
@@ -107,6 +108,9 @@ function Router() {
         <Route path="/newsletter" component={NewsletterLandingPage} />
         <Route path="/newsletter/thank-you" component={NewsletterThankYou} />
         <Route path="/newsletter/preview" component={NewsletterPreview} />
+        
+        {/* Business Landing Page */}
+        <Route path="/business-landing" component={BusinessLanding} />
 
       <Route path="/search" component={SearchPage} />
       <Route path="/city/:cityName" component={CityListings} />
