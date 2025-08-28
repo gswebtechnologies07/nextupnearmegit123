@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
@@ -228,83 +229,95 @@ export default function NewsletterLandingPage() {
             </CardHeader>
             
             <CardContent>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                    Your Name *
-                  </label>
-                  <Input
-                    id="name"
-                    type="text"
-                    placeholder="John Doe"
-                    {...form.register("name")}
-                    className="text-lg py-3"
-                    data-testid="input-newsletter-name"
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                  <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Your Name *</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="text"
+                            placeholder="John Doe"
+                            className="text-lg py-3"
+                            data-testid="input-newsletter-name"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                  {form.formState.errors.name && (
-                    <p className="text-red-500 text-sm mt-1">{form.formState.errors.name.message}</p>
-                  )}
-                </div>
 
-                <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                    Email Address *
-                  </label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="john@example.com"
-                    {...form.register("email")}
-                    className="text-lg py-3"
-                    data-testid="input-newsletter-email"
+                  <FormField
+                    control={form.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Email Address *</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="email"
+                            placeholder="john@example.com"
+                            className="text-lg py-3"
+                            data-testid="input-newsletter-email"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                  {form.formState.errors.email && (
-                    <p className="text-red-500 text-sm mt-1">{form.formState.errors.email.message}</p>
-                  )}
-                </div>
 
-                <div>
-                  <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-2">
-                    Your City *
-                  </label>
-                  <CitySearchWrapper
-                    value={form.watch("city")}
-                    onChange={(value) => form.setValue("city", value)}
-                    placeholder="Enter your city..."
+                  <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Your City *</FormLabel>
+                        <FormControl>
+                          <CitySearchWrapper
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="Enter your city..."
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
                   />
-                  {form.formState.errors.city && (
-                    <p className="text-red-500 text-sm mt-1">{form.formState.errors.city.message}</p>
-                  )}
-                </div>
 
-                <CaptchaField 
-                  onVerify={setCaptchaVerified}
-                  className="flex justify-center"
-                />
+                  <CaptchaField 
+                    onVerify={setCaptchaVerified}
+                    className="flex justify-center"
+                  />
 
-                <Button 
-                  type="submit" 
-                  className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-lg font-semibold"
-                  disabled={subscribeMutation.isPending}
-                  data-testid="button-newsletter-subscribe"
-                >
-                  {subscribeMutation.isPending ? (
-                    <>
-                      <Sparkles className="w-5 h-5 mr-2 animate-spin" />
-                      Subscribing...
-                    </>
-                  ) : (
-                    <>
-                      <Mail className="w-5 h-5 mr-2" />
-                      Get My Free Newsletter
-                    </>
-                  )}
-                </Button>
-                
-                <p className="text-xs text-gray-500 text-center">
-                  By subscribing, you agree to receive our monthly newsletter. No spam, unsubscribe anytime.
-                </p>
-              </form>
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-lg font-semibold"
+                    disabled={subscribeMutation.isPending}
+                    data-testid="button-newsletter-subscribe"
+                  >
+                    {subscribeMutation.isPending ? (
+                      <>
+                        <Sparkles className="w-5 h-5 mr-2 animate-spin" />
+                        Subscribing...
+                      </>
+                    ) : (
+                      <>
+                        <Mail className="w-5 h-5 mr-2" />
+                        Get My Free Newsletter
+                      </>
+                    )}
+                  </Button>
+                  
+                  <p className="text-xs text-gray-500 text-center">
+                    By subscribing, you agree to receive our monthly newsletter. No spam, unsubscribe anytime.
+                  </p>
+                </form>
+              </Form>
             </CardContent>
           </Card>
         </div>
