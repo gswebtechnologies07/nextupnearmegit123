@@ -33,10 +33,22 @@ interface AdminStats {
   totalCities: number;
 }
 
+interface NewsletterStats {
+  subscriber_count: number;
+  send_frequency: string;
+  spam_promise: string;
+}
+
 export default function BusinessLanding() {
   // Get stats for social proof
   const { data: stats } = useQuery<AdminStats>({
     queryKey: ['/api/admin/stats'],
+    staleTime: 1000 * 60 * 5, // Cache for 5 minutes
+  });
+
+  // Get newsletter stats for subscriber count
+  const { data: newsletterStats } = useQuery<NewsletterStats>({
+    queryKey: ['/api/newsletter-stats'],
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
 
@@ -100,26 +112,49 @@ export default function BusinessLanding() {
             </h2>
             
             {/* Stat Highlights */}
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-8">
-              <div className="text-center">
-                <div className="text-3xl lg:text-4xl font-bold text-teal-600 mb-2">
-                  {stats?.totalListings?.toLocaleString() || '180'}+
+            {stats && newsletterStats ? (
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="text-center">
+                  <div className="text-3xl lg:text-4xl font-bold text-teal-600 mb-2">
+                    {stats.totalListings.toLocaleString()}+
+                  </div>
+                  <div className="text-gray-600">New businesses listed already</div>
                 </div>
-                <div className="text-gray-600">New businesses listed already</div>
-              </div>
-              <div className="text-center">
-                <div className="text-3xl lg:text-4xl font-bold text-blue-600 mb-2">
-                  800+
+                <div className="text-center">
+                  <div className="text-3xl lg:text-4xl font-bold text-blue-600 mb-2">
+                    {newsletterStats.subscriber_count.toLocaleString()}+
+                  </div>
+                  <div className="text-gray-600">Customers subscribed for local updates</div>
                 </div>
-                <div className="text-gray-600">Customers subscribed for local updates</div>
-              </div>
-              <div className="text-center col-span-2 lg:col-span-1">
-                <div className="text-3xl lg:text-4xl font-bold text-green-600 mb-2">
-                  {stats?.totalCities || '150'}+
+                <div className="text-center col-span-2 lg:col-span-1">
+                  <div className="text-3xl lg:text-4xl font-bold text-green-600 mb-2">
+                    {stats.totalCities}+
+                  </div>
+                  <div className="text-gray-600">Cities and growing fast</div>
                 </div>
-                <div className="text-gray-600">Cities and growing fast</div>
               </div>
-            </div>
+            ) : (
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="text-center">
+                  <div className="text-3xl lg:text-4xl font-bold text-teal-600 mb-2 animate-pulse">
+                    Loading...
+                  </div>
+                  <div className="text-gray-600">New businesses listed already</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-3xl lg:text-4xl font-bold text-blue-600 mb-2 animate-pulse">
+                    Loading...
+                  </div>
+                  <div className="text-gray-600">Customers subscribed for local updates</div>
+                </div>
+                <div className="text-center col-span-2 lg:col-span-1">
+                  <div className="text-3xl lg:text-4xl font-bold text-green-600 mb-2 animate-pulse">
+                    Loading...
+                  </div>
+                  <div className="text-gray-600">Cities and growing fast</div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Visual Mockup */}
