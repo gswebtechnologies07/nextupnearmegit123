@@ -2,10 +2,11 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { X, Mail } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { X, Mail, MapPin } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import CaptchaField from "@/components/ui/captcha-field";
 
 export default function NewsletterPopup() {
   const [isVisible, setIsVisible] = useState(false);
@@ -14,6 +15,7 @@ export default function NewsletterPopup() {
   const [city, setCity] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
+  const [captchaVerified, setCaptchaVerified] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -40,6 +42,15 @@ export default function NewsletterPopup() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !city.trim() || isSubmitting) return;
+    
+    if (!captchaVerified) {
+      toast({
+        title: "Security Check Required",
+        description: "Please complete the math problem to verify you're human.",
+        variant: "destructive",
+      });
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -76,87 +87,97 @@ export default function NewsletterPopup() {
   if (!isVisible || isDismissed) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 z-50 md:left-auto md:right-4 md:max-w-sm" data-testid="newsletter-popup">
-      <Card className="border-2 border-num-teal shadow-2xl bg-white animate-slide-up">
-        <CardContent className="p-4">
-          <div className="flex items-start justify-between mb-3">
+    <div className="fixed bottom-4 right-4 z-50 max-w-sm" data-testid="newsletter-popup">
+      <Card className="border-2 border-teal-500 shadow-2xl bg-white animate-slide-up">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="bg-num-teal rounded-full p-2">
-                <Mail className="w-4 h-4 text-white" />
+              <div className="bg-teal-500 rounded-full p-2">
+                <Mail className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h4 className="font-semibold text-black text-sm">Get Free Monthly Updates</h4>
-                <p className="text-xs text-gray-600">Never miss new openings in your city</p>
+                <CardTitle className="text-base font-bold text-gray-900">🎉 Get Free Monthly Updates</CardTitle>
+                <p className="text-sm text-gray-600">Discover new businesses before everyone else!</p>
               </div>
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={handleClose}
-              className="h-6 w-6 p-0 hover:bg-gray-100"
+              className="h-8 w-8 p-0 hover:bg-gray-100 rounded-full"
               data-testid="button-close-popup"
             >
-              <X size={14} className="text-gray-500" />
+              <X size={16} className="text-gray-500" />
             </Button>
           </div>
-
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div>
-              <Label htmlFor="popup-name" className="text-xs text-gray-700">Your Name</Label>
+        </CardHeader>
+        
+        <CardContent className="pt-0">
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-3">
               <Input
-                id="popup-name"
                 type="text"
-                placeholder="Enter your name"
+                placeholder="Your name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="text-sm border-gray-300 focus:border-num-teal mt-1"
+                className="h-10 border-gray-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200"
                 data-testid="input-popup-name"
                 required
               />
-            </div>
-            
-            <div>
-              <Label htmlFor="popup-email" className="text-xs text-gray-700">Email Address</Label>
+              
               <Input
-                id="popup-email"
                 type="email"
-                placeholder="Enter your email"
+                placeholder="Your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="text-sm border-gray-300 focus:border-num-teal mt-1"
+                className="h-10 border-gray-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200"
                 data-testid="input-popup-email"
                 required
               />
+              
+              <div className="relative">
+                <MapPin className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  type="text"
+                  placeholder="Your city"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="h-10 pl-10 border-gray-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200"
+                  data-testid="input-popup-city"
+                  required
+                />
+              </div>
             </div>
             
-            <div>
-              <Label htmlFor="popup-city" className="text-xs text-gray-700">Your City</Label>
-              <Input
-                id="popup-city"
-                type="text"
-                placeholder="Enter your city"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                className="text-sm border-gray-300 focus:border-num-teal mt-1"
-                data-testid="input-popup-city"
-                required
+            <div className="bg-gray-50 p-3 rounded-lg">
+              <CaptchaField
+                onVerify={setCaptchaVerified}
+                className="text-sm"
+                data-testid="captcha-popup"
               />
             </div>
             
-            <div className="flex gap-2 pt-2">
+            <div className="flex gap-2">
               <Button
                 type="submit"
-                disabled={isSubmitting || !name || !email || !city}
-                className="bg-num-teal hover:bg-num-dark-teal text-white text-sm px-4 py-2 flex-1"
+                disabled={isSubmitting || !name.trim() || !email.trim() || !city.trim() || !captchaVerified}
+                className="bg-teal-600 hover:bg-teal-700 text-white font-semibold flex-1 h-10"
                 data-testid="button-popup-subscribe"
               >
-                {isSubmitting ? "Subscribing..." : "Subscribe"}
+                {isSubmitting ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <span>Subscribing...</span>
+                  </div>
+                ) : (
+                  "Get My Free Updates 🎉"
+                )}
               </Button>
               <Button
                 type="button"
-                variant="ghost"
+                variant="outline"
                 onClick={handleClose}
-                className="text-gray-500 hover:text-gray-700 text-sm px-3 py-2"
+                className="text-gray-600 hover:text-gray-800 border-gray-300 px-4"
                 data-testid="button-popup-dismiss"
               >
                 Later
@@ -164,8 +185,8 @@ export default function NewsletterPopup() {
             </div>
           </form>
 
-          <p className="text-xs text-gray-500 mt-2 text-center">
-            Monthly digest • Unsubscribe anytime
+          <p className="text-xs text-gray-500 mt-3 text-center">
+            Free forever • No spam • Unsubscribe anytime
           </p>
         </CardContent>
       </Card>
