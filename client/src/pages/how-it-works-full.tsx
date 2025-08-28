@@ -17,6 +17,7 @@ import {
   TrendingUp,
   CheckCircle,
   ArrowRight,
+  ArrowLeft,
   Play,
   Heart,
   Share2,
@@ -170,12 +171,30 @@ const SUCCESS_STORIES = [
 export default function HowItWorksFull() {
   const [activeTab, setActiveTab] = useState("users");
 
+  const handleGoBack = () => {
+    window.history.back();
+  };
+
   return (
     <div className="min-h-screen bg-white">
       <Header />
       
+      {/* Back Navigation */}
+      <div className="border-b border-gray-100 bg-white">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+          <button
+            onClick={handleGoBack}
+            className="flex items-center text-gray-600 hover:text-gray-900 transition-colors group"
+            data-testid="button-back"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+            <span className="text-sm font-medium">Back</span>
+          </button>
+        </div>
+      </div>
+      
       {/* Hero Section */}
-      <section className="py-20 bg-gradient-to-br from-primary-blue to-blue-600 text-white">
+      <section className="py-20 bg-gradient-to-br from-blue-600 to-blue-800 text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="flex justify-center mb-6">
             <div className="bg-white/20 p-4 rounded-full">
@@ -190,12 +209,13 @@ export default function HowItWorksFull() {
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/list-business">
-              <Button className="bg-white text-primary-blue hover:bg-gray-100" data-testid="button-list-business-cta">
+              <Button className="bg-white text-blue-600 hover:bg-blue-50 px-8 py-4 text-lg font-semibold shadow-lg" data-testid="button-list-business-cta">
                 List Your Business
+                <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </Link>
             <Link href="/city/all">
-              <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary-blue" data-testid="button-browse-city-cta">
+              <Button className="bg-teal-500 text-white hover:bg-teal-400 border-2 border-white px-8 py-4 text-lg font-semibold shadow-lg" data-testid="button-browse-city-cta">
                 Browse Your City
               </Button>
             </Link>
