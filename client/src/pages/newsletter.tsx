@@ -28,7 +28,9 @@ import {
   Bell,
   Gift,
   Shield,
-  Sparkles
+  Sparkles,
+  X,
+  ArrowLeft
 } from "lucide-react";
 
 const formSchema = insertMonthlyDigestSchema.extend({
@@ -176,6 +178,33 @@ export default function NewsletterLandingPage() {
       />
       
       <Header />
+      
+      {/* Mobile Close Button */}
+      <div className="lg:hidden fixed top-4 right-4 z-50">
+        <Link href="/">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="bg-white/90 backdrop-blur-sm border border-gray-300 shadow-lg hover:bg-gray-50"
+            data-testid="mobile-close-button"
+          >
+            <X className="w-4 h-4" />
+            <span className="sr-only">Close newsletter page</span>
+          </Button>
+        </Link>
+      </div>
+      
+      {/* Desktop Back Link */}
+      <div className="hidden lg:block">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+          <Link href="/">
+            <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Home
+            </Button>
+          </Link>
+        </div>
+      </div>
       
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-teal-50 to-blue-50 py-16 lg:py-24">
