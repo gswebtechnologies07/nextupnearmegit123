@@ -1,5 +1,6 @@
 import { Eye, Bell, Crown } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 const benefits = [
   {
@@ -55,13 +56,26 @@ export default function Benefits() {
         </div>
         
         <div className="text-center mt-12">
-          <Button 
-            className="bg-accent-lime hover:bg-green-400 text-dark-navy px-8 py-4 rounded-xl font-bold text-lg transition-colors"
-            data-testid="button-list-business-benefits"
-          >
-            <span className="sm:hidden">List Free</span>
-            <span className="hidden sm:inline">List Your Business for Free</span>
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <Link href="/list-business">
+              <Button 
+                className="bg-accent-lime hover:bg-green-400 text-dark-navy px-8 py-4 rounded-xl font-bold text-lg transition-colors w-full sm:w-auto"
+                data-testid="button-list-business-benefits"
+              >
+                <span className="sm:hidden">List Free</span>
+                <span className="hidden sm:inline">List Your Business for Free</span>
+              </Button>
+            </Link>
+            <Link href="/pricing">
+              <Button 
+                variant="outline"
+                className="border-2 border-accent-lime text-accent-lime hover:bg-accent-lime hover:text-dark-navy px-8 py-4 rounded-xl font-bold text-lg transition-colors w-full sm:w-auto"
+                data-testid="button-learn-more-benefits"
+              >
+                Learn More
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     </section>
