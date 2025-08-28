@@ -63,10 +63,7 @@ const SORT_OPTIONS = [
   { value: "opening-date", label: "Opening Date" }
 ];
 
-const LISTING_TYPE_OPTIONS = [
-  { value: "All", label: "All businesses" },
-  { value: "Businesses", label: "Business only" }
-];
+// Dynamic listing type options will be calculated from data
 
 // Live cities - cities that have NextUpNearMe available
 const LIVE_CITIES = [
@@ -631,12 +628,9 @@ export default function CityListings() {
       const response = await fetch(`/api/businesses?${params.toString()}`);
       const businesses = await response.json();
       
-      // Convert API data to Listing format - Filter out events and future dates for just-opened
+      // Convert API data to Listing format and apply basic filtering
       return businesses
         .filter((business: any) => {
-          // Remove all events
-          if (business.listingType === 'event') return false;
-          
           // For just-opened filter, only show businesses that have actually opened
           if (sortBy === 'just-opened' && business.openingDate) {
             const openingDate = new Date(business.openingDate);
@@ -656,20 +650,41 @@ export default function CityListings() {
           state: business.state,
           neighborhood: business.city,
           openingDate: business.openingDate,
-          image: "🏢", // All remaining items are businesses
-          description: business.description || "New business opening soon",
+          image: business.listingType === 'event' ? "📅" : "🏢",
+          description: business.description || (business.listingType === 'event' ? "Event coming soon" : "New business opening soon"),
           tier: business.tier,
           status: business.status === 'approved' ? 'upcoming' : business.status,
-          type: 'business' // All remaining items are businesses
+          type: business.listingType === 'event' ? 'event' : 'business'
         }));
     },
     enabled: !!cityName,
   });
 
+  // Apply client-side filtering based on listing type
+  const filteredListings = listings.filter((listing: Listing) => {
+    if (listingType === "Businesses Only") {
+      return listing.type === 'business';
+    } else if (listingType === "Events Only") {
+      return listing.type === 'event';
+    }
+    return true; // "All" shows everything
+  });
+
+  // Generate dynamic listing type options based on original fetched data (not filtered)
+  const totalCount = listings.length;
+  const businessCount = listings.filter((listing: Listing) => listing.type === 'business').length;
+  const eventCount = listings.filter((listing: Listing) => listing.type === 'event').length;
+
+  const LISTING_TYPE_OPTIONS = [
+    { value: "All", label: `All Businesses and Events (${totalCount})` },
+    ...(businessCount > 0 ? [{ value: "Businesses Only", label: `Businesses Only (${businessCount})` }] : []),
+    ...(eventCount > 0 ? [{ value: "Events Only", label: `Events Only (${eventCount})` }] : [])
+  ];
+
   // Removed handleCitySearch - using simple search instead
 
   const handleNotifyMe = (listingId: string) => {
-    const business = listings.find((l: Listing) => l.id === listingId);
+    const business = filteredListings.find((l: Listing) => l.id === listingId);
     setSelectedBusinessForNotification(business || null);
     setShowNotificationDialog(true);
   };
@@ -1256,14 +1271,14 @@ export default function CityListings() {
                     <p className="text-gray-600 text-sm">
                       {statusFilter === 'featured' 
                         ? 'Featured businesses with enhanced visibility' 
-                        : `${listings.length} ${listings.length === 1 ? 'listing' : 'listings'} found`}
+                        : `${filteredListings.length} ${filteredListings.length === 1 ? 'listing' : 'listings'} found`}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Building size={16} className="text-gray-400" />
                   <span className="text-sm text-gray-600">
-                    Showing {listings.length > 0 ? '1' : '0'}-{listings.length} of {listings.length}
+                    Showing {filteredListings.length > 0 ? '1' : '0'}-{filteredListings.length} of {filteredListings.length}
                   </span>
                 </div>
               </div>
@@ -1292,7 +1307,7 @@ export default function CityListings() {
                     </Card>
                   ))}
                 </div>
-              ) : listings.length === 0 ? (
+              ) : filteredListings.length === 0 ? (
                 <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl p-6 sm:p-12 text-center border border-gray-100 shadow-sm mx-4 sm:mx-0">
                   <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-primary/10 to-accent/10 rounded-2xl flex items-center justify-center">
                     <div className="text-4xl">🔍</div>
@@ -1327,7 +1342,7 @@ export default function CityListings() {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-5xl mx-auto px-4">
-                  {(statusFilter === 'featured' ? listings.filter((listing: Listing) => listing.tier === 'tier3') : listings.filter((listing: Listing) => listing.tier !== 'tier3')).map((listing: Listing) => (
+                  {(statusFilter === 'featured' ? filteredListings.filter((listing: Listing) => listing.tier === 'tier3') : filteredListings.filter((listing: Listing) => listing.tier !== 'tier3')).map((listing: Listing) => (
                     <div 
                       key={listing.id} 
                       className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer"
@@ -1442,7 +1457,7 @@ export default function CityListings() {
                       </div>
                     ))}
                   </div>
-                  {listings.length === 0 && (
+                  {filteredListings.length === 0 && (
                     <div className="text-center py-4">
                       <p className="text-sm text-gray-500">No trending listings yet</p>
                     </div>
