@@ -3058,22 +3058,44 @@ router.put('/newsletter-stats-settings', async (req, res) => {
     ];
     
     for (const setting of settingsToUpdate) {
-      await db
-        .insert(staticContent)
-        .values({
-          section: 'newsletter_stats',
-          key: setting.key,
-          value: setting.value,
-          updatedBy: 'admin'
-        })
-        .onConflictDoUpdate({
-          target: [staticContent.section, staticContent.key],
-          set: {
+      // First check if the record exists
+      const existingRecord = await db
+        .select()
+        .from(staticContent)
+        .where(
+          and(
+            eq(staticContent.section, 'newsletter_stats'),
+            eq(staticContent.key, setting.key)
+          )
+        )
+        .limit(1);
+
+      if (existingRecord.length > 0) {
+        // Update existing record
+        await db
+          .update(staticContent)
+          .set({
             value: setting.value,
             updatedAt: new Date(),
             updatedBy: 'admin'
-          }
-        });
+          })
+          .where(
+            and(
+              eq(staticContent.section, 'newsletter_stats'),
+              eq(staticContent.key, setting.key)
+            )
+          );
+      } else {
+        // Insert new record
+        await db
+          .insert(staticContent)
+          .values({
+            section: 'newsletter_stats',
+            key: setting.key,
+            value: setting.value,
+            updatedBy: 'admin'
+          });
+      }
     }
     
     res.json({ success: true, message: 'Newsletter stats settings updated successfully' });
