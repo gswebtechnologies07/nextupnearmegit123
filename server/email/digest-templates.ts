@@ -5,6 +5,7 @@ interface MonthlyContent {
   newBusinesses: Business[];
   featuredBusinesses: Business[];
   events: Business[];
+  justOpened: Business[];
   businessSpotlight: BusinessSpotlight | null;
   month: string;
 }
@@ -44,20 +45,20 @@ export async function sendMonthlyDigestEmail(
       </p>
 
       ${content.newBusinesses.length > 0 ? `
-      <!-- New Businesses Section -->
+      <!-- New Business Listings Section -->
       <div style="margin-bottom: 40px;">
         <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #00BFA6; padding-bottom: 10px;">
-          🏪 New Businesses Opening Soon
+          🏪 New Business Listings This Month
         </h2>
-        ${content.newBusinesses.slice(0, 5).map(business => `
+        ${content.newBusinesses.map(business => `
           <div style="background-color: #f9f9f9; border-left: 4px solid #00BFA6; padding: 20px; margin-bottom: 15px; border-radius: 4px; cursor: pointer;">
             <a href="https://nextupnearme.com/business/${business.id}" style="text-decoration: none; color: inherit; display: block;">
-              <h3 style="margin: 0 0 8px 0; color: #000000; font-size: 18px; text-decoration: none;">${business.businessName}</h3>
+              <h3 style="margin: 0 0 8px 0; color: #000000; font-size: 18px; text-decoration: none;">${business.name}</h3>
               <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
                 📍 ${business.address}, ${business.city}
               </p>
               <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
-                📂 ${business.category} • ${business.openingDate === 'Coming Soon' ? 'Opening Soon' : business.openingDate}
+                📂 ${business.category} • ${business.openingDate ? new Date(business.openingDate).toLocaleDateString() : 'Opening Soon'}
               </p>
               ${business.description ? `
                 <p style="margin: 8px 0 0 0; color: #555; font-size: 14px; line-height: 1.4;">
@@ -73,28 +74,81 @@ export async function sendMonthlyDigestEmail(
       </div>
       ` : ''}
 
-      ${content.featuredBusinesses.length > 0 ? `
-      <!-- Featured Businesses Section -->
+      ${content.events.length > 0 ? `
+      <!-- Events/Promotions Section -->
       <div style="margin-bottom: 40px;">
         <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #00BFA6; padding-bottom: 10px;">
-          ⭐ Featured Businesses
+          🎉 New Events/Promotions Listings This Month
         </h2>
-        ${content.featuredBusinesses.slice(0, 3).map(business => `
-          <div style="background: linear-gradient(135deg, #00BFA6 0%, #00A693 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px; cursor: pointer;">
+        ${content.events.map(event => {
+          const eventDate = event.openingDate 
+            ? new Date(event.openingDate).toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                month: 'short', 
+                day: 'numeric' 
+              }) 
+            : 'Event Date TBD';
+          
+          return `
+          <div style="background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px; cursor: pointer;">
+            <a href="https://nextupnearme.com/business/${event.id}" style="text-decoration: none; color: inherit; display: block;">
+              <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px; text-decoration: none;">🎉 ${event.name}</h3>
+              <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
+                📍 ${event.address}, ${event.city}
+              </p>
+              <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
+                📅 ${eventDate} • ${event.category || 'Event'}
+              </p>
+              ${event.description ? `
+                <p style="margin: 8px 0 0 0; color: white; opacity: 0.9; font-size: 14px; line-height: 1.4;">
+                  ${event.description.slice(0, 100)}${event.description.length > 100 ? '...' : ''}
+                </p>
+              ` : ''}
+              <p style="margin: 10px 0 0 0; color: white; font-size: 12px; font-weight: bold;">
+                Click to view details →
+              </p>
+            </a>
+          </div>
+          `;
+        }).join('')}
+      </div>
+      ` : ''}
+
+      ${content.justOpened && content.justOpened.length > 0 ? `
+      <!-- Just Opened Section -->
+      <div style="margin-bottom: 40px;">
+        <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #4CAF50; padding-bottom: 10px;">
+          🎊 Just Opened in ${city}
+        </h2>
+        ${content.justOpened.slice(0, 5).map(business => `
+          <div style="background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px; cursor: pointer;">
             <a href="https://nextupnearme.com/business/${business.id}" style="text-decoration: none; color: inherit; display: block;">
-              <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px; text-decoration: none;">⭐ ${business.businessName}</h3>
+              <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px; text-decoration: none;">🎊 ${business.name}</h3>
               <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
                 📍 ${business.address}, ${business.city}
               </p>
               <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
-                📂 ${business.category} • ${business.openingDate === 'Coming Soon' ? 'Opening Soon' : business.openingDate}
+                📂 ${business.category} • Opened: ${business.openingDate ? new Date(business.openingDate).toLocaleDateString() : 'Recently'}
               </p>
+              ${business.description ? `
+                <p style="margin: 8px 0 0 0; color: white; opacity: 0.9; font-size: 14px; line-height: 1.4;">
+                  ${business.description.slice(0, 120)}${business.description.length > 120 ? '...' : ''}
+                </p>
+              ` : ''}
               <p style="margin: 10px 0 0 0; color: white; font-size: 12px; font-weight: bold;">
                 Click to view details →
               </p>
             </a>
           </div>
         `).join('')}
+        
+        <!-- View All Just Opened Link -->
+        <div style="text-align: center; margin-top: 20px;">
+          <a href="https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}?sortBy=just-opened" 
+             style="display: inline-block; background-color: #4CAF50; color: white; text-decoration: none; padding: 12px 24px; border-radius: 6px; font-weight: bold; font-size: 14px;">
+            View All Just Opened in ${city} →
+          </a>
+        </div>
       </div>
       ` : ''}
 
@@ -102,7 +156,7 @@ export async function sendMonthlyDigestEmail(
       <!-- Business Spotlight Section -->
       <div style="margin-bottom: 40px;">
         <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #FFD700; padding-bottom: 10px;">
-          ⭐ Business Spotlight
+          ⭐ Business Spotlight for the Month
         </h2>
         <div style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #333; padding: 25px; margin-bottom: 15px; border-radius: 12px; border: 2px solid #FFD700;">
           <h3 style="margin: 0 0 15px 0; color: #333; font-size: 22px; font-weight: bold;">✨ ${content.businessSpotlight.businessName}</h3>
@@ -136,46 +190,6 @@ export async function sendMonthlyDigestEmail(
             Featured business spotlight for ${content.month}
           </p>
         </div>
-      </div>
-      ` : ''}
-
-      ${content.events.length > 0 ? `
-      <!-- Events Section -->
-      <div style="margin-bottom: 40px;">
-        <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #00BFA6; padding-bottom: 10px;">
-          🎉 Events This Month
-        </h2>
-        ${content.events.slice(0, 5).map(event => {
-          const eventDate = event.openingDate && event.openingDate !== 'Coming Soon' 
-            ? new Date(event.openingDate).toLocaleDateString('en-US', { 
-                weekday: 'short', 
-                month: 'short', 
-                day: 'numeric' 
-              }) 
-            : event.openingDate;
-          
-          return `
-          <div style="background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px; cursor: pointer;">
-            <a href="https://nextupnearme.com/business/${event.id}" style="text-decoration: none; color: inherit; display: block;">
-              <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px; text-decoration: none;">🎉 ${event.businessName}</h3>
-              <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
-                📍 ${event.address}, ${event.city}
-              </p>
-              <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
-                📅 ${eventDate} • ${event.category || 'Event'}
-              </p>
-              ${event.description ? `
-                <p style="margin: 8px 0 0 0; color: white; opacity: 0.9; font-size: 14px; line-height: 1.4;">
-                  ${event.description.slice(0, 100)}${event.description.length > 100 ? '...' : ''}
-                </p>
-              ` : ''}
-              <p style="margin: 10px 0 0 0; color: white; font-size: 12px; font-weight: bold;">
-                Click to view details →
-              </p>
-            </a>
-          </div>
-          `;
-        }).join('')}
       </div>
       ` : ''}
 
@@ -269,33 +283,37 @@ Hi ${name},
 
 Here's your monthly roundup of new businesses and events in ${city}:
 
-NEW BUSINESSES OPENING SOON:
-${content.newBusinesses.slice(0, 5).map(b => 
-  `• ${b.businessName} (${b.category}) - ${b.address}, ${b.city} - ${b.openingDate}`
+NEW BUSINESS LISTINGS THIS MONTH:
+${content.newBusinesses.map(b => 
+  `• ${b.name} (${b.category}) - ${b.address}, ${b.city} - ${b.openingDate ? new Date(b.openingDate).toLocaleDateString() : 'Opening Soon'}`
 ).join('\n')}
-
-${content.featuredBusinesses.length > 0 ? `
-FEATURED BUSINESSES:
-${content.featuredBusinesses.slice(0, 3).map(b => 
-  `⭐ ${b.businessName} (${b.category}) - ${b.address}, ${b.city}`
-).join('\n')}
-` : ''}
 
 ${content.events.length > 0 ? `
-EVENTS THIS MONTH:
-${content.events.slice(0, 5).map(e => {
-  const eventDate = e.openingDate && e.openingDate !== 'Coming Soon' 
-    ? new Date(e.openingDate).toLocaleDateString('en-US', { 
-        weekday: 'short', 
-        month: 'short', 
-        day: 'numeric' 
-      }) 
-    : e.openingDate;
-  return `🎉 ${e.businessName} - ${e.address}, ${e.city} - ${eventDate} (${e.category || 'Event'})`;
+NEW EVENTS/PROMOTIONS LISTINGS THIS MONTH:
+${content.events.map(e => {
+  const eventDate = e.openingDate ? new Date(e.openingDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Event Date TBD';
+  return `🎉 ${e.name} - ${e.address}, ${e.city} - ${eventDate} (${e.category || 'Event'})`;
 }).join('\n')}
 ` : ''}
 
+${content.justOpened && content.justOpened.length > 0 ? `
+JUST OPENED IN ${city.toUpperCase()}:
+${content.justOpened.slice(0, 5).map(b => 
+  `🎊 ${b.name} (${b.category}) - ${b.address}, ${b.city} - Opened: ${b.openingDate ? new Date(b.openingDate).toLocaleDateString() : 'Recently'}`
+).join('\n')}
+
+View all just opened in ${city}: https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}?sortBy=just-opened
+` : ''}
+
+${content.businessSpotlight ? `
+BUSINESS SPOTLIGHT FOR THE MONTH:
+✨ ${content.businessSpotlight.businessName} - ${content.businessSpotlight.location}
+${content.businessSpotlight.ownerName ? `Owned by ${content.businessSpotlight.ownerName}` : ''}
+"${content.businessSpotlight.businessDescription}"
+` : ''}
+
 Visit https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')} to explore more!
+Last Month's Openings: https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}?sortBy=just-opened
 
 ---
 NextUpNearMe - Discover what's next in your neighborhood

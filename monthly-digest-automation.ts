@@ -11,6 +11,7 @@ interface MonthlyContent {
   newBusinesses: Business[];
   featuredBusinesses: Business[];
   events: Business[];
+  justOpened: Business[];
   businessSpotlight: BusinessSpotlight | null;
   month: string;
 }
@@ -66,6 +67,27 @@ class MonthlyDigestAutomation {
         .filter(b => b.tier === 'tier3')
         .slice(0, 5);
 
+      // Get businesses that just opened (past opening date)
+      const today = new Date();
+      const justOpened = cityBusinesses
+        .filter(b => {
+          if (!b.openingDate || b.openingDate === 'Coming Soon') {
+            return false;
+          }
+          
+          try {
+            const openingDate = b.openingDate instanceof Date ? b.openingDate : new Date(b.openingDate);
+            // Business has opened (opening date is in the past) but within last 6 months
+            const sixMonthsAgo = new Date();
+            sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+            
+            return openingDate <= today && openingDate >= sixMonthsAgo;
+          } catch (e) {
+            return false;
+          }
+        })
+        .slice(0, 10);
+
       // Get events happening this month - looking for actual events with dates
       const currentMonthNum = new Date().getMonth();
       const currentYear = new Date().getFullYear();
@@ -111,6 +133,7 @@ class MonthlyDigestAutomation {
         newBusinesses,
         featuredBusinesses,
         events,
+        justOpened,
         businessSpotlight,
         month: currentMonth
       };
@@ -120,6 +143,7 @@ class MonthlyDigestAutomation {
         newBusinesses: [],
         featuredBusinesses: [],
         events: [],
+        justOpened: [],
         businessSpotlight: null,
         month: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
       };
