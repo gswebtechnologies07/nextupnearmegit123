@@ -1184,27 +1184,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email and password are required" });
       }
       
-      // TEMPORARY: Always allow login for development/testing
-      console.log(`🔓 [DEV MODE] Bypassing authentication for: ${email}`);
+      console.log(`🔐 Attempting business login for: ${email}`);
       
-      // Get any Featured tier business from the database
-      const businesses = await storage.getBusinesses({ isFeatured: true, limit: 1 });
-      const featuredBusiness = businesses[0];
+      // Use real authentication
+      const authResult = await storage.authenticateBusiness(email, password);
       
-      if (!featuredBusiness) {
-        return res.status(500).json({ message: "No Featured businesses available for testing" });
+      if (!authResult) {
+        console.log(`❌ Login failed for: ${email}`);
+        return res.status(401).json({ message: "Invalid email or password" });
       }
       
-      // Generate a mock token
-      const mockToken = `dev_token_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      // Get full business details
+      const business = await storage.getBusiness(authResult.businessId);
+      
+      if (!business || business.tier !== 'tier3') {
+        console.log(`❌ Business not found or not Featured tier: ${authResult.businessId}`);
+        return res.status(401).json({ message: "Invalid credentials or access denied" });
+      }
+      
+      // Update last login time
+      await storage.updateBusiness(business.id, { lastLoginAt: new Date() });
+      
+      console.log(`✅ Login successful for: ${business.name} (${email})`);
       
       res.json({
-        token: mockToken,
+        token: authResult.token,
         business: {
-          id: featuredBusiness.id,
-          name: featuredBusiness.name,
-          email: featuredBusiness.ownerEmail || featuredBusiness.email,
-          tier: featuredBusiness.tier
+          id: business.id,
+          name: business.name,
+          email: business.ownerEmail || business.email,
+          tier: business.tier
         }
       });
     } catch (error) {

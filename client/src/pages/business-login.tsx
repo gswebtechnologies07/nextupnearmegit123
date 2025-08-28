@@ -35,9 +35,13 @@ export default function BusinessLogin() {
 
   const loginMutation = useMutation({
     mutationFn: async (): Promise<LoginResponse> => {
-      const response = await apiRequest("POST", "/api/business/login", { email: "dev@test.com", password: "dev123" });
+      if (!email || !password) {
+        throw new Error('Email and password are required');
+      }
+      const response = await apiRequest("POST", "/api/business/login", { email, password });
       if (!response.ok) {
-        throw new Error('Login failed');
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Login failed');
       }
       const data = await response.json();
       return data;
@@ -87,6 +91,14 @@ export default function BusinessLogin() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email.trim() || !password.trim()) {
+      toast({
+        title: "Missing Information",
+        description: "Please enter both email and password",
+        variant: "destructive",
+      });
+      return;
+    }
     loginMutation.mutate();
   };
 
@@ -137,10 +149,12 @@ export default function BusinessLogin() {
             
             <CardContent>
               {!showPasswordReset && (
-                <Alert className="mb-6 bg-green-50 border-green-200">
-                  <Crown className="h-4 w-4 text-green-600" />
-                  <AlertDescription className="text-green-800">
-                    <strong>Development Mode:</strong> Authentication is bypassed. Click "Login" to access any Featured business dashboard.
+                <Alert className="mb-6 bg-blue-50 border-blue-200">
+                  <Crown className="h-4 w-4 text-blue-600" />
+                  <AlertDescription className="text-blue-800">
+                    <strong>Test Credentials:</strong> 
+                    <br />Email: <strong>test@example.com</strong>
+                    <br />Password: <strong>business123</strong>
                   </AlertDescription>
                 </Alert>
               )}
@@ -196,26 +210,68 @@ export default function BusinessLogin() {
                 </form>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="text-center space-y-4">
-                    <p className="text-gray-600">
-                      Development mode - no credentials required
-                    </p>
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="email">Business Email</Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="Enter your business email"
+                        required
+                        disabled={loginMutation.isPending}
+                        data-testid="input-email"
+                        className="w-full"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="password">Password</Label>
+                      <div className="relative">
+                        <Input
+                          id="password"
+                          type={showPassword ? "text" : "password"}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="Enter your password"
+                          required
+                          disabled={loginMutation.isPending}
+                          data-testid="input-password"
+                          className="w-full pr-10"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                          onClick={() => setShowPassword(!showPassword)}
+                          disabled={loginMutation.isPending}
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4 text-gray-400" />
+                          ) : (
+                            <Eye className="h-4 w-4 text-gray-400" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
                     
                     <Button 
                       type="submit" 
                       className="w-full bg-primary hover:bg-primary/90"
-                      disabled={loginMutation.isPending}
+                      disabled={loginMutation.isPending || !email.trim() || !password.trim()}
                       data-testid="button-login"
                     >
                       {loginMutation.isPending ? (
                         <>
                           <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                          Logging in...
+                          Signing in...
                         </>
                       ) : (
                         <>
                           <Building className="w-4 h-4 mr-2" />
-                          Access Business Dashboard
+                          Sign In to Dashboard
                         </>
                       )}
                     </Button>
