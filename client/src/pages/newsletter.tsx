@@ -246,7 +246,7 @@ export default function NewsletterLandingPage() {
 
       {/* Newsletter Signup Form */}
       <section className="py-16 bg-white" id="signup">
-        <div className="max-w-md mx-auto px-4 sm:px-6">
+        <div className="max-w-lg mx-auto px-4 sm:px-6 lg:px-8">
           <Card className="shadow-2xl border-0">
             <CardHeader className="text-center pb-6">
               <CardTitle className="text-2xl font-bold text-gray-900 flex items-center justify-center gap-2">
@@ -258,7 +258,7 @@ export default function NewsletterLandingPage() {
               </CardDescription>
             </CardHeader>
             
-            <CardContent className="p-4 sm:p-6">
+            <CardContent className="p-6 sm:p-8">
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                   <FormField
