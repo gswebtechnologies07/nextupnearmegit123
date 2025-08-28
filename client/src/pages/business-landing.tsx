@@ -22,8 +22,13 @@ import {
   Mail,
   Shield,
   Clock,
-  Zap
+  Zap,
+  Heart,
+  Share2,
+  Eye,
+  ExternalLink
 } from "lucide-react";
+import { FaFacebook, FaInstagram, FaTwitter } from "react-icons/fa";
 import { useQuery } from "@tanstack/react-query";
 
 interface AdminStats {
@@ -88,16 +93,20 @@ export default function BusinessLanding() {
                   List Your Business Free Today
                 </Button>
               </Link>
-              <Link href="#how-it-works">
-                <Button 
-                  variant="outline" 
-                  size="lg" 
-                  className="border-2 border-teal-600 text-teal-600 hover:bg-teal-50 font-semibold text-lg px-8 py-4 rounded-xl"
-                  data-testid="button-see-how-it-works"
-                >
-                  See How It Works
-                </Button>
-              </Link>
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="border-2 border-teal-600 text-teal-600 hover:bg-teal-50 font-semibold text-lg px-8 py-4 rounded-xl"
+                data-testid="button-see-how-it-works"
+                onClick={() => {
+                  document.getElementById('how-it-works')?.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                  });
+                }}
+              >
+                See How It Works
+              </Button>
             </div>
           </div>
         </div>
@@ -157,18 +166,27 @@ export default function BusinessLanding() {
             )}
           </div>
 
-          {/* Visual Mockup */}
-          <div className="max-w-2xl mx-auto">
+          {/* What Your Customers Will See */}
+          <div className="max-w-4xl mx-auto">
+            <h3 className="text-2xl font-bold text-gray-900 text-center mb-8">
+              What Your Customers Will See
+            </h3>
             <Card className="shadow-xl border-0 overflow-hidden">
+              {/* Header with business info */}
               <div className="bg-gradient-to-r from-gray-50 to-gray-100 p-6 border-b">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center">
-                      <Building className="w-6 h-6 text-teal-600" />
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 bg-teal-100 rounded-lg flex items-center justify-center">
+                      <Building className="w-8 h-8 text-teal-600" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-gray-900">Luna Artisan Coffee</h3>
-                      <p className="text-sm text-gray-600">Opening February 15, 2025</p>
+                      <h3 className="text-xl font-semibold text-gray-900">Luna Artisan Coffee</h3>
+                      <p className="text-sm text-gray-600 mb-2">Opening February 15, 2025</p>
+                      <div className="flex items-center gap-3">
+                        <FaFacebook className="w-4 h-4 text-blue-600 cursor-pointer hover:text-blue-700" />
+                        <FaInstagram className="w-4 h-4 text-pink-600 cursor-pointer hover:text-pink-700" />
+                        <FaTwitter className="w-4 h-4 text-blue-400 cursor-pointer hover:text-blue-500" />
+                      </div>
                     </div>
                   </div>
                   <Badge className="bg-teal-100 text-teal-800 border-teal-200">
@@ -176,19 +194,91 @@ export default function BusinessLanding() {
                   </Badge>
                 </div>
               </div>
-              <CardContent className="p-6">
-                <p className="text-gray-700 mb-4">
-                  Locally sourced, small-batch coffee roasted in-house with a focus on sustainability and community connection.
-                </p>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm text-gray-600">
-                    <MapPin className="w-4 h-4" />
-                    432 Main Street, Portland, OR
+              
+              {/* Image Gallery */}
+              <div className="p-6 border-b bg-white">
+                <div className="grid grid-cols-3 gap-3 mb-4">
+                  <div className="aspect-square bg-gradient-to-br from-amber-100 to-orange-100 rounded-lg flex items-center justify-center col-span-2 row-span-2">
+                    <div className="text-center">
+                      <Building className="w-12 h-12 text-amber-600 mx-auto mb-2" />
+                      <p className="text-sm text-amber-700 font-medium">Main Interior</p>
+                    </div>
                   </div>
-                  <Button size="sm" className="bg-teal-600 hover:bg-teal-700 text-white">
-                    <Bell className="w-4 h-4 mr-1" />
-                    Notify Me
-                  </Button>
+                  <div className="aspect-square bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center">
+                    <div className="text-center">
+                      <Users className="w-8 h-8 text-green-600 mx-auto mb-1" />
+                      <p className="text-xs text-green-700">Exterior</p>
+                    </div>
+                  </div>
+                  <div className="aspect-square bg-gradient-to-br from-purple-100 to-violet-100 rounded-lg flex items-center justify-center">
+                    <div className="text-center">
+                      <Star className="w-8 h-8 text-purple-600 mx-auto mb-1" />
+                      <p className="text-xs text-purple-700">Menu</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="aspect-video bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center">
+                    <div className="text-center">
+                      <Calendar className="w-8 h-8 text-blue-600 mx-auto mb-1" />
+                      <p className="text-xs text-blue-700">Coffee Bar</p>
+                    </div>
+                  </div>
+                  <div className="aspect-video bg-gradient-to-br from-rose-100 to-pink-100 rounded-lg flex items-center justify-center">
+                    <div className="text-center">
+                      <MapPin className="w-8 h-8 text-rose-600 mx-auto mb-1" />
+                      <p className="text-xs text-rose-700">Seating Area</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Business Description */}
+              <CardContent className="p-6">
+                <p className="text-gray-700 mb-6 leading-relaxed">
+                  Locally sourced, small-batch coffee roasted in-house with a focus on sustainability and community connection. We're bringing artisanal coffee culture to the heart of Portland with ethically sourced beans, handcrafted pastries, and a cozy atmosphere perfect for work or relaxation.
+                </p>
+                
+                {/* Location with Map Preview */}
+                <div className="bg-gray-50 rounded-lg p-4 mb-6">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2 text-gray-700">
+                      <MapPin className="w-5 h-5 text-red-500" />
+                      <span className="font-medium">432 Main Street, Portland, OR 97205</span>
+                    </div>
+                    <Button variant="outline" size="sm" className="text-xs">
+                      <ExternalLink className="w-3 h-3 mr-1" />
+                      View Map
+                    </Button>
+                  </div>
+                  <div className="w-full h-32 bg-gradient-to-br from-green-200 via-blue-200 to-green-300 rounded-md flex items-center justify-center">
+                    <div className="text-center">
+                      <MapPin className="w-8 h-8 text-red-500 mx-auto mb-2" />
+                      <p className="text-sm text-gray-600 font-medium">Interactive Map Location</p>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Action Icons */}
+                <div className="flex items-center justify-center gap-6 pt-4 border-t">
+                  <div className="flex flex-col items-center gap-2 cursor-pointer hover:text-red-500 transition-colors">
+                    <div className="w-10 h-10 bg-red-100 hover:bg-red-200 rounded-full flex items-center justify-center">
+                      <Heart className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs text-gray-600">Save</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-2 cursor-pointer hover:text-blue-500 transition-colors">
+                    <div className="w-10 h-10 bg-blue-100 hover:bg-blue-200 rounded-full flex items-center justify-center">
+                      <Share2 className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs text-gray-600">Share</span>
+                  </div>
+                  <div className="flex flex-col items-center gap-2 cursor-pointer hover:text-teal-500 transition-colors">
+                    <div className="w-10 h-10 bg-teal-100 hover:bg-teal-200 rounded-full flex items-center justify-center">
+                      <Bell className="w-5 h-5" />
+                    </div>
+                    <span className="text-xs text-gray-600">Follow</span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
