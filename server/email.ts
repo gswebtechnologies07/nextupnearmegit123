@@ -33,7 +33,7 @@ export async function sendEmail(params: EmailParams): Promise<boolean> {
     const mailOptions: any = {
       to: params.to,
       from: {
-        email: params.from.includes('@') ? params.from : `support@nextupnearme.com`,
+        email: params.from.includes('@') ? params.from : `contact@nextupnearme.com`,
         name: "NextUpNearMe"
       },
       subject: params.subject,

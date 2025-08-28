@@ -320,7 +320,7 @@ export const alertConfigs = pgTable("alert_configs", {
 // Email settings configuration table
 export const emailSettings = pgTable("email_settings", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  fromEmail: text("from_email").notNull().default("support@nextupnearme.com"),
+  fromEmail: text("from_email").notNull().default("contact@nextupnearme.com"),
   inboundEmail: text("inbound_email").notNull().default("contact@nextupnearme.com"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

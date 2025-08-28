@@ -1061,7 +1061,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { section: 'company', key: 'address_line_1', value: '123 Discovery Lane', displayOrder: 2 },
         { section: 'company', key: 'address_line_2', value: 'Innovation City, IC 12345', displayOrder: 3 },
         { section: 'company', key: 'phone', value: '(555) 123-4567', displayOrder: 4 },
-        { section: 'company', key: 'email', value: 'support@nextupnearme.com', displayOrder: 5 },
+        { section: 'company', key: 'email', value: 'contact@nextupnearme.com', displayOrder: 5 },
         { section: 'company', key: 'website', value: 'www.nextupnearme.com', displayOrder: 6 },
         
         // Social Media Links
@@ -1089,7 +1089,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Support
         { section: 'support', key: 'help_center_url', value: '/help', displayOrder: 1 },
-        { section: 'support', key: 'contact_email', value: 'support@nextupnearme.com', displayOrder: 2 },
+        { section: 'support', key: 'contact_email', value: 'contact@nextupnearme.com', displayOrder: 2 },
         { section: 'support', key: 'business_support_email', value: 'business@nextupnearme.com', displayOrder: 3 }
       ];
 
@@ -4967,18 +4967,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           envelope: parsedEnvelope
         });
         
-      } else if (recipientEmail.includes('support@') || recipientEmail.includes('help@')) {
-        // Handle support requests
-        await handleSupportRequest({
-          from,
-          to,
-          subject,
-          text,
-          html,
-          attachments,
-          envelope: parsedEnvelope
-        });
-        
       } else {
         // Handle general emails - log for review
         await handleGeneralEmail({
@@ -5046,26 +5034,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }
 
-  async function handleSupportRequest(emailData: any) {
-    console.log('Processing support request from:', emailData.from);
-    
-    // TODO: Create support ticket, prioritize, send confirmation
-    try {
-      await sendAdminNotificationEmail(
-        'support-request',
-        'New Support Request via Email',
-        {
-          from: emailData.from,
-          subject: emailData.subject,
-          message: emailData.text || 'No text content',
-          receivedAt: new Date().toISOString(),
-          priority: emailData.subject?.toLowerCase().includes('urgent') ? 'high' : 'normal'
-        }
-      );
-    } catch (error) {
-      console.error('Failed to send admin notification for support request:', error);
-    }
-  }
+  // Support request handling removed - no longer processing support@ emails
 
   async function handleGeneralEmail(emailData: any) {
     console.log('Processing general email from:', emailData.from);

@@ -1023,7 +1023,7 @@ export default function BrowseCategories() {
                     <Button 
                       size="sm"
                       variant="outline"
-                      onClick={() => window.open('mailto:support@nextupnearme.com?subject=Category Suggestion&body=Hi! I would like to suggest adding a new category:%0A%0ACategory name:%0ADescription:%0A%0AThank you!', '_blank')}
+                      onClick={() => window.open('mailto:contact@nextupnearme.com?subject=Category Suggestion&body=Hi! I would like to suggest adding a new category:%0A%0ACategory name:%0ADescription:%0A%0AThank you!', '_blank')}
                       className="border-gray-300 hover:border-primary hover:text-primary rounded-xl"
                     >
                       Suggest Category

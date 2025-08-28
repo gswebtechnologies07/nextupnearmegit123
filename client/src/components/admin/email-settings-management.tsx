@@ -186,7 +186,7 @@ export default function EmailSettingsManagement() {
                 id="supportEmail"
                 {...form.register('supportEmail')}
                 disabled={!isEditing}
-                placeholder="support@nextupnearme.com"
+                placeholder="contact@nextupnearme.com"
                 data-testid="input-support-email"
               />
               {form.formState.errors.supportEmail && (
