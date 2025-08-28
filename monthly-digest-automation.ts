@@ -5,12 +5,13 @@
 
 import { storage } from './server/storage';
 import { sendMonthlyDigestEmail } from './server/email/digest-templates';
-import type { Business, MonthlyDigest } from './shared/schema';
+import type { Business, MonthlyDigest, BusinessSpotlight } from './shared/schema';
 
 interface MonthlyContent {
   newBusinesses: Business[];
   featuredBusinesses: Business[];
   events: Business[];
+  businessSpotlight: BusinessSpotlight | null;
   month: string;
 }
 
@@ -46,6 +47,8 @@ class MonthlyDigestAutomation {
   // Get monthly content for digest
   async getMonthlyContent(city: string): Promise<MonthlyContent> {
     try {
+      const currentMonth = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      
       // Get all businesses and filter for the city and relevant categories
       const allBusinesses = await storage.getBusinesses();
       const cityBusinesses = (allBusinesses || []).filter(b => 
@@ -64,7 +67,7 @@ class MonthlyDigestAutomation {
         .slice(0, 5);
 
       // Get events happening this month - looking for actual events with dates
-      const currentMonth = new Date().getMonth();
+      const currentMonthNum = new Date().getMonth();
       const currentYear = new Date().getFullYear();
       
       const events = cityBusinesses
@@ -85,7 +88,7 @@ class MonthlyDigestAutomation {
           if (b.openingDate && typeof b.openingDate !== 'string') {
             try {
               const eventDate = b.openingDate instanceof Date ? b.openingDate : new Date(b.openingDate);
-              isThisMonth = eventDate.getMonth() === currentMonth && 
+              isThisMonth = eventDate.getMonth() === currentMonthNum && 
                            eventDate.getFullYear() === currentYear;
             } catch (e) {
               // If date parsing fails, still include if it's an event category
@@ -96,11 +99,20 @@ class MonthlyDigestAutomation {
         })
         .slice(0, 5);
 
+      // Get or generate business spotlight for this month
+      let businessSpotlight = await storage.getActiveBusinessSpotlight(currentMonth);
+      
+      // If no spotlight exists and auto-generation is enabled, try to generate one
+      if (!businessSpotlight) {
+        businessSpotlight = await storage.generateAutoSpotlight(currentMonth);
+      }
+
       return {
         newBusinesses,
         featuredBusinesses,
         events,
-        month: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+        businessSpotlight,
+        month: currentMonth
       };
     } catch (error) {
       console.error(`Failed to get content for ${city}:`, error);
@@ -108,6 +120,7 @@ class MonthlyDigestAutomation {
         newBusinesses: [],
         featuredBusinesses: [],
         events: [],
+        businessSpotlight: null,
         month: new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
       };
     }

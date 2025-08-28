@@ -1,10 +1,11 @@
 import { sendEmail } from '../email';
-import type { Business } from '@shared/schema';
+import type { Business, BusinessSpotlight } from '@shared/schema';
 
 interface MonthlyContent {
   newBusinesses: Business[];
   featuredBusinesses: Business[];
   events: Business[];
+  businessSpotlight: BusinessSpotlight | null;
   month: string;
 }
 
@@ -84,6 +85,47 @@ export async function sendMonthlyDigestEmail(
             </p>
           </div>
         `).join('')}
+      </div>
+      ` : ''}
+
+      ${content.businessSpotlight ? `
+      <!-- Business Spotlight Section -->
+      <div style="margin-bottom: 40px;">
+        <h2 style="color: #000000; font-size: 24px; margin-bottom: 20px; border-bottom: 2px solid #FFD700; padding-bottom: 10px;">
+          ⭐ Business Spotlight
+        </h2>
+        <div style="background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #333; padding: 25px; margin-bottom: 15px; border-radius: 12px; border: 2px solid #FFD700;">
+          <h3 style="margin: 0 0 15px 0; color: #333; font-size: 22px; font-weight: bold;">✨ ${content.businessSpotlight.businessName}</h3>
+          
+          <div style="margin-bottom: 15px;">
+            <p style="margin: 0 0 8px 0; color: #333; font-size: 16px; font-weight: 600;">
+              📍 ${content.businessSpotlight.location}
+            </p>
+            ${content.businessSpotlight.ownerName ? `
+              <p style="margin: 0 0 8px 0; color: #333; font-size: 14px;">
+                👤 Owned by ${content.businessSpotlight.ownerName}
+              </p>
+            ` : ''}
+          </div>
+
+          <div style="background-color: rgba(255,255,255,0.9); padding: 20px; border-radius: 8px; margin-bottom: 15px;">
+            <p style="margin: 0; color: #333; font-size: 16px; line-height: 1.6; font-style: italic;">
+              "${content.businessSpotlight.businessDescription}"
+            </p>
+          </div>
+
+          ${content.businessSpotlight.qaContent ? `
+            <div style="background-color: rgba(255,255,255,0.8); padding: 15px; border-radius: 6px;">
+              <p style="margin: 0; color: #333; font-size: 14px; line-height: 1.5;">
+                ${content.businessSpotlight.qaContent.slice(0, 200)}${content.businessSpotlight.qaContent.length > 200 ? '...' : ''}
+              </p>
+            </div>
+          ` : ''}
+
+          <p style="margin: 15px 0 0 0; color: #333; font-size: 12px; text-align: center; opacity: 0.8;">
+            Featured business spotlight for ${content.month}
+          </p>
+        </div>
       </div>
       ` : ''}
 

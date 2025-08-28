@@ -2800,4 +2800,217 @@ router.get('/monthly-digest-subscribers', async (req, res) => {
   }
 });
 
+// Business Spotlight Management Routes
+router.get('/business-spotlights', async (req, res) => {
+  try {
+    const spotlights = await storage.getBusinessSpotlights();
+    res.json(spotlights);
+  } catch (error) {
+    console.error('Error fetching business spotlights:', error);
+    res.status(500).json({ error: 'Failed to fetch business spotlights' });
+  }
+});
+
+router.get('/business-spotlights/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const spotlight = await storage.getBusinessSpotlight(id);
+    
+    if (!spotlight) {
+      return res.status(404).json({ error: 'Business spotlight not found' });
+    }
+    
+    res.json(spotlight);
+  } catch (error) {
+    console.error('Error fetching business spotlight:', error);
+    res.status(500).json({ error: 'Failed to fetch business spotlight' });
+  }
+});
+
+router.post('/business-spotlights', async (req, res) => {
+  try {
+    const { businessName, location, businessDescription, ownerName, qaContent, photoUrl, photoAltText, monthYear, isActive } = req.body;
+    
+    // Validate required fields
+    if (!businessName || !location || !businessDescription || !qaContent || !monthYear) {
+      return res.status(400).json({
+        error: 'Missing required fields',
+        required: ['businessName', 'location', 'businessDescription', 'qaContent', 'monthYear']
+      });
+    }
+    
+    const spotlight = await storage.createBusinessSpotlight({
+      businessName,
+      location,
+      businessDescription,
+      ownerName,
+      qaContent,
+      photoUrl,
+      photoAltText,
+      monthYear,
+      isActive: isActive ?? true,
+      displayOrder: 0,
+      createdBy: 'admin'
+    });
+    
+    res.status(201).json(spotlight);
+  } catch (error) {
+    console.error('Error creating business spotlight:', error);
+    res.status(500).json({ error: 'Failed to create business spotlight' });
+  }
+});
+
+router.put('/business-spotlights/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updates = req.body;
+    
+    const spotlight = await storage.updateBusinessSpotlight(id, updates);
+    
+    if (!spotlight) {
+      return res.status(404).json({ error: 'Business spotlight not found' });
+    }
+    
+    res.json(spotlight);
+  } catch (error) {
+    console.error('Error updating business spotlight:', error);
+    res.status(500).json({ error: 'Failed to update business spotlight' });
+  }
+});
+
+router.delete('/business-spotlights/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const success = await storage.deleteBusinessSpotlight(id);
+    
+    if (!success) {
+      return res.status(404).json({ error: 'Business spotlight not found' });
+    }
+    
+    res.json({ success: true, message: 'Business spotlight deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting business spotlight:', error);
+    res.status(500).json({ error: 'Failed to delete business spotlight' });
+  }
+});
+
+// Get active spotlight for current month
+router.get('/business-spotlights/active/current', async (req, res) => {
+  try {
+    const currentMonth = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const spotlight = await storage.getActiveBusinessSpotlight(currentMonth);
+    res.json(spotlight || null);
+  } catch (error) {
+    console.error('Error fetching active business spotlight:', error);
+    res.status(500).json({ error: 'Failed to fetch active business spotlight' });
+  }
+});
+
+// Generate auto spotlight for current month
+router.post('/business-spotlights/generate/:monthYear', async (req, res) => {
+  try {
+    const { monthYear } = req.params;
+    const spotlight = await storage.generateAutoSpotlight(monthYear);
+    
+    if (!spotlight) {
+      return res.status(400).json({ 
+        error: 'Could not generate spotlight', 
+        reason: 'No suitable businesses found or auto-generation disabled for this month' 
+      });
+    }
+    
+    res.status(201).json({
+      success: true,
+      message: 'Auto-generated business spotlight successfully',
+      spotlight
+    });
+  } catch (error) {
+    console.error('Error generating auto spotlight:', error);
+    res.status(500).json({ error: 'Failed to generate auto spotlight' });
+  }
+});
+
+// Spotlight City Settings Routes
+router.get('/spotlight-city-settings', async (req, res) => {
+  try {
+    const settings = await storage.getSpotlightCitySettings();
+    res.json(settings);
+  } catch (error) {
+    console.error('Error fetching spotlight city settings:', error);
+    res.status(500).json({ error: 'Failed to fetch spotlight city settings' });
+  }
+});
+
+router.get('/spotlight-city-settings/:monthYear', async (req, res) => {
+  try {
+    const { monthYear } = req.params;
+    const settings = await storage.getSpotlightCitySettingsByMonth(monthYear);
+    res.json(settings || null);
+  } catch (error) {
+    console.error('Error fetching spotlight city settings for month:', error);
+    res.status(500).json({ error: 'Failed to fetch spotlight city settings for month' });
+  }
+});
+
+router.post('/spotlight-city-settings', async (req, res) => {
+  try {
+    const { monthYear, targetCity, targetState, autoGenerationEnabled } = req.body;
+    
+    if (!monthYear || !targetCity) {
+      return res.status(400).json({
+        error: 'Missing required fields',
+        required: ['monthYear', 'targetCity']
+      });
+    }
+    
+    const settings = await storage.createSpotlightCitySettings({
+      monthYear,
+      targetCity,
+      targetState,
+      autoGenerationEnabled: autoGenerationEnabled ?? true,
+      isActive: true,
+      createdBy: 'admin'
+    });
+    
+    res.status(201).json(settings);
+  } catch (error) {
+    console.error('Error creating spotlight city settings:', error);
+    res.status(500).json({ error: 'Failed to create spotlight city settings' });
+  }
+});
+
+router.put('/spotlight-city-settings/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const updates = req.body;
+    
+    const settings = await storage.updateSpotlightCitySettings(id, updates);
+    
+    if (!settings) {
+      return res.status(404).json({ error: 'Spotlight city settings not found' });
+    }
+    
+    res.json(settings);
+  } catch (error) {
+    console.error('Error updating spotlight city settings:', error);
+    res.status(500).json({ error: 'Failed to update spotlight city settings' });
+  }
+});
+
+router.delete('/spotlight-city-settings/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const success = await storage.deleteSpotlightCitySettings(id);
+    
+    if (!success) {
+      return res.status(404).json({ error: 'Spotlight city settings not found' });
+    }
+    
+    res.json({ success: true, message: 'Spotlight city settings deleted successfully' });
+  } catch (error) {
+    console.error('Error deleting spotlight city settings:', error);
+    res.status(500).json({ error: 'Failed to delete spotlight city settings' });
+  }
+});
+
 export default router;

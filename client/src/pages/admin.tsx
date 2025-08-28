@@ -14,6 +14,7 @@ import { apiRequest } from "@/lib/queryClient";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import NewsletterManagement from "@/components/admin/newsletter-management";
 import MonthlyDigestManagement from "@/components/admin/monthly-digest-management";
+import BusinessSpotlightManagement from "@/components/admin/business-spotlight-management";
 import { AboutPageStats } from "@/components/admin/about-page-stats";
 import { BingSetup } from "@/components/admin/bing-setup";
 import { 
@@ -310,6 +311,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="settings" data-testid="tab-settings">
               <Settings className="w-4 h-4 mr-2" />
               Settings
+            </TabsTrigger>
+            <TabsTrigger value="spotlight" data-testid="tab-spotlight">
+              <Star className="w-4 h-4 mr-2" />
+              Spotlight
             </TabsTrigger>
             <TabsTrigger value="content" data-testid="tab-content">
               <Building2 className="w-4 h-4 mr-2" />
@@ -1061,6 +1066,11 @@ export default function AdminDashboard() {
           </TabsContent>
 
           {/* Home Page Management Tab */}
+          {/* Business Spotlight Management Tab */}
+          <TabsContent value="spotlight" className="mt-8">
+            <BusinessSpotlightManagement />
+          </TabsContent>
+
           <TabsContent value="content" className="mt-8">
             <div className="space-y-6">
               <Card data-testid="card-homepage-management">

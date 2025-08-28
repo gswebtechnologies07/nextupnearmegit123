@@ -211,6 +211,22 @@ export interface IStorage {
   getAboutPageStats(): Promise<AboutPageStats | null>;
   updateAboutPageStats(stats: Partial<InsertAboutPageStats>, updatedBy?: string): Promise<AboutPageStats>;
   getLiveAboutPageStats(): Promise<Partial<AboutPageStats>>;
+
+  // Business Spotlights
+  getBusinessSpotlights(): Promise<BusinessSpotlight[]>;
+  getBusinessSpotlight(id: string): Promise<BusinessSpotlight | undefined>;
+  getActiveBusinessSpotlight(monthYear?: string): Promise<BusinessSpotlight | undefined>;
+  createBusinessSpotlight(spotlight: InsertBusinessSpotlight): Promise<BusinessSpotlight>;
+  updateBusinessSpotlight(id: string, updates: Partial<BusinessSpotlight>): Promise<BusinessSpotlight | undefined>;
+  deleteBusinessSpotlight(id: string): Promise<boolean>;
+  generateAutoSpotlight(monthYear: string): Promise<BusinessSpotlight | null>;
+
+  // Spotlight City Settings
+  getSpotlightCitySettings(): Promise<SpotlightCitySettings[]>;
+  getSpotlightCitySettingsByMonth(monthYear: string): Promise<SpotlightCitySettings | undefined>;
+  createSpotlightCitySettings(settings: InsertSpotlightCitySettings): Promise<SpotlightCitySettings>;
+  updateSpotlightCitySettings(id: string, updates: Partial<SpotlightCitySettings>): Promise<SpotlightCitySettings | undefined>;
+  deleteSpotlightCitySettings(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -237,6 +253,8 @@ export class MemStorage implements IStorage {
     token: string;
     expiry: Date;
   }>;
+  private businessSpotlights: Map<string, BusinessSpotlight>;
+  private spotlightCitySettings: Map<string, SpotlightCitySettings>;
 
   constructor() {
     this.users = new Map();
@@ -251,6 +269,8 @@ export class MemStorage implements IStorage {
     this.adminAccounts = new Map();
     this.businessLogins = new Map();
     this.passwordResetTokens = new Map();
+    this.businessSpotlights = new Map();
+    this.spotlightCitySettings = new Map();
     
     // Initialize platform stats and sample cities
     this.initPlatformStats();
@@ -3227,6 +3247,239 @@ export class DatabaseStorage implements IStorage {
 
   async upgradeBusiness(businessId: string, tier: 'tier2' | 'tier3'): Promise<Business | undefined> {
     return await this.updateBusinessTier(businessId, tier);
+  }
+
+  // Business Spotlights
+  async getBusinessSpotlights(): Promise<BusinessSpotlight[]> {
+    try {
+      const spotlights = await db.select().from(businessSpotlights).orderBy(desc(businessSpotlights.createdAt));
+      return spotlights;
+    } catch (error) {
+      console.error('Error fetching business spotlights:', error);
+      return [];
+    }
+  }
+
+  async getBusinessSpotlight(id: string): Promise<BusinessSpotlight | undefined> {
+    try {
+      const spotlight = await db.select()
+        .from(businessSpotlights)
+        .where(eq(businessSpotlights.id, id))
+        .limit(1);
+      return spotlight[0];
+    } catch (error) {
+      console.error('Error fetching business spotlight:', error);
+      return undefined;
+    }
+  }
+
+  async getActiveBusinessSpotlight(monthYear?: string): Promise<BusinessSpotlight | undefined> {
+    try {
+      let query = db.select()
+        .from(businessSpotlights)
+        .where(eq(businessSpotlights.isActive, true));
+      
+      if (monthYear) {
+        query = query.where(eq(businessSpotlights.monthYear, monthYear));
+      }
+      
+      const spotlight = await query
+        .orderBy(desc(businessSpotlights.displayOrder), desc(businessSpotlights.createdAt))
+        .limit(1);
+      
+      return spotlight[0];
+    } catch (error) {
+      console.error('Error fetching active business spotlight:', error);
+      return undefined;
+    }
+  }
+
+  async createBusinessSpotlight(spotlight: InsertBusinessSpotlight): Promise<BusinessSpotlight> {
+    try {
+      const id = randomUUID();
+      const now = new Date();
+      const newSpotlight: BusinessSpotlight = {
+        ...spotlight,
+        id,
+        createdAt: now,
+        updatedAt: now,
+      };
+      
+      await db.insert(businessSpotlights).values(newSpotlight);
+      return newSpotlight;
+    } catch (error) {
+      console.error('Error creating business spotlight:', error);
+      throw error;
+    }
+  }
+
+  async updateBusinessSpotlight(id: string, updates: Partial<BusinessSpotlight>): Promise<BusinessSpotlight | undefined> {
+    try {
+      const updatedSpotlight = {
+        ...updates,
+        updatedAt: new Date(),
+      };
+      
+      await db.update(businessSpotlights)
+        .set(updatedSpotlight)
+        .where(eq(businessSpotlights.id, id));
+      
+      return await this.getBusinessSpotlight(id);
+    } catch (error) {
+      console.error('Error updating business spotlight:', error);
+      return undefined;
+    }
+  }
+
+  async deleteBusinessSpotlight(id: string): Promise<boolean> {
+    try {
+      await db.delete(businessSpotlights).where(eq(businessSpotlights.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting business spotlight:', error);
+      return false;
+    }
+  }
+
+  async generateAutoSpotlight(monthYear: string): Promise<BusinessSpotlight | null> {
+    try {
+      // Get spotlight city settings for this month
+      const citySettings = await this.getSpotlightCitySettingsByMonth(monthYear);
+      if (!citySettings || !citySettings.autoGenerationEnabled) {
+        console.log(`No auto-generation enabled for ${monthYear}`);
+        return null;
+      }
+
+      // Get businesses from the target city
+      const allBusinesses = await this.getBusinesses();
+      const cityBusinesses = allBusinesses.filter(business => 
+        business.city?.toLowerCase().includes(citySettings.targetCity.toLowerCase()) ||
+        (citySettings.targetState && business.state?.toLowerCase().includes(citySettings.targetState.toLowerCase()))
+      );
+
+      // Filter for good candidates (approved, with description, etc.)
+      const candidates = cityBusinesses.filter(business => 
+        business.status === 'approved' || 
+        business.status === 'live' || 
+        business.status === 'featured' || 
+        business.tier === 'tier2' || 
+        business.tier === 'tier3'
+      );
+
+      if (candidates.length === 0) {
+        console.log(`No suitable businesses found in ${citySettings.targetCity}`);
+        return null;
+      }
+
+      // Randomly select a business
+      const selectedBusiness = candidates[Math.floor(Math.random() * candidates.length)];
+      
+      // Generate auto-spotlight content
+      const autoSpotlight = await this.createBusinessSpotlight({
+        businessId: selectedBusiness.id,
+        businessName: selectedBusiness.name,
+        location: `${selectedBusiness.address}, ${selectedBusiness.city}, ${selectedBusiness.state}`,
+        businessDescription: selectedBusiness.description || selectedBusiness.genericDescription || `${selectedBusiness.name} is a local ${selectedBusiness.category.toLowerCase()} business in ${selectedBusiness.city}.`,
+        ownerName: selectedBusiness.ownerName,
+        qaContent: null, // Auto-generated spotlights don't have Q&A
+        photoUrl: selectedBusiness.images?.[0] || null, // Use first business image if available
+        photoAltText: selectedBusiness.images?.[0] ? `Photo of ${selectedBusiness.name}` : null,
+        monthYear,
+        isActive: true,
+        isAutoGenerated: true,
+        displayOrder: 0,
+        createdBy: 'auto-system'
+      });
+
+      // Update city settings last generated timestamp
+      await this.updateSpotlightCitySettings(citySettings.id, {
+        lastGeneratedAt: new Date()
+      });
+
+      console.log(`Auto-generated spotlight for ${selectedBusiness.name} from ${citySettings.targetCity}`);
+      return autoSpotlight;
+
+    } catch (error) {
+      console.error('Error generating auto spotlight:', error);
+      return null;
+    }
+  }
+
+  // Spotlight City Settings methods
+  async getSpotlightCitySettings(): Promise<SpotlightCitySettings[]> {
+    try {
+      const settings = await db.select().from(spotlightCitySettings).orderBy(desc(spotlightCitySettings.createdAt));
+      return settings;
+    } catch (error) {
+      console.error('Error fetching spotlight city settings:', error);
+      return [];
+    }
+  }
+
+  async getSpotlightCitySettingsByMonth(monthYear: string): Promise<SpotlightCitySettings | undefined> {
+    try {
+      const settings = await db.select()
+        .from(spotlightCitySettings)
+        .where(eq(spotlightCitySettings.monthYear, monthYear))
+        .limit(1);
+      return settings[0];
+    } catch (error) {
+      console.error('Error fetching spotlight city settings by month:', error);
+      return undefined;
+    }
+  }
+
+  async createSpotlightCitySettings(settings: InsertSpotlightCitySettings): Promise<SpotlightCitySettings> {
+    try {
+      const id = randomUUID();
+      const now = new Date();
+      const newSettings: SpotlightCitySettings = {
+        ...settings,
+        id,
+        createdAt: now,
+        updatedAt: now,
+      };
+      
+      await db.insert(spotlightCitySettings).values(newSettings);
+      return newSettings;
+    } catch (error) {
+      console.error('Error creating spotlight city settings:', error);
+      throw error;
+    }
+  }
+
+  async updateSpotlightCitySettings(id: string, updates: Partial<SpotlightCitySettings>): Promise<SpotlightCitySettings | undefined> {
+    try {
+      const updatedSettings = {
+        ...updates,
+        updatedAt: new Date(),
+      };
+      
+      await db.update(spotlightCitySettings)
+        .set(updatedSettings)
+        .where(eq(spotlightCitySettings.id, id));
+      
+      // Get the updated record
+      const settings = await db.select()
+        .from(spotlightCitySettings)
+        .where(eq(spotlightCitySettings.id, id))
+        .limit(1);
+      
+      return settings[0];
+    } catch (error) {
+      console.error('Error updating spotlight city settings:', error);
+      return undefined;
+    }
+  }
+
+  async deleteSpotlightCitySettings(id: string): Promise<boolean> {
+    try {
+      await db.delete(spotlightCitySettings).where(eq(spotlightCitySettings.id, id));
+      return true;
+    } catch (error) {
+      console.error('Error deleting spotlight city settings:', error);
+      return false;
+    }
   }
 }
 
