@@ -134,9 +134,15 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
       tier3: "Priority section",
     },
     {
-      feature: "Email/Digest Inclusion",
-      free: "Only if space after paid listings",
-      tier2: "Standard position",
+      feature: "Weekly Stat Report",
+      free: false,
+      tier2: true,
+      tier3: true,
+    },
+    {
+      feature: "Newsletter Featured",
+      free: false,
+      tier2: false,
       tier3: "Priority placement",
     },
     {
@@ -231,8 +237,11 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
         </Card>
 
         {/* Tier 2 - Basic Paid */}
-        <Card className={`relative ${currentTier === 'tier2' ? 'ring-2 ring-primary' : ''}`}>
-          <CardHeader className="text-center pb-4">
+        <Card className={`relative border-2 border-blue-500 ${currentTier === 'tier2' ? 'ring-2 ring-primary' : ''}`}>
+          <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
+            <Badge className="bg-blue-600 text-white px-3 py-1">Most Popular</Badge>
+          </div>
+          <CardHeader className="text-center pb-4 pt-6">
             <div className="flex items-center justify-center mb-2">
               <Star className="w-6 h-6 text-blue-600 mr-2" />
               <CardTitle className="text-xl">Tier 2 — Basic Paid</CardTitle>
@@ -266,7 +275,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
               </div>
               <div className="flex items-center">
                 <Check className="w-4 h-4 text-green-600 mr-2" />
-                <span className="text-sm">Email digest inclusion</span>
+                <span className="text-sm">Weekly stat report</span>
               </div>
             </div>
             {onSelectTier && (
@@ -285,10 +294,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
         {/* Tier 3 - Featured - Only show if available */}
         {featuredAvailable && (
         <Card className={`relative border-2 border-accent ${currentTier === 'tier3' ? 'ring-2 ring-primary' : ''}`}>
-          <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-            <Badge className="bg-accent text-white px-3 py-1">Most Popular</Badge>
-          </div>
-          <CardHeader className="text-center pb-4 pt-6">
+          <CardHeader className="text-center pb-4">
             <div className="flex items-center justify-center mb-2">
               <Crown className="w-6 h-6 text-accent mr-2" />
               <CardTitle className="text-xl">Tier 3 — Featured</CardTitle>
@@ -296,7 +302,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
             {showPricing && (
               <div className="text-3xl font-bold text-gray-900">{pricingData.tier3.price}</div>
             )}
-            <CardDescription>Premium listing with exclusive benefits</CardDescription>
+            <CardDescription>Premium listing with exclusive benefits (based on available slots)</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="space-y-2">
@@ -323,6 +329,10 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
               <div className="flex items-center">
                 <Crown className="w-4 h-4 text-accent mr-2" />
                 <span className="text-sm">Featured badge display</span>
+              </div>
+              <div className="flex items-center">
+                <Crown className="w-4 h-4 text-accent mr-2" />
+                <span className="text-sm">Newsletter featured</span>
               </div>
             </div>
             {onSelectTier && (
