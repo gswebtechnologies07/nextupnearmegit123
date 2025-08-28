@@ -186,10 +186,16 @@ export async function sendMonthlyDigestEmail(
           <p style="margin: 0 0 20px 0; color: #555; font-size: 16px;">
             Visit our website to see all upcoming businesses and events in your area.
           </p>
-          <a href="https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}" 
-             style="display: inline-block; background-color: #00BFA6; color: white; text-decoration: none; padding: 15px 30px; border-radius: 6px; font-weight: bold; font-size: 16px;">
-            Explore ${city}
-          </a>
+          <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+            <a href="https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}" 
+               style="display: inline-block; background-color: #00BFA6; color: white; text-decoration: none; padding: 15px 30px; border-radius: 6px; font-weight: bold; font-size: 16px;">
+              Explore ${city}
+            </a>
+            <a href="https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}?sortBy=just-opened" 
+               style="display: inline-block; background-color: #000000; color: white; text-decoration: none; padding: 15px 30px; border-radius: 6px; font-weight: bold; font-size: 16px;">
+              Last Month's Openings
+            </a>
+          </div>
         </div>
       </div>
 
