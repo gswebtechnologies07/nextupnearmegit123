@@ -46,7 +46,7 @@ export default function PaymentSuccessModal({
           window.location.href = '/business/login';
         }
       } catch (error) {
-        console.error('Auto-login failed:', error);
+        console.log('Auto-login failed:', error);
         // Fallback to normal business login
         window.location.href = '/business/login';
       }

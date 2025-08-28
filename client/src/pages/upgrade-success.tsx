@@ -70,7 +70,7 @@ export default function UpgradeSuccess() {
         }
 
       } catch (error: any) {
-        console.error('Payment confirmation failed:', error);
+        console.log('Payment confirmation failed:', error);
         toast({
           title: "Failed to confirm upgrade",
           description: error.message || "Please contact support if payment was processed.",
@@ -302,7 +302,7 @@ export default function UpgradeSuccess() {
                     setLocation('/business/login');
                   }
                 } catch (error) {
-                  console.error('Auto-login failed:', error);
+                  console.log('Auto-login failed:', error);
                   setLocation('/business/login');
                 }
               }}

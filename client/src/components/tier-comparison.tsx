@@ -30,7 +30,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
           setFeaturedAvailable(data.available);
           console.log(`Featured availability check for ${city}/${category}:`, data);
         } catch (error) {
-          console.error('Failed to check Featured availability:', error);
+          console.log('Failed to check Featured availability:', error);
           // Default to available on error to prevent hiding unnecessarily
           setFeaturedAvailable(true);
         }
@@ -60,7 +60,7 @@ export default function TierComparison({ onSelectTier, showPricing = true, curre
           }
         });
       } catch (error) {
-        console.error('Failed to fetch pricing:', error);
+        console.log('Failed to fetch pricing:', error);
       }
     };
     

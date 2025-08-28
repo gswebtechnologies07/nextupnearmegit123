@@ -254,7 +254,7 @@ export default function ListBusiness() {
           }
         });
       } catch (error) {
-        console.error('Failed to fetch pricing:', error);
+        console.log('Failed to fetch pricing:', error);
       }
     };
     
@@ -319,7 +319,7 @@ export default function ListBusiness() {
         await createFreeListingFirst(data);
       }
     } catch (error) {
-      console.error("Duplicate check failed:", error);
+      console.log("Duplicate check failed:", error);
       toast({
         title: "Warning",
         description: "Could not check for duplicates. Proceeding with submission.",
@@ -371,7 +371,7 @@ export default function ListBusiness() {
         setLocation("/");
       }
     } catch (error) {
-      console.error("Failed to record duplicate action:", error);
+      console.log("Failed to record duplicate action:", error);
       toast({
         title: "Error",
         description: "Failed to record your action. Please try again.",
@@ -441,7 +441,7 @@ export default function ListBusiness() {
       // Draft created notification removed per user request
       
     } catch (error) {
-      console.error("Failed to create draft listing:", error);
+      console.log("Failed to create draft listing:", error);
       
       // Get specific error message with field details
       let errorMessage = "Failed to create listing. Please try again.";
@@ -503,7 +503,7 @@ export default function ListBusiness() {
         throw new Error("Failed to post listing");
       }
     } catch (error) {
-      console.error("Failed to post free listing:", error);
+      console.log("Failed to post free listing:", error);
       toast({
         title: "Error",
         description: "Failed to post listing. Please try again.",
@@ -550,7 +550,7 @@ export default function ListBusiness() {
       }
       
     } catch (error) {
-      console.error("Failed to create payment intent:", error);
+      console.log("Failed to create payment intent:", error);
       toast({
         title: "Payment Error",
         description: "Failed to process upgrade payment. Please try again.",
@@ -592,7 +592,7 @@ export default function ListBusiness() {
       }
       
     } catch (error: any) {
-      console.error("Failed to create payment intent:", error);
+      console.log("Failed to create payment intent:", error);
       
       // Handle Featured availability error specifically
       if (error.status === 400) {
@@ -640,7 +640,7 @@ export default function ListBusiness() {
             console.log(`Featured availability for ${formData.city}/${formData.businessCategory}:`, data);
           })
           .catch(error => {
-            console.error('Failed to check Featured availability:', error);
+            console.log('Failed to check Featured availability:', error);
             // Default to available on error
             setFeaturedSlotAvailable(true);
             setUpgradeStep('tier3');

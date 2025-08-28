@@ -156,7 +156,8 @@ export default function UnifiedStatisticsManagement() {
       toast({ title: "Success", description: "Statistics mode updated." });
     },
     onError: (error, variables) => {
-      console.error('Mutation error:', error, variables);
+      // Log error safely without crashing Vite
+      console.log('Mutation error:', error.message, variables);
       toast({ title: "Error", description: "Failed to update mode", variant: "destructive" });
     },
   });

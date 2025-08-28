@@ -108,7 +108,7 @@ export function WorkingStatistics() {
               throw new Error(`HTTP ${response.status}`);
             }
           } catch (error) {
-            console.error('Toggle failed:', error);
+            console.log('Toggle failed:', error);
             toast({ 
               title: 'Error', 
               description: 'Failed to toggle mode',
@@ -119,7 +119,7 @@ export function WorkingStatistics() {
       });
       
     } catch (error) {
-      console.error('Failed to load statistics:', error);
+      console.log('Failed to load statistics:', error);
       container.innerHTML = `<div class="text-center py-4 text-red-500">Failed to load: ${error}</div>`;
     }
   };
@@ -140,7 +140,7 @@ export function WorkingStatistics() {
         throw new Error(`HTTP ${response.status}`);
       }
     } catch (error) {
-      console.error('Reset failed:', error);
+      console.log('Reset failed:', error);
       toast({ 
         title: 'Error', 
         description: 'Failed to reset statistics',

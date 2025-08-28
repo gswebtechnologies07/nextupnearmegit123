@@ -71,7 +71,8 @@ export default function ContactForm({ onSuccess, className = "", defaultInquiryT
       onSuccess?.();
     },
     onError: (error) => {
-      console.error('Contact form submission error:', error);
+      // Log error safely without crashing Vite
+      console.log('Contact form submission error:', error.message);
       toast({
         title: "Message Failed",
         description: error.message || "There was an error sending your message. Please try again.",

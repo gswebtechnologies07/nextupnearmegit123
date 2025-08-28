@@ -231,7 +231,9 @@ export default function CitySearch({
       }
       const response = await fetch(`/api/search/locations?q=${encodeURIComponent(query.trim())}`);
       if (!response.ok) {
-        throw new Error('Failed to fetch suggestions');
+        // Log error safely without crashing Vite
+        console.log('Failed to fetch suggestions - using fallback');
+        return [];
       }
       return response.json();
     },

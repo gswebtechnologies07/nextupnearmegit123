@@ -124,7 +124,7 @@ export default function AdminConsole() {
           }
         });
       } catch (error) {
-        console.error('Failed to fetch pricing:', error);
+        console.log('Failed to fetch pricing:', error);
       }
     };
     

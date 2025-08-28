@@ -94,7 +94,8 @@ export function AddressAutocomplete({
         setSuggestions([]);
       }
     } catch (error) {
-      console.error("Address search failed:", error);
+      // Log error safely without crashing Vite
+      console.log("Address search failed:", error);
       // Fallback to mock data for development
       const filtered = mockSuggestions.filter(suggestion =>
         suggestion.description.toLowerCase().includes(query.toLowerCase())
@@ -133,7 +134,8 @@ export function AddressAutocomplete({
           details: data.result,
         });
       } catch (error) {
-        console.error("Failed to fetch place details:", error);
+        // Log error safely without crashing Vite
+        console.log("Failed to fetch place details:", error);
         // Fallback to mock details
         onPlaceSelect({
           ...suggestion,

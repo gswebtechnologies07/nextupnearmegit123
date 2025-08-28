@@ -28,7 +28,7 @@ export function BasicStatistics() {
         console.log('Statistics loaded:', data);
       }
     } catch (error) {
-      console.error('Failed to load statistics:', error);
+      console.log('Failed to load statistics:', error);
     } finally {
       setLoading(false);
     }
@@ -59,7 +59,7 @@ export function BasicStatistics() {
         throw new Error(`HTTP ${response.status}`);
       }
     } catch (error) {
-      console.error('Toggle failed:', error);
+      console.log('Toggle failed:', error);
       toast({ 
         title: 'Error', 
         description: 'Failed to toggle mode',
@@ -87,7 +87,7 @@ export function BasicStatistics() {
         throw new Error(`HTTP ${response.status}`);
       }
     } catch (error) {
-      console.error('Reset failed:', error);
+      console.log('Reset failed:', error);
       toast({ 
         title: 'Error', 
         description: 'Failed to reset statistics',

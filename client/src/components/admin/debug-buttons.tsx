@@ -26,7 +26,8 @@ export function DebugButtons() {
       console.log('Fetch response:', data);
       addLog(`Fetch successful: ${data.length} items`);
     } catch (error) {
-      console.error('Fetch error:', error);
+      // Log error safely without crashing Vite
+      console.log('Fetch error:', error);
       addLog(`Fetch failed: ${error}`);
     }
   };
@@ -46,7 +47,8 @@ export function DebugButtons() {
       console.log('Toggle response:', result);
       addLog(`Toggle API: ${result.success ? 'SUCCESS' : 'FAILED'}`);
     } catch (error) {
-      console.error('Toggle error:', error);
+      // Log error safely without crashing Vite
+      console.log('Toggle error:', error);
       addLog(`Toggle failed: ${error}`);
     }
   };

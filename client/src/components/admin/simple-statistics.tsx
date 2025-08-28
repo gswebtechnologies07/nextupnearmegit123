@@ -42,10 +42,10 @@ export function SimpleStatistics() {
         setRefreshKey(prev => prev + 1); // Force re-render
         console.log('State updated, stats now:', data);
       } else {
-        console.error('Failed to load stats:', response.status, response.statusText);
+        console.log('Failed to load stats:', response.status, response.statusText);
       }
     } catch (error) {
-      console.error('Failed to load stats:', error);
+      console.log('Failed to load stats:', error);
     } finally {
       setIsLoading(false);
     }
@@ -77,10 +77,10 @@ export function SimpleStatistics() {
           window.location.reload();
         }, 1000);
       } else {
-        console.error('Reset failed with status:', response.status);
+        console.log('Reset failed with status:', response.status);
       }
     } catch (error) {
-      console.error('Reset error:', error);
+      console.log('Reset error:', error);
       toast({ 
         title: 'Error', 
         description: 'Failed to reset statistics',
@@ -128,7 +128,7 @@ export function SimpleStatistics() {
         throw new Error(`HTTP ${response.status}`);
       }
     } catch (error: any) {
-      console.error('Main button error:', error);
+      console.log('Main button error:', error);
       toast({ 
         title: 'Error', 
         description: 'Failed to toggle mode',
@@ -157,7 +157,7 @@ export function SimpleStatistics() {
           toast({ title: 'Success', description: 'Statistic updated successfully' });
         }
       } catch (error) {
-        console.error('Save error:', error);
+        console.log('Save error:', error);
         toast({ 
           title: 'Error', 
           description: 'Failed to save statistic',
@@ -297,10 +297,10 @@ export function SimpleStatistics() {
                                 window.location.reload();
                               }, 1000);
                             } else {
-                              console.error('Toggle failed with status:', response.status);
+                              console.log('Toggle failed with status:', response.status);
                             }
                           } catch (error) {
-                            console.error('Toggle error:', error);
+                            console.log('Toggle error:', error);
                           }
                           console.log('=== BUTTON CLICK END ===');
                         }}

@@ -149,14 +149,14 @@ function initDirectStatistics() {
               throw new Error(`HTTP ${response.status}`);
             }
           } catch (error) {
-            console.error('Toggle failed:', error);
+            console.log('Toggle failed:', error);
             showToast('Failed to toggle mode', 'error');
           }
         });
       });
       
     } catch (error) {
-      console.error('Failed to load statistics:', error);
+      console.log('Failed to load statistics:', error);
       container.innerHTML = `<div class="text-center py-4 text-red-500">Failed to load statistics: ${error}</div>`;
     }
   }
@@ -178,7 +178,7 @@ function initDirectStatistics() {
         throw new Error(`HTTP ${response.status}`);
       }
     } catch (error) {
-      console.error('Reset failed:', error);
+      console.log('Reset failed:', error);
       showToast('Failed to reset statistics', 'error');
     }
   }

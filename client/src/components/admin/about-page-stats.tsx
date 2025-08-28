@@ -38,7 +38,7 @@ export function AboutPageStats() {
         setEditValues(data);
       }
     } catch (error) {
-      console.error('Failed to load about stats:', error);
+      console.log('Failed to load about stats:', error);
       toast({
         title: "Error",
         description: "Failed to load about page statistics",
@@ -57,7 +57,7 @@ export function AboutPageStats() {
         setLiveStats(data);
       }
     } catch (error) {
-      console.error('Failed to load live stats:', error);
+      console.log('Failed to load live stats:', error);
     }
   };
 

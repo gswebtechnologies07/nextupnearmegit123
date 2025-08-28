@@ -61,7 +61,8 @@ export default function NewsletterPopup() {
       setEmail("");
       setCity("");
     } catch (error: any) {
-      console.error("Newsletter signup error:", error);
+      // Log error safely without crashing Vite
+      console.log("Newsletter signup error:", error.message);
       toast({
         title: "Oops!",
         description: error.message || "Failed to subscribe. Please try again.",

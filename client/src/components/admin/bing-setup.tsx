@@ -45,7 +45,7 @@ export function BingSetup() {
         setStatus(data);
       }
     } catch (error) {
-      console.error('Failed to load Bing status:', error);
+      console.log('Failed to load Bing status:', error);
       toast({
         title: "Error",
         description: "Failed to load Bing verification status",
@@ -119,7 +119,7 @@ export function BingSetup() {
       }
 
     } catch (error) {
-      console.error('Failed to submit URLs:', error);
+      console.log('Failed to submit URLs:', error);
       toast({
         title: "Error",
         description: "Failed to submit URLs to Bing",

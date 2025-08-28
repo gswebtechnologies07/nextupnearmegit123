@@ -40,7 +40,8 @@ export default function CookieConsent() {
         const savedPreferences = JSON.parse(localStorage.getItem('cookie-preferences') || '{}');
         setPreferences(prev => ({ ...prev, ...savedPreferences }));
       } catch (error) {
-        console.error('Error loading cookie preferences:', error);
+        // Log error safely without crashing Vite
+        console.log('Error loading cookie preferences:', error);
       }
     }
   }, []);

@@ -204,7 +204,7 @@ export default function BusinessProfile() {
       window.location.href = `/payment?client_secret=${clientSecret}&business_id=${business.id}&tier=tier2&amount=9.99`;
       
     } catch (error) {
-      console.error("Error creating payment intent:", error);
+      console.log("Error creating payment intent:", error);
       toast({
         title: "Payment Error",
         description: "Unable to start upgrade process. Please try again.",

@@ -139,7 +139,7 @@ export default function GoogleMap({
 
       } else {
         setError('Could not find location for this address');
-        console.error('Geocoder failed:', status);
+        console.log('Geocoder failed:', status);
       }
     });
   }, [mapLoaded, fullAddress, businessName]);
