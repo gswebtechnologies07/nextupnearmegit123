@@ -54,6 +54,7 @@ import SimpleEmailSettings from "@/components/admin/simple-email-settings";
 import InboxManagement from "@/components/admin/inbox-management";
 import PricingConfiguration from "@/components/admin/pricing-configuration";
 import NewsletterStatsManagement from "@/components/admin/newsletter-stats-management";
+import BusinessLandingManagement from "@/components/admin/business-landing-management";
 import { AboutPageStats } from "@/components/admin/about-page-stats";
 
 interface BusinessListing {
@@ -383,10 +384,14 @@ export default function AdminConsole() {
             </TabsList>
             
             {/* Second row of tabs */}
-            <TabsList className="grid w-full grid-cols-4 mb-4">
+            <TabsList className="grid w-full grid-cols-5 mb-4">
             <TabsTrigger value="newsletter-stats" data-testid="tab-newsletter-stats">
               <BarChart3 className="w-4 h-4 mr-2" />
               Newsletter Stats
+            </TabsTrigger>
+            <TabsTrigger value="business-landing" data-testid="tab-business-landing">
+              <Building2 className="w-4 h-4 mr-2" />
+              Business Landing
             </TabsTrigger>
             <TabsTrigger value="analytics" data-testid="tab-analytics">
               <BarChart3 className="w-4 h-4 mr-2" />
@@ -813,6 +818,10 @@ export default function AdminConsole() {
 
           <TabsContent value="newsletter-stats">
             <NewsletterStatsManagement />
+          </TabsContent>
+
+          <TabsContent value="business-landing">
+            <BusinessLandingManagement />
           </TabsContent>
 
           <TabsContent value="analytics">

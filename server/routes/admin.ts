@@ -3127,4 +3127,146 @@ router.get('/newsletter-live-stats', async (req, res) => {
   }
 });
 
+// Business Landing Page Management APIs
+
+// Get business landing settings
+router.get('/business-landing-settings', async (req, res) => {
+  try {
+    // Get settings from staticContent table
+    const settings = await db
+      .select()
+      .from(staticContent)
+      .where(eq(staticContent.section, 'business_landing'));
+    
+    // Parse settings into structured format
+    const settingsMap = settings.reduce((acc: any, setting) => {
+      acc[setting.key] = setting.value;
+      return acc;
+    }, {});
+    
+    // Get live stats for comparison
+    const totalBusinesses = await db
+      .select({ count: count() })
+      .from(businesses)
+      .where(eq(businesses.status, 'approved'));
+    
+    const totalSubscribers = await db
+      .select({ count: count() })
+      .from(monthlyDigests)
+      .where(eq(monthlyDigests.isActive, true));
+    
+    // Get unique cities count
+    const uniqueCities = await db
+      .selectDistinct({ city: businesses.city })
+      .from(businesses)
+      .where(eq(businesses.status, 'approved'));
+    
+    const response = {
+      use_live_data: settingsMap.use_live_data === 'true' ? true : false,
+      static_businesses_count: parseInt(settingsMap.static_businesses_count) || 180,
+      static_subscribers_count: parseInt(settingsMap.static_subscribers_count) || 800,
+      static_cities_count: parseInt(settingsMap.static_cities_count) || 150,
+      totalBusinesses: totalBusinesses[0]?.count || 0,
+      totalSubscribers: totalSubscribers[0]?.count || 0,
+      totalCities: uniqueCities.length
+    };
+    
+    res.json(response);
+  } catch (error) {
+    console.error('Error fetching business landing settings:', error);
+    res.status(500).json({ error: 'Failed to fetch business landing settings' });
+  }
+});
+
+// Update business landing settings
+router.put('/business-landing-settings', async (req, res) => {
+  try {
+    const { use_live_data, static_businesses_count, static_subscribers_count, static_cities_count } = req.body;
+    
+    // Settings to update
+    const settingsToUpdate = [
+      { key: 'use_live_data', value: use_live_data.toString() },
+      { key: 'static_businesses_count', value: static_businesses_count.toString() },
+      { key: 'static_subscribers_count', value: static_subscribers_count.toString() },
+      { key: 'static_cities_count', value: static_cities_count.toString() }
+    ];
+    
+    for (const setting of settingsToUpdate) {
+      // Check if the record exists
+      const existingRecord = await db
+        .select()
+        .from(staticContent)
+        .where(
+          and(
+            eq(staticContent.section, 'business_landing'),
+            eq(staticContent.key, setting.key)
+          )
+        )
+        .limit(1);
+
+      if (existingRecord.length > 0) {
+        // Update existing record
+        await db
+          .update(staticContent)
+          .set({
+            value: setting.value,
+            updatedAt: new Date(),
+            updatedBy: 'admin'
+          })
+          .where(
+            and(
+              eq(staticContent.section, 'business_landing'),
+              eq(staticContent.key, setting.key)
+            )
+          );
+      } else {
+        // Insert new record
+        await db
+          .insert(staticContent)
+          .values({
+            section: 'business_landing',
+            key: setting.key,
+            value: setting.value,
+            updatedBy: 'admin'
+          });
+      }
+    }
+    
+    res.json({ success: true, message: 'Business landing settings updated successfully' });
+  } catch (error) {
+    console.error('Error updating business landing settings:', error);
+    res.status(500).json({ error: 'Failed to update business landing settings' });
+  }
+});
+
+// Get current live business landing stats
+router.get('/business-landing-live-stats', async (req, res) => {
+  try {
+    const totalBusinesses = await db
+      .select({ count: count() })
+      .from(businesses)
+      .where(eq(businesses.status, 'approved'));
+    
+    const totalSubscribers = await db
+      .select({ count: count() })
+      .from(monthlyDigests)
+      .where(eq(monthlyDigests.isActive, true));
+    
+    // Get unique cities count
+    const uniqueCities = await db
+      .selectDistinct({ city: businesses.city })
+      .from(businesses)
+      .where(eq(businesses.status, 'approved'));
+    
+    res.json({
+      totalBusinesses: totalBusinesses[0]?.count || 0,
+      totalSubscribers: totalSubscribers[0]?.count || 0,
+      totalCities: uniqueCities.length
+    });
+  } catch (error) {
+    console.error('Error fetching business landing live stats:', error);
+    res.status(500).json({ error: 'Failed to fetch business landing live stats' });
+  }
+});
+
 export default router;
