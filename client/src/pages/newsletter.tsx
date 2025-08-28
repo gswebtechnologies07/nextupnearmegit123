@@ -216,13 +216,16 @@ export default function NewsletterLandingPage() {
             </Badge>
             
             <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 mb-6">
-              Never Miss What's 
-              <span className="bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent"> Opening Next</span>
+              Be the First to Know What's 
+              <span className="bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">Opening Near You</span>
             </h1>
             
-            <p className="text-xl lg:text-2xl text-gray-600 mb-8 max-w-3xl mx-auto">
-              Get our <strong>free monthly newsletter</strong> delivered to your inbox on the 1st of every month. 
-              Discover new restaurants, shops, and events in your city before everyone else.
+            <p className="text-xl lg:text-2xl text-gray-600 mb-4 max-w-3xl mx-auto">
+              Discover new restaurants, stores, events, promotions, and experiences in your city — before anyone else does.
+            </p>
+            
+            <p className="text-lg text-gray-600 mb-8 max-w-3xl mx-auto">
+              Every month, NextUpNearMe delivers the inside scoop straight to your inbox. From hot new openings to can't-miss events, you'll never miss the next big thing in town.
             </p>
             
             <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-600 mb-12">
