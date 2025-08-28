@@ -46,6 +46,9 @@ import JustOpenedPage from "@/pages/just-opened";
 import AllFeaturedListings from "@/pages/all-featured-listings";
 import BusinessDetail from "@/pages/business-detail";
 import PaymentSuccessModal from "@/components/PaymentSuccessModal";
+import NewsletterLandingPage from "@/pages/newsletter";
+import NewsletterThankYou from "@/pages/newsletter-thank-you";
+import NewsletterPreview from "@/pages/newsletter-preview";
 
 function Router() {
   const [location] = useLocation();
@@ -99,6 +102,11 @@ function Router() {
         <Route path="/privacy" component={Privacy} />
         <Route path="/terms" component={Terms} />
         <Route path="/list-business" component={ListBusiness} />
+        
+        {/* Newsletter Landing Pages */}
+        <Route path="/newsletter" component={NewsletterLandingPage} />
+        <Route path="/newsletter/thank-you" component={NewsletterThankYou} />
+        <Route path="/newsletter/preview" component={NewsletterPreview} />
 
       <Route path="/search" component={SearchPage} />
       <Route path="/city/:cityName" component={CityListings} />
