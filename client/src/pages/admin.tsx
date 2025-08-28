@@ -264,7 +264,8 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="flex flex-wrap justify-start w-full h-auto p-2 gap-1">
+          <div className="overflow-x-auto">
+            <TabsList className="inline-flex w-max h-auto p-2 gap-1 min-w-full">
             <TabsTrigger value="overview" data-testid="tab-overview">
               <BarChart3 className="w-4 h-4 mr-2" />
               Overview
@@ -325,7 +326,8 @@ export default function AdminDashboard() {
               <Building2 className="w-4 h-4 mr-2" />
               Content
             </TabsTrigger>
-          </TabsList>
+            </TabsList>
+          </div>
 
           {/* Overview Tab */}
           <TabsContent value="overview" className="mt-8">
@@ -641,16 +643,13 @@ export default function AdminDashboard() {
                               size="sm"
                               onClick={async () => {
                                 try {
-                                  await apiRequest(`/api/businesses/${business.id}/upgrade`, {
-                                    method: 'POST',
-                                    body: JSON.stringify({ tier: 'tier3' })
-                                  });
+                                  await apiRequest('POST', `/api/businesses/${business.id}/upgrade`, { tier: 'tier3' });
                                   toast({
                                     title: "Success",
                                     description: `${business.name} upgraded to Featured tier`,
                                   });
-                                  refetchBusinesses();
-                                  refetchStats();
+                                  queryClient.invalidateQueries({ queryKey: ['/api/admin/businesses'] });
+                                  queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
                                 } catch (error: any) {
                                   toast({
                                     variant: "destructive",
