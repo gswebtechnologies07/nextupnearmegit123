@@ -188,6 +188,13 @@ export default function Footer() {
               Be the first to know about exciting restaurants, stores, services, and activities before
               they officially launch.
             </p>
+            
+            {/* Copyright Notice */}
+            <div className="mt-4 pt-4 border-t border-gray-200">
+              <p className="text-xs text-num-medium-gray text-center" data-testid="footer-copyright">
+                © {new Date().getFullYear()} NextUpNearMe. All rights reserved.
+              </p>
+            </div>
           </div>
         </div>
       </div>
