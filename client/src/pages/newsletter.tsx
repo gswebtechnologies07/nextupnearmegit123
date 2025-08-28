@@ -184,7 +184,34 @@ export default function NewsletterLandingPage() {
         canonical="https://www.nextupnearme.com/newsletter"
       />
       
-      <Header />
+      {/* Simplified Header for Newsletter Landing */}
+      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            {/* Logo */}
+            <Link href="/" className="flex items-center">
+              <span className="text-2xl font-bold">
+                <span className="text-num-black">NextUp</span>
+                <span className="text-teal-600">NearMe</span>
+              </span>
+            </Link>
+            
+            {/* Get your Free Newsletter Button */}
+            <Button 
+              className="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-6 py-2 rounded-lg"
+              data-testid="button-get-free-newsletter-header"
+              onClick={() => {
+                document.getElementById('newsletter-signup')?.scrollIntoView({ 
+                  behavior: 'smooth',
+                  block: 'start'
+                });
+              }}
+            >
+              Get your Free Newsletter
+            </Button>
+          </div>
+        </div>
+      </header>
       
       {/* Mobile Close Button */}
       <div className="lg:hidden fixed top-4 right-4 z-50">
