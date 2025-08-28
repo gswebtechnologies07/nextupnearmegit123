@@ -138,6 +138,10 @@ export default function ListBusiness() {
   // Date field toggle state
   const [dateFieldMode, setDateFieldMode] = useState<"both" | "date" | "timeframe">("both");
   const { toast } = useToast();
+  
+  // Check if user came from business landing page
+  const urlParams = new URLSearchParams(window.location.search);
+  const fromParam = urlParams.get('from');
 
   const chooserForm = useForm<ChooserData>({
     resolver: zodResolver(chooserSchema),
@@ -688,7 +692,12 @@ export default function ListBusiness() {
                 size="sm"
                 onClick={() => {
                   setShowChooserModal(false);
-                  setLocation('/');
+                  // Redirect back to business landing if that's where they came from
+                  if (fromParam === 'business-landing') {
+                    setLocation('/business-landing');
+                  } else {
+                    setLocation('/');
+                  }
                 }}
                 data-testid="button-close-modal"
               >

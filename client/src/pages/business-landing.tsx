@@ -78,7 +78,7 @@ export default function BusinessLanding() {
             
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
-              <Link href="/list-business">
+              <Link href="/list-business?from=business-landing">
                 <Button 
                   size="lg" 
                   className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200"
@@ -268,7 +268,7 @@ export default function BusinessLanding() {
           </div>
 
           <div className="text-center mt-12">
-            <Link href="/list-business">
+            <Link href="/list-business?from=business-landing">
               <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 py-3">
                 Start Free — Upgrade Anytime
               </Button>
@@ -314,7 +314,7 @@ export default function BusinessLanding() {
           </div>
 
           <div className="text-center mt-12">
-            <Link href="/list-business">
+            <Link href="/list-business?from=business-landing">
               <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 py-3">
                 <Building className="w-5 h-5 mr-2" />
                 List My Business in Minutes
@@ -375,7 +375,7 @@ export default function BusinessLanding() {
           </div>
 
           <div className="text-center mt-12">
-            <Link href="/list-business">
+            <Link href="/list-business?from=business-landing">
               <Button size="lg" className="bg-teal-600 hover:bg-teal-700 text-white font-bold px-8 py-3">
                 <Crown className="w-5 h-5 mr-2" />
                 Claim Your Spot Now
@@ -421,7 +421,7 @@ export default function BusinessLanding() {
           <p className="text-xl text-teal-100 mb-8">
             Join hundreds of smart business owners who built buzz before their grand opening.
           </p>
-          <Link href="/list-business">
+          <Link href="/list-business?from=business-landing">
             <Button 
               size="lg" 
               className="bg-white text-teal-600 hover:bg-gray-100 font-bold text-lg px-8 py-4 rounded-xl shadow-lg transform hover:scale-105 transition-all duration-200"
