@@ -86,7 +86,7 @@ export default function BusinessDetail() {
   const seoTitle = `${business.name} - ${business.category} in ${business.city}${business.state ? `, ${business.state}` : ''} | NextUpNearMe`;
   const seoDescription = business.description 
     ? `${business.description.substring(0, 150)}...` 
-    : `Discover ${business.name}, a ${business.subcategory || business.category.toLowerCase()} ${business.status === 'recently_opened' ? 'recently opened' : 'opening soon'} in ${business.city}${business.state ? `, ${business.state}` : ''}. Get exclusive early access and updates.`;
+    : `Discover ${business.name}, a ${business.category.toLowerCase()} ${business.status === 'recently_opened' ? 'recently opened' : 'opening soon'} in ${business.city}${business.state ? `, ${business.state}` : ''}. Get exclusive early access and updates.`;
 
   const breadcrumbs = [
     { name: "Home", url: "https://www.nextupnearme.com" },
@@ -121,7 +121,7 @@ export default function BusinessDetail() {
         description={seoDescription}
         canonical={`https://www.nextupnearme.com/business/${business.id}`}
         image={business.images?.[0] || `https://www.nextupnearme.com/og-image.png`}
-        keywords={`${business.name}, ${business.category}, ${business.subcategory || ''}, ${business.city}, ${business.state || ''}, opening soon, new business`}
+        keywords={`${business.name}, ${business.category}, ${business.city}, ${business.state || ''}, opening soon, new business`}
       />
       <LocalBusinessSchema business={business} />
       <BreadcrumbSchema items={breadcrumbs} />
@@ -220,14 +220,14 @@ export default function BusinessDetail() {
             )}
 
             {/* Photos */}
-            {business.images && business.images.length > 0 && business.tier >= 2 && (
+            {business.images && business.images.length > 0 && business.tier !== "free" && (
               <Card>
                 <CardHeader>
                   <CardTitle>Photos</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    {business.images.slice(0, business.tier === 3 ? 5 : 3).map((image, index) => (
+                    {business.images.slice(0, business.tier === "tier3" ? 5 : 3).map((image: string, index: number) => (
                       <div key={index} className="relative aspect-square bg-gray-100 rounded-lg overflow-hidden">
                         <img
                           src={image}
@@ -345,9 +345,9 @@ export default function BusinessDetail() {
                       className="block p-3 rounded-lg border hover:bg-gray-50 transition-colors"
                     >
                       <h4 className="font-medium text-gray-900 mb-1">{related.name}</h4>
-                      <p className="text-sm text-gray-600">{related.subcategory}</p>
+                      <p className="text-sm text-gray-600">{related.category}</p>
                       <div className="flex items-center gap-2 mt-2">
-                        {related.tier === 3 && (
+                        {related.tier === "tier3" && (
                           <Badge className="bg-gradient-to-r from-orange-500 to-orange-600 text-white text-xs">
                             Featured
                           </Badge>
@@ -370,9 +370,13 @@ export default function BusinessDetail() {
       <ShareModal 
         isOpen={showShareModal}
         onClose={() => setShowShareModal(false)}
-        url={`https://www.nextupnearme.com/business/${business.id}`}
-        title={`${business.name} - Opening Soon in ${business.city}`}
-        description={seoDescription}
+        business={{
+          id: business.id,
+          name: business.name,
+          description: business.description,
+          city: business.city,
+          state: business.state
+        }}
       />
     </div>
   );
