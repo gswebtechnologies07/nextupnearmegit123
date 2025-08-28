@@ -18,6 +18,7 @@ export default function JustOpened() {
   const [followModalOpen, setFollowModalOpen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<any>(null);
   const [displayCount, setDisplayCount] = useState(3);
+  const [rotationIndex, setRotationIndex] = useState(0);
 
   // Fetch popular cities from API with no caching  
   const { data: popularCities = [], isLoading: citiesLoading } = useQuery<{value: string, label: string}[]>({
@@ -26,13 +27,14 @@ export default function JustOpened() {
     gcTime: 0, // Don't cache
   });
 
-  // Fetch just opened businesses from API
+  // Fetch just opened Featured businesses from API (only tier3)
   const { data: justOpenedBusinesses = [], isLoading: businessesLoading } = useQuery({
-    queryKey: ['/api/businesses', 'just-opened', selectedCity],
+    queryKey: ['/api/businesses', 'just-opened-featured', selectedCity],
     queryFn: async () => {
       const params = new URLSearchParams();
       params.append('sortBy', 'just-opened');
-      params.append('limit', '20');
+      params.append('isFeatured', 'true'); // Only get featured businesses
+      params.append('limit', '50');
       
       // Filter by city if not 'all'
       if (selectedCity && selectedCity !== 'all') {
@@ -54,7 +56,7 @@ export default function JustOpened() {
       const response = await fetch(`/api/businesses?${params.toString()}`);
       const businesses = await response.json();
       
-      console.log('Just opened businesses from API:', businesses.length);
+      console.log('Just opened featured businesses from API:', businesses.length);
       
       return businesses;
     },
@@ -67,6 +69,17 @@ export default function JustOpened() {
       setSelectedCity(popularCities[0].value);
     }
   }, [popularCities, selectedCity]);
+
+  // Auto-rotation effect - rotate every 60 seconds (same as Featured Listings)
+  useEffect(() => {
+    if (justOpenedBusinesses.length > 3) {
+      const interval = setInterval(() => {
+        setRotationIndex(prev => (prev + 3) % justOpenedBusinesses.length);
+      }, 60000);
+      
+      return () => clearInterval(interval);
+    }
+  }, [justOpenedBusinesses.length]);
 
   const handleShare = (business: any) => {
     setSelectedBusiness(business);
@@ -83,9 +96,9 @@ export default function JustOpened() {
     setFollowModalOpen(true);
   };
 
-  // Use real API data - Filter out future dates for just-opened
+  // Filter out future dates for just-opened and apply rotation
   const filteredBusinesses = useMemo(() => {
-    return justOpenedBusinesses.filter((business: any) => {
+    const actuallyOpened = justOpenedBusinesses.filter((business: any) => {
       // For just-opened filter, only show businesses that have actually opened
       if (business.openingDate) {
         const openingDate = new Date(business.openingDate);
@@ -95,11 +108,21 @@ export default function JustOpened() {
       }
       return true;
     });
-  }, [justOpenedBusinesses]);
+
+    // Apply rotation logic (same as Featured Listings)
+    if (actuallyOpened.length === 0) return [];
+    
+    const rotated = [];
+    for (let i = 0; i < Math.min(3, actuallyOpened.length); i++) {
+      const index = (rotationIndex + i) % actuallyOpened.length;
+      rotated.push(actuallyOpened[index]);
+    }
+    return rotated;
+  }, [justOpenedBusinesses, rotationIndex]);
   
-  // Reset display count when city changes
+  // Reset rotation when city changes
   useEffect(() => {
-    setDisplayCount(3);
+    setRotationIndex(0);
   }, [selectedCity, justOpenedBusinesses]);
 
   const handleViewAll = () => {
@@ -115,10 +138,10 @@ export default function JustOpened() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-num-black mb-4" data-testid="just-opened-title">
-            {HOME_PAGE_COPY.justOpened.title.replace('{city}', popularCities.find(city => city.value === selectedCity)?.label || 'Your Area')}
+            Featured Just Opened in {popularCities.find(city => city.value === selectedCity)?.label || 'Your Area'}
           </h2>
           <p className="text-xl text-num-medium-gray max-w-3xl mx-auto mb-8" data-testid="just-opened-subtitle">
-            {HOME_PAGE_COPY.justOpened.subtitle}
+            Discover premium businesses that just opened their doors - featured listings only
           </p>
           
           {/* City selector */}
@@ -178,7 +201,7 @@ export default function JustOpened() {
         ) : (
           <>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-              {filteredBusinesses.slice(0, displayCount).map((business: any) => (
+              {filteredBusinesses.map((business: any) => (
                 <div 
                   key={business.id} 
                   className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden cursor-pointer" 
@@ -262,7 +285,7 @@ export default function JustOpened() {
                 className="bg-num-teal hover:bg-num-dark-teal text-white"
                 data-testid="button-view-all"
               >
-                View All Just Opened{selectedCity ? ` in ${popularCities.find(city => city.value === selectedCity)?.label?.split(',')[0] || 'Your Area'}` : ''}
+                View All Featured Just Opened{selectedCity ? ` in ${popularCities.find(city => city.value === selectedCity)?.label?.split(',')[0] || 'Your Area'}` : ''}
               </Button>
             </div>
           </>
