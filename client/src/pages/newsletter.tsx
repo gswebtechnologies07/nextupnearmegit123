@@ -33,10 +33,12 @@ import {
   ArrowLeft
 } from "lucide-react";
 
-const formSchema = insertMonthlyDigestSchema.extend({
-  captchaVerified: z.boolean().refine(val => val === true, {
-    message: "Please complete the security check"
-  })
+const formSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  city: z.string().min(2, "Please enter your city"),
+  isActive: z.boolean().default(true),
+  captchaVerified: z.boolean().optional()
 });
 
 type FormData = z.infer<typeof formSchema>;
@@ -335,7 +337,7 @@ export default function NewsletterLandingPage() {
                   />
 
                   <Button 
-                    type="submit" 
+                    type="button"
                     className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-lg font-semibold shadow-lg"
                     style={{ 
                       backgroundColor: '#00BFA6',
@@ -344,7 +346,11 @@ export default function NewsletterLandingPage() {
                     }}
                     disabled={subscribeMutation.isPending}
                     data-testid="button-newsletter-subscribe"
-                    onClick={() => console.log('Button clicked!', { captchaVerified, formValid: form.formState.isValid, errors: form.formState.errors })}
+                    onClick={() => {
+                      console.log('Button clicked!', { captchaVerified, formValid: form.formState.isValid, errors: form.formState.errors });
+                      const formData = form.getValues();
+                      onSubmit(formData);
+                    }}
                   >
                     {subscribeMutation.isPending ? (
                       <>
