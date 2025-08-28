@@ -12,6 +12,7 @@ import HowItWorks from "@/components/sections/how-it-works";
 import MonthlyDigest from "@/components/sections/weekly-digest";
 import FAQ from "@/components/sections/faq";
 import TestimonialsSection from "@/components/sections/testimonials";
+import Benefits from "@/components/sections/benefits";
 
 import ScrollToTop from "@/components/ui/scroll-to-top";
 import { SEOTemplates } from "@/lib/seo";
@@ -143,7 +144,8 @@ export default function Home() {
       <div className="bg-num-light-gray"><Categories /></div>
       <div className="bg-white"><JustOpened /></div>
       <div className="bg-num-light-gray"><TestimonialsSection /></div>
-      <div className="bg-white"><HowItWorks /></div>
+      <div className="bg-white"><Benefits /></div>
+      <div className="bg-num-light-gray"><HowItWorks /></div>
       <div className="bg-num-light-gray"><MonthlyDigest /></div>
       <div className="bg-white"><FAQ /></div>
       <Footer />
