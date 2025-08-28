@@ -135,6 +135,8 @@ export default function ListBusiness() {
   const [duplicateData, setDuplicateData] = useState<DuplicateCheckResult | null>(null);
   const [showDuplicateDialog, setShowDuplicateDialog] = useState(false);
   const [isCheckingDuplicates, setIsCheckingDuplicates] = useState(false);
+  // Date field toggle state
+  const [dateFieldMode, setDateFieldMode] = useState<"both" | "date" | "timeframe">("both");
   const { toast } = useToast();
 
   const chooserForm = useForm<ChooserData>({
@@ -1035,49 +1037,95 @@ export default function ListBusiness() {
                     )}
                   />
 
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <FormField
-                      control={businessForm.control}
-                      name="openingDate"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Opening Date *</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="date"
-                              {...field} 
-                              data-testid="input-opening-date"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                  <div className="space-y-4">
+                    {/* Reset button when only one field is shown */}
+                    {dateFieldMode !== "both" && (
+                      <div className="flex items-center justify-between bg-gray-50 p-3 rounded-lg">
+                        <span className="text-sm text-gray-600">
+                          {dateFieldMode === "date" ? "Using specific opening date" : "Using estimated timeframe"}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setDateFieldMode("both");
+                            businessForm.setValue("openingDate", "");
+                            businessForm.setValue("estimatedTimeframe", "");
+                          }}
+                          className="flex items-center gap-1"
+                          data-testid="reset-date-fields"
+                        >
+                          <X className="w-3 h-3" />
+                          Show both options
+                        </Button>
+                      </div>
+                    )}
 
-                    <FormField
-                      control={businessForm.control}
-                      name="estimatedTimeframe"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Or Estimated Timeframe *</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="text-black data-[placeholder]:text-black" data-testid="select-timeframe">
-                                <SelectValue placeholder="Select timeframe" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="spring-2025">Spring 2025</SelectItem>
-                              <SelectItem value="summer-2025">Summer 2025</SelectItem>
-                              <SelectItem value="fall-2025">Fall 2025</SelectItem>
-                              <SelectItem value="winter-2025">Winter 2025</SelectItem>
-                              <SelectItem value="early-2026">Early 2026</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
+                    <div className={`grid gap-4 ${dateFieldMode === "both" ? "md:grid-cols-2" : "grid-cols-1"}`}>
+                      {(dateFieldMode === "both" || dateFieldMode === "date") && (
+                        <FormField
+                          control={businessForm.control}
+                          name="openingDate"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Opening Date *</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="date"
+                                  {...field}
+                                  onChange={(e) => {
+                                    field.onChange(e);
+                                    if (e.target.value && dateFieldMode === "both") {
+                                      setDateFieldMode("date");
+                                      businessForm.setValue("estimatedTimeframe", "");
+                                    }
+                                  }}
+                                  data-testid="input-opening-date"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                       )}
-                    />
+
+                      {(dateFieldMode === "both" || dateFieldMode === "timeframe") && (
+                        <FormField
+                          control={businessForm.control}
+                          name="estimatedTimeframe"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Or Estimated Timeframe *</FormLabel>
+                              <Select 
+                                onValueChange={(value) => {
+                                  field.onChange(value);
+                                  if (value && dateFieldMode === "both") {
+                                    setDateFieldMode("timeframe");
+                                    businessForm.setValue("openingDate", "");
+                                  }
+                                }} 
+                                value={field.value}
+                              >
+                                <FormControl>
+                                  <SelectTrigger className="text-black data-[placeholder]:text-black" data-testid="select-timeframe">
+                                    <SelectValue placeholder="Select timeframe" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="spring-2025">Spring 2025</SelectItem>
+                                  <SelectItem value="summer-2025">Summer 2025</SelectItem>
+                                  <SelectItem value="fall-2025">Fall 2025</SelectItem>
+                                  <SelectItem value="winter-2025">Winter 2025</SelectItem>
+                                  <SelectItem value="early-2026">Early 2026</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      )}
+                    </div>
                   </div>
                   
                   {businessForm.formState.errors.openingDate && (
