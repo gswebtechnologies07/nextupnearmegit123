@@ -50,19 +50,24 @@ export async function sendMonthlyDigestEmail(
           🏪 New Businesses Opening Soon
         </h2>
         ${content.newBusinesses.slice(0, 5).map(business => `
-          <div style="background-color: #f9f9f9; border-left: 4px solid #00BFA6; padding: 20px; margin-bottom: 15px; border-radius: 4px;">
-            <h3 style="margin: 0 0 8px 0; color: #000000; font-size: 18px;">${business.businessName}</h3>
-            <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
-              📍 ${business.address}, ${business.city}
-            </p>
-            <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
-              📂 ${business.category} • ${business.openingDate === 'Coming Soon' ? 'Opening Soon' : business.openingDate}
-            </p>
-            ${business.description ? `
-              <p style="margin: 8px 0 0 0; color: #555; font-size: 14px; line-height: 1.4;">
-                ${business.description.slice(0, 120)}${business.description.length > 120 ? '...' : ''}
+          <div style="background-color: #f9f9f9; border-left: 4px solid #00BFA6; padding: 20px; margin-bottom: 15px; border-radius: 4px; cursor: pointer;">
+            <a href="https://nextupnearme.com/business/${business.id}" style="text-decoration: none; color: inherit; display: block;">
+              <h3 style="margin: 0 0 8px 0; color: #000000; font-size: 18px; text-decoration: none;">${business.businessName}</h3>
+              <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
+                📍 ${business.address}, ${business.city}
               </p>
-            ` : ''}
+              <p style="margin: 0 0 8px 0; color: #666; font-size: 14px;">
+                📂 ${business.category} • ${business.openingDate === 'Coming Soon' ? 'Opening Soon' : business.openingDate}
+              </p>
+              ${business.description ? `
+                <p style="margin: 8px 0 0 0; color: #555; font-size: 14px; line-height: 1.4;">
+                  ${business.description.slice(0, 120)}${business.description.length > 120 ? '...' : ''}
+                </p>
+              ` : ''}
+              <p style="margin: 10px 0 0 0; color: #00BFA6; font-size: 12px; font-weight: bold;">
+                Click to view details →
+              </p>
+            </a>
           </div>
         `).join('')}
       </div>
@@ -75,14 +80,19 @@ export async function sendMonthlyDigestEmail(
           ⭐ Featured Businesses
         </h2>
         ${content.featuredBusinesses.slice(0, 3).map(business => `
-          <div style="background: linear-gradient(135deg, #00BFA6 0%, #00A693 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px;">
-            <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px;">⭐ ${business.businessName}</h3>
-            <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
-              📍 ${business.address}, ${business.city}
-            </p>
-            <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
-              📂 ${business.category} • ${business.openingDate === 'Coming Soon' ? 'Opening Soon' : business.openingDate}
-            </p>
+          <div style="background: linear-gradient(135deg, #00BFA6 0%, #00A693 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px; cursor: pointer;">
+            <a href="https://nextupnearme.com/business/${business.id}" style="text-decoration: none; color: inherit; display: block;">
+              <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px; text-decoration: none;">⭐ ${business.businessName}</h3>
+              <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
+                📍 ${business.address}, ${business.city}
+              </p>
+              <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
+                📂 ${business.category} • ${business.openingDate === 'Coming Soon' ? 'Opening Soon' : business.openingDate}
+              </p>
+              <p style="margin: 10px 0 0 0; color: white; font-size: 12px; font-weight: bold;">
+                Click to view details →
+              </p>
+            </a>
           </div>
         `).join('')}
       </div>
@@ -145,19 +155,24 @@ export async function sendMonthlyDigestEmail(
             : event.openingDate;
           
           return `
-          <div style="background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px;">
-            <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px;">🎉 ${event.businessName}</h3>
-            <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
-              📍 ${event.address}, ${event.city}
-            </p>
-            <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
-              📅 ${eventDate} • ${event.category || 'Event'}
-            </p>
-            ${event.description ? `
-              <p style="margin: 8px 0 0 0; color: white; opacity: 0.9; font-size: 14px; line-height: 1.4;">
-                ${event.description.slice(0, 100)}${event.description.length > 100 ? '...' : ''}
+          <div style="background: linear-gradient(135deg, #FF6B6B 0%, #FF5252 100%); color: white; padding: 20px; margin-bottom: 15px; border-radius: 8px; cursor: pointer;">
+            <a href="https://nextupnearme.com/business/${event.id}" style="text-decoration: none; color: inherit; display: block;">
+              <h3 style="margin: 0 0 8px 0; color: white; font-size: 18px; text-decoration: none;">🎉 ${event.businessName}</h3>
+              <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
+                📍 ${event.address}, ${event.city}
               </p>
-            ` : ''}
+              <p style="margin: 0 0 8px 0; color: white; opacity: 0.9; font-size: 14px;">
+                📅 ${eventDate} • ${event.category || 'Event'}
+              </p>
+              ${event.description ? `
+                <p style="margin: 8px 0 0 0; color: white; opacity: 0.9; font-size: 14px; line-height: 1.4;">
+                  ${event.description.slice(0, 100)}${event.description.length > 100 ? '...' : ''}
+                </p>
+              ` : ''}
+              <p style="margin: 10px 0 0 0; color: white; font-size: 12px; font-weight: bold;">
+                Click to view details →
+              </p>
+            </a>
           </div>
           `;
         }).join('')}
@@ -175,6 +190,46 @@ export async function sendMonthlyDigestEmail(
              style="display: inline-block; background-color: #00BFA6; color: white; text-decoration: none; padding: 15px 30px; border-radius: 6px; font-weight: bold; font-size: 16px;">
             Explore ${city}
           </a>
+        </div>
+      </div>
+
+      <!-- Share Newsletter Section -->
+      <div style="text-align: center; margin: 40px 0;">
+        <div style="background-color: #fff7e6; border: 2px solid #FFB347; padding: 30px; border-radius: 12px;">
+          <h3 style="margin: 0 0 15px 0; color: #000000; font-size: 18px;">💌 Love this newsletter?</h3>
+          <p style="margin: 0 0 20px 0; color: #555; font-size: 14px;">
+            Help your friends discover what's new in their neighborhood too!
+          </p>
+          
+          <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px;">
+            <!-- Email Share -->
+            <a href="mailto:?subject=${encodeURIComponent(subject)}&body=Check out this great monthly business digest for ${city}: https://nextupnearme.com/${city.toLowerCase().replace(/\s+/g, '-')}" 
+               style="display: inline-block; background-color: #4CAF50; color: white; text-decoration: none; padding: 10px 16px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+              📧 Email
+            </a>
+            
+            <!-- Facebook Share -->
+            <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent('https://nextupnearme.com/' + city.toLowerCase().replace(/\s+/g, '-'))}" target="_blank"
+               style="display: inline-block; background-color: #3b5998; color: white; text-decoration: none; padding: 10px 16px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+              📘 Facebook
+            </a>
+            
+            <!-- LinkedIn Share -->
+            <a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://nextupnearme.com/' + city.toLowerCase().replace(/\s+/g, '-'))}" target="_blank"
+               style="display: inline-block; background-color: #0077b5; color: white; text-decoration: none; padding: 10px 16px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+              💼 LinkedIn
+            </a>
+            
+            <!-- Twitter/X Share -->
+            <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent('Check out this great business digest for ' + city + '! 🏪✨')}&url=${encodeURIComponent('https://nextupnearme.com/' + city.toLowerCase().replace(/\s+/g, '-'))}" target="_blank"
+               style="display: inline-block; background-color: #000000; color: white; text-decoration: none; padding: 10px 16px; border-radius: 4px; font-size: 12px; font-weight: bold;">
+              🐦 Twitter
+            </a>
+          </div>
+          
+          <p style="margin: 15px 0 0 0; color: #666; font-size: 12px;">
+            Or forward this email directly to friends who'd love to discover local businesses!
+          </p>
         </div>
       </div>
 
