@@ -53,6 +53,7 @@ import EmailAlertsManagement from "@/components/admin/email-alerts-management";
 import SimpleEmailSettings from "@/components/admin/simple-email-settings";
 import InboxManagement from "@/components/admin/inbox-management";
 import PricingConfiguration from "@/components/admin/pricing-configuration";
+import NewsletterStatsManagement from "@/components/admin/newsletter-stats-management";
 
 interface BusinessListing {
   id: string;
@@ -339,7 +340,7 @@ export default function AdminConsole() {
 
       <div className="container mx-auto py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-11 mb-8">
+          <TabsList className="grid w-full grid-cols-12 mb-8">
             <TabsTrigger value="submissions" data-testid="tab-submissions">
               <Clock className="w-4 h-4 mr-2" />
               Submissions
@@ -375,6 +376,10 @@ export default function AdminConsole() {
             <TabsTrigger value="emails" data-testid="tab-emails">
               <Mail className="w-4 h-4 mr-2" />
               Email & Alerts
+            </TabsTrigger>
+            <TabsTrigger value="newsletter-stats" data-testid="tab-newsletter-stats">
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Newsletter Stats
             </TabsTrigger>
             <TabsTrigger value="analytics" data-testid="tab-analytics">
               <BarChart3 className="w-4 h-4 mr-2" />
@@ -788,6 +793,10 @@ export default function AdminConsole() {
               <SimpleEmailSettings />
               <EmailAlertsManagement />
             </div>
+          </TabsContent>
+
+          <TabsContent value="newsletter-stats">
+            <NewsletterStatsManagement />
           </TabsContent>
 
           <TabsContent value="analytics">

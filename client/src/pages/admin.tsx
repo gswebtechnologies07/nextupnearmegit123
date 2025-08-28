@@ -264,8 +264,9 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <div className="overflow-x-auto">
-            <TabsList className="inline-flex w-max h-auto p-2 gap-1 min-w-full">
+          <div className="space-y-2">
+            {/* First row of tabs */}
+            <TabsList className="grid grid-cols-8 w-full h-auto p-2 gap-1">
             <TabsTrigger value="overview" data-testid="tab-overview">
               <BarChart3 className="w-4 h-4 mr-2" />
               Overview
@@ -294,6 +295,10 @@ export default function AdminDashboard() {
               <Mail className="w-4 h-4 mr-2" />
               Monthly Digest
             </TabsTrigger>
+            </TabsList>
+            
+            {/* Second row of tabs */}
+            <TabsList className="grid grid-cols-7 w-full h-auto p-2 gap-1">
             <TabsTrigger value="newsletter-stats" data-testid="tab-newsletter-stats">
               <BarChart3 className="w-4 h-4 mr-2" />
               Newsletter Stats
