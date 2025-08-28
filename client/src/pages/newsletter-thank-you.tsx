@@ -17,6 +17,7 @@ import {
   Users,
   ExternalLink
 } from "lucide-react";
+import NewsletterStatsDisplay from "@/components/newsletter/newsletter-stats-display";
 
 export default function NewsletterThankYou() {
   useEffect(() => {
@@ -97,16 +98,10 @@ export default function NewsletterThankYou() {
               You'll be among the first to discover new restaurants, shops, and events in your city.
             </p>
             
-            <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-600">
-              <div className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-teal-600" />
-                <span>4,200+ Subscribers</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Calendar className="w-5 h-5 text-teal-600" />
-                <span>Next newsletter: February 1st</span>
-              </div>
-              <div className="flex items-center gap-2">
+            <NewsletterStatsDisplay />
+            
+            <div className="flex justify-center mt-4">
+              <div className="flex items-center gap-2 text-sm text-gray-600">
                 <Sparkles className="w-5 h-5 text-teal-600" />
                 <span>100% Free Forever</span>
               </div>
@@ -226,8 +221,7 @@ export default function NewsletterThankYou() {
             
             <Link href="/newsletter/preview">
               <Button 
-                variant="outline" 
-                className="border-white text-white hover:bg-white hover:text-teal-600 text-lg px-8 py-4 font-semibold"
+                className="bg-teal-500 text-white hover:bg-teal-400 border-2 border-white text-lg px-8 py-4 font-semibold"
               >
                 <ExternalLink className="w-5 h-5 mr-2" />
                 See What's Inside
