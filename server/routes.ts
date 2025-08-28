@@ -5079,6 +5079,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }
 
+  // Get newsletter stats for public display
+  app.get('/api/newsletter-stats', async (req, res) => {
+    try {
+      const { staticContent, monthlyDigests } = await import('@shared/schema');
+      const { db } = await import('./db');
+      const { eq, count } = await import('drizzle-orm');
+      
+      // Get newsletter stats settings
+      const settings = await db
+        .select()
+        .from(staticContent)
+        .where(eq(staticContent.section, 'newsletter_stats'));
+      
+      // Convert to object format
+      const settingsObj = settings.reduce((acc, setting) => {
+        acc[setting.key] = setting.value;
+        return acc;
+      }, {} as any);
+      
+      // Set defaults if no settings exist
+      const defaults = {
+        use_live_data: 'true',
+        subscriber_count: '4200',
+        send_frequency: 'Monthly on the 1st',
+        spam_promise: 'No Spam Promise'
+      };
+      
+      const finalSettings = { ...defaults, ...settingsObj };
+      const useLiveData = finalSettings.use_live_data === 'true';
+      
+      let displayCount = parseInt(finalSettings.subscriber_count) || 4200;
+      
+      // If using live data, get actual subscriber count
+      if (useLiveData) {
+        const activeSubscribers = await db
+          .select({ count: count() })
+          .from(monthlyDigests)
+          .where(eq(monthlyDigests.isActive, true));
+        
+        displayCount = activeSubscribers[0]?.count || 0;
+      }
+      
+      res.json({
+        subscriber_count: displayCount,
+        send_frequency: finalSettings.send_frequency,
+        spam_promise: finalSettings.spam_promise
+      });
+    } catch (error) {
+      console.error('Error fetching newsletter stats:', error);
+      // Return defaults on error
+      res.json({
+        subscriber_count: 4200,
+        send_frequency: 'Monthly on the 1st',
+        spam_promise: 'No Spam Promise'
+      });
+    }
+  });
+
   // SEO Routes for Search Engine Crawling
   app.get('/sitemap.xml', async (req, res) => {
     try {

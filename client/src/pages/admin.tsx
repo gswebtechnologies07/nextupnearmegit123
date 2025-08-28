@@ -13,6 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import ManualBusinessCreation from "@/components/admin/manual-business-creation";
 import NewsletterManagement from "@/components/admin/newsletter-management";
+import NewsletterStatsManagement from "@/components/admin/newsletter-stats-management";
 import MonthlyDigestManagement from "@/components/admin/monthly-digest-management";
 import BusinessSpotlightManagement from "@/components/admin/business-spotlight-management";
 import { AboutPageStats } from "@/components/admin/about-page-stats";
@@ -291,6 +292,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="monthly-digest" data-testid="tab-monthly-digest">
               <Mail className="w-4 h-4 mr-2" />
               Monthly Digest
+            </TabsTrigger>
+            <TabsTrigger value="newsletter-stats" data-testid="tab-newsletter-stats">
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Newsletter Stats
             </TabsTrigger>
             <TabsTrigger value="payments" data-testid="tab-payments">
               <CreditCard className="w-4 h-4 mr-2" />
@@ -810,6 +815,11 @@ export default function AdminDashboard() {
           {/* Monthly Digest Management Tab */}
           <TabsContent value="monthly-digest" className="mt-8">
             <MonthlyDigestManagement />
+          </TabsContent>
+
+          {/* Newsletter Stats Management Tab */}
+          <TabsContent value="newsletter-stats" className="mt-8">
+            <NewsletterStatsManagement />
           </TabsContent>
 
           {/* Payments & Policies Tab */}

@@ -32,6 +32,7 @@ import {
   X,
   ArrowLeft
 } from "lucide-react";
+import NewsletterStatsDisplay from "@/components/newsletter/newsletter-stats-display";
 
 const formSchema = insertMonthlyDigestSchema.extend({
   captchaVerified: z.boolean().refine(val => val === true, {
@@ -226,20 +227,7 @@ export default function NewsletterLandingPage() {
               Every month, NextUpNearMe delivers the inside scoop straight to your inbox. From hot new openings to can't-miss events, you'll never miss the next big thing in town.
             </p>
             
-            <div className="flex flex-wrap justify-center gap-6 text-sm text-gray-600 mb-12">
-              <div className="flex items-center gap-2">
-                <Users className="w-5 h-5 text-teal-600" />
-                <span>4,200+ Subscribers</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-5 h-5 text-teal-600" />
-                <span>Monthly on the 1st</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-teal-600" />
-                <span>No Spam Promise</span>
-              </div>
-            </div>
+            <NewsletterStatsDisplay />
           </div>
         </div>
       </section>

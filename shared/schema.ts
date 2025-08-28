@@ -256,15 +256,18 @@ export const categories = pgTable("categories", {
 // Static content management table for footer and site-wide content
 export const staticContent = pgTable("static_content", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  section: text("section").notNull(), // 'company', 'social', 'legal', 'newsletter', 'navigation'
-  key: text("key").notNull(), // 'company_name', 'address', 'phone', 'facebook_url', etc.
+  section: text("section").notNull(), // 'company', 'social', 'legal', 'newsletter', 'newsletter_stats'
+  key: text("key").notNull(), // 'company_name', 'address', 'phone', 'facebook_url', 'use_live_data', 'subscriber_count', etc.
   value: text("value").notNull(), // The actual content/URL
   displayOrder: integer("display_order").default(0), // For ordering items within sections
   isActive: boolean("is_active").default(true),
   updatedBy: text("updated_by").default("admin"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  // Composite unique constraint to allow multiple keys per section
+  sectionKeyUnique: sql`UNIQUE (section, key)`
+}));
 
 // City waitlist signups
 export const cityWaitlist = pgTable("city_waitlist", {

@@ -3013,4 +3013,96 @@ router.delete('/spotlight-city-settings/:id', async (req, res) => {
   }
 });
 
+// Newsletter Stats Management
+router.get('/newsletter-stats-settings', async (req, res) => {
+  try {
+    // Get current settings from static content
+    const settings = await db
+      .select()
+      .from(staticContent)
+      .where(eq(staticContent.section, 'newsletter_stats'));
+    
+    // Convert to object format
+    const settingsObj = settings.reduce((acc, setting) => {
+      acc[setting.key] = setting.value;
+      return acc;
+    }, {} as any);
+    
+    // Set defaults if no settings exist
+    const defaults = {
+      use_live_data: 'true',
+      subscriber_count: '4200',
+      send_frequency: 'Monthly on the 1st',
+      spam_promise: 'No Spam Promise'
+    };
+    
+    const finalSettings = { ...defaults, ...settingsObj };
+    
+    res.json(finalSettings);
+  } catch (error) {
+    console.error('Error fetching newsletter stats settings:', error);
+    res.status(500).json({ error: 'Failed to fetch newsletter stats settings' });
+  }
+});
+
+router.put('/newsletter-stats-settings', async (req, res) => {
+  try {
+    const { use_live_data, subscriber_count, send_frequency, spam_promise } = req.body;
+    
+    // Update or insert settings
+    const settingsToUpdate = [
+      { key: 'use_live_data', value: use_live_data.toString() },
+      { key: 'subscriber_count', value: subscriber_count.toString() },
+      { key: 'send_frequency', value: send_frequency },
+      { key: 'spam_promise', value: spam_promise }
+    ];
+    
+    for (const setting of settingsToUpdate) {
+      await db
+        .insert(staticContent)
+        .values({
+          section: 'newsletter_stats',
+          key: setting.key,
+          value: setting.value,
+          updatedBy: 'admin'
+        })
+        .onConflictDoUpdate({
+          target: [staticContent.section, staticContent.key],
+          set: {
+            value: setting.value,
+            updatedAt: new Date(),
+            updatedBy: 'admin'
+          }
+        });
+    }
+    
+    res.json({ success: true, message: 'Newsletter stats settings updated successfully' });
+  } catch (error) {
+    console.error('Error updating newsletter stats settings:', error);
+    res.status(500).json({ error: 'Failed to update newsletter stats settings' });
+  }
+});
+
+// Get current live newsletter stats
+router.get('/newsletter-live-stats', async (req, res) => {
+  try {
+    const totalSubscribers = await db
+      .select({ count: count() })
+      .from(monthlyDigests)
+      .where(eq(monthlyDigests.isActive, true));
+    
+    const allSubscribers = await db
+      .select({ count: count() })
+      .from(monthlyDigests);
+    
+    res.json({
+      active_subscribers: totalSubscribers[0]?.count || 0,
+      total_subscribers: allSubscribers[0]?.count || 0
+    });
+  } catch (error) {
+    console.error('Error fetching live newsletter stats:', error);
+    res.status(500).json({ error: 'Failed to fetch live newsletter stats' });
+  }
+});
+
 export default router;
