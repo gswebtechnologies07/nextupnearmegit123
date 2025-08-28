@@ -196,19 +196,31 @@ export default function NewsletterLandingPage() {
               </span>
             </Link>
             
-            {/* Get your Free Newsletter Button */}
-            <Button 
-              className="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-6 py-2 rounded-lg"
-              data-testid="button-get-free-newsletter-header"
-              onClick={() => {
-                document.getElementById('newsletter-signup')?.scrollIntoView({ 
-                  behavior: 'smooth',
-                  block: 'start'
-                });
-              }}
-            >
-              Get your Free Newsletter
-            </Button>
+            {/* Navigation Buttons */}
+            <div className="flex items-center gap-4">
+              <Link href="/business-login">
+                <Button 
+                  variant="outline" 
+                  className="text-gray-600 border-gray-300 hover:bg-gray-50"
+                  data-testid="button-business-login-header"
+                >
+                  Business Login
+                </Button>
+              </Link>
+              
+              <Button 
+                className="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-6 py-2 rounded-lg"
+                data-testid="button-get-free-newsletter-header"
+                onClick={() => {
+                  document.getElementById('newsletter-signup')?.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                  });
+                }}
+              >
+                Get your Free Newsletter
+              </Button>
+            </div>
           </div>
         </div>
       </header>
