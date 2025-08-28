@@ -196,39 +196,23 @@ export default function BusinessLanding() {
               </div>
               
               {/* Image Gallery */}
-              <div className="p-6 border-b bg-white">
-                <div className="grid grid-cols-3 gap-3 mb-4">
-                  <div className="aspect-square bg-gradient-to-br from-amber-100 to-orange-100 rounded-lg flex items-center justify-center col-span-2 row-span-2">
-                    <div className="text-center">
-                      <Building className="w-12 h-12 text-amber-600 mx-auto mb-2" />
-                      <p className="text-sm text-amber-700 font-medium">Main Interior</p>
-                    </div>
+              <div className="p-4 border-b bg-white">
+                <p className="text-sm text-gray-600 mb-3">Photos</p>
+                <div className="flex gap-2 overflow-x-auto">
+                  <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-amber-100 to-orange-100 rounded-lg flex items-center justify-center">
+                    <Building className="w-6 h-6 text-amber-600" />
                   </div>
-                  <div className="aspect-square bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center">
-                    <div className="text-center">
-                      <Users className="w-8 h-8 text-green-600 mx-auto mb-1" />
-                      <p className="text-xs text-green-700">Exterior</p>
-                    </div>
+                  <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg flex items-center justify-center">
+                    <Users className="w-6 h-6 text-green-600" />
                   </div>
-                  <div className="aspect-square bg-gradient-to-br from-purple-100 to-violet-100 rounded-lg flex items-center justify-center">
-                    <div className="text-center">
-                      <Star className="w-8 h-8 text-purple-600 mx-auto mb-1" />
-                      <p className="text-xs text-purple-700">Menu</p>
-                    </div>
+                  <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-purple-100 to-violet-100 rounded-lg flex items-center justify-center">
+                    <Star className="w-6 h-6 text-purple-600" />
                   </div>
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="aspect-video bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center">
-                    <div className="text-center">
-                      <Calendar className="w-8 h-8 text-blue-600 mx-auto mb-1" />
-                      <p className="text-xs text-blue-700">Coffee Bar</p>
-                    </div>
+                  <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center">
+                    <Calendar className="w-6 h-6 text-blue-600" />
                   </div>
-                  <div className="aspect-video bg-gradient-to-br from-rose-100 to-pink-100 rounded-lg flex items-center justify-center">
-                    <div className="text-center">
-                      <MapPin className="w-8 h-8 text-rose-600 mx-auto mb-1" />
-                      <p className="text-xs text-rose-700">Seating Area</p>
-                    </div>
+                  <div className="flex-shrink-0 w-16 h-16 bg-gradient-to-br from-rose-100 to-pink-100 rounded-lg flex items-center justify-center">
+                    <MapPin className="w-6 h-6 text-rose-600" />
                   </div>
                 </div>
               </div>
