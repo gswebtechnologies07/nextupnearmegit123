@@ -59,11 +59,11 @@ export default function Benefits() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link href="/list-business">
               <Button 
-                className="bg-accent-lime hover:bg-green-400 text-dark-navy px-8 py-4 rounded-xl font-bold text-lg transition-colors w-full sm:w-auto"
+                className="bg-accent-lime hover:bg-green-400 text-white px-8 py-4 rounded-xl font-bold text-lg transition-colors w-full sm:w-auto"
                 data-testid="button-list-business-benefits"
               >
                 <span className="sm:hidden">List Free</span>
-                <span className="hidden sm:inline">List Your Business for Free</span>
+                <span className="hidden sm:inline">List Your New Business or Event for Free</span>
               </Button>
             </Link>
             <Link href="/pricing">
