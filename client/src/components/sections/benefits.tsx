@@ -69,7 +69,7 @@ export default function Benefits() {
             <Link href="/pricing">
               <Button 
                 variant="outline"
-                className="border-2 border-accent-lime text-accent-lime hover:bg-accent-lime hover:text-dark-navy px-8 py-4 rounded-xl font-bold text-lg transition-colors w-full sm:w-auto"
+                className="border-2 border-gray-300 text-gray-600 hover:bg-gray-100 hover:text-gray-800 px-8 py-4 rounded-xl font-medium text-lg transition-colors w-full sm:w-auto"
                 data-testid="button-learn-more-benefits"
               >
                 Learn More
