@@ -216,7 +216,7 @@ export default function NewsletterLandingPage() {
             </Badge>
             
             <h1 className="text-4xl lg:text-6xl font-bold text-gray-900 mb-6">
-              Be the First to Know What's 
+              Be the First to Know What's<br />
               <span className="bg-gradient-to-r from-teal-600 to-blue-600 bg-clip-text text-transparent">Opening Near You</span>
             </h1>
             
@@ -328,7 +328,12 @@ export default function NewsletterLandingPage() {
 
                   <Button 
                     type="submit" 
-                    className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-lg font-semibold"
+                    className="w-full bg-teal-600 hover:bg-teal-700 text-white py-4 text-lg font-semibold shadow-lg"
+                    style={{ 
+                      backgroundColor: '#00BFA6',
+                      color: '#FFFFFF',
+                      border: 'none'
+                    }}
                     disabled={subscribeMutation.isPending}
                     data-testid="button-newsletter-subscribe"
                   >

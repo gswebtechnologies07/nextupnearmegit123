@@ -62,33 +62,34 @@ export default function CaptchaField({ onVerify, className = "" }: CaptchaFieldP
   return (
     <div className={`space-y-3 ${className}`} data-testid="captcha-field">
       <label className="block text-sm font-medium text-gray-700">
-        Security Check *
+        Security Check: Solve the Math Problem *
       </label>
-      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border">
-        <span className="text-lg font-mono font-semibold text-gray-800">
-          {question}
+      <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-lg border">
+        <span className="text-xl font-mono font-semibold text-gray-800">
+          {question.replace(' = ?', '')}
         </span>
+        <span className="text-lg text-gray-600">=</span>
         <input
           type="number"
           value={userAnswer}
           onChange={(e) => setUserAnswer(e.target.value)}
-          className="w-20 px-2 py-1 text-center border border-gray-300 rounded focus:ring-2 focus:ring-num-teal focus:border-transparent"
+          className="w-24 px-3 py-2 text-center border border-gray-300 rounded-md focus:ring-2 focus:ring-teal-500 focus:border-transparent text-lg"
           placeholder="?"
           data-testid="captcha-input"
         />
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
           onClick={generateQuestion}
-          className="p-1 h-auto"
+          className="p-2 h-auto border-gray-300"
           data-testid="captcha-refresh"
         >
           <RefreshCw size={16} />
         </Button>
       </div>
-      <p className="text-xs text-gray-500">
-        Please solve the math problem above to continue
+      <p className="text-sm text-gray-600 bg-blue-50 p-2 rounded text-center">
+        💡 Please solve the math problem above to verify you're human
       </p>
       
       {/* Honeypot field - hidden from users */}
