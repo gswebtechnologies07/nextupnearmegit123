@@ -1061,7 +1061,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         { section: 'company', key: 'address_line_1', value: '123 Discovery Lane', displayOrder: 2 },
         { section: 'company', key: 'address_line_2', value: 'Innovation City, IC 12345', displayOrder: 3 },
         { section: 'company', key: 'phone', value: '(555) 123-4567', displayOrder: 4 },
-        { section: 'company', key: 'email', value: 'hello@nextupnearme.com', displayOrder: 5 },
+        { section: 'company', key: 'email', value: 'support@nextupnearme.com', displayOrder: 5 },
         { section: 'company', key: 'website', value: 'www.nextupnearme.com', displayOrder: 6 },
         
         // Social Media Links

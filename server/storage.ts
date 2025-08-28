@@ -2855,7 +2855,7 @@ export class DatabaseStorage implements IStorage {
     const [newSettings] = await db
       .insert(emailSettings)
       .values({
-        fromEmail: "hello@nextupnearme.com",
+        fromEmail: "support@nextupnearme.com",
         inboundEmail: "contact@nextupnearme.com",
       })
       .returning();

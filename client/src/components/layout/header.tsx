@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Menu, X, Search } from "lucide-react";
+import { Menu, X, Search, Share2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import CitySearch from "@/components/ui/city-search";
 
@@ -95,6 +95,26 @@ export default function Header() {
           <div className="hidden sm:flex items-center space-x-2 lg:space-x-3">
             <Button 
               variant="ghost" 
+              onClick={() => {
+                if (navigator.share) {
+                  navigator.share({
+                    title: 'NextUpNearMe - Discover New Businesses',
+                    text: 'Find new businesses opening near you before they launch!',
+                    url: window.location.origin
+                  });
+                } else {
+                  navigator.clipboard.writeText(window.location.origin);
+                  alert('Link copied to clipboard!');
+                }
+              }}
+              className="text-num-medium-gray hover:text-num-black text-sm lg:text-base px-2 lg:px-3"
+              data-testid="button-share"
+            >
+              <Share2 className="w-4 h-4 mr-1" />
+              Share
+            </Button>
+            <Button 
+              variant="ghost" 
               onClick={() => setLocation('/business/login')}
               className="text-num-medium-gray hover:text-num-black text-sm lg:text-base px-2 lg:px-4"
               data-testid="button-business-login"
@@ -159,9 +179,30 @@ export default function Header() {
                 </>
               )}
               <Button 
-                onClick={() => {setLocation('/business/login'); setIsMenuOpen(false);}}
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  if (navigator.share) {
+                    navigator.share({
+                      title: 'NextUpNearMe - Discover New Businesses',
+                      text: 'Find new businesses opening near you before they launch!',
+                      url: window.location.origin
+                    });
+                  } else {
+                    navigator.clipboard.writeText(window.location.origin);
+                    alert('Link copied to clipboard!');
+                  }
+                }}
                 variant="outline"
                 className="w-full mt-4"
+                data-testid="button-mobile-share"
+              >
+                <Share2 className="w-4 h-4 mr-2" />
+                Share NextUpNearMe
+              </Button>
+              <Button 
+                onClick={() => {setLocation('/business/login'); setIsMenuOpen(false);}}
+                variant="outline"
+                className="w-full mt-2"
                 data-testid="button-mobile-business-login"
               >
                 Business Login
