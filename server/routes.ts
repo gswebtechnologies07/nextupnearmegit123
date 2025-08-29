@@ -1051,7 +1051,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: true,
         message: 'Categories seeded successfully',
         totalCategories: categoriesData.length,
-        mainCategories: [...new Set(categoriesData.map(c => c.category))].length
+        mainCategories: Array.from(new Set(categoriesData.map(c => c.category))).length
       });
       
     } catch (error) {
@@ -2108,7 +2108,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await sendEventConfirmationEmail(
             business.ownerEmail || business.email!,
             business.name,
-            business.openingDate || 'TBD',
+            business.openingDate ? (typeof business.openingDate === 'string' ? business.openingDate : business.openingDate.toLocaleDateString()) : 'TBD',
             business.category
           );
         } else if (business.tier === 'tier3') {
@@ -2229,7 +2229,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log('Creating monthly digest subscription...');
-      const digest = await storage.createMonthlyDigest(validatedData);
+      const digestData = {
+        ...validatedData,
+        createdAt: new Date(),
+        lastSent: null
+      };
+      const digest = await storage.createMonthlyDigest(digestData);
       console.log('Created digest:', digest);
       
       // Send confirmation email
@@ -2273,7 +2278,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(409).json({ message: "Already subscribed to monthly newsletter for this city" });
       }
 
-      const digest = await storage.createMonthlyDigest(validatedData);
+      const digestData = {
+        ...validatedData,
+        createdAt: new Date(),
+        lastSent: null
+      };
+      const digest = await storage.createMonthlyDigest(digestData);
       
       // Send confirmation email
       try {
@@ -2413,7 +2423,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pendingApproval: businesses.filter(b => b.status === "pending").length,
         featuredListings: businesses.filter(b => b.tier === "tier3" || b.isFeatured).length,
         featuredSlots: businesses.filter(b => b.tier === "tier3" || b.isFeatured).length,
-        totalCities: [...new Set(businesses.map(b => b.city))].length,
+        totalCities: Array.from(new Set(businesses.map(b => b.city))).length,
         monthlyRevenue: businesses.filter(b => b.tier === "tier2").length * 9.99 + 
                        businesses.filter(b => b.tier === "tier3").length * 29.99,
         activeUsers: 43291, // Mock data for now
@@ -2444,7 +2454,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Apply search filter
-      if (search && search.trim()) {
+      if (search && typeof search === 'string' && search.trim()) {
         const searchTerm = search.toLowerCase();
         businesses = businesses.filter(b => 
           b.name.toLowerCase().includes(searchTerm) ||
@@ -2476,7 +2486,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/admin/cities", async (req, res) => {
     try {
       const businesses = await storage.getBusinesses({});
-      const cities = [...new Set(businesses.map(b => b.city))].sort();
+      const cities = Array.from(new Set(businesses.map(b => b.city))).sort();
       res.json(cities);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch cities" });
