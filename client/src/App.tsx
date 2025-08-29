@@ -47,6 +47,8 @@ import NewsletterLandingPage from "@/pages/newsletter";
 import NewsletterThankYou from "@/pages/newsletter-thank-you";
 import NewsletterPreview from "@/pages/newsletter-preview";
 import BusinessLanding from "@/pages/business-landing";
+import BusinessLogin from "@/pages/business-login";
+import BusinessDashboard from "@/pages/business-dashboard";
 
 function Router() {
   const [location] = useLocation();
@@ -108,6 +110,10 @@ function Router() {
         
         {/* Business Landing Page */}
         <Route path="/business-landing" component={BusinessLanding} />
+        
+        {/* Business Login & Dashboard */}
+        <Route path="/business-login" component={BusinessLogin} />
+        <Route path="/business-dashboard" component={BusinessDashboard} />
 
       <Route path="/search" component={SearchPage} />
       <Route path="/city/:cityName" component={CityListings} />

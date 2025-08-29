@@ -4,7 +4,11 @@ import { Menu, X, Search } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import CitySearch from "@/components/ui/city-search";
 
-export default function Header() {
+interface HeaderProps {
+  hideBusinessLogin?: boolean;
+}
+
+export default function Header({ hideBusinessLogin = false }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [, setLocation] = useLocation();
   const [location] = useLocation();
@@ -93,6 +97,16 @@ export default function Header() {
           
           {/* CTA Buttons */}
           <div className="hidden sm:flex items-center space-x-2 lg:space-x-3">
+            {!hideBusinessLogin && (
+              <Button 
+                onClick={() => setLocation('/business-login')}
+                variant="outline"
+                className="border-num-black text-num-black hover:bg-num-black hover:text-white font-semibold text-sm lg:text-base px-3 lg:px-4 py-2"
+                data-testid="button-business-login"
+              >
+                Business Login
+              </Button>
+            )}
             <Button 
               onClick={() => setLocation('/list-business')}
               className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold text-sm lg:text-base px-3 lg:px-4 py-2"
@@ -150,13 +164,25 @@ export default function Header() {
                   </Link>
                 </>
               )}
-              <Button 
-                onClick={() => {setLocation('/list-business'); setIsMenuOpen(false);}}
-                className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold w-full mt-4"
-                data-testid="button-mobile-list-for-free"
-              >
-                List for Free
-              </Button>
+              <div className="space-y-2 mt-4">
+                {!hideBusinessLogin && (
+                  <Button 
+                    onClick={() => {setLocation('/business-login'); setIsMenuOpen(false);}}
+                    variant="outline"
+                    className="border-num-black text-num-black hover:bg-num-black hover:text-white font-semibold w-full"
+                    data-testid="button-mobile-business-login"
+                  >
+                    Business Login
+                  </Button>
+                )}
+                <Button 
+                  onClick={() => {setLocation('/list-business'); setIsMenuOpen(false);}}
+                  className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold w-full"
+                  data-testid="button-mobile-list-for-free"
+                >
+                  List for Free
+                </Button>
+              </div>
             </div>
           </div>
         )}

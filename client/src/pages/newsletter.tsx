@@ -197,17 +197,7 @@ export default function NewsletterLandingPage() {
             </Link>
             
             {/* Navigation Buttons */}
-            <div className="flex items-center gap-4">
-              <Link href="/business-login">
-                <Button 
-                  variant="outline" 
-                  className="text-gray-600 border-gray-300 hover:bg-gray-50"
-                  data-testid="button-business-login-header"
-                >
-                  Business Login
-                </Button>
-              </Link>
-              
+            <div className="flex items-center gap-4">              
               <Button 
                 className="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-6 py-2 rounded-lg"
                 data-testid="button-get-free-newsletter-header"
