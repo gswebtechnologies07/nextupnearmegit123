@@ -99,29 +99,50 @@ function initDirectStatistics() {
       stats.forEach((stat: any) => {
         const statDiv = document.createElement('div');
         statDiv.className = 'flex items-center justify-between p-4 border rounded-lg';
-        statDiv.innerHTML = `
-          <div>
-            <h3 class="font-medium">${stat.label}</h3>
-            <p class="text-sm text-gray-500">${stat.description}</p>
-            <p class="text-2xl font-bold text-teal-600">${stat.value.toLocaleString()}</p>
-          </div>
-          <div class="text-right">
-            <div class="mb-2">
-              <span class="px-2 py-1 rounded text-xs ${
-                stat.isManual ? 'bg-orange-100 text-orange-800' : 'bg-green-100 text-green-800'
-              }">
-                ${stat.isManual ? 'Manual' : 'Auto'}
-              </span>
-            </div>
-            <button
-              class="toggle-btn px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors"
-              data-key="${stat.key}"
-              data-manual="${stat.isManual}"
-            >
-              Switch to ${stat.isManual ? 'Auto' : 'Manual'}
-            </button>
-          </div>
-        `;
+        
+        // Create left side content
+        const leftDiv = document.createElement('div');
+        
+        const titleH3 = document.createElement('h3');
+        titleH3.className = 'font-medium';
+        titleH3.textContent = stat.label;
+        leftDiv.appendChild(titleH3);
+        
+        const descP = document.createElement('p');
+        descP.className = 'text-sm text-gray-500';
+        descP.textContent = stat.description;
+        leftDiv.appendChild(descP);
+        
+        const valueP = document.createElement('p');
+        valueP.className = 'text-2xl font-bold text-teal-600';
+        valueP.textContent = stat.value.toLocaleString();
+        leftDiv.appendChild(valueP);
+        
+        // Create right side content
+        const rightDiv = document.createElement('div');
+        rightDiv.className = 'text-right';
+        
+        const statusDiv = document.createElement('div');
+        statusDiv.className = 'mb-2';
+        
+        const statusSpan = document.createElement('span');
+        statusSpan.className = `px-2 py-1 rounded text-xs ${
+          stat.isManual ? 'bg-orange-100 text-orange-800' : 'bg-green-100 text-green-800'
+        }`;
+        statusSpan.textContent = stat.isManual ? 'Manual' : 'Auto';
+        statusDiv.appendChild(statusSpan);
+        
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'toggle-btn px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition-colors';
+        toggleBtn.setAttribute('data-key', stat.key);
+        toggleBtn.setAttribute('data-manual', stat.isManual.toString());
+        toggleBtn.textContent = `Switch to ${stat.isManual ? 'Auto' : 'Manual'}`;
+        
+        rightDiv.appendChild(statusDiv);
+        rightDiv.appendChild(toggleBtn);
+        
+        statDiv.appendChild(leftDiv);
+        statDiv.appendChild(rightDiv);
         container.appendChild(statDiv);
       });
       
