@@ -95,17 +95,16 @@ export default function Header({ hideBusinessLogin = false }: HeaderProps) {
             </div>
           </div>
           
-          {/* CTA Buttons */}
+          {/* Navigation and CTA */}
           <div className="hidden sm:flex items-center space-x-2 lg:space-x-3">
             {!hideBusinessLogin && (
-              <Button 
-                onClick={() => setLocation('/business-login')}
-                variant="outline"
-                className="border-num-black text-num-black hover:bg-num-black hover:text-white font-semibold text-sm lg:text-base px-3 lg:px-4 py-2"
-                data-testid="button-business-login"
+              <Link 
+                href="/business-login"
+                className="text-num-medium-gray hover:text-num-black px-3 py-2 rounded-md text-sm lg:text-base font-medium transition-colors"
+                data-testid="nav-business-login"
               >
                 Business Login
-              </Button>
+              </Link>
             )}
             <Button 
               onClick={() => setLocation('/list-business')}
@@ -162,19 +161,14 @@ export default function Header({ hideBusinessLogin = false }: HeaderProps) {
                   <Link href="/how-it-works" className="text-num-medium-gray hover:text-num-black block px-3 py-2 text-base font-medium transition-colors" onClick={() => setIsMenuOpen(false)}>
                     How It Works
                   </Link>
+                  {!hideBusinessLogin && (
+                    <Link href="/business-login" className="text-num-medium-gray hover:text-num-black block px-3 py-2 text-base font-medium transition-colors" onClick={() => setIsMenuOpen(false)}>
+                      Business Login
+                    </Link>
+                  )}
                 </>
               )}
               <div className="space-y-2 mt-4">
-                {!hideBusinessLogin && (
-                  <Button 
-                    onClick={() => {setLocation('/business-login'); setIsMenuOpen(false);}}
-                    variant="outline"
-                    className="border-num-black text-num-black hover:bg-num-black hover:text-white font-semibold w-full"
-                    data-testid="button-mobile-business-login"
-                  >
-                    Business Login
-                  </Button>
-                )}
                 <Button 
                   onClick={() => {setLocation('/list-business'); setIsMenuOpen(false);}}
                   className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold w-full"
