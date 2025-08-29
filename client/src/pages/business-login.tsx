@@ -164,20 +164,6 @@ export default function BusinessLogin() {
                 </Link>
               </div>
               
-              <div className="pt-4 border-t border-gray-200">
-                <p className="text-sm text-gray-600 mb-2">
-                  Need a Featured business account?
-                </p>
-                <Link href="/submit">
-                  <Button 
-                    variant="outline" 
-                    className="w-full"
-                    data-testid="button-create-listing"
-                  >
-                    Create Featured Listing
-                  </Button>
-                </Link>
-              </div>
             </div>
 
             <div className="mt-6 text-center">
