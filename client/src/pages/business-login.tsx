@@ -93,15 +93,31 @@ export default function BusinessLogin() {
             </CardDescription>
           </CardHeader>
           <CardContent className="px-6 pb-6">
-            <form onSubmit={handleSubmit} className="space-y-3">
+            {/* Test Credentials Box */}
+            <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="flex items-start space-x-2">
+                <div className="text-blue-600 mt-0.5">🔑</div>
+                <div>
+                  <p className="text-sm font-medium text-blue-900 mb-1">Test Credentials:</p>
+                  <p className="text-sm text-blue-700">
+                    Email: <span className="font-medium">test@example.com</span>
+                  </p>
+                  <p className="text-sm text-blue-700">
+                    Password: <span className="font-medium">business123</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
+                <Label htmlFor="email">Business Email</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
                   <Input
                     id="email"
                     type="email"
-                    placeholder="your-business@email.com"
+                    placeholder="Enter your business email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-10"
@@ -148,7 +164,10 @@ export default function BusinessLogin() {
                     Signing In...
                   </>
                 ) : (
-                  "Sign In"
+                  <>
+                    <Lock className="mr-2 h-4 w-4" />
+                    Sign In to Dashboard
+                  </>
                 )}
               </Button>
             </form>
@@ -165,6 +184,9 @@ export default function BusinessLogin() {
               </div>
               
               <div className="border-t border-gray-200 pt-4">
+                <p className="text-sm text-gray-600 text-center mb-3">
+                  Need help accessing your account? Contact support for assistance.
+                </p>
                 <Link 
                   href="/"
                   className="inline-flex items-center text-sm text-gray-600 hover:text-gray-800"
