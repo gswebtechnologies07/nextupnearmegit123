@@ -2074,12 +2074,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Don't fail business creation if city creation fails
       }
 
-      // Add all anti-spam flags to business data
+      // Add all anti-spam flags to business data - only include fields allowed by insertBusinessSchema
       const businessData = {
         ...validatedData,
         categoryFlagged: !categoryValidation.isApproved,
-        status: needsManualReview ? "flagged" : (validatedData.tier === "free" ? "pending" : "under_review"),
         adminNotes: adminNotes || null
+        // Note: status, isJustOpened, expiresAt are omitted from insertBusinessSchema and handled by database defaults
       };
       
       const business = await storage.createBusiness(businessData);
@@ -2193,7 +2193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           validatedData.email,
           validatedData.name,
           business.name,
-          business.openingDate,
+          business.openingDate ? business.openingDate.toLocaleDateString() : 'TBD',
           business.category
         );
       } catch (emailError) {

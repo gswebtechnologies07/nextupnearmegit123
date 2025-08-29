@@ -28,7 +28,11 @@ import {
   type AboutPageStats,
   type InsertAboutPageStats,
   type Category,
-  type PricingConfig
+  type PricingConfig,
+  type BusinessSpotlight,
+  type InsertBusinessSpotlight,
+  type SpotlightCitySettings,
+  type InsertSpotlightCitySettings
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { db } from "./db";
@@ -79,6 +83,7 @@ export interface IStorage {
   
   // Business Login & Dashboard
   createBusinessLogin(businessId: string, password?: string): Promise<{ email: string; password: string } | boolean>;
+  getBusinessLoginByBusinessId(businessId: string): Promise<{ email: string; password: string; token: string; lastLogin: Date | null } | undefined>;
   authenticateBusiness(email: string, password: string): Promise<{ business: Business; token: string } | null>;
   getBusinessByEmail(email: string): Promise<Business | undefined>;
   getBusinessByToken(token: string): Promise<Business | undefined>;
@@ -1293,6 +1298,7 @@ export class MemStorage implements IStorage {
       id,
       isActive: insertMonthlyDigest.isActive ?? true,
       createdAt: new Date(),
+      lastSent: null, // Initialize as null, will be set when digest is actually sent
     };
     this.monthlyDigests.set(id, digest);
     return digest;
@@ -1699,7 +1705,9 @@ export class MemStorage implements IStorage {
     return true;
   }
 
-
+  async getBusinessLoginByBusinessId(businessId: string): Promise<{ email: string; password: string; token: string; lastLogin: Date | null } | undefined> {
+    return this.businessLogins.get(businessId);
+  }
 
   async getBusinessByEmail(email: string): Promise<Business | undefined> {
     return Array.from(this.businesses.values()).find(b => 
