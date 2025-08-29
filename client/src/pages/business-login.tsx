@@ -79,21 +79,21 @@ export default function BusinessLogin() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-green-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md mx-auto">
+      <div className="w-full max-w-sm mx-auto">
         <Card className="shadow-xl border-0">
-          <CardHeader className="space-y-1 text-center">
-            <div className="flex items-center justify-center mb-4">
-              <div className="bg-[#00BFA6] text-white p-3 rounded-full shadow-lg">
-                <Lock className="h-6 w-6" />
+          <CardHeader className="space-y-3 text-center pb-4">
+            <div className="flex items-center justify-center mb-2">
+              <div className="bg-[#00BFA6] text-white p-2.5 rounded-full shadow-lg">
+                <Lock className="h-5 w-5" />
               </div>
             </div>
-            <CardTitle className="text-2xl font-bold">Business Login</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-xl font-bold">Business Login</CardTitle>
+            <CardDescription className="text-sm">
               Access your Featured business dashboard
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+          <CardContent className="px-6 pb-6">
+            <form onSubmit={handleSubmit} className="space-y-3">
               <div className="space-y-2">
                 <Label htmlFor="email">Email Address</Label>
                 <div className="relative">
@@ -153,8 +153,8 @@ export default function BusinessLogin() {
               </Button>
             </form>
 
-            <div className="mt-6 text-center space-y-4">
-              <div className="text-sm text-gray-600">
+            <div className="mt-4 text-center">
+              <div className="text-sm text-gray-600 mb-4">
                 <Link 
                   href="/business-password-reset" 
                   className="text-[#00BFA6] hover:text-[#00A693] hover:underline"
@@ -164,17 +164,16 @@ export default function BusinessLogin() {
                 </Link>
               </div>
               
-            </div>
-
-            <div className="mt-6 text-center">
-              <Link 
-                href="/"
-                className="inline-flex items-center text-sm text-gray-600 hover:text-gray-800"
-                data-testid="link-home"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to NextUpNearMe
-              </Link>
+              <div className="border-t border-gray-200 pt-4">
+                <Link 
+                  href="/"
+                  className="inline-flex items-center text-sm text-gray-600 hover:text-gray-800"
+                  data-testid="link-home"
+                >
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to NextUpNearMe
+                </Link>
+              </div>
             </div>
           </CardContent>
         </Card>
