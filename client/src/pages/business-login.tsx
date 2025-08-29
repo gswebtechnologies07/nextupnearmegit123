@@ -78,12 +78,12 @@ export default function BusinessLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-green-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md mx-auto">
         <Card className="shadow-xl border-0">
           <CardHeader className="space-y-1 text-center">
             <div className="flex items-center justify-center mb-4">
-              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-3 rounded-full">
+              <div className="bg-[#00BFA6] text-white p-3 rounded-full shadow-lg">
                 <Lock className="h-6 w-6" />
               </div>
             </div>
@@ -138,7 +138,7 @@ export default function BusinessLogin() {
 
               <Button
                 type="submit"
-                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                className="w-full bg-[#00BFA6] hover:bg-[#00A693] text-white font-medium transition-colors"
                 disabled={loginMutation.isPending}
                 data-testid="button-submit"
               >
@@ -157,7 +157,7 @@ export default function BusinessLogin() {
               <div className="text-sm text-gray-600">
                 <Link 
                   href="/business-password-reset" 
-                  className="text-blue-600 hover:text-blue-800 hover:underline"
+                  className="text-[#00BFA6] hover:text-[#00A693] hover:underline"
                   data-testid="link-password-reset"
                 >
                   Forgot your password?
