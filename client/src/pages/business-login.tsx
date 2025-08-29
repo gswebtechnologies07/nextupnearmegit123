@@ -78,23 +78,23 @@ export default function BusinessLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-green-50 flex items-center justify-center px-6 py-8">
-      <div className="w-full max-w-[280px] mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-green-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md mx-auto">
         <Card className="shadow-xl border-0">
-          <CardHeader className="space-y-3 text-center pb-4">
-            <div className="flex items-center justify-center mb-2">
-              <div className="bg-[#00BFA6] text-white p-2.5 rounded-full shadow-lg">
-                <Lock className="h-5 w-5" />
+          <CardHeader className="space-y-1 text-center">
+            <div className="flex items-center justify-center mb-4">
+              <div className="bg-[#00BFA6] text-white p-3 rounded-full shadow-lg">
+                <Lock className="h-6 w-6" />
               </div>
             </div>
-            <CardTitle className="text-xl font-bold">Business Login</CardTitle>
-            <CardDescription className="text-sm">
+            <CardTitle className="text-2xl font-bold">Business Login</CardTitle>
+            <CardDescription>
               Access your Featured business dashboard
             </CardDescription>
           </CardHeader>
-          <CardContent className="px-3 pb-3">
+          <CardContent>
             {/* Test Credentials Box */}
-            <div className="mb-3 p-2.5 bg-blue-50 border border-blue-200 rounded-md">
+            <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <div className="flex items-start space-x-2">
                 <div className="text-blue-600 mt-0.5">🔑</div>
                 <div>
@@ -109,7 +109,7 @@ export default function BusinessLogin() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Business Email</Label>
                 <div className="relative">
