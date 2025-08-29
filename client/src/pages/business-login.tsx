@@ -78,8 +78,8 @@ export default function BusinessLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-green-50 flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-xs mx-auto">
+    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-green-50 flex items-center justify-center px-6 py-8">
+      <div className="w-full max-w-[280px] mx-auto">
         <Card className="shadow-xl border-0">
           <CardHeader className="space-y-3 text-center pb-4">
             <div className="flex items-center justify-center mb-2">
@@ -92,9 +92,9 @@ export default function BusinessLogin() {
               Access your Featured business dashboard
             </CardDescription>
           </CardHeader>
-          <CardContent className="px-4 pb-4">
+          <CardContent className="px-3 pb-3">
             {/* Test Credentials Box */}
-            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <div className="mb-3 p-2.5 bg-blue-50 border border-blue-200 rounded-md">
               <div className="flex items-start space-x-2">
                 <div className="text-blue-600 mt-0.5">🔑</div>
                 <div>
