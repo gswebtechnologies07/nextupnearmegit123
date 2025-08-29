@@ -79,9 +79,9 @@ export default function BusinessLogin() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-green-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md mx-auto">
+      <div className="w-full max-w-sm mx-auto">
         <Card className="shadow-xl border-0">
-          <CardHeader className="space-y-1 text-center">
+          <CardHeader className="space-y-2 text-center pb-6">
             <div className="flex items-center justify-center mb-4">
               <div className="bg-[#00BFA6] text-white p-3 rounded-full shadow-lg">
                 <Lock className="h-6 w-6" />
@@ -92,7 +92,7 @@ export default function BusinessLogin() {
               Access your Featured business dashboard
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="px-6 pb-6">
             {/* Test Credentials Box */}
             <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <div className="flex items-start space-x-2">
