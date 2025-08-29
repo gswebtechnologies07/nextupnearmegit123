@@ -178,7 +178,13 @@ function initDirectStatistics() {
       
     } catch (error) {
       console.log('Failed to load statistics:', error);
-      container.innerHTML = `<div class="text-center py-4 text-red-500">Failed to load statistics: ${error}</div>`;
+      
+      // Create error message safely without innerHTML
+      container.innerHTML = '';
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'text-center py-4 text-red-500';
+      errorDiv.textContent = `Failed to load statistics: ${error}`;
+      container.appendChild(errorDiv);
     }
   }
 
