@@ -79,7 +79,7 @@ export default function BusinessLogin() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-teal-50 to-green-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm mx-auto">
+      <div className="w-full max-w-[320px] mx-auto">
         <Card className="shadow-xl border-0">
           <CardHeader className="space-y-2 text-center pb-6">
             <div className="flex items-center justify-center mb-4">
