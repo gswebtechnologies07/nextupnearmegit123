@@ -94,14 +94,6 @@ export default function Header() {
           {/* CTA Buttons */}
           <div className="hidden sm:flex items-center space-x-2 lg:space-x-3">
             <Button 
-              variant="ghost" 
-              onClick={() => setLocation('/business/login')}
-              className="text-num-medium-gray hover:text-num-black text-sm lg:text-base px-2 lg:px-4"
-              data-testid="button-business-login"
-            >
-              Business Login
-            </Button>
-            <Button 
               onClick={() => setLocation('/list-business')}
               className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold text-sm lg:text-base px-3 lg:px-4 py-2"
               data-testid="button-list-for-free"
@@ -159,16 +151,8 @@ export default function Header() {
                 </>
               )}
               <Button 
-                onClick={() => {setLocation('/business/login'); setIsMenuOpen(false);}}
-                variant="outline"
-                className="w-full mt-4"
-                data-testid="button-mobile-business-login"
-              >
-                Business Login
-              </Button>
-              <Button 
                 onClick={() => {setLocation('/list-business'); setIsMenuOpen(false);}}
-                className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold w-full mt-2"
+                className="bg-num-teal hover:bg-num-dark-teal text-white font-semibold w-full mt-4"
                 data-testid="button-mobile-list-for-free"
               >
                 List for Free
